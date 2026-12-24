@@ -122,8 +122,10 @@ Detailed settings: [AiO Generator (Anima) guide](docs/nodes/anima-aio-generator.
 `AiO Generator (MOSS)` and `AiO Generator (Krea2)` are separate fixed-model nodes
 using the same Input socket and shared settings/seed/save architecture. Their
 compatible extras include Highres, Detailer, Upscale, Artist Mix, generic hooks
-and KJ execution options. Anima-specific patches and Spectrum remain unavailable;
-MOSS NegPip requires current ComfyUI-ppm. Krea2 defaults target Turbo.
+and KJ execution options. Anima-specific patches remain unavailable. MOSS
+Spectrum forecasting requires a separate provider exposing `NativeMossSpectrumPatch`
+and advertising the relevant stages. MOSS NegPip requires a ComfyUI-ppm build
+with native MOSS support. Krea2 does not support Spectrum and defaults to Turbo.
 See the same guide for required encoders, VAEs and model-specific defaults.
 
 Compact release workflow:
