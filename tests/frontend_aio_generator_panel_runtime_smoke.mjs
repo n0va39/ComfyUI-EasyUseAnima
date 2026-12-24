@@ -2094,6 +2094,25 @@ assert.equal(
 assert.equal(findByClass(reactivatedPanel, "easyuse-anima-aio-node-main") != null, true);
 
 
+{
+  const fixture = createFixture();
+  const saved = settingsModule.aioGenerationDefaultsForFamily("krea2");
+  saved.sampler.spectrum.enabled = true;
+  saved.highres.enabled = true;
+  saved.highres.inherit_sampler_settings = false;
+  saved.highres.spectrum.enabled = true;
+  const node = createOwnerTestNode(fixture, saved);
+  node.type = "EasyUseKrea2AIOGenerator";
+  fixture.runtime.ensurePanel(node);
+  const panel = node.__easyuseAnimaGeneratorPanelEl;
+  const badges = descendants(panel).filter((el) => el.classList.contains("easyuse-anima-aio-node-mode-badge"));
+  assert.ok(badges.length >= 2);
+  assert.ok(badges.every((badge) => !badge.textContent.includes("Spectrum")));
+  assert.equal(panel.querySelector("[data-aio-backend-summary]").textContent, "Standard Comfy KSampler");
+  assert.equal(node.settings.sampler.spectrum.enabled, true, "rendering must not edit a saved workflow");
+  assert.equal(node.settings.highres.spectrum.enabled, true);
+  fixture.runtime.disposePanel(node);
+}
 for (const [type, family] of [["EasyUseMossAIOGenerator", "moss_image"], ["EasyUseKrea2AIOGenerator", "krea2"]]) {
   const fixture = createFixture();
   const node = createOwnerTestNode(fixture, settingsModule.aioGenerationDefaultsForFamily(family));

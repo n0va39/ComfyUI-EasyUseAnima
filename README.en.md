@@ -125,7 +125,8 @@ compatible extras include Highres, Detailer, Upscale, Artist Mix, generic hooks
 and KJ execution options. Anima-specific patches remain unavailable. MOSS
 Spectrum forecasting requires a separate provider exposing `NativeMossSpectrumPatch`
 and advertising the relevant stages. MOSS NegPip requires a ComfyUI-ppm build
-with native MOSS support. Krea2 does not support Spectrum and defaults to Turbo.
+with native MOSS support. Krea2 defaults to Turbo. It runs without Spectrum
+even when enabled in a saved workflow and leaves the saved settings intact.
 See the same guide for required encoders, VAEs and model-specific defaults.
 
 Compact release workflow:

@@ -9318,6 +9318,24 @@
       },
       {
         "alias": null,
+        "bound_name": "aio_execution_settings",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".model_profiles:aio_execution_settings",
+        "kind": "static_from",
+        "line": 121,
+        "name": "aio_execution_settings",
+        "optional": false,
+        "requested": ".model_profiles",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/legacy_generation.py",
+        "target": "easyuse_anima/aio/model_profiles.py"
+      },
+      {
+        "alias": null,
         "bound_name": "validate_aio_model_dimensions",
         "branch_context": [],
         "classification": "internal",
@@ -9379,7 +9397,7 @@
         "conditional": false,
         "imported": ".usdu:_aio_usdu_tile_plan",
         "kind": "static_from",
-        "line": 126,
+        "line": 127,
         "name": "_aio_usdu_tile_plan",
         "optional": false,
         "requested": ".usdu",
@@ -25480,6 +25498,24 @@
         "scope": "<module>",
         "source": "easyuse_anima/nodes/aio_nodes.py",
         "target": "easyuse_anima/aio/model_preparation.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "aio_execution_settings",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.model_profiles:aio_execution_settings",
+        "kind": "static_from",
+        "line": 30,
+        "name": "aio_execution_settings",
+        "optional": false,
+        "requested": "..aio.model_profiles",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/aio_nodes.py",
+        "target": "easyuse_anima/aio/model_profiles.py"
       },
       {
         "alias": null,
@@ -53324,89 +53360,89 @@
         "functions": [
           {
             "async": false,
-            "end_line": 134,
+            "end_line": 135,
             "kind": "function",
-            "line": 131,
+            "line": 132,
             "loc": 4,
             "qualified_name": "_missing_host_helper"
           },
           {
             "async": false,
-            "end_line": 142,
+            "end_line": 143,
             "kind": "function",
-            "line": 137,
+            "line": 138,
             "loc": 6,
             "qualified_name": "_encode_with_comfy_clip"
           },
           {
             "async": false,
-            "end_line": 154,
+            "end_line": 155,
             "kind": "function",
-            "line": 145,
+            "line": 146,
             "loc": 10,
             "qualified_name": "_require_custom_node_class"
           },
           {
             "async": false,
-            "end_line": 229,
+            "end_line": 230,
             "kind": "function",
-            "line": 157,
+            "line": 158,
             "loc": 73,
             "qualified_name": "_run_aio_highres_stage"
           },
           {
             "async": false,
-            "end_line": 258,
+            "end_line": 259,
             "kind": "function",
-            "line": 232,
+            "line": 233,
             "loc": 27,
             "qualified_name": "_run_aio_detailer_stage"
           },
           {
             "async": false,
-            "end_line": 293,
+            "end_line": 294,
             "kind": "function",
-            "line": 261,
+            "line": 262,
             "loc": 33,
             "qualified_name": "_run_aio_detailer_target"
           },
           {
             "async": false,
-            "end_line": 343,
+            "end_line": 344,
             "kind": "function",
-            "line": 296,
+            "line": 297,
             "loc": 48,
             "qualified_name": "_run_aio_usdu_upscale_stage"
           },
           {
             "async": false,
-            "end_line": 371,
+            "end_line": 372,
             "kind": "function",
-            "line": 346,
+            "line": 347,
             "loc": 26,
             "qualified_name": "_run_aio_resshift_upscale_stage"
           },
           {
             "async": false,
-            "end_line": 413,
+            "end_line": 414,
             "kind": "function",
-            "line": 374,
+            "line": 375,
             "loc": 40,
             "qualified_name": "_run_aio_upscale_stage"
           },
           {
             "async": false,
-            "end_line": 438,
+            "end_line": 439,
             "kind": "function",
-            "line": 416,
+            "line": 417,
             "loc": 23,
             "qualified_name": "_run_aio_legacy_generation"
           },
           {
             "async": false,
-            "end_line": 458,
+            "end_line": 459,
             "kind": "function",
-            "line": 441,
+            "line": 442,
             "loc": 18,
             "qualified_name": "_run_aio_normalized_legacy_generation"
           },
@@ -53414,15 +53450,15 @@
             "async": false,
             "end_line": 843,
             "kind": "function",
-            "line": 461,
-            "loc": 383,
+            "line": 462,
+            "loc": 382,
             "qualified_name": "_run_aio_generation_pipeline"
           },
           {
             "async": false,
-            "end_line": 607,
+            "end_line": 609,
             "kind": "function",
-            "line": 584,
+            "line": 586,
             "loc": 24,
             "qualified_name": "_run_aio_generation_pipeline.variants_for"
           }
@@ -53430,7 +53466,7 @@
         "is_package": false,
         "loc": 846,
         "module": "easyuse_anima.aio.legacy_generation",
-        "normalized_git_blob_sha1": "f42f6cf31842abffb92e296c5e0d8dfeb4fd9f48",
+        "normalized_git_blob_sha1": "47342b9b53c19c082dccf6183e179d95404916be",
         "path": "easyuse_anima/aio/legacy_generation.py",
         "top_level": {
           "class_count": 0,
@@ -53726,37 +53762,53 @@
           },
           {
             "async": false,
-            "end_line": 140,
+            "end_line": 96,
             "kind": "function",
             "line": 82,
-            "loc": 59,
-            "qualified_name": "validate_aio_model_settings"
+            "loc": 15,
+            "qualified_name": "_active_sampling_stages"
+          },
+          {
+            "async": false,
+            "end_line": 112,
+            "kind": "function",
+            "line": 99,
+            "loc": 14,
+            "qualified_name": "aio_execution_settings"
           },
           {
             "async": false,
             "end_line": 160,
             "kind": "function",
-            "line": 143,
+            "line": 115,
+            "loc": 46,
+            "qualified_name": "validate_aio_model_settings"
+          },
+          {
+            "async": false,
+            "end_line": 180,
+            "kind": "function",
+            "line": 163,
             "loc": 18,
             "qualified_name": "validate_aio_model_resources"
           },
           {
             "async": false,
-            "end_line": 167,
+            "end_line": 187,
             "kind": "function",
-            "line": 163,
+            "line": 183,
             "loc": 5,
             "qualified_name": "validate_aio_model_dimensions"
           }
         ],
         "is_package": false,
-        "loc": 170,
+        "loc": 190,
         "module": "easyuse_anima.aio.model_profiles",
-        "normalized_git_blob_sha1": "b3c8bae1054d3a72ae99f5d3eb5ab2e73d99c5bb",
+        "normalized_git_blob_sha1": "315c45dd7b9e0b9895119bbe923c7b3f1613358f",
         "path": "easyuse_anima/aio/model_profiles.py",
         "top_level": {
           "class_count": 1,
-          "function_count": 5,
+          "function_count": 7,
           "global_count": 2
         }
       },
@@ -61014,7 +61066,7 @@
         "is_package": false,
         "loc": 376,
         "module": "easyuse_anima.nodes.aio_nodes",
-        "normalized_git_blob_sha1": "fbd4e5d2cb6ba27edb0f002977ec9831ad2868e4",
+        "normalized_git_blob_sha1": "af6d7594fcf37125d47b2b05bdf4b09d2a0b3d1e",
         "path": "easyuse_anima/nodes/aio_nodes.py",
         "top_level": {
           "class_count": 4,
@@ -80138,7 +80190,7 @@
         "column": 9,
         "context": "assign:logger",
         "kind": "import_time_call",
-        "line": 128,
+        "line": 129,
         "module": "easyuse_anima/aio/legacy_generation.py",
         "scope": "<module>"
       },

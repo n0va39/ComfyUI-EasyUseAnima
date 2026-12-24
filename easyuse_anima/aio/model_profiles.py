@@ -79,13 +79,46 @@ def aio_model_defaults(defaults: dict[str, Any], family: str) -> dict[str, Any]:
     return result
 
 
+def _active_sampling_stages(settings: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Only stages that can sample a model, including user-defined Detailer blocks."""
+    stages = {"sampler": settings["sampler"]}
+    if settings["highres"]["enabled"]:
+        stages["highres"] = settings["highres"]
+    upscale = settings["upscale"]
+    if upscale["enabled"] and upscale["backend"] == "usdu":
+        stages["upscale"] = upscale
+    detailer = settings["detailer"]
+    if detailer["enabled"]:
+        stages.update({
+            f"detailer.{name}": detailer[name]
+            for name in detailer["order"] if detailer[name]["enabled"]
+        })
+    return stages
+
+
+def aio_execution_settings(settings: dict[str, Any]) -> dict[str, Any]:
+    """Resolve saved Krea2 forecast switches for both execution and cache identity.
+
+    A workflow can carry those switches regardless of its file version. Krea2
+    always runs without Spectrum. Preserve inactive stages and the source data.
+    """
+    if settings.get("model_family") != "krea2":
+        return settings
+    if not any(stage["spectrum"]["enabled"] for stage in _active_sampling_stages(settings).values()):
+        return settings
+    effective = deepcopy(settings)
+    for stage in _active_sampling_stages(effective).values():
+        stage["spectrum"]["enabled"] = False
+    return effective
+
+
 def validate_aio_model_settings(settings: dict[str, Any], *, aio_hook=None, node_lookup=None) -> None:
     family = settings.get("model_family", "anima")
     profile = aio_model_profile(family)
     if settings["sampler"]["backend"] not in profile.sampler_backends:
         detail = (
-            "Native MOSS currently requires ComfyUI KSampler; upstream Spectrum "
-            "2.12.1 targets a different MOSS loader and time-embedding contract."
+            "Use ComfyUI KSampler for native MOSS. Spectrum forecasting requires "
+            "a compatible MODEL patch for the native loader."
             if family == "moss_image" else "Use ComfyUI KSampler."
         )
         raise ValueError(
@@ -113,20 +146,7 @@ def validate_aio_model_settings(settings: dict[str, Any], *, aio_hook=None, node
     for feature, (name, enabled) in checks.items():
         if enabled and not aio_feature_support(family, feature, node_lookup=node_lookup)["supported"]:
             unsupported.append(name)
-    # Check every active sampling stage, including user-created detailer blocks.
-    # Inactive saved values remain intact and do not drive execution.
-    stages = {"sampler": settings["sampler"]}
-    stages.update({
-        name: settings[name] for name in ("highres", "upscale")
-        if settings[name]["enabled"]
-        and (name != "upscale" or settings[name]["backend"] == "usdu")
-    })
-    if settings["detailer"]["enabled"]:
-        stages.update({
-            f"detailer.{name}": target for name, target in settings["detailer"].items()
-            if isinstance(target, dict) and target.get("enabled")
-        })
-    for stage_name, stage in stages.items():
+    for stage_name, stage in _active_sampling_stages(settings).items():
         for feature, label in (("spectrum", "Spectrum model patch"), ("dit_corrections", "DiT corrections")):
             support = aio_feature_support(
                 family, feature, stage_name.split(".")[0], node_lookup=node_lookup,

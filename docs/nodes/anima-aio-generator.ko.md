@@ -28,13 +28,19 @@ MOSS NegPip은 네이티브 MOSS를 지원하는 ComfyUI-ppm이 필요하며, �
 MOSS Spectrum 예측 가속은 별도 설치된 Spectrum 제공자가 호환되는
 `NativeMossSpectrumPatch` 계약과 해당 단계 지원을 제공할 때 최초 생성,
 Highres, Detailer, USDU 샘플링에서 사용할 수 있습니다. 각 crop·tile은 새 예측
-상태로 시작합니다. 제공자가 없거나 구형이면 미지원 설정은 비활성화하고 저장값은 유지합니다.
+상태로 시작합니다. 지원되지 않는 단계에 저장된 체크가 있으면 그 단계에서
+Spectrum을 끄거나 호환 제공자를 설치한 뒤 실행하세요. 체크를 해제해도 수치는 유지됩니다.
 별도 로더용 `MossSpectrumKSampler`만으로는 이 계약을 충족하지 않습니다.
 검증한 네이티브 MOSS 어댑터는 별도 개발 패치이며, upstream 배포판에 포함됐다는
 의미는 아닙니다.
-Krea2 Spectrum 가속과 두 모델의 Anima Mod Guidance·DAVE·Safe PAG·DiT 보정,
-Advanced/SPD 샘플러 백엔드는 아직 지원하지 않습니다. 예측 가속 지원만으로
-이 기능들이 활성화되지는 않습니다. 기존 Anima Spectrum 지원은 유지됩니다.
+
+Krea2는 1차 생성, Highres, 각 Detailer 블록, USDU에서 Spectrum을 적용하지 않고
+ComfyUI KSampler로 실행합니다. 기존 워크플로우나 프로필에 Spectrum이 켜져 있어도
+바로 실행할 수 있습니다. 실행만으로 저장값은 바뀌지 않습니다. 저장된 체크도 지우려면
+해당 단계에서 해제한 뒤 적용하고 다시 저장하세요. 다른 단계와 세부 수치는 유지됩니다.
+
+MOSS와 Krea2 모두 Anima Mod Guidance·DAVE·Safe PAG·DiT 보정과 Advanced/SPD
+샘플러 백엔드를 지원하지 않습니다. 기존 Anima Spectrum 지원은 유지됩니다.
 
 카테고리: `EasyUse Anima/AiO`
 

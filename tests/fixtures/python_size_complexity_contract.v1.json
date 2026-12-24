@@ -66,7 +66,7 @@
     {
       "path": "easyuse_anima/aio/legacy_generation.py",
       "qualified_name": "_run_aio_generation_pipeline",
-      "baseline_loc": 383,
+      "baseline_loc": 382,
       "owner_issue": 188,
       "decomposition_boundary": "Move legacy pipeline stages only through existing stage ports while preserving call and error order. MOSS adds five profile/validation lines and three latent-callback binding lines, without inline model policy."
     },

@@ -60,6 +60,7 @@ async function flushPromises() {
 
 const stageDialogModule = await import(dataModule("../web/js/aio/stage_settings_dialogs.js"));
 const { aioBindDcwWarmup } = await import(dataModule("../web/js/aio/dcw_warmup.js"));
+const { aioMarkMissingDependencyControl } = await import(dataModule("../web/js/aio/dependency_controls.js"));
 const { AIO_OPTIONAL_DEPENDENCY_SPECS: { rtxVsr } } = await import(dataModule("../web/js/aio/dependencies.js"));
 const settingsModule = await import(dataModule("../web/js/aio/settings.js"));
 const modelProfilesModule = await import(dataModule("../web/js/aio/model_profiles.js"));
@@ -353,11 +354,7 @@ function createFixture({
         return (missingByBackendState[backend] || []).length
           ? [backend === "rtx_vsr" ? "rtxVsr" : `${backend}Dependency`] : [];
       },
-      markMissingControl(control, missing, message = "") {
-        control.disabled = false;
-        control.parentElement?.classList.toggle("easyuse-anima-aio-unsupported", missing);
-        control.title = missing ? message : "";
-      },
+      markMissingControl: aioMarkMissingDependencyControl,
       notifyMissing(backend, keys) {
         notifications.push({ backend, keys: [...keys] });
         return true;
@@ -886,20 +883,44 @@ modelProfilesModule.aioUpdateModelCapabilities({modelProfile_moss_image: {input:
 }}]}}}});
 assert.equal(modelProfilesModule.aioModelProfile("moss_image").feature("spectrum", "sampler").supported, true);
 for (const family of ["moss_image", "krea2"]) {
+  if (family === "krea2") {
+    modelProfilesModule.aioUpdateModelCapabilities({modelProfile_krea2: {input: {required: {generation_settings: ["STRING", {aio_capabilities: {
+      contract_version: 1, model_family: family, features: {spectrum: {
+        supported: true, status: "available", stages: ["sampler", "highres", "detailer", "upscale"],
+      }},
+    }}]}}}});
+  }
   const settings = settingsModule.aioGenerationDefaultsForFamily(family);
   const fixture = createFixture({ settings, available: { spectrumPatch: true }, deferLoads: true });
   for (const stage of ["highres", "detailer", "upscale"]) {
     const stageSettings = stage === "detailer" ? settings.detailer.face : settings[stage];
     const values = clone(stageSettings);
-    values.spectrum.enabled = true;
+    Object.assign(values.spectrum, {enabled: true, window_size: 3.75, tail_actual_steps: 0, future: "keep"});
     values.dit_corrections.enabled = true;
     const editor = fixture.runtime.createStageOptimizationEditor(stage, values, stageSettings, family, stage);
     fixture.resolveLoads();
     await flushPromises();
-    assert.ok(editor.section.querySelectorAll("input, select, textarea, button").every((control) => control.disabled));
-    assert.equal(rowByLabel(editor.section, "Spectrum patch").children[0].checked, true, "locked saved values remain visible");
+    const toggle = rowByLabel(editor.section, "Spectrum patch").children[0];
+    if (stage === "highres") {
+      editor.setIntegratedMode(true);
+      assert.equal(toggle.parentElement.style.display, "", "A stale Anima backend must not hide the saved patch");
+    }
+    assert.ok(editor.section.querySelectorAll("input, select, textarea, button").every((control) => control === toggle || control.disabled));
+    assert.equal(toggle.checked, true, "Saved values remain visible");
+    assert.equal(toggle.disabled, false);
+    assert.equal(toggle.getAttribute("aria-disabled"), "false");
+    assert.ok(toggle.title.includes("text.modelSpectrumDisableOnly"));
     assert.deepEqual(editor.values(), { spectrum: values.spectrum, dit_corrections: values.dit_corrections });
     assert.ok(findAll(editor.section, (element) => element.textContent.includes(family === "krea2" ? "text.modelSpectrumUnsupported" : "text.modelSpectrumStageUnsupported")).length);
+    toggle.checked = false;
+    toggle.emit("change");
+    assert.equal(toggle.disabled, true);
+    assert.equal(toggle.getAttribute("aria-disabled"), "true");
+    toggle.checked = true;
+    toggle.emit("change");
+    assert.equal(toggle.checked, false);
+    assert.deepEqual(editor.values(), {spectrum: {...values.spectrum, enabled: false}, dit_corrections: values.dit_corrections});
+    assert.equal(values.spectrum.enabled, true, "The editor must not mutate the saved source");
   }
 }
 
@@ -938,15 +959,66 @@ for (const stage of ["highres", "detailer", "upscale"]) {
   assert.deepEqual(editor.values().dit_corrections, values.dit_corrections);
   setMossSpectrum(["sampler"]);
   assert.deepEqual(editor.values(), {spectrum: values.spectrum, dit_corrections: values.dit_corrections}, "Revoked stage permission preserves original saved state at Apply");
-  assert.ok(forecastLabels.every((label) => field(label).disabled));
+  assert.equal(field("Spectrum patch").disabled, false);
+  assert.ok(forecastLabels.slice(1).every((label) => field(label).disabled));
   for (const status of ["missing_dependency", "incompatible"]) {
     setMossSpectrum([], status);
     assert.deepEqual(editor.values(), {spectrum: values.spectrum, dit_corrections: values.dit_corrections});
+    assert.equal(field("Spectrum patch").disabled, false);
     assert.ok(findAll(editor.section, (element) => element.textContent.includes(status === "incompatible" ? "text.modelSpectrumIncompatible" : "text.modelSpectrumMissing")).length);
   }
   setMossSpectrum(["sampler", stage]);
   fixture.availabilityState.spectrumNativeMoss = false;
   assert.deepEqual(editor.values(), {spectrum: values.spectrum, dit_corrections: values.dit_corrections}, "Missing adapter node preserves saved values despite an available manifest");
+  field("Spectrum patch").checked = false;
+  field("Spectrum patch").emit("change");
+  assert.deepEqual(editor.values().spectrum, {...values.spectrum, enabled: false}, "Removing a missing provider keeps all saved numbers, even after a stale edit");
+}
+
+for (const family of ["moss_image", "krea2"]) {
+  setMossSpectrum([], "incompatible");
+  for (const stage of ["highres", "upscale"]) {
+    const settings = settingsModule.aioGenerationDefaultsForFamily(family);
+    for (const target of [settings.sampler, settings.highres, settings.upscale, settings.detailer.face, settings.detailer.eye]) {
+      Object.assign(target.spectrum, {enabled: true, window_size: 4.5, tail_actual_steps: 0, future: "keep"});
+    }
+    const fixture = createFixture({settings});
+    const open = async () => {
+      fixture.runtime[stage === "highres" ? "openHighresSettings" : "openUpscaleSettings"](fixture.node);
+      await flushPromises();
+      const dialog = fixture.dialogs.at(-1);
+      return {dialog, toggle: control(dialog, "Spectrum patch")};
+    };
+    const original = fixture.node.widgets[0].value;
+    const cancel = await open();
+    assert.equal(cancel.toggle.disabled, false);
+    cancel.toggle.checked = false;
+    cancel.toggle.emit("change");
+    action(cancel.dialog, "button.cancel").emit("click");
+    assert.equal(fixture.node.widgets[0].value, original);
+    assert.equal(fixture.writes.length, 0);
+
+    const unrelated = await open();
+    assert.equal(unrelated.toggle.checked, true);
+    control(unrelated.dialog, "Steps").value = "37";
+    action(unrelated.dialog, "button.apply").emit("click");
+    const expected = JSON.parse(original);
+    expected[stage].steps = 37;
+    assert.deepEqual(JSON.parse(fixture.node.widgets[0].value), expected, `${family} ${stage} unedited Spectrum state`);
+
+    const edit = await open();
+    edit.toggle.checked = false;
+    edit.toggle.emit("change");
+    assert.equal(edit.toggle.disabled, true);
+    action(edit.dialog, "button.apply").emit("click");
+    expected[stage].spectrum.enabled = false;
+    assert.deepEqual(JSON.parse(fixture.node.widgets[0].value), expected, `${family} ${stage} changes only its own Spectrum flag`);
+    const saved = await open();
+    assert.equal(saved.toggle.checked, false);
+    assert.equal(saved.toggle.disabled, true);
+    action(saved.dialog, "button.cancel").emit("click");
+    assert.deepEqual(fixture.notifications, []);
+  }
 }
 
 // Exercise actual dialog Apply and hidden-widget serialization for both stage callers.

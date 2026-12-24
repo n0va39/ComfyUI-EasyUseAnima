@@ -119,6 +119,7 @@ from .sampling import (
     _sample_latent_with_aio_backend,
 )
 from .model_profiles import (
+    aio_execution_settings,
     validate_aio_model_dimensions,
     validate_aio_model_resources,
     validate_aio_model_settings,
@@ -470,6 +471,7 @@ def _run_aio_generation_pipeline(
     if settings["mode"] != "txt2img":
         raise RuntimeError("[EasyUseAnima] AiO Generator draft currently supports txt2img only.")
     family = settings.get("model_family", "anima")
+    settings = aio_execution_settings(settings)
     validate_aio_model_settings(settings, aio_hook=aio_hook)
     validate_aio_model_resources(family, context)
     generation_config, prepared_aio_hook = _aio_generation_config_from_dict(settings), prepare_aio_hook(aio_hook)
@@ -677,9 +679,7 @@ def _run_aio_generation_pipeline(
             metadata_positive_prompt=metadata_prompt,
             metadata_negative_prompt=metadata_negative_prompt,
             use_anima_mod_guidance=use_anima_mod_guidance,
-            use_negative_anima_mod_guidance=(
-                use_negative_anima_mod_guidance
-            ),
+            use_negative_anima_mod_guidance=use_negative_anima_mod_guidance,
         ),
         resources=ResourceBundle(
             base_model=base_model,

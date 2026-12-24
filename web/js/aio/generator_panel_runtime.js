@@ -503,14 +503,11 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     root.__easyuseAnimaAioStopPropagation = true;
   }
 
-  function samplerModeLabel(settingsOrBackend) {
-    const settings = typeof settingsOrBackend === "object" && settingsOrBackend
-      ? settingsOrBackend
-      : null;
-    const sampler = settings?.sampler || {};
-    const backend = String(settings ? sampler.backend : settingsOrBackend || "comfy_ksampler");
+  function samplerModeLabel(sampler, profile, stage) {
+    const backend = sampler.backend || "comfy_ksampler";
     const corrections = !!sampler?.dit_corrections?.enabled;
-    const spectrum = !!sampler?.spectrum?.enabled;
+    const spectrum = !!sampler.spectrum?.enabled
+      && (profile.feature?.("spectrum", stage).supported ?? profile.capabilities.spectrum);
     switch (backend) {
       case "spectrum_mod_guidance_advanced":
         return corrections ? "Spectrum Mod Guidance + Corrections" : "Spectrum Mod Guidance";
@@ -600,8 +597,9 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
       saveButtonEl.title = settings.save.enabled ? aioText("button.saveOn") : aioText("button.saveOff");
     }
     if (backendSummaryEl) {
-      backendSummaryEl.textContent = samplerModeLabel(settings);
-      backendSummaryEl.title = samplerModeLabel(settings);
+      const mode = samplerModeLabel(settings.sampler, getModelProfile(node), "sampler");
+      backendSummaryEl.textContent = mode;
+      backendSummaryEl.title = mode;
     }
     updateGeneratorDomPreview(node);
   }
@@ -1697,13 +1695,7 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
       );
       const stageMode = Object.assign(document.createElement("div"), {
         className: "easyuse-anima-aio-node-mode-badge",
-        textContent: samplerModeLabel({
-          sampler: {
-            backend: settings.highres.backend || "comfy_ksampler",
-            spectrum: settings.highres.spectrum || {},
-            dit_corrections: settings.highres.dit_corrections || {},
-          },
-        }),
+        textContent: samplerModeLabel(settings.highres, modelProfile, "highres"),
       });
       highresBody.append(
         makeInfoField(

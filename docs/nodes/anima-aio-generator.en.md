@@ -30,15 +30,21 @@ report successful patching. Krea2 NegPip remains unsupported.
 MOSS Spectrum forecasting supports first pass, Highres, Detailer and USDU
 sampling when a separately installed Spectrum provider exposes the compatible
 `NativeMossSpectrumPatch` contract and advertises those stages. Each crop or
-tile starts with fresh forecast state. Missing or older providers leave
-unsupported controls disabled and retain their saved values.
+tile starts with fresh forecast state. If a saved stage requests an unavailable
+patch, turn off Spectrum for that stage or install a compatible provider before
+running MOSS. Turning it off preserves the tuning values.
 This requires the native MOSS adapter; the separate-loader
 `MossSpectrumKSampler` does not satisfy the contract. The validated adapter is
 a separate development patch, not a claim of support in an upstream release.
-Krea2 Spectrum, Anima Mod Guidance, DAVE, Safe PAG, DiT corrections and the
-Advanced/SPD sampler backends remain unavailable for MOSS/Krea2 as applicable.
-Forecast support does not enable those independent features. Existing Anima
-Spectrum support is preserved.
+
+Krea2 uses ComfyUI KSampler without Spectrum for the first pass, Highres, every
+Detailer block and USDU. You can run an existing workflow or profile with
+Spectrum checked. Running it leaves the saved settings intact. To clear the
+saved switch, uncheck it in that stage, apply and save. Other stages and tuning
+values are preserved.
+
+MOSS and Krea2 do not support Anima Mod Guidance, DAVE, Safe PAG, DiT corrections
+or the Advanced/SPD sampler backends. Anima retains its Spectrum support.
 
 Category: `EasyUse Anima/AiO`
 

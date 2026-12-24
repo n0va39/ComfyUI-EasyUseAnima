@@ -121,7 +121,8 @@ Options에 `ComfyUI-Image-Saver`는 필요하지 않습니다.
 Artist Mix, 일반 hook과 KJ 실행 옵션을 지원합니다. Anima 전용 패치는 제외됩니다.
 MOSS의 Spectrum 예측 가속은 `NativeMossSpectrumPatch`와 단계별 지원을 제공하는
 별도 어댑터에서만 사용할 수 있습니다. MOSS NegPip은 네이티브 MOSS를 지원하는
-ComfyUI-ppm이 필요합니다. Krea2는 Spectrum을 지원하지 않으며 기본값은 Turbo용입니다. 필요한 인코더·VAE와 모델별
+ComfyUI-ppm이 필요합니다. Krea2 기본값은 Turbo용입니다. 기존 설정에 Spectrum이
+켜져 있어도 Krea2는 이를 적용하지 않고 실행하며 저장값을 유지합니다. 필요한 인코더·VAE와 모델별
 기본값은 위 생성 노드 문서에서 확인할 수 있습니다.
 
 배포용 간단 워크플로우:

@@ -135,6 +135,8 @@ export function aioCreateStageSettingsDialogs(dependencies) {
     const nativeMoss = family === "moss_image";
     const spectrumKey = nativeMoss ? "spectrumNativeMoss" : "spectrumPatch";
     const spectrumAvailable = () => spectrumCapability.supported && optionalDependencyAvailable(spectrumKey);
+    const spectrumLocked = () => !spectrumCapability.supported || (nativeMoss && !spectrumAvailable());
+    let awaitingProvider = nativeMoss;
     const section = document.createElement("section");
     section.className = "easyuse-anima-aio-section";
     section.append(Object.assign(document.createElement("h3"), { textContent: aioStaticText(title) }));
@@ -198,31 +200,37 @@ export function aioCreateStageSettingsDialogs(dependencies) {
       const correctionMessage = !correctionCapability.supported
         ? aioFormat("text.modelCorrectionsUnsupported", { model: profile.label })
         : aioFormat("warning.optionalDependencyMissing", { backend: title, pack: optionalDependencyPack("spectrumPatch") });
-      const spectrumLocked = !spectrumCapability.supported || (nativeMoss && spectrumMissing);
+      const locked = spectrumLocked();
+      // Only a previously saved, still checked patch can be switched off here.
+      if (locked && !spectrumValues.enabled) spectrumEnabled.checked = false;
+      const canDisable = locked && !awaitingProvider && spectrumEnabled.checked;
+      const spectrumWarning = canDisable
+        ? `${spectrumMessage} ${aioText("text.modelSpectrumDisableOnly")}` : spectrumMessage;
       const correctionsLocked = !correctionCapability.supported;
-      aioMarkMissingDependencyControl(spectrumEnabled, spectrumMissing || !spectrumCapability.supported, spectrumMessage);
+      aioMarkMissingDependencyControl(spectrumEnabled, (spectrumMissing || locked) && !canDisable, spectrumWarning);
       aioMarkMissingDependencyControl(correctionsEnabled, correctionMissing || correctionsLocked, correctionMessage);
       for (const control of spectrumControls) {
-        control.disabled = spectrumLocked;
-        control.title = spectrumLocked || spectrumMissing ? spectrumMessage : "";
+        control.disabled = locked && !(control === spectrumEnabled && canDisable);
+        control.title = locked || spectrumMissing ? spectrumWarning : "";
       }
       for (const control of correctionControls) {
         control.disabled = correctionsLocked;
         control.title = correctionsLocked || correctionMissing ? correctionMessage : "";
       }
-      // Retain Anima's dependency behavior; unavailable native profiles keep
-      // their saved values visible and intact until their provider is available.
+      // Retain Anima's existing missing-dependency behavior.
       if (!nativeMoss && spectrumCapability.supported && spectrumMissing) spectrumEnabled.checked = false;
       if (correctionCapability.supported && correctionMissing) correctionsEnabled.checked = false;
       dcwWarmup.refresh();
       const messages = [];
-      if (!spectrumAvailable()) messages.push(spectrumMessage);
+      if (!spectrumAvailable()) messages.push(spectrumWarning);
       if (correctionsLocked || correctionMissing) messages.push(correctionMessage);
       dependencyWarning.hidden = messages.length === 0;
       dependencyWarning.textContent = messages.join(" ");
     };
     const guardSpectrumToggle = (control, key) => {
-      if (control.checked && !optionalDependencyAvailable(key)) {
+      if (control === spectrumEnabled && control.disabled) {
+        control.checked = false;
+      } else if (control.checked && !optionalDependencyAvailable(key)) {
         notifyMissingDependency(title, [key]);
         control.checked = false;
       }
@@ -231,24 +239,29 @@ export function aioCreateStageSettingsDialogs(dependencies) {
     spectrumEnabled.addEventListener("change", () => guardSpectrumToggle(spectrumEnabled, spectrumKey));
     correctionsEnabled.addEventListener("change", () => guardSpectrumToggle(correctionsEnabled, "spectrumPatch"));
     refreshDependencyLocks();
-    loadGeneratorOptionalDependencies().then(refreshDependencyLocks);
+    loadGeneratorOptionalDependencies().then(() => {
+      awaitingProvider = false;
+      refreshDependencyLocks();
+    });
 
     return {
       section,
       setIntegratedMode(isIntegrated) {
-        integrated = isIntegrated;
+        integrated = family === "anima" && isIntegrated;
         dcwWarmup.refresh();
         if (spectrumEnabled?.parentElement) {
-          spectrumEnabled.parentElement.style.display = isIntegrated ? "none" : "";
+          spectrumEnabled.parentElement.style.display = integrated ? "none" : "";
         }
         if (compatPolicy?.parentElement) {
-          compatPolicy.parentElement.style.display = isIntegrated ? "none" : "";
+          compatPolicy.parentElement.style.display = integrated ? "none" : "";
         }
       },
       values() {
         refreshDependencyLocks();
+        const savedSpectrum = spectrumValues.enabled && !spectrumEnabled.checked
+          ? { ...spectrumValues, enabled: false } : spectrumValues;
         return {
-          spectrum: !spectrumCapability.supported || (nativeMoss && !spectrumAvailable()) ? spectrumValues : {
+          spectrum: spectrumLocked() ? savedSpectrum : {
             ...spectrumValues,
             enabled: spectrumEnabled.checked && optionalDependencyAvailable(spectrumKey),
             window_size: Number(windowSize.value || defaults.spectrum.window_size || 2),
