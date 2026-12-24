@@ -393,7 +393,7 @@ function createFixture(dependencyAdapter = { status: () => "available" }) {
   };
 
   const nodeAdapter = {
-    getModelProfile: (node) => modelProfilesModule.aioGeneratorModelProfile(node) || modelProfilesModule.AIO_GENERATOR_MODEL_PROFILES.EasyUseAnimaAIOGenerator,
+    getModelProfile: (node) => modelProfilesModule.aioGeneratorModelProfile(node) || modelProfilesModule.aioModelProfile("anima"),
     getSettings(node) {
       dependencyCalls += 1;
       trace.push("get-settings");

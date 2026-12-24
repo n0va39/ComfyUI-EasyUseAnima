@@ -455,13 +455,13 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
     body.append(base, sampler);
 
     const refreshBackendDetails = () => {
-      const isComfy = profile.family !== "anima" || backend.value === "comfy_ksampler";
-      const isSpectrumAdvanced = !isComfy && backend.value === "spectrum_mod_guidance_advanced";
+      const isComfy = backend.value === "comfy_ksampler";
+      const isSpectrumAdvanced = backend.value === "spectrum_mod_guidance_advanced";
       spectrum.classList.toggle("hidden", spectrumCapability.supported && !(isComfy || isSpectrumAdvanced));
       spectrumPatchEnabled.parentElement.style.display = isComfy ? "" : "none";
       spectrumCompat.parentElement.style.display = isComfy ? "" : "none";
       modAdvanced.style.display = isSpectrumAdvanced ? "" : "none";
-      spd.classList.toggle("hidden", isComfy || backend.value !== "spectrum_spd_speed");
+      spd.classList.toggle("hidden", backend.value !== "spectrum_spd_speed");
       dcwWarmup.refresh();
     };
     const refreshDependencyLocks = () => {
@@ -470,7 +470,6 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
       spectrumCapability = profile.feature("spectrum", "sampler");
       const locked = spectrumLocked();
       // Keep saved tuning intact. An unavailable patch can only be turned off.
-      if (locked && !settings.sampler.spectrum.enabled) spectrumPatchEnabled.checked = false;
       const canDisable = locked && !awaitingProvider && spectrumPatchEnabled.checked;
       const reason = spectrumUnavailableText();
       modelWarning.hidden = !locked;
@@ -565,9 +564,7 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
     });
     const guardSpectrumToggle = (control) => {
       const key = control === spectrumPatchEnabled ? spectrumPatchKey : "spectrumPatch";
-      if (control === spectrumPatchEnabled && control.disabled) {
-        control.checked = false;
-      } else if (control.checked && !optionalDependencyAvailable(key)) {
+      if (control.checked && !optionalDependencyAvailable(key)) {
         notifyMissingDependency("Spectrum Patch", [key]);
         control.checked = false;
       }
@@ -666,7 +663,7 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
         const saved = settings.sampler.spectrum;
         next.sampler.spectrum = saved.enabled && !spectrumPatchEnabled.checked ? { ...saved, enabled: false } : saved;
       }
-      if (locked || profile.family !== "anima") {
+      if (profile.family !== "anima") {
         next.sampler.backend = settings.sampler.backend;
         next.sampler.spectrum_extra = settings.sampler.spectrum_extra;
         next.sampler.spd = settings.sampler.spd;

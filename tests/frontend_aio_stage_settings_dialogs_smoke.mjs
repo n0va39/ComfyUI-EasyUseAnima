@@ -883,13 +883,6 @@ modelProfilesModule.aioUpdateModelCapabilities({modelProfile_moss_image: {input:
 }}]}}}});
 assert.equal(modelProfilesModule.aioModelProfile("moss_image").feature("spectrum", "sampler").supported, true);
 for (const family of ["moss_image", "krea2"]) {
-  if (family === "krea2") {
-    modelProfilesModule.aioUpdateModelCapabilities({modelProfile_krea2: {input: {required: {generation_settings: ["STRING", {aio_capabilities: {
-      contract_version: 1, model_family: family, features: {spectrum: {
-        supported: true, status: "available", stages: ["sampler", "highres", "detailer", "upscale"],
-      }},
-    }}]}}}});
-  }
   const settings = settingsModule.aioGenerationDefaultsForFamily(family);
   const fixture = createFixture({ settings, available: { spectrumPatch: true }, deferLoads: true });
   for (const stage of ["highres", "detailer", "upscale"]) {
@@ -901,10 +894,6 @@ for (const family of ["moss_image", "krea2"]) {
     fixture.resolveLoads();
     await flushPromises();
     const toggle = rowByLabel(editor.section, "Spectrum patch").children[0];
-    if (stage === "highres") {
-      editor.setIntegratedMode(true);
-      assert.equal(toggle.parentElement.style.display, "", "A stale Anima backend must not hide the saved patch");
-    }
     assert.ok(editor.section.querySelectorAll("input, select, textarea, button").every((control) => control === toggle || control.disabled));
     assert.equal(toggle.checked, true, "Saved values remain visible");
     assert.equal(toggle.disabled, false);
@@ -916,9 +905,6 @@ for (const family of ["moss_image", "krea2"]) {
     toggle.emit("change");
     assert.equal(toggle.disabled, true);
     assert.equal(toggle.getAttribute("aria-disabled"), "true");
-    toggle.checked = true;
-    toggle.emit("change");
-    assert.equal(toggle.checked, false);
     assert.deepEqual(editor.values(), {spectrum: {...values.spectrum, enabled: false}, dit_corrections: values.dit_corrections});
     assert.equal(values.spectrum.enabled, true, "The editor must not mutate the saved source");
   }

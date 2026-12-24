@@ -57,11 +57,6 @@ export function aioUpdateModelCapabilities(nodeInfo) {
 function featureCapability(profile, feature, stage = null) {
   const legacyName = Object.keys(FEATURE_NAMES).find((key) => FEATURE_NAMES[key] === feature) || feature;
   const key = FEATURE_NAMES[legacyName] || legacyName;
-  // A cached manifest can describe a different installation. The local Krea2
-  // generator always samples without a Spectrum patch, even with a fork installed.
-  if (profile.family === "krea2" && key === "spectrum") {
-    return { supported: false, status: "unsupported", stages: [], reason_code: "model_feature_unsupported" };
-  }
   const fallback = !!profile.capabilities[
     ["sage_attention", "fp16_accumulation"].includes(legacyName) ? "kj" : legacyName
   ] && (stage == null || SAMPLING_STAGES.includes(stage));

@@ -202,7 +202,6 @@ export function aioCreateStageSettingsDialogs(dependencies) {
         : aioFormat("warning.optionalDependencyMissing", { backend: title, pack: optionalDependencyPack("spectrumPatch") });
       const locked = spectrumLocked();
       // Only a previously saved, still checked patch can be switched off here.
-      if (locked && !spectrumValues.enabled) spectrumEnabled.checked = false;
       const canDisable = locked && !awaitingProvider && spectrumEnabled.checked;
       const spectrumWarning = canDisable
         ? `${spectrumMessage} ${aioText("text.modelSpectrumDisableOnly")}` : spectrumMessage;
@@ -228,9 +227,7 @@ export function aioCreateStageSettingsDialogs(dependencies) {
       dependencyWarning.textContent = messages.join(" ");
     };
     const guardSpectrumToggle = (control, key) => {
-      if (control === spectrumEnabled && control.disabled) {
-        control.checked = false;
-      } else if (control.checked && !optionalDependencyAvailable(key)) {
+      if (control.checked && !optionalDependencyAvailable(key)) {
         notifyMissingDependency(title, [key]);
         control.checked = false;
       }
@@ -247,13 +244,13 @@ export function aioCreateStageSettingsDialogs(dependencies) {
     return {
       section,
       setIntegratedMode(isIntegrated) {
-        integrated = family === "anima" && isIntegrated;
+        integrated = isIntegrated;
         dcwWarmup.refresh();
         if (spectrumEnabled?.parentElement) {
-          spectrumEnabled.parentElement.style.display = integrated ? "none" : "";
+          spectrumEnabled.parentElement.style.display = isIntegrated ? "none" : "";
         }
         if (compatPolicy?.parentElement) {
-          compatPolicy.parentElement.style.display = integrated ? "none" : "";
+          compatPolicy.parentElement.style.display = isIntegrated ? "none" : "";
         }
       },
       values() {

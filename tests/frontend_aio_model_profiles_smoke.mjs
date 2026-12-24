@@ -95,12 +95,6 @@ const forecast = {
   provider: "ComfyUI-Spectrum-KSampler", adapter: "NativeMossSpectrumPatch", reason_code: "",
 };
 const allStages = { supported: true, status: "available", stages: ["sampler", "highres", "detailer", "upscale"], provider: "", adapter: "", reason_code: "" };
-aioUpdateModelCapabilities({modelProfile_krea2: modelInfo("krea2", {spectrum: allStages})});
-for (const stage of allStages.stages) {
-  assert.equal(aioModelProfile("krea2").feature("spectrum", stage).supported, false,
-    "Krea2 stays on core sampling even with a stale positive Spectrum manifest");
-}
-assert.equal(aioModelProfile("krea2").capabilities.spectrum, false);
 aioUpdateModelCapabilities({
   modelProfile_moss_image: modelInfo("moss_image", { spectrum: forecast, artist_mix: allStages, aio_hook: allStages }),
   modelProfile_anima: modelInfo("anima", { spectrum: allStages, mod_guidance: allStages }),

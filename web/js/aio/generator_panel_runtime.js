@@ -505,9 +505,8 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
 
   function samplerModeLabel(sampler, profile, stage) {
     const backend = sampler.backend || "comfy_ksampler";
-    const corrections = !!sampler?.dit_corrections?.enabled;
-    const spectrum = !!sampler.spectrum?.enabled
-      && (profile.feature?.("spectrum", stage).supported ?? profile.capabilities.spectrum);
+    const corrections = !!sampler.dit_corrections?.enabled;
+    const spectrum = sampler.spectrum?.enabled && profile.feature("spectrum", stage).supported;
     switch (backend) {
       case "spectrum_mod_guidance_advanced":
         return corrections ? "Spectrum Mod Guidance + Corrections" : "Spectrum Mod Guidance";

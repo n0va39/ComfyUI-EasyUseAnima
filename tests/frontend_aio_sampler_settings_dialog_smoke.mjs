@@ -1124,25 +1124,16 @@ function setMossCapability(status = "available", stages = ["sampler"]) {
   assert.equal(fixture.node.settings.sampler.dit_corrections.enabled, false);
 }
 for (const [family, status, stages, message, installed] of [
-  ["krea2", "available", ["sampler"], "text.modelSpectrumUnsupported", true],
+  ["krea2", "unsupported", [], "text.modelSpectrumUnsupported", false],
   ["moss_image", "available", ["highres"], "text.modelSpectrumStageUnsupported", true],
   ["moss_image", "available", ["sampler"], "text.modelSpectrumMissing", false],
   ["moss_image", "missing_dependency", [], "text.modelSpectrumMissing", false],
   ["moss_image", "incompatible", [], "text.modelSpectrumIncompatible", true],
 ]) {
-  if (family === "krea2") {
-    // A workflow from the beta may be opened against a server advertising Krea2 Spectrum.
-    modelProfilesModule.aioUpdateModelCapabilities({modelProfile_krea2: {input: {required: {generation_settings: ["STRING", {aio_capabilities: {
-      contract_version: 1, model_family: family, features: {spectrum: {supported: true, status, stages}},
-    }}]}}}});
-  } else {
-    setMossCapability(status, stages);
-  }
+  if (family === "moss_image") setMossCapability(status, stages);
   const settings = settingsModule.aioGenerationDefaultsForFamily(family);
   Object.assign(settings.sampler.spectrum, {enabled: true, window_size: 3.75, tail_actual_steps: 0, future: "keep"});
   settings.sampler.spectrum_extra = {saved_extension: "keep"};
-  settings.sampler.dit_corrections.enabled = true;
-  settings.mod_guidance.mode = "enabled";
   settings.highres.spectrum.enabled = true;
   const fixture = createFixture({settings, available: {spectrumNativeMoss: installed}});
   const open = async () => {
@@ -1179,9 +1170,6 @@ for (const [family, status, stages, message, installed] of [
   edit.toggle.checked = false;
   edit.toggle.emit("change");
   assert.equal(edit.toggle.disabled, true);
-  edit.toggle.checked = true;
-  edit.toggle.emit("change");
-  assert.equal(edit.toggle.checked, false, "An unavailable provider cannot be re-enabled");
   action(edit.dialog, "button.apply").emit("click");
   expected.sampler.spectrum.enabled = false;
   assert.deepEqual(JSON.parse(fixture.node.widgets[0].value), expected, "Only the requested first-pass flag changes");
@@ -1207,7 +1195,6 @@ for (const status of ["available", "missing_dependency", "incompatible"]) {
   fixture.openSamplerSettings(fixture.node);
   await flushPromises();
   assert.equal(fixture.writes.length, 0, "opening a dialog never rewrites unavailable saved backends");
-  assert.equal(controlIn(fixture.dialogs[0].body, "Use Spectrum patch").parentElement.style.display, "");
   action(fixture.dialogs[0], "button.apply").emit("click");
   assert.deepEqual(fixture.node.settings, stored, "applying unrelated/no edits retains the exact saved unsupported backend and tuning");
 }
