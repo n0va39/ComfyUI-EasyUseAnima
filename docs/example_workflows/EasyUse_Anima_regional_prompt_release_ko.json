@@ -697,7 +697,7 @@
         {
           "name": "ComfyUI-EasyUseAnima",
           "reason": "Provides the EasyUse Anima custom nodes used by this workflow.",
-          "repository": "https://github.com/N0VA-39/ComfyUI-EasyUseAnima",
+          "repository": "https://github.com/n0va39/ComfyUI-EasyUseAnima",
           "required_for_sample": true
         }
       ]
