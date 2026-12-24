@@ -443,6 +443,8 @@ def _authoritative_static_enum_choices() -> dict[tuple[str, ...], tuple[str, ...
         ("upscale", "usdu", "seam_fix_mode"): tuple(generation_defaults.AIO_USDU_SEAM_FIX_MODES),
         ("upscale", "resshift", "scale"): tuple(generation_defaults.AIO_RESHIFT_SCALES),
         ("upscale", "resshift", "dtype"): tuple(generation_defaults.AIO_RESHIFT_DTYPES),
+        ("upscale", "rtx_vsr", "quality"): tuple(generation_defaults.AIO_RTX_VSR_QUALITIES),
+        ("upscale", "rtx_vsr", "image_encoding"): tuple(generation_defaults.AIO_RTX_VSR_ENCODINGS),
         ("postprocess", "fit", "mode"): tuple(generation_defaults.AIO_FINAL_FIT_MODES),
         ("postprocess", "fit", "method"): tuple(image_scaling.IMAGE_UPSCALE_METHODS),
         ("detailer", "sam3", "context"): ("load_checkpoint",),
@@ -775,6 +777,23 @@ class AIOGenerationSettingsManifestTests(unittest.TestCase):
                             _payload_with(path, maximum + 1)
                         )
                         self.assertEqual(_get_path(normalized, path), maximum)
+
+    def test_rtx_vsr_scale_bounds_and_existing_v5_workflows(self):
+        manifest = _manifest()
+        fields = manifest["shape"]["fields"]["upscale"]["fields"]
+        self.assertEqual(fields["scale_by"]["minimum_by_backend"], {"rtx_vsr": 1.0})
+        source = copy.deepcopy(manifest["default"])
+        defaults = source["upscale"].pop("rtx_vsr")
+        source["upscale"].update({"enabled": True, "backend": "usdu", "scale_by": 0.75})
+        with _deterministic_capabilities():
+            normalize = generation_normalization._normalize_aio_generation_settings
+            restored = normalize(json.dumps(source))
+            self.assertEqual(restored["version"], 5)
+            self.assertEqual(restored["upscale"], {**source["upscale"], "rtx_vsr": defaults})
+            source["upscale"]["backend"] = "rtx_vsr"
+            for scale, expected in ((0.75, 1.0), (1.25, 1.25), (5.0, 4.0)):
+                source["upscale"]["scale_by"] = scale
+                self.assertEqual(normalize(source)["upscale"]["scale_by"], expected)
 
     def test_coercion_profiles_match_current_backend_helpers(self):
         manifest = _manifest()

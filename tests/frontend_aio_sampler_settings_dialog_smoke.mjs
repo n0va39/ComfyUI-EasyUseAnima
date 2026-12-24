@@ -83,6 +83,7 @@ async function flushPromises() {
 }
 
 const samplerDialogModule = await import(dataModule("../web/js/aio/sampler_settings_dialog.js"));
+const { aioBindDcwWarmup } = await import(dataModule("../web/js/aio/dcw_warmup.js"));
 const settingsModule = await import(dataModule("../web/js/aio/settings.js"));
 const modelProfilesModule = await import(dataModule("../web/js/aio/model_profiles.js"));
 const numericLimits = {
@@ -355,6 +356,7 @@ function createFixture({
   const openSamplerSettings = samplerDialogModule.aioCreateSamplerSettingsDialog({
     document,
     controls: {
+      bindDcwWarmup: aioBindDcwWarmup,
       createDialog,
       field,
       numberInput,
@@ -599,6 +601,74 @@ function createFixture({
   assert.equal(fixture.renders.length, 0);
   assert.equal(fixture.applyVisibleCalls.length, 0);
   assert.deepEqual(dialog.trace, ["remove"]);
+}
+
+const advancedBackend = "spectrum_mod_guidance_advanced";
+for (const [backend, enabled, mode, warmup, expected] of [
+  [advancedBackend, true, "auto", 6, 7],
+  [advancedBackend, true, "auto", 0, 7],
+  [advancedBackend, true, "auto", 7, 7],
+  [advancedBackend, true, "auto", 9, 9],
+  [advancedBackend, false, "auto", 6, 6],
+  [advancedBackend, true, "manual", 6, 6],
+  [advancedBackend, true, "off", 6, 6],
+  ["comfy_ksampler", true, "auto", 6, 6],
+  ["spectrum_spd_speed", true, "auto", 6, 6],
+]) {
+  const fixture = createFixture({
+    settings: { sampler: {
+      backend,
+      spectrum: { enabled: false, warmup_steps: warmup },
+      dit_corrections: { enabled, dcw_mode: mode },
+    } },
+  });
+  fixture.openSamplerSettings(fixture.node);
+  await flushPromises();
+  const dialog = fixture.dialogs[0];
+  const warning = findByText(dialog.body, "text:warning.dcwAutoWarmup");
+  assert.equal(warning.hidden, warmup === expected);
+  assert.equal(controlIn(dialog.body, "Warmup steps").value, String(warmup));
+  action(dialog, "button.apply").emit("click");
+  assert.equal(JSON.parse(fixture.node.widgets[0].value).sampler.spectrum.warmup_steps, expected);
+}
+
+{
+  const fixture = createFixture({
+    settings: { sampler: {
+      backend: advancedBackend,
+      spectrum: { warmup_steps: 6 },
+      dit_corrections: { enabled: false, dcw_mode: "auto" },
+    } },
+  });
+  const original = fixture.node.widgets[0].value;
+  fixture.openSamplerSettings(fixture.node);
+  await flushPromises();
+  const dialog = fixture.dialogs[0];
+  const warning = findByText(dialog.body, "text:warning.dcwAutoWarmup");
+  const warmup = controlIn(dialog.body, "Warmup steps");
+  const corrections = controlIn(dialog.body, "Use corrections");
+  const mode = controlIn(dialog.body, "DCW mode");
+  const backend = controlIn(sectionByHeading(dialog, "Sampler Backend"), "Mode");
+  corrections.checked = true;
+  corrections.emit("change");
+  assert.equal(warning.hidden, false);
+  assert.equal(warmup.min, "7");
+  for (const [control, value] of [[mode, "manual"], [backend, "comfy_ksampler"]]) {
+    const previous = control.value;
+    setSelectValue(control, value);
+    control.emit("change");
+    assert.equal(warning.hidden, true);
+    assert.equal(warmup.value, "6");
+    assert.equal(warmup.min, "");
+    setSelectValue(control, previous);
+    control.emit("change");
+    assert.equal(warning.hidden, false);
+  }
+  warmup.value = "8";
+  warmup.emit("input");
+  assert.equal(warning.hidden, true);
+  action(dialog, "button.cancel").emit("click");
+  assert.equal(fixture.node.widgets[0].value, original);
 }
 
 for (const testCase of [

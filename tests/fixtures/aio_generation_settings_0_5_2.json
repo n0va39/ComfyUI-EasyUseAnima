@@ -406,6 +406,11 @@
         "student_name": "(auto-download)",
         "tile_batch": 4
       },
+      "rtx_vsr": {
+        "image_encoding": "8-bit RGB",
+        "quality": "ULTRA",
+        "strength": 1.0
+      },
       "sampler_name": "euler",
       "scale_by": 2.0,
       "scheduler": "simple",

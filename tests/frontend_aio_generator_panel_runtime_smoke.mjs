@@ -51,6 +51,7 @@ function listenerCapture(options = false) {
 }
 
 const panelModule = await import(dataModule("../web/js/aio/generator_panel_runtime.js"));
+const { AIO_OPTIONAL_DEPENDENCY_SPECS: { rtxVsr } } = await import(dataModule("../web/js/aio/dependencies.js"));
 const settingsModule = await import(dataModule("../web/js/aio/settings.js"));
 const modelProfilesModule = await import(dataModule("../web/js/aio/model_profiles.js"));
 const numericLimits = {
@@ -120,6 +121,17 @@ assert.deepEqual(
       localizedTipKey + " must preserve en/ko/ja/zh meaning",
     );
   }
+  for (const key of [
+    "field.rtxVsrQuality", "field.rtxVsrStrength", "field.rtxVsrEncoding",
+    "text.rtxVsrRequirements", "warning.rtxVsrMissing", "warning.rtxVsrLookup",
+    "tip.rtxVsrScale", "tip.rtxVsrQuality", "tip.rtxVsrStrength", "tip.rtxVsrEncoding",
+  ]) {
+    const entries = entrySource.split("\n").filter((line) => line.includes(`"${key}":`));
+    assert.equal(entries.length, 4, key + " must be localized for en/ko/ja/zh");
+    if (key === "warning.rtxVsrMissing") {
+      assert.ok(entries.every((line) => line.includes("{pack}") && line.includes("{url}")));
+    }
+  }
   const functionStart = entrySource.indexOf("function commitGeneratorSeedValue");
   const functionEnd = entrySource.indexOf(
     "\nfunction syncGeneratorSerializedWidgets",
@@ -182,7 +194,7 @@ assert.deepEqual(
   });
 }
 
-function createFixture() {
+function createFixture(dependencyAdapter = { status: () => "available" }) {
   let dependencyCalls = 0;
   let nextAnimationFrameId = 1;
   const trace = [];
@@ -530,6 +542,8 @@ function createFixture() {
   const runtime = panelModule.aioCreateGeneratorPanelRuntime({
     document,
     window,
+    rtxVsr,
+    dependencyAdapter,
     requestAnimationFrame,
     cancelAnimationFrame,
     panelMinHeight: 430,
@@ -843,6 +857,128 @@ function assertOwnerDocumentListenerCount(fixture, expected, message) {
   assert.equal(autoTileTargetInput.value, "9000");
   assert.equal(autoTileTargetInput.max, "16384");
   rangeFixture.runtime.disposePanel(rangeNode);
+}
+
+for (const family of ["anima", "moss_image", "krea2"]) {
+  const settings = settingsModule.aioGenerationDefaultsForFamily(family);
+  assert.equal(settings.upscale.backend, "usdu");
+  assert.equal(settings.upscale.enabled, false);
+  assert.deepEqual(settings.upscale.rtx_vsr, { quality: "ULTRA", strength: 1, image_encoding: "8-bit RGB" });
+  settings.upscale.enabled = true;
+  settings.upscale.backend = "rtx_vsr";
+  settings.upscale.scale_by = 1.43;
+  settings.upscale.rtx_vsr = { quality: "HIGHBITRATE_MEDIUM", strength: 0, image_encoding: "10-bit RGB (RGB10A2)" };
+  const restored = settingsModule.aioParseSettingsValue(
+    settingsModule.aioSettingsToCompactJson(settings), settingsModule.AIO_DEFAULT_GENERATION_SETTINGS, family,
+  );
+  assert.deepEqual(restored, settings, family + " must preserve VSR settings on reload");
+}
+
+{
+  const notifications = [];
+  let status = "unknown";
+  let resolveLookup;
+  const loads = [];
+  const vsrFixture = createFixture({
+    status(key) {
+      assert.equal(key, "rtxVsr");
+      return status;
+    },
+    load(options) {
+      loads.push(options);
+      return new Promise((resolve) => { resolveLookup = resolve; });
+    },
+    notifyMissing(label, keys) {
+      notifications.push([label, keys]);
+    },
+  });
+  const node = createOwnerTestNode(vsrFixture, vsrFixture.defaultSettings);
+  node.settings.upscale.enabled = true;
+  node.settings.upscale.scale_by = 0.5;
+  node.settings.upscale.resshift.scale = "x4";
+  node.settings.upscale.rtx_vsr.future = 7;
+  const initial = clone(node.settings.upscale);
+  vsrFixture.runtime.ensurePanel(node);
+  const panel = node.__easyuseAnimaGeneratorPanelEl;
+  const findControl = (key) => findByAttribute(panel, "data-aio-focus-key", key);
+  const block = () => panel.querySelector(".easyuse-anima-aio-node-settings-scroll").children[3];
+  const field = (name) => findField(block(), "text:" + name).children[0];
+  const chooseVsr = () => {
+    const backend = findControl("upscale.backend");
+    backend.value = "rtx_vsr";
+    backend.emit("change");
+    return backend;
+  };
+  assert.equal(loads.length, 0, "Rendering must not fetch optional packs");
+  assert.equal(chooseVsr().disabled, true);
+  assert.deepEqual(loads, [{ retryErrors: true }]);
+  status = "missing";
+  resolveLookup();
+  await Promise.resolve();
+  assert.deepEqual(notifications, [[rtxVsr.label, ["rtxVsr"]]]);
+  assert.deepEqual(node.settings.upscale, initial, "Rejected selection must preserve the original settings");
+  assert.equal(findControl("upscale.backend").value, "usdu");
+  status = "error";
+  chooseVsr();
+  resolveLookup();
+  await Promise.resolve();
+  assert.ok(findByText(block(), "text:warning.rtxVsrLookup"));
+  assert.equal(notifications.length, 1, "A failed check must not claim the pack is missing");
+  assert.equal(node.settings.upscale.backend, "rtx_vsr");
+  assert.equal(node.settings.upscale.scale_by, 1);
+  assert.equal(findField(block(), "text:label.steps"), null, "RTX VSR has no sampler controls");
+  assert.equal(findField(block(), "text:field.autoTileSize"), null);
+  const scale = field("label.scaleBy").children[0];
+  assert.deepEqual([scale.min, scale.max, scale.step], ["1", "4", "0.01"]);
+  scale.value = "2.37";
+  scale.emit("input");
+  const strength = field("field.rtxVsrStrength").children[0];
+  assert.deepEqual([strength.min, strength.max, strength.step], ["0", "1", "0.01"]);
+  strength.value = "-0.4";
+  strength.emit("input");
+  const quality = field("field.rtxVsrQuality");
+  quality.value = "HIGHBITRATE_ULTRA";
+  quality.emit("change");
+  const encoding = field("field.rtxVsrEncoding");
+  encoding.value = "10-bit RGB (RGB10A2)";
+  encoding.emit("change");
+  assert.deepEqual(node.settings.upscale, {
+    ...initial, backend: "rtx_vsr", scale_by: 2.37,
+    rtx_vsr: { future: 7, quality: "HIGHBITRATE_ULTRA", strength: 0, image_encoding: "10-bit RGB (RGB10A2)" },
+  });
+  status = "missing";
+  vsrFixture.runtime.renderPanel(node);
+  assert.equal(notifications.length, 1, "Missing saved RTX must be silent on render");
+  assert.equal(field("field.rtxVsrStrength").children[0].value, "0");
+  const backend = findControl("upscale.backend");
+  backend.value = "resshift";
+  backend.emit("change");
+  assert.equal(node.settings.upscale.backend, "resshift");
+  assert.equal(node.settings.upscale.rtx_vsr.strength, 0);
+  assert.ok(findByText(block(), "text:ResShift x4"));
+  status = "unknown";
+  chooseVsr();
+  vsrFixture.runtime.renderPanel(node);
+  status = "available";
+  resolveLookup();
+  await Promise.resolve();
+  assert.equal(node.settings.upscale.backend, "resshift", "A stale lookup must not overwrite a new panel");
+  chooseVsr();
+  assert.equal(node.settings.upscale.backend, "rtx_vsr");
+  const enabled = findControl("upscale.enabled");
+  enabled.checked = false;
+  enabled.emit("change");
+  assert.equal(node.settings.upscale.enabled, false);
+  status = "unknown";
+  const reenable = findControl("upscale.enabled");
+  reenable.checked = true;
+  reenable.emit("change");
+  vsrFixture.runtime.disposePanel(node);
+  status = "missing";
+  resolveLookup();
+  await Promise.resolve();
+  assert.equal(notifications.length, 1);
+  assert.equal(node.settings.upscale.enabled, false, "Late results after disposal must not mutate the node");
 }
 
 const fixture = createFixture();

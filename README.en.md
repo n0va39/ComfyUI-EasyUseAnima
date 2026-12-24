@@ -32,6 +32,11 @@ Registry-facing integration defaults:
   built-in SAM3 detector and Impact Pack classes. It does not dynamically load
   user-provided module names.
 
+## AiO sampling and final upscale
+
+- Spectrum Advanced uses at least seven warmup steps when corrections and DCW `auto` are both enabled. Existing workflows saved with six steps run without resaving.
+- **Final Upscale → RTX Video Super Resolution** is optional. See [setup and controls](docs/nodes/anima-aio-generator.en.md#rtx-video-super-resolution).
+
 ## Using 1.5.0
 
 - Put your own UTF-8 CSV in `ComfyUI/user/__easyuse_anima/autocomplete/`, refresh the browser and select it in Settings. See the [CSV guide](docs/autocomplete-csv.en.md).

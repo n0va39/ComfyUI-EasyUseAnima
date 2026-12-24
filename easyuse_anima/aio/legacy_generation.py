@@ -24,6 +24,7 @@ from ..prompt.data import (
     _advanced_outputs_from_prompt_data,
     _prompt_data_json_safe,
 )
+from . import legacy_upscale as _upscale
 from .conditioning import _aio_usdu_conditioning
 from .first_pass_cache import (
     _aio_first_pass_cache_key,
@@ -73,15 +74,6 @@ from .legacy_detailer import (
 )
 from .legacy_detailer import (
     run_aio_detailer_target as _run_aio_detailer_target_impl,
-)
-from .legacy_upscale import (
-    run_aio_resshift_upscale_stage as _run_aio_resshift_upscale_stage_impl,
-)
-from .legacy_upscale import (
-    run_aio_upscale_stage as _run_aio_upscale_stage_impl,
-)
-from .legacy_upscale import (
-    run_aio_usdu_upscale_stage as _run_aio_usdu_upscale_stage_impl,
 )
 from .model_preparation import (
     _aio_stage_model_patch_plan,
@@ -317,7 +309,7 @@ def _run_aio_usdu_upscale_stage(
     exclude_negative_quality: bool = False,
     negpip_mode: str = "off",
 ) -> tuple[Any, dict[str, Any]]:
-    return _run_aio_usdu_upscale_stage_impl(
+    return _upscale.run_aio_usdu_upscale_stage(
         model,
         clip,
         vae,
@@ -361,7 +353,7 @@ def _run_aio_resshift_upscale_stage(
     exclude_positive_quality: bool = False,
     exclude_negative_quality: bool = False,
 ) -> tuple[Any, dict[str, Any]]:
-    return _run_aio_resshift_upscale_stage_impl(
+    return _upscale.run_aio_resshift_upscale_stage(
         image,
         sampler_settings,
         upscale_settings,
@@ -395,7 +387,7 @@ def _run_aio_upscale_stage(
     exclude_negative_quality: bool = False,
     negpip_mode: str = "off",
 ) -> tuple[Any, dict[str, Any]]:
-    return _run_aio_upscale_stage_impl(
+    return _upscale.run_aio_upscale_stage(
         model,
         clip,
         vae,
@@ -413,6 +405,11 @@ def _run_aio_upscale_stage(
         as_bool=_as_bool,
         run_usdu_upscale_stage=_run_aio_usdu_upscale_stage,
         run_resshift_upscale_stage=_run_aio_resshift_upscale_stage,
+        run_rtx_vsr_upscale_stage=partial(
+            _upscale.run_aio_rtx_vsr_upscale_stage,
+            require_custom_node_class=_require_custom_node_class,
+            node_output_tuple=_node_output_tuple,
+        ),
     )
 
 

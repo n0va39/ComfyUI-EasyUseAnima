@@ -19,7 +19,11 @@ from ..prompt.conditioning import (
 )
 from ..seed.reservation import SEED_CONTROL_FIXED
 from .generation_defaults import AIO_SPECIAL_SEEDS
-from .generation_normalization import MAX_SEED, _normalize_aio_seed
+from .generation_normalization import (
+    MAX_SEED,
+    _advanced_spectrum_warmup,
+    _normalize_aio_seed,
+)
 from .model_profiles import aio_model_profile
 
 
@@ -197,7 +201,7 @@ def _sample_latent_with_spectrum_mod_guidance_advanced(
         "denoise": _as_float(sampler_settings.get("denoise"), 1.0),
         "window_size": _as_float(spectrum.get("window_size"), 2.0),
         "flex_window": _as_float(spectrum.get("flex_window"), 0.25),
-        "warmup_steps": _as_int(spectrum.get("warmup_steps"), 6),
+        "warmup_steps": _advanced_spectrum_warmup(spectrum, corrections),
         "blend_w": _as_float(spectrum.get("blend_w"), 0.3),
         "cheby_degree": _as_int(spectrum.get("cheby_degree"), 3),
         "ridge_lambda": _as_float(spectrum.get("ridge_lambda"), 0.1),

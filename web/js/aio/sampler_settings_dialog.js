@@ -2,6 +2,7 @@
 
 /**
  * @typedef {object} AioSamplerDialogControls
+ * @property {typeof import("./dcw_warmup.js").aioBindDcwWarmup} bindDcwWarmup
  * @property {(title: any, subtitle: any) => {backdrop: any, body: any, actions: any}} createDialog
  * @property {(section: any, label: any, control: any, tooltipKey?: string) => any} field
  * @property {(value: any, step?: string) => any} numberInput
@@ -413,6 +414,12 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
     const corrections = makeSubsection("Spectrum Advanced Corrections");
     const correctionsEnabled = field(corrections, "Use corrections", checkbox(settings.sampler.dit_corrections.enabled));
     const dcwMode = field(corrections, "DCW mode", selectInput(["off", "manual", "auto"], settings.sampler.dit_corrections.dcw_mode));
+    const dcwWarmup = controls.bindDcwWarmup({
+      section: corrections, input: warmupSteps, corrections: correctionsEnabled, mode: dcwMode,
+      advanced: () => profile.family === "anima" && capabilities.ditCorrections
+        && backend.value === "spectrum_mod_guidance_advanced",
+      message: aioText("warning.dcwAutoWarmup"), defaultSteps: 6,
+    });
     const dcwLambda = field(corrections, "DCW lambda", numberInput(settings.sampler.dit_corrections.dcw_lambda, "0.001"));
     const dcwBand = field(corrections, "DCW band", selectInput(["LL", "all", "HH", "LH+HL+HH"], settings.sampler.dit_corrections.dcw_band_mask));
     const smcCfg = field(corrections, "SMC-CFG", checkbox(settings.sampler.dit_corrections.smc_cfg));
@@ -453,6 +460,7 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
       spectrumCompat.parentElement.style.display = isComfy ? "" : "none";
       modAdvanced.style.display = isSpectrumAdvanced ? "" : "none";
       spd.classList.toggle("hidden", backend.value !== "spectrum_spd_speed");
+      dcwWarmup.refresh();
     };
     const refreshDependencyLocks = () => {
       profile = modelProfile(settings.model_family);
@@ -609,7 +617,7 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
       );
       next.sampler.spectrum.window_size = Number(windowSize.value || 2);
       next.sampler.spectrum.flex_window = Number(flexWindow.value || 0.25);
-      next.sampler.spectrum.warmup_steps = Number(warmupSteps.value || 6);
+      next.sampler.spectrum.warmup_steps = dcwWarmup.value();
       next.sampler.spectrum.tail_actual_steps = Number(tailSteps.value || 3);
       next.sampler.spectrum.blend_w = Number(blendW.value || 0.3);
       next.sampler.spectrum.cheby_degree = Number(chebyDegree.value || 3);

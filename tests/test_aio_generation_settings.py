@@ -282,6 +282,7 @@ class AIOGenerationConfigTests(unittest.TestCase):
             ("upscale", "dit_corrections"),
             ("upscale", "usdu"),
             ("upscale", "resshift"),
+            ("upscale", "rtx_vsr"),
             ("postprocess",),
             ("postprocess", "fit"),
             ("detailer", "sam3"),

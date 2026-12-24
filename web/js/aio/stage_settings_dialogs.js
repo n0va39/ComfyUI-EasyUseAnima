@@ -2,6 +2,7 @@
 
 /**
  * @typedef {object} AioStageDialogControls
+ * @property {typeof import("./dcw_warmup.js").aioBindDcwWarmup} bindDcwWarmup
  * @property {(title: any, subtitle: any) => {backdrop: any, body: any, actions: any}} createDialog
  * @property {(section: any, label: any, control: any, tooltipKey?: string) => any} field
  * @property {(value: any, step?: string) => any} numberInput
@@ -42,6 +43,7 @@
 
 /**
  * @typedef {object} AioStageDialogDependencyAdapter
+ * @property {(key: string) => string} status
  * @property {(key: string) => boolean} available
  * @property {(key: string) => string} pack
  * @property {(backend: string) => string[]} upscaleBackendMissingPacks
@@ -54,6 +56,7 @@
 /**
  * @typedef {object} AioStageSettingsDialogDependencies
  * @property {any} document
+ * @property {any} rtxVsr
  * @property {AioStageDialogControls} controls
  * @property {AioStageDialogText} text
  * @property {AioStageDialogSettingsCore} settingsCore
@@ -76,6 +79,7 @@
 export function aioCreateStageSettingsDialogs(dependencies) {
   const {
     document,
+    rtxVsr,
     controls,
     text,
     settingsCore,
@@ -156,6 +160,12 @@ export function aioCreateStageSettingsDialogs(dependencies) {
     corrections.append(Object.assign(document.createElement("h4"), { textContent: aioStaticText("Spectrum DCW / Corrections") }));
     const correctionsEnabled = field(corrections, "Use corrections", checkbox(correctionValues.enabled));
     const dcwMode = field(corrections, "DCW mode", selectInput(["off", "manual", "auto"], correctionValues.dcw_mode || "off"));
+    let integrated = false;
+    const dcwWarmup = controls.bindDcwWarmup({
+      section: corrections, input: warmupSteps, corrections: correctionsEnabled, mode: dcwMode,
+      advanced: () => integrated && stage === "highres" && family === "anima" && correctionCapability.supported,
+      message: aioText("warning.dcwAutoWarmup"), defaultSteps: defaults.spectrum?.warmup_steps ?? 6,
+    });
     const dcwLambda = field(corrections, "DCW lambda", numberInput(correctionValues.dcw_lambda, "0.001"));
     const dcwBand = field(corrections, "DCW band", selectInput(["LL", "all", "HH", "LH+HL+HH"], correctionValues.dcw_band_mask || "LL"));
     const smcCfg = field(corrections, "SMC-CFG", checkbox(correctionValues.smc_cfg));
@@ -204,6 +214,7 @@ export function aioCreateStageSettingsDialogs(dependencies) {
       // their saved values visible and intact until their provider is available.
       if (!nativeMoss && spectrumCapability.supported && spectrumMissing) spectrumEnabled.checked = false;
       if (correctionCapability.supported && correctionMissing) correctionsEnabled.checked = false;
+      dcwWarmup.refresh();
       const messages = [];
       if (!spectrumAvailable()) messages.push(spectrumMessage);
       if (correctionsLocked || correctionMissing) messages.push(correctionMessage);
@@ -225,6 +236,8 @@ export function aioCreateStageSettingsDialogs(dependencies) {
     return {
       section,
       setIntegratedMode(isIntegrated) {
+        integrated = isIntegrated;
+        dcwWarmup.refresh();
         if (spectrumEnabled?.parentElement) {
           spectrumEnabled.parentElement.style.display = isIntegrated ? "none" : "";
         }
@@ -240,7 +253,7 @@ export function aioCreateStageSettingsDialogs(dependencies) {
             enabled: spectrumEnabled.checked && optionalDependencyAvailable(spectrumKey),
             window_size: Number(windowSize.value || defaults.spectrum.window_size || 2),
             flex_window: Number(flexWindow.value || defaults.spectrum.flex_window || 0.25),
-            warmup_steps: Number(warmupSteps.value || defaults.spectrum.warmup_steps || 6),
+            warmup_steps: dcwWarmup.value(),
             tail_actual_steps: Number(tailSteps.value || defaults.spectrum.tail_actual_steps || 3),
             blend_w: Number(blendW.value || defaults.spectrum.blend_w || 0.3),
             cheby_degree: Number(chebyDegree.value || defaults.spectrum.cheby_degree || 3),
@@ -343,12 +356,14 @@ export function aioCreateStageSettingsDialogs(dependencies) {
       if (mainBackendIsSpd && inheritSampler.checked) {
         messages.push(aioText("text.highresSpdManualRequired"));
       }
+      optimization.setIntegratedMode(enabled.checked && inheritSampler.checked
+        && settings.sampler?.backend === "spectrum_mod_guidance_advanced");
       dependencyWarning.hidden = messages.length === 0;
       dependencyWarning.textContent = messages.join(" ");
       updateInheritedRows();
     };
     inheritSampler.addEventListener("change", refreshDependencyLocks);
-    updateInheritedRows();
+    enabled.addEventListener("change", refreshDependencyLocks);
     refreshDependencyLocks();
     body.append(image, sampler, optimization.section);
 
@@ -404,9 +419,10 @@ export function aioCreateStageSettingsDialogs(dependencies) {
     const upscale = mergeDefaults(DEFAULT_GENERATION_SETTINGS.upscale, settings.upscale || {});
     const usdu = mergeDefaults(DEFAULT_GENERATION_SETTINGS.upscale.usdu, upscale.usdu || {});
     const resshift = mergeDefaults(DEFAULT_GENERATION_SETTINGS.upscale.resshift, upscale.resshift || {});
+    const vsr = mergeDefaults(DEFAULT_GENERATION_SETTINGS.upscale.rtx_vsr, upscale.rtx_vsr || {});
     const { backdrop, body, actions } = createDialog(
       "Upscale Settings",
-      "Final-stage upscale runs after Detailer and before Save. Choose USDU or ResShift."
+      "Choose USDU, ResShift, or RTX Video Super Resolution for the final upscale after Detailer."
     );
     body.classList.add("easyuse-anima-aio-one-column");
     let closed = false;
@@ -418,7 +434,7 @@ export function aioCreateStageSettingsDialogs(dependencies) {
     const backend = field(
       main,
       "Upscale backend",
-      selectInput(["usdu", "resshift"], upscale.backend || "usdu"),
+      selectInput(["usdu", "resshift", "rtx_vsr"], upscale.backend || "usdu"),
       "tip.upscaleBackend",
     );
     const dependencyWarning = document.createElement("div");
@@ -521,12 +537,31 @@ export function aioCreateStageSettingsDialogs(dependencies) {
     const overlap = field(resshiftSection, "Overlap", numberInput(resshift.overlap, "16"), "tip.resshiftTiling");
     const tileBatch = field(resshiftSection, "Tile batch", numberInput(resshift.tile_batch, "1"), "tip.resshiftTiling");
 
+    const vsrSection = document.createElement("section");
+    vsrSection.className = "easyuse-anima-aio-section";
+    vsrSection.append(
+      Object.assign(document.createElement("h3"), { textContent: rtxVsr.label }),
+      Object.assign(document.createElement("p"), { textContent: aioText("text.rtxVsrRequirements") }),
+    );
+    const vsrScale = field(vsrSection, "Scale by", numberInput(
+      clampGeneratorNumber(upscale.scale_by, DEFAULT_GENERATION_SETTINGS.upscale.scale_by, rtxVsr.scale.min, rtxVsr.scale.max),
+      String(rtxVsr.scale.step),
+    ), "tip.rtxVsrScale");
+    vsrScale.min = String(rtxVsr.scale.min);
+    vsrScale.max = String(rtxVsr.scale.max);
+    const vsrQuality = field(vsrSection, "VSR quality", selectInput(rtxVsr.quality, vsr.quality), "tip.rtxVsrQuality");
+    const vsrStrength = field(vsrSection, "Effect strength", numberInput(vsr.strength, String(rtxVsr.strength.step)), "tip.rtxVsrStrength");
+    vsrStrength.min = String(rtxVsr.strength.min);
+    vsrStrength.max = String(rtxVsr.strength.max);
+    const vsrEncoding = field(vsrSection, "Image encoding", selectInput(rtxVsr.encoding, vsr.image_encoding), "tip.rtxVsrEncoding");
+
     const updateVisibility = () => {
       const isUsdu = backend.value === "usdu";
       usduSection.classList.toggle("hidden", !isUsdu);
       usduSampler.classList.toggle("hidden", !isUsdu);
       optimization.section.classList.toggle("hidden", !isUsdu);
-      resshiftSection.classList.toggle("hidden", isUsdu);
+      resshiftSection.classList.toggle("hidden", backend.value !== "resshift");
+      vsrSection.classList.toggle("hidden", backend.value !== "rtx_vsr");
       const autoTileDisplay = autoTile.checked ? "" : "none";
       for (const control of [autoTileTarget, autoTileMin, autoTileMax]) {
         if (control?.parentElement) {
@@ -550,24 +585,24 @@ export function aioCreateStageSettingsDialogs(dependencies) {
       const messages = [];
       for (const option of Array.from(backend.options)) {
         const missingPacks = upscaleBackendMissingPacks(option.value);
+        const label = option.value === "rtx_vsr" ? rtxVsr.label : option.value;
         option.disabled = false;
         option.textContent = missingPacks.length
-          ? `${option.value} (${missingPacks.join(", ")} missing)`
-          : option.value;
+          ? `${label} (${missingPacks.join(", ")})`
+          : label;
         option.classList?.toggle("easyuse-anima-aio-missing-option", missingPacks.length > 0);
         option.title = missingPacks.length
-          ? aioFormat("warning.optionalDependencyMissing", {
-              backend: option.value,
-              pack: missingPacks.join(", "),
-            })
+          ? option.value === "rtx_vsr"
+            ? aioFormat("warning.rtxVsrMissing", rtxVsr)
+            : aioFormat("warning.optionalDependencyMissing", { backend: label, pack: missingPacks.join(", ") })
           : "";
-        if (option.selected && missingPacks.length) {
-          messages.push(aioFormat("warning.optionalDependencyMissing", {
-            backend: option.value,
-            pack: missingPacks.join(", "),
-          }));
+        if (option.value === backend.value && missingPacks.length) {
+          messages.push(option.title);
           enabled.checked = false;
         }
+      }
+      if (backend.value === "rtx_vsr" && dependencyAdapter.status("rtxVsr") === "error") {
+        messages.push(aioText("warning.rtxVsrLookup"));
       }
       dependencyWarning.hidden = messages.length === 0;
       dependencyWarning.textContent = messages.join(" ");
@@ -578,21 +613,28 @@ export function aioCreateStageSettingsDialogs(dependencies) {
       if (missingKeys.length) {
         const attemptedBackend = backend.value;
         notifyMissingDependency(attemptedBackend, missingKeys);
-        const fallback = Array.from(backend.options)
-          .find((option) => upscaleBackendMissingPacks(option.value).length === 0);
-        if (fallback) {
-          backend.value = fallback.value;
+        if (attemptedBackend !== "rtx_vsr") {
+          const fallback = Array.from(backend.options)
+            .find((option) => option.value !== "rtx_vsr" && upscaleBackendMissingPacks(option.value).length === 0);
+          if (fallback) backend.value = fallback.value;
         }
         enabled.checked = false;
       }
       refreshDependencyLocks();
     });
+    enabled.addEventListener("change", () => {
+      if (enabled.checked && backend.value === "rtx_vsr") {
+        const missingKeys = upscaleBackendMissingKeys(backend.value);
+        if (missingKeys.length) notifyMissingDependency(backend.value, missingKeys);
+        refreshDependencyLocks();
+      }
+    });
     autoTile.addEventListener("change", updateVisibility);
     inheritSampler.addEventListener("change", updateVisibility);
-    body.append(main, usduSection, usduSampler, optimization.section, resshiftSection);
+    body.append(main, usduSection, usduSampler, optimization.section, resshiftSection, vsrSection);
     updateVisibility();
     refreshDependencyLocks();
-    loadGeneratorOptionalDependencies().then(() => {
+    loadGeneratorOptionalDependencies({ retryErrors: true }).then(() => {
       if (closed || backdrop.isConnected === false) {
         return;
       }
@@ -628,14 +670,38 @@ export function aioCreateStageSettingsDialogs(dependencies) {
       closed = true;
       backdrop.remove();
     });
-    apply.addEventListener("click", () => {
-      const next = mergeDefaults(DEFAULT_GENERATION_SETTINGS, settings);
-      const missingPacks = upscaleBackendMissingPacks(backend.value);
-      const optimized = optimization.values();
-      next.upscale = {
-        ...next.upscale,
-        enabled: enabled.checked && missingPacks.length === 0,
-        backend: backend.value || "usdu",
+    // Hidden controls may have been locked by dependency discovery. Commit
+    // only the active backend so those transient locks never erase saved values.
+    const readBackendSettings = () => {
+      if (backend.value === "rtx_vsr") {
+        return {
+          scale_by: clampGeneratorNumber(
+            vsrScale.value, DEFAULT_GENERATION_SETTINGS.upscale.scale_by, rtxVsr.scale.min, rtxVsr.scale.max,
+          ),
+          rtx_vsr: {
+            ...vsr,
+            quality: vsrQuality.value,
+            strength: clampGeneratorNumber(
+              vsrStrength.value, DEFAULT_GENERATION_SETTINGS.upscale.rtx_vsr.strength, rtxVsr.strength.min, rtxVsr.strength.max,
+            ),
+            image_encoding: vsrEncoding.value,
+          },
+        };
+      }
+      if (backend.value === "resshift") {
+        return {
+          resshift: {
+            ...resshift,
+            scale: resshiftScale.value || "x2",
+            student_name: student.value || "(auto-download)",
+            dtype: dtype.value || "bf16",
+            chop: Math.trunc(clampGeneratorNumber(chop.value, 512, 256, 4096)),
+            overlap: Math.trunc(clampGeneratorNumber(overlap.value, 64, 0, 512)),
+            tile_batch: Math.trunc(clampGeneratorNumber(tileBatch.value, 4, 1, 32)),
+          },
+        };
+      }
+      return {
         scale_by: clampGeneratorNumber(
           scaleBy.value,
           DEFAULT_GENERATION_SETTINGS.upscale.scale_by,
@@ -658,8 +724,9 @@ export function aioCreateStageSettingsDialogs(dependencies) {
         sampler_name: samplerName.value || "euler",
         scheduler: scheduler.value || "simple",
         denoise: clampGeneratorNumber(denoise.value, DEFAULT_GENERATION_SETTINGS.upscale.denoise, 0, 1),
-        ...optimized,
+        ...optimization.values(),
         usdu: normalizeGeneratorUsduAutoTileRange({
+          ...usdu,
           upscale_model_name: upscaleModel.value || DEFAULT_GENERATION_SETTINGS.upscale.usdu.upscale_model_name,
           auto_tile_size: autoTile.checked,
           prompt_mode: promptMode.value || "full",
@@ -705,14 +772,16 @@ export function aioCreateStageSettingsDialogs(dependencies) {
           tiled_decode: tiledDecode.checked,
           batch_size: Math.trunc(clampGeneratorNumber(batchSize.value, 1, 1, 4096)),
         }),
-        resshift: {
-          scale: resshiftScale.value || "x2",
-          student_name: student.value || "(auto-download)",
-          dtype: dtype.value || "bf16",
-          chop: Math.trunc(clampGeneratorNumber(chop.value, 512, 256, 4096)),
-          overlap: Math.trunc(clampGeneratorNumber(overlap.value, 64, 0, 512)),
-          tile_batch: Math.trunc(clampGeneratorNumber(tileBatch.value, 4, 1, 32)),
-        },
+      };
+    };
+    apply.addEventListener("click", () => {
+      const next = mergeDefaults(DEFAULT_GENERATION_SETTINGS, settings);
+      const missingPacks = upscaleBackendMissingPacks(backend.value);
+      next.upscale = {
+        ...next.upscale,
+        ...readBackendSettings(),
+        enabled: enabled.checked && missingPacks.length === 0,
+        backend: backend.value || "usdu",
       };
       writeSettings(node, widget, next);
       renderGeneratorPanel(node);

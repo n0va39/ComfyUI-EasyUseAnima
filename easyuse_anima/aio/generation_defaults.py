@@ -294,6 +294,11 @@ AIO_GENERATION_DEFAULT_SETTINGS = {
             "overlap": 64,
             "tile_batch": 4,
         },
+        "rtx_vsr": {
+            "quality": "ULTRA",
+            "strength": 1.0,
+            "image_encoding": "8-bit RGB",
+        },
     },
     "postprocess": {
         "enabled": False,
@@ -476,7 +481,7 @@ AIO_GENERATION_DEFAULT_SETTINGS = {
     },
 }
 
-AIO_FINAL_UPSCALE_BACKENDS = ("usdu", "resshift")
+AIO_FINAL_UPSCALE_BACKENDS = ("usdu", "resshift", "rtx_vsr")
 AIO_USDU_MODE_TYPES = ("Linear", "Chess", "None")
 AIO_USDU_SEAM_FIX_MODES = (
     "None",
@@ -490,6 +495,11 @@ AIO_USDU_PROMPT_MODES = (AIO_USDU_PROMPT_FULL, AIO_USDU_PROMPT_NO_GENERAL)
 AIO_FINAL_FIT_MODES = ("max_long_edge", "megapixels")
 AIO_RESHIFT_SCALES = ("x2", "x4")
 AIO_RESHIFT_DTYPES = ("bf16", "fp32")
+AIO_RTX_VSR_QUALITIES = (
+    "LOW", "MEDIUM", "HIGH", "ULTRA",
+    "HIGHBITRATE_LOW", "HIGHBITRATE_MEDIUM", "HIGHBITRATE_HIGH", "HIGHBITRATE_ULTRA",
+)
+AIO_RTX_VSR_ENCODINGS = ("8-bit RGB", "10-bit RGB (RGB10A2)")
 
 
 __all__ = ()

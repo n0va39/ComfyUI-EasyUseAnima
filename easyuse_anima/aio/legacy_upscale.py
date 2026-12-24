@@ -235,6 +235,47 @@ def run_aio_resshift_upscale_stage(
         cleanup_model(model.patcher)
 
 
+def run_aio_rtx_vsr_upscale_stage(
+    image,
+    upscale_settings: dict[str, Any],
+    *,
+    require_custom_node_class: Callable[..., Any],
+    node_output_tuple: Callable[..., tuple[Any, ...]],
+) -> tuple[Any, dict[str, Any]]:
+    """Send the decoded batch to the installed VFX pack's V3 node."""
+    node = require_custom_node_class(
+        "RTXVideoSuperResolution",
+        "ComfyUI Nvidia VFX Nodes",
+        "AiO RTX Video Super Resolution requires NVIDIA RTX, CUDA PyTorch "
+        "(cu130 or later) and nvidia-vfx >= 0.2.",
+    )
+    execute = getattr(node, "execute", None)
+    if not callable(execute):
+        raise RuntimeError("[EasyUseAnima] RTXVideoSuperResolution does not expose V3 execute().")
+    rtx = upscale_settings["rtx_vsr"]
+    scale = upscale_settings["scale_by"]
+    # V3 DynamicCombo takes a nested mapping when calling execute directly.
+    options = {key: rtx[key] for key in ("quality", "strength", "image_encoding")}
+    result = execute(
+        images=image,
+        resize_type={"resize_type": "scale by multiplier", "scale": scale},
+        **options,
+    )
+    values = node_output_tuple(result)
+    shape = getattr(values[0], "shape", ()) if len(values) == 1 else ()
+    if (
+        len(shape) != 4 or shape[0] != image.shape[0] or shape[3] != image.shape[3]
+        or shape[1] <= 0 or shape[2] <= 0
+    ):
+        raise RuntimeError("[EasyUseAnima] RTXVideoSuperResolution returned an invalid IMAGE batch.")
+    # The SDK node rounds dimensions to multiples of eight.
+    return values[0], {
+        "enabled": True, "backend": "rtx_vsr",
+        "width": int(shape[2]), "height": int(shape[1]),
+        "scale_by": scale, **options,
+    }
+
+
 def run_aio_upscale_stage(
     model,
     clip,
@@ -254,6 +295,7 @@ def run_aio_upscale_stage(
     as_bool: Callable[..., bool],
     run_usdu_upscale_stage: Callable[..., tuple[Any, dict[str, Any]]],
     run_resshift_upscale_stage: Callable[..., tuple[Any, dict[str, Any]]],
+    run_rtx_vsr_upscale_stage: Callable[..., tuple[Any, dict[str, Any]]],
 ) -> tuple[Any, dict[str, Any]]:
     if not as_bool(upscale_settings.get("enabled"), False):
         return image, {"enabled": False}
@@ -286,6 +328,8 @@ def run_aio_upscale_stage(
             exclude_positive_quality,
             exclude_negative_quality,
         )
+    elif backend == "rtx_vsr":
+        output, metadata = run_rtx_vsr_upscale_stage(image, upscale_settings)
     else:
         raise RuntimeError(
             f"[EasyUseAnima] Unsupported final upscale backend: {backend}"

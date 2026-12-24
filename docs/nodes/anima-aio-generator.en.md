@@ -105,8 +105,8 @@ applied.
 | `spectrum_spd_speed` | Direct call to `KSampler (Spectrum + SPD / SPEED)` | `ComfyUI-Spectrum-KSampler` |
 
 Integrated Spectrum sampler modes do not also call the model-patch path meant for
-the normal KSampler. Highres reuses the first-pass sampler path by default, but
-overrides only `Steps` and `Denoise` with the Highres values. When the first pass
+the normal KSampler. Highres can reuse the first-pass sampler while keeping its
+own steps, denoise, Spectrum and correction settings. When the first pass
 uses `spectrum_spd_speed`, Highres does not reuse SPD/SPEED and falls back to the
 general KSampler path. When main-sampler reuse is disabled, Highres always uses
 the general KSampler path.
@@ -128,6 +128,29 @@ single-column scroll layout so long option sets remain readable.
 Detailer Settings show Face/Eye processing blocks as tabs. Each tab can be
 renamed and moved left or right to change execution order. Tab names are UI
 metadata; runtime dispatch uses stable internal keys plus `detailer.order`.
+
+### Spectrum Advanced and DCW
+
+The first pass starts at six warmup steps. The AiO examples save DCW `auto`
+with **Use corrections** turned off. With corrections enabled and DCW set
+to `auto`, the integrated Anima Advanced sampler raises warmup to at least
+seven on Apply or execution. Enabled Highres passes that follow Advanced
+use their own correction settings. No workflow resave is needed. Manual or
+disabled DCW, regular KSampler, SPD and values above seven are unchanged.
+
+Spectrum may use manual DCW when its auto calibrator is unavailable. Check
+the server log for a `DCW calibrator` warning to tell which mode ran.
+
+## RTX Video Super Resolution
+
+1. Use an NVIDIA RTX GPU and a PyTorch build for CUDA 13.0 or newer. Install [ComfyUI Nvidia VFX Nodes](https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes#rtx-video-super-resolution) and its `nvidia-vfx>=0.2` dependency in ComfyUI's Python environment. Restart ComfyUI and refresh the browser.
+2. Enable **Upscale** on AiO and select **RTX Video Super Resolution** in the panel or the settings dialog. The individual options for USDU and ResShift are retained. RTX shares the scale with USDU and raises values below 1 to 1 when selected.
+3. Set scale from 1× to 4× and strength from 0 to 1. Defaults are 2×, `ULTRA`, strength 1 and 8-bit RGB. Four levels each are available for standard and `HIGHBITRATE` upscaling. For clean sources, try `HIGHBITRATE_ULTRA`. The 10-bit option changes internal processing precision.
+
+VSR processes the decoded image after Detailer without another sampling pass.
+The provider rounds dimensions to multiples of eight. Postprocess Fit can
+resize the result again. If VSR is missing, install the pack or disable that
+stage before running a saved workflow. Execution never substitutes a different upscaler.
 
 ## ResShift Final Upscale
 
@@ -218,8 +241,8 @@ For standalone workflows, use [Easy Anima Safe PAG](easy-anima-safe-pag.en.md).
 - Sample workflow defaults: `ComfyUI-Spectrum-KSampler`
 - Optional features: `ComfyUI-KJNodes` for SageAttention/Torch Compile, `ComfyUI-Impact-Pack` for the AiO SAM3 detailer path, `ComfyUI-Anima-DAVE` for the Anima DAVE model patch
 
-When an optional node pack is not installed, the related UI is locked and queue
-preparation disables that option before execution.
+Check the settings dialog for missing optional packs. Only RTX VSR requires
+the NVIDIA VFX pack described above.
 
 Example workflows:
 
