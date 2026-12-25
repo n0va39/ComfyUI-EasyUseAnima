@@ -1,0 +1,71 @@
+# Easy Anima SnapRef
+
+Use one node to guide the first pass of [AiO Generator (Anima)](anima-aio-generator.en.md)
+with a character, an art style or both. The generator supplies its model, CLIP
+and VAE. The external SnapRef pack processes the references.
+
+## First image
+
+1. Copy the [Anima node folder](https://github.com/ArcAnima/SnapRef/tree/main/comfyui_nodes/snapref)
+   from ArcAnima into `ComfyUI/custom_nodes/snapref/`, including the `web` directory.
+   Check that `ComfyUI/custom_nodes/snapref/__init__.py` exists.
+2. Read the [non-commercial license](https://huggingface.co/0ppxnhximxr/snapref-v3/blob/main/LICENSE.md)
+   before downloading the [SnapRef v3 adapter](https://huggingface.co/0ppxnhximxr/snapref-v3).
+   Place `snapref_v3.safetensors` in `ComfyUI/models/loras/`. Restart ComfyUI and refresh the browser.
+3. Add **Easy Anima SnapRef** and connect its `aio_hook` output to the Anima
+   generator's `aio_hook`. Select the adapter here only. Leave it out of the
+   LoRA stack. The hook calls SnapRef for you.
+4. Start with **Basic → Character**. Upload a portrait or pick a file from the
+   root of `ComfyUI/input/`. Keep Strength and Fidelity at 1. Describe a new
+   scene in the prompt, such as “waving on an autumn street”, and run the workflow.
+
+The new node starts enabled. To compare results, fix the seed, run once,
+turn off **Enabled** and run again. Workflows with the hook disabled or
+disconnected can run without the SnapRef pack.
+
+## Choose the panel
+
+| Panel | Reference inputs | When to use it |
+| --- | --- | --- |
+| Basic | Up to eight files, each with its own strength | Choose Character, Character & style or Style. Select Mix here to assign each file its own role. |
+| Advanced | First three files or `image_1` through `image_3` | Control reference resolution, caption, batches and guidance. |
+| Mix | Characters in slots 1 and 2, styles in slots 3 and 4 | Set character and style strength separately. Each connected batch contributes all its images, up to eight images in total. |
+
+An `IMAGE` connection takes precedence over the file in that slot. In Basic,
+connecting an image switches processing to SnapRef (Advanced). Use slots 1–3
+in this case. For mixed roles with connected images, use the **Mix panel**.
+For example, connect a portrait to `image_1` and a painting to `image_3`,
+choose Character for the portrait, and describe the scene in the prompt.
+
+## Tune the result
+
+- **Character** keeps the subject and lets the prompt set the style.
+  **Character & style** also borrows the look of the reference. For **Style**,
+  describe the subject as well as the scene in the prompt.
+- **Strength** is linear for each image. Set it to 0 to omit that image, 1 for normal influence
+  or 2 for double. **Fidelity** starts at 1. Lower it to let the prompt change
+  more details, such as clothing.
+- **Two characters** assigns one reference per person, up to two people.
+  Keep it off for several views of the same person. In Advanced, choose
+  **Layout → Separate**. Style-only pictures do not count as people.
+- **Advanced** adds **Strength (log)**. Leave it at **0** for normal
+  influence. A positive value increases the effect of all references.
+  Start with 1 megapixel. Optionally describe the reference in the caption.
+  By default only the first image of each batch is used. Enable **Use whole batch**
+  to use the entire batch. **Separate** encodes each image independently.
+  **Stitch** joins several images into one and removes their relative weighting.
+- **Reference guidance** adds a model evaluation per step until **End fraction**.
+  Adjust its strength and color correction separately. SnapRef ignores
+  fidelity when using reference guidance or **Negative branch**.
+
+## Save and reuse
+
+The workflow stores selections on the SnapRef node separately from the AiO
+profile. Keep the input files with their original names or reconnect the
+upstream image nodes when moving the workflow.
+
+The hook runs after the usual LoRAs and leaves the sampler settings intact.
+Highres, Detailer and Upscale continue from the first result without reapplying
+SnapRef. For troubleshooting, start with Anima Base 1.0 and the standard
+ComfyUI KSampler, then add other patches such as Spectrum one at a time.
+This hook is specific to Anima. MOSS uses a different node pack and adapter.

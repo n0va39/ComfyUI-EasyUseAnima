@@ -1245,6 +1245,38 @@
       }
     }
   },
+  "EasyAnimaSnapRefHook": {
+    "display_name": "Anima SnapRef 参照",
+    "description": "参照画像の人物や画風を Anima AiO の初回生成に適用します。有効時には SnapRef ノードとアダプターが必要です。",
+    "inputs": {
+      "settings_json": {
+        "name": "参照設定",
+        "tooltip": "参照画像名と設定を保存します。"
+      },
+      "image_1": {
+        "name": "image_1",
+        "tooltip": "アップロードした画像より優先します。Mix では 1・2 が人物、3・4 が画風です。"
+      },
+      "image_2": {
+        "name": "image_2",
+        "tooltip": "アップロードした画像より優先します。Mix では 1・2 が人物、3・4 が画風です。"
+      },
+      "image_3": {
+        "name": "image_3",
+        "tooltip": "アップロードした画像より優先します。Mix では 1・2 が人物、3・4 が画風です。"
+      },
+      "image_4": {
+        "name": "image_4",
+        "tooltip": "アップロードした画像より優先します。Mix では 1・2 が人物、3・4 が画風です。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook",
+        "tooltip": "Anima AiO の aio_hook に接続します。"
+      }
+    }
+  },
   "EasyAnimaSafePAG": {
     "display_name": "Easy Anima Safe PAG",
     "description": "Anima 系 MODEL に Safe PAG を適用します。追加モデルや外部ノードパックは不要で、実行後に attention を復元します。",

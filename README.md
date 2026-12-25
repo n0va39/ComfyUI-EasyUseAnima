@@ -24,6 +24,7 @@ Separately installed models and node packs retain their own licenses.
 - [English README quick guide](README.en.md#quick-guide-anima-aio-generation)
 - [Easy Anima Safe PAG](docs/nodes/easy-anima-safe-pag.en.md)
 - [AiO Generator (Anima) node guide](docs/nodes/anima-aio-generator.en.md)
+- [Easy Anima SnapRef](docs/nodes/easy-anima-snapref.en.md) · [인물·화풍 참조 가이드](docs/nodes/easy-anima-snapref.ko.md)
 - [ANIMA Easy Use workflow v1 guide](docs/Anima%20AiO/ANIMA_Easy_Use_workflow_v1_KO.md)
 - [ANIMA Easy Use workflow v1 JSON](docs/example_workflows/ANIMA_Easy_Use_workflow_v1_release_ko.json)
 - [Workflow guide](docs/Anima%20AiO/README.md)

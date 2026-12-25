@@ -405,10 +405,13 @@ class AioHookRun:
             ],
         }
 
-    def _state_view(self) -> AioHookStateView:
+    def _state_view(self, stage: AioStage) -> AioHookStateView:
         resources = getattr(self._request, "resources", None)
+        encoders = resources if stage is AioStage.FIRST_PASS else None
         return AioHookStateView(
             model=getattr(resources, "model", None),
+            clip=getattr(encoders, "clip", None),
+            vae=getattr(encoders, "vae", None),
             image=self._state.image,
             width=self._state.width,
             height=self._state.height,
@@ -438,7 +441,7 @@ class AioHookRun:
                 stage=stage,
                 phase=phase,
                 request=self._request_view(),
-                state=self._state_view(),
+                state=self._state_view(stage),
                 services=active.services,
             )
             callback_name = (

@@ -1,0 +1,188 @@
+"""SnapRef first-pass routing with disposable ComfyUI providers, no model downloads."""
+
+import json
+import unittest
+from unittest.mock import patch
+
+from easyuse_anima.aio import snapref_provider as provider
+from easyuse_anima.aio.generation_pipeline import GenerationState
+from easyuse_anima.aio.hooks import (
+    AioHookExecutionError, AioHookRun, aio_hook_change_token, prepare_aio_hook,
+)
+from easyuse_anima.nodes.snapref_nodes import EasyAnimaSnapRefHook
+from easyuse_anima.registration import NODE_CLASS_MAPPINGS
+from tests.test_aio_hook_runtime import _FirstPassStage, _sampling_request
+
+
+class Loader:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"image": ([f"{i}.png" for i in range(8)],)}}
+
+    @classmethod
+    def IS_CHANGED(cls, filename):
+        return "digest:" + filename
+
+    def load_image(self, filename):
+        return (f"pixels:{filename}", None)
+
+
+class SnapRefTests(unittest.TestCase):
+    def setUp(self):
+        self.calls = []
+        self.providers = {
+            "LoadImage": Loader,
+            "SnapRefSimple": self.fake("simple", "reference mode strength", "mix_roles " + " ".join(
+                f"reference_{i} strength_{i}" for i in range(2, 9)
+            )),
+            "SnapRef": self.fake("advanced", "image mode ref_in_uncond ref_megapixels",
+                "weight_1 image_2 weight_2 image_3 weight_3 ref_caption strength use_batch "
+                "multi_layout ref_guidance_on ref_guidance correction ref_end"),
+            "SnapRefMixSockets": self.fake("mix", "character_mode character_strength style_strength",
+                "character character_2 style style_2"),
+        }
+        host = patch.object(provider, "resolve_comfy_host_helper", return_value=self.providers.get)
+        self.lookup = host.start()
+        self.addCleanup(host.stop)
+
+    def fake(self, name, required, optional):
+        calls = self.calls
+
+        class Provider:
+            RETURN_TYPES = ("MODEL",)
+            FUNCTION = "apply"
+
+            @classmethod
+            def INPUT_TYPES(cls):
+                return {
+                    "required": {
+                        "adapter": (["snapref_v3.safetensors", "snapref_new.safetensors"],),
+                        **dict.fromkeys(("model clip vae " + required).split(), ()),
+                    },
+                    "optional": dict.fromkeys(("two_characters fidelity " + optional).split(), ()),
+                }
+
+            def apply(self, **kwargs):
+                calls.append((name, kwargs))
+                return ("patched",)
+
+        return Provider
+
+    def build(self, inputs=None, **settings):
+        return EasyAnimaSnapRefHook().build(json.dumps(settings), **(inputs or {}))[0]
+
+    def sample(self, *args, **kwargs):
+        hook = self.build(*args, **kwargs)
+        self.assertEqual(aio_hook_change_token(hook), (False, None))
+        request = _sampling_request()
+        state = GenerationState(None, None, 64, 96)
+        with AioHookRun(prepare_aio_hook(hook), request, state, "test", None) as run:
+            result = run.run_stage(_FirstPassStage([]), request, state, {})
+        self.assertEqual(request.resources.model, "sample-model")
+        self.assertEqual(result.resources.model, "patched")
+        name, params = self.calls[-1]
+        self.assertEqual((params["model"], params["clip"], params["vae"]), ("sample-model", "clip", "vae"))
+        data = state.extensions["hook_data"]["easyuse_anima.snapref#0"]
+        self.assertNotIn("pixels:", json.dumps(data))
+        return name, params, data
+
+    def test_disabled_and_zero_weights_do_not_resolve_provider(self):
+        self.assertIs(NODE_CLASS_MAPPINGS["EasyAnimaSnapRefHook"], EasyAnimaSnapRefHook)
+        self.assertIsNone(self.build(enabled=False))
+        self.assertIsNone(self.build(references=[{"file": "old.png", "weight": 0}]))
+        self.assertIsNone(self.build({"image_3": object()}, panel="mix", style_strength=0))
+        self.assertEqual(EasyAnimaSnapRefHook.IS_CHANGED('{"enabled":false}'), ())
+        self.lookup.assert_not_called()
+
+    def test_basic_mix_with_eight_ordered_file_roles(self):
+        rows = [{"file": f"{i}.png", "weight": 0.5, "role": "style" if i else "cs"} for i in range(8)]
+        name, args, data = self.sample(mode="mix", references=rows, fidelity=0, adapter="snapref_new.safetensors")
+        self.assertEqual(name, "simple")
+        self.assertEqual(args["mode"], "Mix")
+        self.assertEqual(args["mix_roles"], "cs" + ",style" * 7)
+        self.assertEqual((args["reference"], args["reference_8"], args["strength_8"]), ("0.png", "7.png", 0.5))
+        self.assertEqual(len(data["references"]), 8)
+        self.assertEqual(args["fidelity"], 0)
+        self.assertEqual(args["adapter"], "snapref_new.safetensors")
+
+    def test_basic_skips_disabled_slot_and_keeps_role(self):
+        name, args, _ = self.sample(references=[{"file": "gone.png", "weight": 0}, {"file": "1.png"}],
+                                    mode="cs", two_characters=True)
+        self.assertEqual((name, args["reference"], args["mode"]), ("simple", "1.png", "Character & Style"))
+        self.assertTrue(args["two_characters"])
+
+    def test_basic_socket_uses_same_linear_scale_as_file(self):
+        tensor = object()
+        name, args, _ = self.sample({"image_1": tensor}, references=[{"file": "missing.png", "weight": 0.3}])
+        self.assertEqual(name, "advanced")
+        self.assertIs(args["image"], tensor)
+        self.assertEqual((args["mode"], args["weight_1"]), ("char", 0.3))
+
+    def test_advanced_inactive_fields_and_socket_priority(self):
+        refs = [{"file": "0.png"}, {"file": "bad.png", "weight": 2}, {}, {"file": "unused.png"}]
+        tensor = object()
+        name, args, data = self.sample(
+            {"image_2": tensor, "image_4": object()}, panel="advanced", mode="mix", advanced_mode="style",
+            references=refs, use_batch=True, multi_layout="stitch", strength=-0.7,
+            ref_guidance_on=True, ref_guidance=0, correction="rescale", ref_end=0.65,
+            ref_caption="portrait", ref_megapixels=0.75,
+        )
+        self.assertEqual((name, args["mode"], args["image"]), ("advanced", "style", "pixels:0.png"))
+        self.assertIs(args["image_2"], tensor)
+        self.assertNotIn("image_3", args)
+        self.assertEqual([r["source"] for r in data["references"]], ["file", "socket"])
+        self.assertEqual((args["weight_2"], args["strength"], args["ref_guidance"]), (2, -0.7, 0))
+        self.assertEqual((args["ref_caption"], args["multi_layout"], args["ref_end"]), ("portrait", "stitch", 0.65))
+        self.assertTrue(args["use_batch"] and args["ref_guidance_on"])
+
+    def test_mix_group_strengths_and_second_inputs(self):
+        first, second = object(), object()
+        name, args, _ = self.sample(
+            {"image_2": first, "image_4": second}, panel="mix", character_mode="cs",
+            references=[{"file": "2.png", "weight": 0}, {}, {"file": "1.png"}],
+            character_strength=1.6, style_strength=0.4, two_characters=True,
+        )
+        self.assertEqual(name, "mix")
+        self.assertEqual((args["character"], args["style"]), ("pixels:2.png", "pixels:1.png"))
+        self.assertEqual((args["character_2"], args["style_2"]), (first, second))
+        self.assertEqual((args["character_strength"], args["style_strength"]), (1.6, 0.4))
+        self.assertEqual(args["character_mode"], "Character & Style")
+
+    def test_missing_or_incompatible_selected_provider(self):
+        del self.providers["SnapRefSimple"]
+        with self.assertRaisesRegex(AioHookExecutionError, "Missing SnapRefSimple"):
+            self.sample(references=[{"file": "0.png"}])
+        self.sample({"image_1": object()}, panel="advanced")
+        self.providers["SnapRef"].RETURN_TYPES = ("IMAGE",)
+        with self.assertRaisesRegex(AioHookExecutionError, "MODEL output"):
+            self.sample({"image_1": object()}, panel="advanced")
+
+    def test_future_widget_with_callable_default_needs_no_version_pin(self):
+        advanced = self.providers["SnapRef"]
+        schema = advanced.INPUT_TYPES()
+        schema["required"]["feature"] = ("BOOLEAN", {"default": False})
+        with patch.object(advanced, "INPUT_TYPES", return_value=schema):
+            self.sample({"image_1": object()}, panel="advanced")
+            with patch.object(advanced, "apply", lambda self, feature, **kw: ("wrong",)):
+                with self.assertRaisesRegex(AioHookExecutionError, "feature"):
+                    self.sample({"image_1": object()}, panel="advanced")
+
+    def test_input_names_never_reach_file_reader_unchecked(self):
+        settings = {"references": [{"file": "../outside.png"}, {"file": "0.png"}]}
+        self.assertEqual(EasyAnimaSnapRefHook.IS_CHANGED(json.dumps(settings)), (None, "digest:0.png"))
+        with self.assertRaisesRegex(AioHookExecutionError, "slot 1"):
+            self.sample(**settings)
+        with self.assertRaisesRegex(AioHookExecutionError, "models/loras"):
+            self.sample({"image_1": object()}, adapter="../outside.safetensors")
+        self.assertFalse(self.calls)
+
+    def test_no_silent_fallback_for_invalid_inputs(self):
+        with self.assertRaisesRegex(ValueError, "upload"):
+            self.build()
+        with self.assertRaisesRegex(ValueError, "fidelity"):
+            self.build({"image_1": object()}, fidelity=1.1)
+        with self.assertRaisesRegex(AioHookExecutionError, "Mix panel"):
+            self.sample({"image_1": object()}, mode="mix")
+        with self.assertRaisesRegex(AioHookExecutionError, "IMAGE 1"):
+            self.sample({"image_4": object()})
+        self.assertFalse(self.calls)

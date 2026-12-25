@@ -1,22 +1,29 @@
 # SnapRef 연동 계획
 
-2026-12-24 조사. 구현 전 계획이며 현재 배포판의 기능 목록과 분리한다. 목표는 참조 이미지를 AiO에서 활용하고 같은 워크플로우를 다시 열어 결과를 재현할 수 있게 하는 것이다.
+2026-12-24 조사 이후 Anima용 [Easy Anima SnapRef](../nodes/easy-anima-snapref.ko.md) 한 노드에서 기본·고급·믹스를 제공하고 공식 노드팩을 선택 의존성으로 사용하기로 했다. 노드 ID는 `EasyAnimaSnapRefHook`이다. 기존 AiO의 `aio_hook`에 연결하며 생성 프로필 형식은 유지한다.
 
 ## 적용 대상
 
 | 모델 | 검증할 외부 계약 | 첫 실험 |
 | --- | --- | --- |
-| Anima Base 1.0 | [SnapRef v3](https://github.com/ArcAnima/SnapRef/tree/9a4dbf250bf9513833a84c097f6ee7fd9567f735/comfyui_nodes/snapref)에서 `SnapRef`에 MODEL·CLIP·VAE·IMAGE와 어댑터를 주고 MODEL을 받음 | `models/loras/snapref_v3.safetensors`, 캐릭터 한 명, 기본 KSampler |
+| Anima Base 1.0 | [SnapRef v3](https://github.com/ArcAnima/SnapRef/tree/9a4dbf250bf9513833a84c097f6ee7fd9567f735/comfyui_nodes/snapref)의 `SnapRefSimple`은 파일, `SnapRef`와 `SnapRefMixSockets`는 IMAGE를 받아 MODEL을 반환 | `models/loras/snapref_v3.safetensors`, 인물 한 명, 기본 KSampler |
 | MOSS-Image | [SnapRef Moss v4](https://github.com/ArcAnima/SnapRef/blob/9a4dbf250bf9513833a84c097f6ee7fd9567f735/comfyui_nodes/snapref_moss/nodes.py)에서 `SnapRefMoss` 또는 `SnapRefMossAdvanced`에 MODEL·VAE와 참조를 주고 MODEL을 받음 | [MOSS 기준 경로](moss-plan.ko.md) 통과 후 Base와 `models/snapref_moss/snapref_moss_v4.safetensors`로 따로 평가 |
 
-같은 이름의 다른 설치본과 중복 등록, 모델별 가중치의 교차 사용을 먼저 검출한다. Anima용 파일이 LoRA 폴더에 있어도 일반 LoRA로 중복 적용하지 않는다. [공식 설치 안내](https://github.com/ArcAnima/SnapRef)와 선택한 커밋의 코드·가중치 이용 조건을 대조한다. 가중치와 노드팩은 별도 설치한다.
+설치한 폴더명이나 커밋 고정 대신 선택한 기능에 필요한 등록 노드와 입력·출력 형식을 확인한다. Anima용 파일이 LoRA 폴더에 있어도 일반 LoRA로 중복 적용하지 않는다. [공식 설치 안내](https://github.com/ArcAnima/SnapRef#snapref-for-anima)와 코드·가중치 이용 조건을 대조한다. 가중치와 노드팩은 별도 설치한다.
+
+## 기능을 추가할 때
+
+- [패널](../../web/js/snapref/panel.js)과 [저장 설정](../../web/js/snapref/state.js)은 EasyUse가 관리한다. 파일 목록과 업로드는 ComfyUI의 기능을 이용한다. 다른 노드팩의 웹 파일이나 내부 위젯 순서에 의존하지 않는다.
+- [참조 선택](../../easyuse_anima/aio/snapref.py)은 각 슬롯의 이미지, 역할과 강도를 정한다. 입력 소켓이 파일보다 우선한다. 패널마다 보이지 않는 값을 보존하고, 선형 강도 0과 고급 로그 강도 0을 구분한다.
+- [AiO 연결](../../easyuse_anima/nodes/snapref_nodes.py)은 1차 생성의 자원만 전달한다. [원본 노드 호출](../../easyuse_anima/aio/snapref_provider.py)이 등록 ID, 외부 입력명과 실행 함수를 관리한다. 모델별 Attention, 참조 인코딩, 캐시 관리 코드는 원본 팩에서 실행한다. 다른 모델의 지원을 추가할 때는 이 경계를 기준으로 입력 차이를 확인한다.
+- 원본에서 선택 입력이나 기본값이 있는 인수가 추가되면 기존 워크플로우가 그대로 실행되는지 먼저 확인한다. 새 기능을 노출할 때만 설정과 패널을 확장한다. [호출 회귀 검사](../../tests/test_snapref_hook.py)와 [패널 회귀 검사](../../tests/frontend_snapref_smoke.mjs)를 함께 갱신한다.
 
 ## 진행 순서와 완료 판정
 
 1. **외부 단독 기준선**. 공식 예제로 같은 프롬프트·고정 시드·원본 이미지에서 꺼짐, 켜짐, 참조 교체를 비교한다. 실제 노드 ID, 입력 형식, 모델 종류, peak VRAM, 샘플링 시간과 함께 얼굴·의상·색감 유지 및 구도 변경 가능성을 기록한다. 빈 참조로 원본이 그대로 나오는 경우를 성공으로 세지 않는다.
-2. **Anima 1차 생성 연결**. [AiO Hook](../extensions/aio-hooks-roadmap.ko.md)의 `first_pass` 직전 모델 패치가 가능한지 작은 검증으로 판단한다. 참조 IMAGE는 그래프에 연결하고, 선택한 어댑터·모드·강도·참조 해상도는 저장 설정에 둔다. 패치가 요구하는 CLIP·VAE와 모델 복제 수명을 확보할 수 있는지 확인한다. 기존 연결을 바꿔야 하면 영향과 전환 방법을 먼저 합의한다.
+2. **Anima 1차 생성 연결**. [AiO Hook](../extensions/aio-hooks.ko.md)의 `first_pass/before`에서 현재 실행의 MODEL·CLIP·VAE를 전달한다. 일반 LoRA 적용 뒤 반환된 모델이 1차 생성에만 쓰이는지 확인한다. 같은 슬롯의 IMAGE 연결이 파일보다 우선하는지, 연결 해제 뒤 저장한 파일을 다시 사용하는지 검사한다.
 3. **캐시와 격리**. A→B→A 순으로 참조만 교체해 첫 패스 캐시와 참조 K/V가 함께 무효화되는지 본다. 선택한 어댑터, 이미지 내용, 강도, 모드가 달라졌는데 이전 결과를 재사용하면 차단한다. 취소·예외 후 다음 실행, 같은 모델의 다른 분기, 기능을 끈 결과에서 패치 잔류를 확인한다. 저장 JSON에 텐서나 캐시를 싣지 않는다.
-4. **사용 범위 확대**. 단일 캐릭터가 통과하면 스타일, 두 인물과 Mix 순으로 추가한다. 2.9B는 외부 노드 자체의 블록 매핑과 EasyUse LoRA 처리가 중복되지 않는지 별도 검증한다. Spectrum, Safe PAG, IP-Adapter, Highres와의 결합은 조합별 회귀 확인 뒤 표시한다. MOSS에서는 전용 어댑터로 같은 절차를 반복한다.
+4. **패널별 동작**. 기본은 파일 여덟 장과 그림별 역할·강도, 고급은 입력 세 개와 로그 강도 0·배치·참조 가이던스, 믹스는 1·2번 인물과 3·4번 화풍 및 그룹별 강도를 대조한다. 두 인물 사용 여부와 패널 전환 후 유지된 설정을 확인한다. 2.9B의 블록 매핑과 LoRA 처리, Spectrum, Safe PAG, IP-Adapter, Highres 조합은 별도 검증한다. MOSS에서는 전용 어댑터로 같은 절차를 반복한다.
 5. **전달 전**. 외부 팩 누락, 잘못된 가중치, 지원하지 않는 모델은 선택 시에만 안내한다. 두 캔버스에서 저장·다시 열기·큐·이미지 워크플로우 복원을 확인한다. 예제와 설치 안내에 검증한 모델 및 제한을 표시한다. [공통 체크리스트](patch-checklist.ko.md)를 적용한다.
 
-첫 구현의 결정 사항은 외부 노드 연결 방식과 지원 모델 조합이다. 기본값은 꺼짐을 제안한다. 기존 파일에 참조가 없는 경우 현재 결과를 유지한다.
+새 SnapRef 노드는 기본 패널의 인물 모드로 시작한다. 참조 노드를 연결하지 않았거나 노드의 사용을 끈 경우 외부 팩이 없어도 기존 AiO 생성 경로를 유지해야 한다.

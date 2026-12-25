@@ -84,6 +84,8 @@ class AioHookStateView:
     metadata: Mapping[str, object]
     extension_metadata: Mapping[str, object]
     model: object | None = None
+    clip: object | None = None
+    vae: object | None = None
 
 
 class AioHookServices(Protocol):

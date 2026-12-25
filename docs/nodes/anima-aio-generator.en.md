@@ -22,7 +22,7 @@ contract. RAW needs its own steps, CFG and shift settings.
 MOSS/Krea2 support txt2img, core LoRA loading, Artist Mix, Highres, SAM3 Detailer,
 USDU/ResShift Upscale, KJ SageAttention/FP16 accumulation, generic
 AiO hooks, preview, postprocessing and saving. Optional features require their
-external nodes and local weights. The Anima IP-Adapter hook remains Anima-only.
+external nodes and local weights. The IP-Adapter and SnapRef hooks are specific to Anima.
 Torch Compile is available for Krea2. MOSS Torch Compile is disabled because
 the current native attention and quantized kernels fail compilation.
 MOSS NegPip requires native-MOSS-capable ComfyUI-ppm; both MODEL and CLIP must
@@ -61,10 +61,14 @@ Prompt Studio, so the generator UI does not expose prompt fields.
 2. In `Easy Use Anima Input`, select the ANIMA diffusion model, VAE, and CLIP separately.
 3. Connect `Easy Use Anima Input` to the generator's `easy use anima input` socket.
 4. Optionally connect `LORA_STACK` from `Anima LoRA Preset` to `lora_stack`.
-5. Only for a third-party AiO extension, connect its `EASYUSE_ANIMA_AIO_HOOK`
+5. To use an AiO extension, connect its `EASYUSE_ANIMA_AIO_HOOK`
    output to `aio_hook`. Compose multiple hooks with `Anima AiO Hook Combine`.
 
 ## Extension hooks
+
+For character or style references, connect [Easy Anima SnapRef](easy-anima-snapref.en.md)
+to `aio_hook` on the Anima generator. It uses the generator's model, CLIP and VAE
+for the first pass. Install the SnapRef pack and adapter only if you use this hook.
 
 `aio_hook` is optional; leaving it disconnected preserves existing generation
 and save behavior. Version 1 exposes first-pass MODEL and allowlisted sampler

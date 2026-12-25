@@ -335,6 +335,59 @@
       ]
     },
     {
+      "category": "EasyUse Anima/AiO/Extensions",
+      "class_name": "EasyAnimaSnapRefHook",
+      "display_name": "Easy Anima SnapRef",
+      "function": "build",
+      "id": "EasyAnimaSnapRefHook",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {
+                "default": "{}"
+              },
+              "name": "settings_json",
+              "type": "STRING"
+            }
+          ],
+          "name": "required"
+        },
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "image_1",
+              "type": "IMAGE"
+            },
+            {
+              "config": {},
+              "name": "image_2",
+              "type": "IMAGE"
+            },
+            {
+              "config": {},
+              "name": "image_3",
+              "type": "IMAGE"
+            },
+            {
+              "config": {},
+              "name": "image_4",
+              "type": "IMAGE"
+            }
+          ],
+          "name": "optional"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "aio_hook"
+      ],
+      "return_types": [
+        "EASYUSE_ANIMA_AIO_HOOK"
+      ]
+    },
+    {
       "category": "EasyUse Anima/LoRA",
       "class_name": "EasyUseAnima29BLoraStackLoader",
       "display_name": "Anima 2.9B LoRA Stack Loader",

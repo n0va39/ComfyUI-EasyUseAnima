@@ -105,6 +105,7 @@ Detailer, 미리보기, 이미지 저장을 한 노드에서 처리합니다. �
 2. `Easy Use Anima Input`에서 ANIMA diffusion model, VAE, CLIP을 각각 선택합니다.
 3. `Easy Use Anima Input` 출력을 `AiO Generator (Anima)`의 `easy use anima input`에 연결합니다.
 4. LoRA를 같이 쓰면 `Anima LoRA Preset`의 `LORA_STACK`을 `lora_stack`에 연결합니다.
+5. 1차 생성에 인물이나 화풍을 참조하려면 [Easy Anima SnapRef](docs/nodes/easy-anima-snapref.ko.md)를 `aio_hook`에 연결합니다. 이 기능을 사용할 때만 Anima용 SnapRef 노드팩과 어댑터가 필요합니다.
 
 기본 노드 화면에서는 seed, steps, CFG, shift, denoise, sampler, scheduler,
 Highres, Detailer, Preview, Save만 조작합니다. 모델 패치와 최적화는
@@ -163,6 +164,7 @@ ComfyUI-ppm이 필요합니다. Krea2 기본값은 Turbo용입니다. 기존 설
 | [Anima LoRA Preset](docs/nodes/anima-lora-preset.ko.md) | `EasyUse Anima/LoRA` | LoRA profile, style prompt, trigger word를 저장하고 출력합니다. |
 | [Easy Use Anima Input](docs/nodes/anima-aio-generator.ko.md) | `EasyUse Anima/AiO` | prompt data와 ANIMA diffusion model, VAE, CLIP 선택을 AiO 전용 context로 묶습니다. |
 | [AiO Generator (Anima)](docs/nodes/anima-aio-generator.ko.md) | `EasyUse Anima/AiO` | prompt data context를 받아 샘플링, Highres, Detailer, 미리보기, 저장을 한 노드에서 실행합니다. |
+| [Easy Anima SnapRef](docs/nodes/easy-anima-snapref.ko.md) | `EasyUse Anima/AiO/Extensions` | 외부 SnapRef의 기본·고급·믹스 기능을 한 노드에서 설정하고 1차 생성에 적용합니다. |
 | [AiO Generator (MOSS)](docs/nodes/anima-aio-generator.ko.md) | `EasyUse Anima/AiO` | 독립 모델 설정과 공통 미리보기·저장 구조로 네이티브 MOSS txt2img를 실행합니다. |
 | [AiO Generator (Krea2)](docs/nodes/anima-aio-generator.ko.md) | `EasyUse Anima/AiO` | Turbo 기본값과 FLUX shift를 사용하는 네이티브 Krea2 txt2img 노드입니다. |
 | [Anima Image Scale By Multiple](docs/nodes/anima-image-scale-by-multiple.ko.md) | `EasyUse Anima/Image` | 원본 비율을 유지하면서 Highres에 안전한 유효 배율과 크기 배수로 이미지를 확대합니다. |

@@ -15098,6 +15098,248 @@
         "requested": "__future__",
         "role": "ordinary",
         "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "json",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "json",
+        "kind": "static_import",
+        "line": 5,
+        "name": null,
+        "optional": false,
+        "requested": "json",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "dataclass",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "dataclasses:dataclass",
+        "kind": "static_from",
+        "line": 6,
+        "name": "dataclass",
+        "optional": false,
+        "requested": "dataclasses",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "field",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "dataclasses:field",
+        "kind": "static_from",
+        "line": 6,
+        "name": "field",
+        "optional": false,
+        "requested": "dataclasses",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "MappingProxyType",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "types:MappingProxyType",
+        "kind": "static_from",
+        "line": 7,
+        "name": "MappingProxyType",
+        "optional": false,
+        "requested": "types",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "Any",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "typing:Any",
+        "kind": "static_from",
+        "line": 8,
+        "name": "Any",
+        "optional": false,
+        "requested": "typing",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "annotations",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
+        "line": 3,
+        "name": "annotations",
+        "optional": false,
+        "requested": "__future__",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref_provider.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "inspect",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "inspect",
+        "kind": "static_import",
+        "line": 5,
+        "name": null,
+        "optional": false,
+        "requested": "inspect",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref_provider.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "MappingProxyType",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "types:MappingProxyType",
+        "kind": "static_from",
+        "line": 6,
+        "name": "MappingProxyType",
+        "optional": false,
+        "requested": "types",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref_provider.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "Any",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "typing:Any",
+        "kind": "static_from",
+        "line": 7,
+        "name": "Any",
+        "optional": false,
+        "requested": "typing",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref_provider.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "resolve_comfy_host_helper",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..infrastructure.comfy.wiring:resolve_comfy_host_helper",
+        "kind": "static_from",
+        "line": 9,
+        "name": "resolve_comfy_host_helper",
+        "optional": false,
+        "requested": "..infrastructure.comfy.wiring",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref_provider.py",
+        "target": "easyuse_anima/infrastructure/comfy/wiring.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "Reference",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".snapref:Reference",
+        "kind": "static_from",
+        "line": 10,
+        "name": "Reference",
+        "optional": false,
+        "requested": ".snapref",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref_provider.py",
+        "target": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "SnapRefRequest",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".snapref:SnapRefRequest",
+        "kind": "static_from",
+        "line": 10,
+        "name": "SnapRefRequest",
+        "optional": false,
+        "requested": ".snapref",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref_provider.py",
+        "target": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "upload_filenames",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".snapref:upload_filenames",
+        "kind": "static_from",
+        "line": 10,
+        "name": "upload_filenames",
+        "optional": false,
+        "requested": ".snapref",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/snapref_provider.py",
+        "target": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "annotations",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
+        "line": 3,
+        "name": "annotations",
+        "optional": false,
+        "requested": "__future__",
+        "role": "ordinary",
+        "scope": "<module>",
         "source": "easyuse_anima/aio/torch_compile_diagnostics.py"
       },
       {
@@ -32143,6 +32385,238 @@
         "requested": "__future__",
         "role": "ordinary",
         "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "dataclass",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "dataclasses:dataclass",
+        "kind": "static_from",
+        "line": 5,
+        "name": "dataclass",
+        "optional": false,
+        "requested": "dataclasses",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AioHookDescriptor",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.hooks:AioHookDescriptor",
+        "kind": "static_from",
+        "line": 7,
+        "name": "AioHookDescriptor",
+        "optional": false,
+        "requested": "..aio.hooks",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py",
+        "target": "easyuse_anima/aio/hooks/__init__.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AioHookPatch",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.hooks:AioHookPatch",
+        "kind": "static_from",
+        "line": 7,
+        "name": "AioHookPatch",
+        "optional": false,
+        "requested": "..aio.hooks",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py",
+        "target": "easyuse_anima/aio/hooks/__init__.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AioHookPoint",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.hooks:AioHookPoint",
+        "kind": "static_from",
+        "line": 7,
+        "name": "AioHookPoint",
+        "optional": false,
+        "requested": "..aio.hooks",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py",
+        "target": "easyuse_anima/aio/hooks/__init__.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AioHookSessionBase",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.hooks:AioHookSessionBase",
+        "kind": "static_from",
+        "line": 7,
+        "name": "AioHookSessionBase",
+        "optional": false,
+        "requested": "..aio.hooks",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py",
+        "target": "easyuse_anima/aio/hooks/__init__.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AioStage",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.hooks:AioStage",
+        "kind": "static_from",
+        "line": 7,
+        "name": "AioStage",
+        "optional": false,
+        "requested": "..aio.hooks",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py",
+        "target": "easyuse_anima/aio/hooks/__init__.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AioStagePhase",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.hooks:AioStagePhase",
+        "kind": "static_from",
+        "line": 7,
+        "name": "AioStagePhase",
+        "optional": false,
+        "requested": "..aio.hooks",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py",
+        "target": "easyuse_anima/aio/hooks/__init__.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "EASYUSE_ANIMA_AIO_HOOK_TYPE",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.hooks:EASYUSE_ANIMA_AIO_HOOK_TYPE",
+        "kind": "static_from",
+        "line": 7,
+        "name": "EASYUSE_ANIMA_AIO_HOOK_TYPE",
+        "optional": false,
+        "requested": "..aio.hooks",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py",
+        "target": "easyuse_anima/aio/hooks/__init__.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "SnapRefRequest",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.snapref:SnapRefRequest",
+        "kind": "static_from",
+        "line": 16,
+        "name": "SnapRefRequest",
+        "optional": false,
+        "requested": "..aio.snapref",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py",
+        "target": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "parse_snapref",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.snapref:parse_snapref",
+        "kind": "static_from",
+        "line": 16,
+        "name": "parse_snapref",
+        "optional": false,
+        "requested": "..aio.snapref",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py",
+        "target": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "apply_snapref",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.snapref_provider:apply_snapref",
+        "kind": "static_from",
+        "line": 17,
+        "name": "apply_snapref",
+        "optional": false,
+        "requested": "..aio.snapref_provider",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py",
+        "target": "easyuse_anima/aio/snapref_provider.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "image_changes",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.snapref_provider:image_changes",
+        "kind": "static_from",
+        "line": 17,
+        "name": "image_changes",
+        "optional": false,
+        "requested": "..aio.snapref_provider",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py",
+        "target": "easyuse_anima/aio/snapref_provider.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "annotations",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
+        "line": 3,
+        "name": "annotations",
+        "optional": false,
+        "requested": "__future__",
+        "role": "ordinary",
+        "scope": "<module>",
         "source": "easyuse_anima/nodes/wildcard_nodes.py"
       },
       {
@@ -41904,6 +42378,24 @@
       },
       {
         "alias": null,
+        "bound_name": "EasyAnimaSnapRefHook",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".nodes.snapref_nodes:EasyAnimaSnapRefHook",
+        "kind": "static_from",
+        "line": 41,
+        "name": "EasyAnimaSnapRefHook",
+        "optional": false,
+        "requested": ".nodes.snapref_nodes",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/registration.py",
+        "target": "easyuse_anima/nodes/snapref_nodes.py"
+      },
+      {
+        "alias": null,
         "bound_name": "EasyUseAnimaWildcard",
         "branch_context": [],
         "classification": "internal",
@@ -41911,7 +42403,7 @@
         "conditional": false,
         "imported": ".nodes.wildcard_nodes:EasyUseAnimaWildcard",
         "kind": "static_from",
-        "line": 41,
+        "line": 42,
         "name": "EasyUseAnimaWildcard",
         "optional": false,
         "requested": ".nodes.wildcard_nodes",
@@ -41929,7 +42421,7 @@
         "conditional": false,
         "imported": ".nodes.wildcard_nodes:EasyUseAnimaWildcardLora",
         "kind": "static_from",
-        "line": 41,
+        "line": 42,
         "name": "EasyUseAnimaWildcardLora",
         "optional": false,
         "requested": ".nodes.wildcard_nodes",
@@ -47625,6 +48117,14 @@
         "to": "easyuse_anima/seed/reservation.py"
       },
       {
+        "from": "easyuse_anima/aio/snapref_provider.py",
+        "to": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "from": "easyuse_anima/aio/snapref_provider.py",
+        "to": "easyuse_anima/infrastructure/comfy/wiring.py"
+      },
+      {
         "from": "easyuse_anima/aio/torch_compile_diagnostics.py",
         "to": "easyuse_anima/infrastructure/comfy/capabilities.py"
       },
@@ -48609,6 +49109,18 @@
         "to": "easyuse_anima/seed/reservation.py"
       },
       {
+        "from": "easyuse_anima/nodes/snapref_nodes.py",
+        "to": "easyuse_anima/aio/hooks/__init__.py"
+      },
+      {
+        "from": "easyuse_anima/nodes/snapref_nodes.py",
+        "to": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "from": "easyuse_anima/nodes/snapref_nodes.py",
+        "to": "easyuse_anima/aio/snapref_provider.py"
+      },
+      {
         "from": "easyuse_anima/nodes/wildcard_nodes.py",
         "to": "easyuse_anima/common/serialization.py"
       },
@@ -49119,6 +49631,10 @@
       {
         "from": "easyuse_anima/registration.py",
         "to": "easyuse_anima/nodes/safe_pag_nodes.py"
+      },
+      {
+        "from": "easyuse_anima/registration.py",
+        "to": "easyuse_anima/nodes/snapref_nodes.py"
       },
       {
         "from": "easyuse_anima/registration.py",
@@ -49719,6 +50235,18 @@
       {
         "cyclic": false,
         "modules": [
+          "easyuse_anima/aio/snapref.py"
+        ]
+      },
+      {
+        "cyclic": false,
+        "modules": [
+          "easyuse_anima/aio/snapref_provider.py"
+        ]
+      },
+      {
+        "cyclic": false,
+        "modules": [
           "easyuse_anima/aio/torch_compile_diagnostics.py"
         ]
       },
@@ -50283,6 +50811,12 @@
       {
         "cyclic": false,
         "modules": [
+          "easyuse_anima/nodes/snapref_nodes.py"
+        ]
+      },
+      {
+        "cyclic": false,
+        "modules": [
           "easyuse_anima/nodes/wildcard_nodes.py"
         ]
       },
@@ -50655,7 +51189,7 @@
     ]
   },
   "inventory": {
-    "module_count": 215,
+    "module_count": 218,
     "modules": [
       {
         "functions": [
@@ -52823,27 +53357,19 @@
           },
           {
             "async": false,
-            "end_line": 97,
+            "end_line": 99,
             "kind": "method",
-            "line": 92,
+            "line": 94,
             "loc": 6,
             "qualified_name": "AioHookServices.emit_preview"
           },
           {
             "async": false,
-            "end_line": 99,
+            "end_line": 101,
             "kind": "method",
-            "line": 99,
+            "line": 101,
             "loc": 1,
             "qualified_name": "AioHookServices.register_cleanup"
-          },
-          {
-            "async": false,
-            "end_line": 120,
-            "kind": "method",
-            "line": 120,
-            "loc": 1,
-            "qualified_name": "AioHookSession.before_stage"
           },
           {
             "async": false,
@@ -52851,7 +53377,7 @@
             "kind": "method",
             "line": 122,
             "loc": 1,
-            "qualified_name": "AioHookSession.after_stage"
+            "qualified_name": "AioHookSession.before_stage"
           },
           {
             "async": false,
@@ -52859,39 +53385,39 @@
             "kind": "method",
             "line": 124,
             "loc": 1,
+            "qualified_name": "AioHookSession.after_stage"
+          },
+          {
+            "async": false,
+            "end_line": 126,
+            "kind": "method",
+            "line": 126,
+            "loc": 1,
             "qualified_name": "AioHookSession.close"
           },
           {
             "async": false,
-            "end_line": 132,
+            "end_line": 134,
             "kind": "method",
-            "line": 130,
+            "line": 132,
             "loc": 3,
             "qualified_name": "AioHookSessionBase.before_stage"
           },
           {
             "async": false,
-            "end_line": 136,
+            "end_line": 138,
             "kind": "method",
-            "line": 134,
+            "line": 136,
             "loc": 3,
             "qualified_name": "AioHookSessionBase.after_stage"
           },
           {
             "async": false,
-            "end_line": 139,
+            "end_line": 141,
             "kind": "method",
-            "line": 138,
+            "line": 140,
             "loc": 2,
             "qualified_name": "AioHookSessionBase.close"
-          },
-          {
-            "async": false,
-            "end_line": 143,
-            "kind": "method",
-            "line": 143,
-            "loc": 1,
-            "qualified_name": "AioHookDefinition.describe"
           },
           {
             "async": false,
@@ -52899,21 +53425,29 @@
             "kind": "method",
             "line": 145,
             "loc": 1,
+            "qualified_name": "AioHookDefinition.describe"
+          },
+          {
+            "async": false,
+            "end_line": 147,
+            "kind": "method",
+            "line": 147,
+            "loc": 1,
             "qualified_name": "AioHookDefinition.create_session"
           },
           {
             "async": false,
-            "end_line": 176,
+            "end_line": 178,
             "kind": "function",
-            "line": 165,
+            "line": 167,
             "loc": 12,
             "qualified_name": "combine_aio_hooks"
           }
         ],
         "is_package": false,
-        "loc": 202,
+        "loc": 204,
         "module": "easyuse_anima.aio.hooks.contracts",
-        "normalized_git_blob_sha1": "4403c57fd5ee23c4d882c737972d122c20293bdd",
+        "normalized_git_blob_sha1": "8ab93ade838cfae297f9cedadc50bfb261c26258",
         "path": "easyuse_anima/aio/hooks/contracts.py",
         "top_level": {
           "class_count": 18,
@@ -53069,97 +53603,97 @@
           },
           {
             "async": false,
-            "end_line": 420,
+            "end_line": 423,
             "kind": "method",
             "line": 408,
-            "loc": 13,
+            "loc": 16,
             "qualified_name": "AioHookRun._state_view"
           },
           {
             "async": false,
-            "end_line": 466,
+            "end_line": 469,
             "kind": "method",
-            "line": 422,
+            "line": 425,
             "loc": 45,
             "qualified_name": "AioHookRun._dispatch"
           },
           {
             "async": false,
-            "end_line": 570,
+            "end_line": 573,
             "kind": "method",
-            "line": 468,
+            "line": 471,
             "loc": 103,
             "qualified_name": "AioHookRun._apply_patch"
           },
           {
             "async": false,
-            "end_line": 620,
+            "end_line": 623,
             "kind": "method",
-            "line": 572,
+            "line": 575,
             "loc": 49,
             "qualified_name": "AioHookRun._apply_settings_patch"
           },
           {
             "async": false,
-            "end_line": 633,
+            "end_line": 636,
             "kind": "method",
-            "line": 622,
+            "line": 625,
             "loc": 12,
             "qualified_name": "AioHookRun.run_stage"
           },
           {
             "async": false,
-            "end_line": 665,
+            "end_line": 668,
             "kind": "method",
-            "line": 635,
+            "line": 638,
             "loc": 31,
             "qualified_name": "AioHookRun.emit_preview"
           },
           {
             "async": false,
-            "end_line": 675,
+            "end_line": 678,
             "kind": "method",
-            "line": 667,
+            "line": 670,
             "loc": 9,
             "qualified_name": "AioHookRun.register_cleanup"
           },
           {
             "async": false,
-            "end_line": 681,
+            "end_line": 684,
             "kind": "method",
-            "line": 677,
+            "line": 680,
             "loc": 5,
             "qualified_name": "AioHookRun._ensure_open"
           },
           {
             "async": false,
-            "end_line": 690,
+            "end_line": 693,
             "kind": "method",
-            "line": 683,
+            "line": 686,
             "loc": 8,
             "qualified_name": "AioHookRun._close_preserving"
           },
           {
             "async": false,
-            "end_line": 719,
+            "end_line": 722,
             "kind": "method",
-            "line": 692,
+            "line": 695,
             "loc": 28,
             "qualified_name": "AioHookRun.close"
           },
           {
             "async": false,
-            "end_line": 739,
+            "end_line": 742,
             "kind": "function",
-            "line": 722,
+            "line": 725,
             "loc": 18,
             "qualified_name": "run_aio_postprocess_hook_stage"
           }
         ],
         "is_package": false,
-        "loc": 742,
+        "loc": 745,
         "module": "easyuse_anima.aio.hooks.runtime",
-        "normalized_git_blob_sha1": "e5a0be4565bb53b2b8d598d4e94ad7608437b74f",
+        "normalized_git_blob_sha1": "2c2e02e0082f5b4869d237d855ff1a9d043912a1",
         "path": "easyuse_anima/aio/hooks/runtime.py",
         "top_level": {
           "class_count": 4,
@@ -56128,6 +56662,170 @@
           "class_count": 0,
           "function_count": 15,
           "global_count": 1
+        }
+      },
+      {
+        "functions": [
+          {
+            "async": false,
+            "end_line": 43,
+            "kind": "method",
+            "line": 32,
+            "loc": 12,
+            "qualified_name": "SnapRefRequest.metadata"
+          },
+          {
+            "async": false,
+            "end_line": 50,
+            "kind": "function",
+            "line": 46,
+            "loc": 5,
+            "qualified_name": "_choice"
+          },
+          {
+            "async": false,
+            "end_line": 57,
+            "kind": "function",
+            "line": 53,
+            "loc": 5,
+            "qualified_name": "_number"
+          },
+          {
+            "async": false,
+            "end_line": 72,
+            "kind": "function",
+            "line": 60,
+            "loc": 13,
+            "qualified_name": "_advanced"
+          },
+          {
+            "async": false,
+            "end_line": 79,
+            "kind": "function",
+            "line": 75,
+            "loc": 5,
+            "qualified_name": "_rows"
+          },
+          {
+            "async": false,
+            "end_line": 89,
+            "kind": "function",
+            "line": 82,
+            "loc": 8,
+            "qualified_name": "_selection"
+          },
+          {
+            "async": false,
+            "end_line": 98,
+            "kind": "function",
+            "line": 92,
+            "loc": 7,
+            "qualified_name": "upload_filenames"
+          },
+          {
+            "async": false,
+            "end_line": 125,
+            "kind": "function",
+            "line": 101,
+            "loc": 25,
+            "qualified_name": "_references"
+          },
+          {
+            "async": false,
+            "end_line": 150,
+            "kind": "function",
+            "line": 128,
+            "loc": 23,
+            "qualified_name": "parse_snapref"
+          }
+        ],
+        "is_package": false,
+        "loc": 150,
+        "module": "easyuse_anima.aio.snapref",
+        "normalized_git_blob_sha1": "30650e8eda50e2029fe6ed9899d04a75f2e6f2bb",
+        "path": "easyuse_anima/aio/snapref.py",
+        "top_level": {
+          "class_count": 2,
+          "function_count": 8,
+          "global_count": 1
+        }
+      },
+      {
+        "functions": [
+          {
+            "async": false,
+            "end_line": 24,
+            "kind": "function",
+            "line": 16,
+            "loc": 9,
+            "qualified_name": "_node"
+          },
+          {
+            "async": false,
+            "end_line": 29,
+            "kind": "function",
+            "line": 27,
+            "loc": 3,
+            "qualified_name": "_input_files"
+          },
+          {
+            "async": false,
+            "end_line": 39,
+            "kind": "function",
+            "line": 32,
+            "loc": 8,
+            "qualified_name": "image_changes"
+          },
+          {
+            "async": false,
+            "end_line": 45,
+            "kind": "function",
+            "line": 42,
+            "loc": 4,
+            "qualified_name": "_image"
+          },
+          {
+            "async": false,
+            "end_line": 56,
+            "kind": "function",
+            "line": 48,
+            "loc": 9,
+            "qualified_name": "_simple"
+          },
+          {
+            "async": false,
+            "end_line": 68,
+            "kind": "function",
+            "line": 59,
+            "loc": 10,
+            "qualified_name": "_advanced"
+          },
+          {
+            "async": false,
+            "end_line": 80,
+            "kind": "function",
+            "line": 71,
+            "loc": 10,
+            "qualified_name": "_mix"
+          },
+          {
+            "async": false,
+            "end_line": 120,
+            "kind": "function",
+            "line": 83,
+            "loc": 38,
+            "qualified_name": "apply_snapref"
+          }
+        ],
+        "is_package": false,
+        "loc": 120,
+        "module": "easyuse_anima.aio.snapref_provider",
+        "normalized_git_blob_sha1": "174d7c8f2d319821e27cba4220a15994adef01d2",
+        "path": "easyuse_anima/aio/snapref_provider.py",
+        "top_level": {
+          "class_count": 0,
+          "function_count": 8,
+          "global_count": 2
         }
       },
       {
@@ -62206,6 +62904,68 @@
         "functions": [
           {
             "async": false,
+            "end_line": 31,
+            "kind": "method",
+            "line": 24,
+            "loc": 8,
+            "qualified_name": "_SnapRefSession.before_stage"
+          },
+          {
+            "async": false,
+            "end_line": 44,
+            "kind": "method",
+            "line": 38,
+            "loc": 7,
+            "qualified_name": "_SnapRefHook.describe"
+          },
+          {
+            "async": false,
+            "end_line": 47,
+            "kind": "method",
+            "line": 46,
+            "loc": 2,
+            "qualified_name": "_SnapRefHook.create_session"
+          },
+          {
+            "async": false,
+            "end_line": 70,
+            "kind": "method",
+            "line": 60,
+            "loc": 11,
+            "qualified_name": "EasyAnimaSnapRefHook.INPUT_TYPES"
+          },
+          {
+            "async": false,
+            "end_line": 74,
+            "kind": "method",
+            "line": 72,
+            "loc": 3,
+            "qualified_name": "EasyAnimaSnapRefHook.IS_CHANGED"
+          },
+          {
+            "async": false,
+            "end_line": 78,
+            "kind": "method",
+            "line": 76,
+            "loc": 3,
+            "qualified_name": "EasyAnimaSnapRefHook.build"
+          }
+        ],
+        "is_package": false,
+        "loc": 81,
+        "module": "easyuse_anima.nodes.snapref_nodes",
+        "normalized_git_blob_sha1": "25eede0c222a11e65d4194fd380f5869d30d7476",
+        "path": "easyuse_anima/nodes/snapref_nodes.py",
+        "top_level": {
+          "class_count": 3,
+          "function_count": 0,
+          "global_count": 1
+        }
+      },
+      {
+        "functions": [
+          {
+            "async": false,
             "end_line": 105,
             "kind": "method",
             "line": 53,
@@ -64516,9 +65276,9 @@
       {
         "functions": [],
         "is_package": false,
-        "loc": 107,
+        "loc": 110,
         "module": "easyuse_anima.registration",
-        "normalized_git_blob_sha1": "e8b3c5f2660775f4f89c67fbde346dc5d9f44131",
+        "normalized_git_blob_sha1": "978be8a01a64966b1e20912cf0440f3dc0ef0816",
         "path": "easyuse_anima/registration.py",
         "top_level": {
           "class_count": 0,
@@ -70975,6 +71735,116 @@
         "line": 3,
         "optional": false,
         "role": "ordinary",
+        "source": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "json",
+        "kind": "static_import",
+        "line": 5,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "dataclasses:dataclass",
+        "kind": "static_from",
+        "line": 6,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "dataclasses:field",
+        "kind": "static_from",
+        "line": 6,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "types:MappingProxyType",
+        "kind": "static_from",
+        "line": 7,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "typing:Any",
+        "kind": "static_from",
+        "line": 8,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/snapref.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
+        "line": 3,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/snapref_provider.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "inspect",
+        "kind": "static_import",
+        "line": 5,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/snapref_provider.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "types:MappingProxyType",
+        "kind": "static_from",
+        "line": 6,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/snapref_provider.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "typing:Any",
+        "kind": "static_from",
+        "line": 7,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/snapref_provider.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
+        "line": 3,
+        "optional": false,
+        "role": "ordinary",
         "source": "easyuse_anima/aio/torch_compile_diagnostics.py"
       },
       {
@@ -74780,6 +75650,28 @@
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/nodes/seed_adapters.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
+        "line": 3,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/nodes/snapref_nodes.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "dataclasses:dataclass",
+        "kind": "static_from",
+        "line": 5,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/nodes/snapref_nodes.py"
       },
       {
         "branch_context": [],
@@ -78759,6 +79651,8 @@
       "easyuse_anima/aio/resshift_loader.py",
       "easyuse_anima/aio/safe_pag.py",
       "easyuse_anima/aio/sampling.py",
+      "easyuse_anima/aio/snapref.py",
+      "easyuse_anima/aio/snapref_provider.py",
       "easyuse_anima/aio/torch_compile_diagnostics.py",
       "easyuse_anima/aio/torch_compile_recommendation.py",
       "easyuse_anima/aio/usdu.py",
@@ -78853,6 +79747,7 @@
       "easyuse_anima/nodes/regional_nodes.py",
       "easyuse_anima/nodes/safe_pag_nodes.py",
       "easyuse_anima/nodes/seed_adapters.py",
+      "easyuse_anima/nodes/snapref_nodes.py",
       "easyuse_anima/nodes/wildcard_nodes.py",
       "easyuse_anima/profiles/__init__.py",
       "easyuse_anima/profiles/aio.py",
@@ -78974,6 +79869,8 @@
       "easyuse_anima/aio/resshift_loader.py",
       "easyuse_anima/aio/safe_pag.py",
       "easyuse_anima/aio/sampling.py",
+      "easyuse_anima/aio/snapref.py",
+      "easyuse_anima/aio/snapref_provider.py",
       "easyuse_anima/aio/torch_compile_diagnostics.py",
       "easyuse_anima/aio/torch_compile_recommendation.py",
       "easyuse_anima/aio/usdu.py",
@@ -79070,6 +79967,7 @@
       "easyuse_anima/nodes/regional_nodes.py",
       "easyuse_anima/nodes/safe_pag_nodes.py",
       "easyuse_anima/nodes/seed_adapters.py",
+      "easyuse_anima/nodes/snapref_nodes.py",
       "easyuse_anima/nodes/wildcard_nodes.py",
       "easyuse_anima/profiles/__init__.py",
       "easyuse_anima/profiles/aio.py",
@@ -80055,7 +80953,7 @@
         "column": 1,
         "context": "decorator:AioHookSessionContext",
         "kind": "import_time_call",
-        "line": 102,
+        "line": 104,
         "module": "easyuse_anima/aio/hooks/contracts.py",
         "scope": "<module>"
       },
@@ -80064,7 +80962,7 @@
         "column": 1,
         "context": "decorator:AioStageEvent",
         "kind": "import_time_call",
-        "line": 109,
+        "line": 111,
         "module": "easyuse_anima/aio/hooks/contracts.py",
         "scope": "<module>"
       },
@@ -80073,7 +80971,7 @@
         "column": 1,
         "context": "decorator:AioHookChain",
         "kind": "import_time_call",
-        "line": 148,
+        "line": 150,
         "module": "easyuse_anima/aio/hooks/contracts.py",
         "scope": "<module>"
       },
@@ -80852,6 +81750,51 @@
         "scope": "<module>"
       },
       {
+        "callee": "MappingProxyType",
+        "column": 9,
+        "context": "assign:_SLOTS",
+        "kind": "import_time_call",
+        "line": 10,
+        "module": "easyuse_anima/aio/snapref.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "dataclass",
+        "column": 1,
+        "context": "decorator:Reference",
+        "kind": "import_time_call",
+        "line": 13,
+        "module": "easyuse_anima/aio/snapref.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "field",
+        "column": 17,
+        "context": "assign:image",
+        "kind": "import_time_call",
+        "line": 19,
+        "module": "easyuse_anima/aio/snapref.py",
+        "scope": "Reference"
+      },
+      {
+        "callee": "dataclass",
+        "column": 1,
+        "context": "decorator:SnapRefRequest",
+        "kind": "import_time_call",
+        "line": 22,
+        "module": "easyuse_anima/aio/snapref.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "MappingProxyType",
+        "column": 9,
+        "context": "assign:_MODES",
+        "kind": "import_time_call",
+        "line": 12,
+        "module": "easyuse_anima/aio/snapref_provider.py",
+        "scope": "<module>"
+      },
+      {
         "callee": "tuple",
         "column": 29,
         "context": "assign:ANIMA_29B_LEGACY_BLOCK_MAP",
@@ -81533,6 +82476,24 @@
         "kind": "import_time_call",
         "line": 70,
         "module": "easyuse_anima/nodes/seed_adapters.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "dataclass",
+        "column": 1,
+        "context": "decorator:_SnapRefSession",
+        "kind": "import_time_call",
+        "line": 20,
+        "module": "easyuse_anima/nodes/snapref_nodes.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "dataclass",
+        "column": 1,
+        "context": "decorator:_SnapRefHook",
+        "kind": "import_time_call",
+        "line": 34,
+        "module": "easyuse_anima/nodes/snapref_nodes.py",
         "scope": "<module>"
       },
       {
@@ -82465,19 +83426,19 @@
       },
       {
         "kind": "dict",
-        "line": 43,
+        "line": 44,
         "module": "easyuse_anima/registration.py",
         "name": "NODE_CLASS_MAPPINGS"
       },
       {
         "kind": "dict",
-        "line": 75,
+        "line": 77,
         "module": "easyuse_anima/registration.py",
         "name": "NODE_DISPLAY_NAME_MAPPINGS"
       },
       {
         "kind": "list",
-        "line": 107,
+        "line": 110,
         "module": "easyuse_anima/registration.py",
         "name": "__all__"
       },

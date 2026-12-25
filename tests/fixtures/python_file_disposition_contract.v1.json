@@ -4,7 +4,7 @@
   "inventory_owner": {
     "path": "tests/fixtures/python_backend_baseline.json",
     "expected_baseline_files": 195,
-    "expected_target_files": 215
+    "expected_target_files": 218
   },
   "linked_contracts": {
     "compatibility_registry": "docs/architecture/python-compatibility-shims.md",
@@ -766,11 +766,22 @@
           "path": "easyuse_anima/aio/ipadapter_lifecycle.py",
           "role": "aio-hook-runtime",
           "owner_group": "aio"
+        },
+        {
+          "path": "easyuse_anima/aio/snapref.py",
+          "role": "aio-reference-settings",
+          "owner_group": "aio"
+        },
+        {
+          "path": "easyuse_anima/aio/snapref_provider.py",
+          "role": "aio-reference-provider",
+          "owner_group": "aio"
         }
       ],
       "direct_contracts": [
         "tests/test_aio_hook_runtime.py",
-        "tests/test_aio_ipadapter_hook.py"
+        "tests/test_aio_ipadapter_hook.py",
+        "tests/test_snapref_hook.py"
       ],
       "compatibility_registry_key": null,
       "task_id": "ISSUE-800",
@@ -2622,12 +2633,18 @@
           "path": "easyuse_anima/nodes/ipadapter_nodes.py",
           "role": "comfyui-node-adapter",
           "owner_group": "nodes"
+        },
+        {
+          "path": "easyuse_anima/nodes/snapref_nodes.py",
+          "role": "comfyui-node-adapter",
+          "owner_group": "nodes"
         }
       ],
       "direct_contracts": [
         "tests/test_aio_hook_runtime.py",
         "tests/test_aio_ipadapter_hook.py",
-        "tests/test_node_contracts.py"
+        "tests/test_node_contracts.py",
+        "tests/test_snapref_hook.py"
       ],
       "compatibility_registry_key": null,
       "task_id": "ISSUE-800",

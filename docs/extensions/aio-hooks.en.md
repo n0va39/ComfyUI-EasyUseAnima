@@ -113,6 +113,7 @@ order. A partial creation failure also unwinds resources already registered.
 
 - `event.request`: normalized mode, node ID, and generation settings
 - `event.state`: current stage model, image, dimensions, core metadata, and extension metadata
+- At `first_pass/before`, `event.state.clip` and `event.state.vae` expose the current encoders for references. Use them during the callback only. They are optional, cannot be replaced by a patch, and are absent from postprocess.
 - `event.services.emit_preview(stage, image, label=None)`: optional preview
 - `event.services.register_cleanup(callback)`: global reverse-registration (LIFO) cleanup
 

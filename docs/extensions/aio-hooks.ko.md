@@ -115,6 +115,7 @@ Generator는 descriptor 전체를 모델·VAE 같은 무거운 자원을 열기 
 
 - `event.request`: normalized mode, node ID, generation settings
 - `event.state`: 현재 stage의 `model`, `image`, width, height, core metadata, extension metadata
+- `first_pass/before`에서 참조 이미지를 처리할 때 현재 실행의 `event.state.clip`과 `event.state.vae`를 사용할 수 있습니다. 두 값은 선택 사항이며 해당 콜백에서만 사용합니다. 패치로 교체할 수 없고 후처리 단계에서는 제공하지 않습니다.
 - `event.services.emit_preview(stage, image, label=None)`: 선택적 중간 미리보기
 - `event.services.register_cleanup(callback)`: run 종료 시 전역 등록 역순(LIFO) 정리
 
