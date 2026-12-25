@@ -49,6 +49,10 @@ seed and saving architecture, including compatible Highres, Detailer, Upscale,
 Artist Mix and KJ options. See the [model-specific guide](docs/nodes/anima-aio-generator.en.md)
 for optional dependencies and unsupported model patches.
 
+AiO final Upscale also supports [RTX Video Super Resolution](docs/nodes/anima-aio-generator.en.md#rtx-video-super-resolution)
+with the optional NVIDIA VFX pack. Spectrum Advanced applies a minimum of
+seven warmup steps when corrections and automatic DCW are both enabled.
+
 ## Demo Videos
 
 ### Autocomplete

@@ -24,6 +24,7 @@ from ..prompt.data import (
     _advanced_outputs_from_prompt_data,
     _prompt_data_json_safe,
 )
+from . import legacy_upscale as _upscale
 from .conditioning import _aio_usdu_conditioning
 from .first_pass_cache import (
     _aio_first_pass_cache_key,
@@ -74,15 +75,6 @@ from .legacy_detailer import (
 from .legacy_detailer import (
     run_aio_detailer_target as _run_aio_detailer_target_impl,
 )
-from .legacy_upscale import (
-    run_aio_resshift_upscale_stage as _run_aio_resshift_upscale_stage_impl,
-)
-from .legacy_upscale import (
-    run_aio_upscale_stage as _run_aio_upscale_stage_impl,
-)
-from .legacy_upscale import (
-    run_aio_usdu_upscale_stage as _run_aio_usdu_upscale_stage_impl,
-)
 from .model_preparation import (
     _aio_stage_model_patch_plan,
     _apply_aio_lora_stack,
@@ -127,6 +119,7 @@ from .sampling import (
     _sample_latent_with_aio_backend,
 )
 from .model_profiles import (
+    aio_execution_settings,
     validate_aio_model_dimensions,
     validate_aio_model_resources,
     validate_aio_model_settings,
@@ -317,7 +310,7 @@ def _run_aio_usdu_upscale_stage(
     exclude_negative_quality: bool = False,
     negpip_mode: str = "off",
 ) -> tuple[Any, dict[str, Any]]:
-    return _run_aio_usdu_upscale_stage_impl(
+    return _upscale.run_aio_usdu_upscale_stage(
         model,
         clip,
         vae,
@@ -361,7 +354,7 @@ def _run_aio_resshift_upscale_stage(
     exclude_positive_quality: bool = False,
     exclude_negative_quality: bool = False,
 ) -> tuple[Any, dict[str, Any]]:
-    return _run_aio_resshift_upscale_stage_impl(
+    return _upscale.run_aio_resshift_upscale_stage(
         image,
         sampler_settings,
         upscale_settings,
@@ -395,7 +388,7 @@ def _run_aio_upscale_stage(
     exclude_negative_quality: bool = False,
     negpip_mode: str = "off",
 ) -> tuple[Any, dict[str, Any]]:
-    return _run_aio_upscale_stage_impl(
+    return _upscale.run_aio_upscale_stage(
         model,
         clip,
         vae,
@@ -413,6 +406,11 @@ def _run_aio_upscale_stage(
         as_bool=_as_bool,
         run_usdu_upscale_stage=_run_aio_usdu_upscale_stage,
         run_resshift_upscale_stage=_run_aio_resshift_upscale_stage,
+        run_rtx_vsr_upscale_stage=partial(
+            _upscale.run_aio_rtx_vsr_upscale_stage,
+            require_custom_node_class=_require_custom_node_class,
+            node_output_tuple=_node_output_tuple,
+        ),
     )
 
 
@@ -473,6 +471,7 @@ def _run_aio_generation_pipeline(
     if settings["mode"] != "txt2img":
         raise RuntimeError("[EasyUseAnima] AiO Generator draft currently supports txt2img only.")
     family = settings.get("model_family", "anima")
+    settings = aio_execution_settings(settings)
     validate_aio_model_settings(settings, aio_hook=aio_hook)
     validate_aio_model_resources(family, context)
     generation_config, prepared_aio_hook = _aio_generation_config_from_dict(settings), prepare_aio_hook(aio_hook)
@@ -680,9 +679,7 @@ def _run_aio_generation_pipeline(
             metadata_positive_prompt=metadata_prompt,
             metadata_negative_prompt=metadata_negative_prompt,
             use_anima_mod_guidance=use_anima_mod_guidance,
-            use_negative_anima_mod_guidance=(
-                use_negative_anima_mod_guidance
-            ),
+            use_negative_anima_mod_guidance=use_negative_anima_mod_guidance,
         ),
         resources=ResourceBundle(
             base_model=base_model,

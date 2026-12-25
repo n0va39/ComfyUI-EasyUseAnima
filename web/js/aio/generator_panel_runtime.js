@@ -114,6 +114,8 @@ function closeGeneratorInfoTooltipOwner(document) {
  * @typedef {object} AioGeneratorPanelRuntimeDependencies
  * @property {any} document
  * @property {any} window
+ * @property {any} rtxVsr
+ * @property {{status: (key: string) => string, load: (options?: Record<string, any>) => Promise<any>, notifyMissing: (name: string, keys: string[]) => boolean}} dependencyAdapter
  * @property {(callback: (...args: any[]) => any) => any} requestAnimationFrame
  * @property {(frame: any) => void} cancelAnimationFrame
  * @property {number} panelMinHeight
@@ -138,6 +140,8 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
   const {
     document,
     window,
+    rtxVsr,
+    dependencyAdapter,
     requestAnimationFrame,
     cancelAnimationFrame,
     panelMinHeight: GENERATOR_PANEL_MIN_HEIGHT,
@@ -499,14 +503,10 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     root.__easyuseAnimaAioStopPropagation = true;
   }
 
-  function samplerModeLabel(settingsOrBackend) {
-    const settings = typeof settingsOrBackend === "object" && settingsOrBackend
-      ? settingsOrBackend
-      : null;
-    const sampler = settings?.sampler || {};
-    const backend = String(settings ? sampler.backend : settingsOrBackend || "comfy_ksampler");
-    const corrections = !!sampler?.dit_corrections?.enabled;
-    const spectrum = !!sampler?.spectrum?.enabled;
+  function samplerModeLabel(sampler, profile, stage) {
+    const backend = sampler.backend || "comfy_ksampler";
+    const corrections = !!sampler.dit_corrections?.enabled;
+    const spectrum = sampler.spectrum?.enabled && profile.feature("spectrum", stage).supported;
     switch (backend) {
       case "spectrum_mod_guidance_advanced":
         return corrections ? "Spectrum Mod Guidance + Corrections" : "Spectrum Mod Guidance";
@@ -596,8 +596,9 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
       saveButtonEl.title = settings.save.enabled ? aioText("button.saveOn") : aioText("button.saveOff");
     }
     if (backendSummaryEl) {
-      backendSummaryEl.textContent = samplerModeLabel(settings);
-      backendSummaryEl.title = samplerModeLabel(settings);
+      const mode = samplerModeLabel(settings.sampler, getModelProfile(node), "sampler");
+      backendSummaryEl.textContent = mode;
+      backendSummaryEl.title = mode;
     }
     updateGeneratorDomPreview(node);
   }
@@ -1693,13 +1694,7 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
       );
       const stageMode = Object.assign(document.createElement("div"), {
         className: "easyuse-anima-aio-node-mode-badge",
-        textContent: samplerModeLabel({
-          sampler: {
-            backend: settings.highres.backend || "comfy_ksampler",
-            spectrum: settings.highres.spectrum || {},
-            dit_corrections: settings.highres.dit_corrections || {},
-          },
-        }),
+        textContent: samplerModeLabel(settings.highres, modelProfile, "highres"),
       });
       highresBody.append(
         makeInfoField(
@@ -1948,15 +1943,41 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
 
     const upscaleBlock = document.createElement("div");
     upscaleBlock.className = "easyuse-anima-aio-node-stage-block";
-    const upscaleEnabled = createDomSettingsCheckboxControl(
-      node,
-      settings.upscale.enabled,
-      (nextSettings, value) => {
-        nextSettings.upscale ||= {};
-        nextSettings.upscale.enabled = value;
-      },
-      { rerender: true, focusKey: "upscale.enabled" },
+    const isVsr = settings.upscale.backend === "rtx_vsr";
+    // Only user actions request a dependency check. A saved workflow stays
+    // editable while the pack is unavailable, without a dialog on every render.
+    const commitUpscaleChoice = async (control, enabled, backend) => {
+      if (enabled && backend === "rtx_vsr") {
+        const status = dependencyAdapter.status("rtxVsr");
+        if (status === "unknown" || status === "error") {
+          control.disabled = true;
+          await dependencyAdapter.load({ retryErrors: true });
+          if (!isGeneratorPanelLifecycleCurrent(node, lifecycleState) || !panel.contains(control)) return;
+          control.disabled = false;
+        }
+        if (dependencyAdapter.status("rtxVsr") === "missing") {
+          renderGeneratorPanel(node, lifecycleState);
+          dependencyAdapter.notifyMissing(rtxVsr.label, ["rtxVsr"]);
+          return;
+        }
+      }
+      updateGeneratorSettings(node, (next) => {
+        next.upscale.enabled = enabled;
+        next.upscale.backend = backend;
+        if (enabled && backend === "rtx_vsr") {
+          next.upscale.scale_by = clampGeneratorNumber(
+            next.upscale.scale_by, DEFAULT_GENERATION_SETTINGS.upscale.scale_by, rtxVsr.scale.min, rtxVsr.scale.max,
+          );
+        }
+      });
+      renderGeneratorPanel(node, lifecycleState);
+    };
+    const upscaleEnabled = applyGeneratorControlFocusKey(
+      checkbox(settings.upscale.enabled), { focusKey: "upscale.enabled" },
     );
+    upscaleEnabled.addEventListener("change", () => {
+      void commitUpscaleChoice(upscaleEnabled, upscaleEnabled.checked, settings.upscale.backend);
+    });
     upscaleBlock.append(makeStageHeader(
       aioText("title.upscale"),
       upscaleEnabled,
@@ -1968,30 +1989,24 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     const upscaleBody = document.createElement("div");
     upscaleBody.className = "easyuse-anima-aio-node-stage-body";
     if (settings.upscale.enabled) {
-      const backend = createDomSettingsSelectControl(
-        node,
-        settings.upscale.backend || "usdu",
-        ["usdu", "resshift"],
-        (nextSettings, value) => {
-          nextSettings.upscale ||= {};
-          nextSettings.upscale.backend = value || "usdu";
-        },
-        { rerender: true, focusKey: "upscale.backend" },
+      const backend = applyGeneratorControlFocusKey(
+        selectInput(["usdu", "resshift", { value: "rtx_vsr", label: rtxVsr.label }], settings.upscale.backend || "usdu"),
+        { focusKey: "upscale.backend" },
       );
+      backend.addEventListener("change", () => {
+        void commitUpscaleChoice(backend, true, backend.value);
+      });
       upscaleBody.append(
         createNodeField(aioText("label.mode"), backend, "wide", "tip.upscaleBackend"),
       );
-      if (settings.upscale.backend === "usdu") {
-        const usdu = normalizeGeneratorUsduAutoTileRange(
-          mergeDefaults(DEFAULT_GENERATION_SETTINGS.upscale.usdu, settings.upscale.usdu || {}),
-        );
+      if (isVsr || settings.upscale.backend === "usdu") {
         upscaleBody.append(
           createNodeField(
             aioText("label.scaleBy"),
             createDomSettingsSliderNumberControl(
               node,
               settings.upscale.scale_by,
-              {
+              isVsr ? { ...rtxVsr.scale, decimals: 2 } : {
                 min: 1,
                 max: 4,
                 inputMin: GENERATOR_NUMERIC_LIMITS.upscaleScaleBy.min,
@@ -2005,8 +2020,49 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
               },
             ),
             "wide",
-            "tip.upscaleScale",
+            isVsr ? "tip.rtxVsrScale" : "tip.upscaleScale",
           ),
+        );
+      }
+      if (isVsr) {
+        const vsr = mergeDefaults(DEFAULT_GENERATION_SETTINGS.upscale.rtx_vsr, settings.upscale.rtx_vsr);
+        const setVsr = (key) => (next, value) => {
+          next.upscale.rtx_vsr ||= {};
+          next.upscale.rtx_vsr[key] = value;
+        };
+        upscaleBody.append(
+          createNodeField(
+            aioText("field.rtxVsrQuality"),
+            createDomSettingsSelectControl(node, vsr.quality, rtxVsr.quality, setVsr("quality")),
+            "wide", "tip.rtxVsrQuality",
+          ),
+          createNodeField(
+            aioText("field.rtxVsrStrength"),
+            createDomSettingsSliderNumberControl(node, vsr.strength, { ...rtxVsr.strength, decimals: 2 }, setVsr("strength")),
+            "wide", "tip.rtxVsrStrength",
+          ),
+          createNodeField(
+            aioText("field.rtxVsrEncoding"),
+            createDomSettingsSelectControl(node, vsr.image_encoding, rtxVsr.encoding, setVsr("image_encoding")),
+            "wide", "tip.rtxVsrEncoding",
+          ),
+        );
+        const status = dependencyAdapter.status("rtxVsr");
+        if (status === "missing") {
+          const warning = makeWarning("warning.rtxVsrMissing");
+          warning.textContent = aioFormat("warning.rtxVsrMissing", rtxVsr);
+          warning.style.overflowWrap = "anywhere";
+          upscaleBody.append(warning);
+        } else if (status === "error") {
+          upscaleBody.append(makeWarning("warning.rtxVsrLookup"));
+        } else {
+          upscaleBody.append(makeNote("text.rtxVsrRequirements"));
+        }
+      } else if (settings.upscale.backend === "usdu") {
+        const usdu = normalizeGeneratorUsduAutoTileRange(
+          mergeDefaults(DEFAULT_GENERATION_SETTINGS.upscale.usdu, settings.upscale.usdu || {}),
+        );
+        upscaleBody.append(
           createNodeField(
             aioText("label.steps"),
             createDomSettingsSliderNumberControl(
@@ -2084,7 +2140,7 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
             ),
           );
         }
-      } else {
+      } else if (settings.upscale.backend === "resshift") {
         upscaleBody.append(makeNote(`ResShift ${settings.upscale.resshift?.scale || "x2"}`, "tip.resshiftScale"));
       }
     }

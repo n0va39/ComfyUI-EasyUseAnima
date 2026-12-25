@@ -59,6 +59,9 @@ async function flushPromises() {
 }
 
 const stageDialogModule = await import(dataModule("../web/js/aio/stage_settings_dialogs.js"));
+const { aioBindDcwWarmup } = await import(dataModule("../web/js/aio/dcw_warmup.js"));
+const { aioMarkMissingDependencyControl } = await import(dataModule("../web/js/aio/dependency_controls.js"));
+const { AIO_OPTIONAL_DEPENDENCY_SPECS: { rtxVsr } } = await import(dataModule("../web/js/aio/dependencies.js"));
 const settingsModule = await import(dataModule("../web/js/aio/settings.js"));
 const modelProfilesModule = await import(dataModule("../web/js/aio/model_profiles.js"));
 const numericLimits = {
@@ -78,6 +81,7 @@ assert.deepEqual(
 function createFixture({
   settings = {},
   available = {},
+  vsrStatus = "available",
   missingByBackend = {},
   choiceOptions = {},
   deferLoads = false,
@@ -295,7 +299,9 @@ function createFixture({
 
   const runtime = stageDialogModule.aioCreateStageSettingsDialogs({
     document,
+    rtxVsr,
     controls: {
+      bindDcwWarmup: aioBindDcwWarmup,
       createDialog,
       field,
       numberInput,
@@ -328,6 +334,10 @@ function createFixture({
       renderPanel,
     },
     dependencyAdapter: {
+      status(key) {
+        assert.equal(key, "rtxVsr");
+        return vsrStatus;
+      },
       available(key) {
         dependencyCalls += 1;
         return Object.hasOwn(availabilityState, key) ? !!availabilityState[key] : true;
@@ -341,13 +351,10 @@ function createFixture({
         return [...(missingByBackendState[backend] || [])];
       },
       upscaleBackendMissingKeys(backend) {
-        return (missingByBackendState[backend] || []).length ? [`${backend}Dependency`] : [];
+        return (missingByBackendState[backend] || []).length
+          ? [backend === "rtx_vsr" ? "rtxVsr" : `${backend}Dependency`] : [];
       },
-      markMissingControl(control, missing, message = "") {
-        control.disabled = false;
-        control.parentElement?.classList.toggle("easyuse-anima-aio-unsupported", missing);
-        control.title = missing ? message : "";
-      },
+      markMissingControl: aioMarkMissingDependencyControl,
       notifyMissing(backend, keys) {
         notifications.push({ backend, keys: [...keys] });
         return true;
@@ -387,6 +394,43 @@ function createFixture({
     },
     dependencyCallCount: () => dependencyCalls,
   };
+}
+
+for (const [backend, active, inherit, expected] of [
+  ["spectrum_mod_guidance_advanced", true, true, 7],
+  ["spectrum_mod_guidance_advanced", false, true, 6],
+  ["spectrum_mod_guidance_advanced", true, false, 6],
+  ["spectrum_spd_speed", true, true, 6],
+  ["comfy_ksampler", true, true, 6],
+]) {
+  const fixture = createFixture({
+    available: { spectrumPatch: true },
+    settings: {
+      sampler: { backend },
+      highres: {
+        enabled: active, inherit_sampler_settings: inherit,
+        spectrum: { warmup_steps: 6 }, dit_corrections: { enabled: true, dcw_mode: "auto" },
+      },
+    },
+  });
+  fixture.runtime.openHighresSettings(fixture.node);
+  await flushPromises();
+  const dialog = fixture.dialogs[0];
+  const warning = findByText(dialog.body, "text:warning.dcwAutoWarmup");
+  assert.equal(warning.hidden, expected === 6);
+  for (const label of ["Enable highres", "Follow main sampler", "Use corrections"]) {
+    const toggle = control(dialog, label);
+    const checked = toggle.checked;
+    toggle.checked = false;
+    toggle.emit("change");
+    assert.equal(warning.hidden, true);
+    toggle.checked = checked;
+    toggle.emit("change");
+    assert.equal(warning.hidden, expected === 6);
+  }
+  assert.equal(control(dialog, "Warmup").value, "6");
+  action(dialog, "button.apply").emit("click");
+  assert.equal(fixture.node.settings.highres.spectrum.warmup_steps, expected);
 }
 
 {
@@ -734,6 +778,101 @@ function createFixture({
   assert.equal(JSON.parse(fixture.node.widgets[0].value).upscale.resshift.student_name, "(auto-download)");
 }
 
+{
+  const fixture = createFixture({
+    available: { spectrumPatch: false },
+    settings: { upscale: {
+      enabled: true, backend: "usdu", scale_by: 0.5,
+      spectrum: { enabled: true }, dit_corrections: { enabled: true },
+      usdu: { upscale_model_name: "custom.pth", keep: 1 },
+      resshift: { scale: "x4", keep: 2 },
+      rtx_vsr: { keep: 3 },
+    } },
+  });
+  const before = clone(fixture.node.settings.upscale);
+  fixture.runtime.openUpscaleSettings(fixture.node);
+  const dialog = fixture.dialogs[0];
+  const backend = control(dialog, "Upscale backend");
+  setSelectValue(backend, "rtx_vsr");
+  backend.emit("change");
+  await flushPromises();
+  for (const heading of ["USDU Upscale", "USDU Sampler", "USDU Spectrum/DCW", "ResShift Upscale"]) {
+    assert.ok(sectionByHeading(dialog, heading).classList.contains("hidden"), heading);
+  }
+  assert.ok(!findByText(dialog.body, rtxVsr.label).parentElement.classList.contains("hidden"));
+  const scale = control(dialog, "Scale by", 1);
+  const quality = control(dialog, "VSR quality");
+  const strength = control(dialog, "Effect strength");
+  const encoding = control(dialog, "Image encoding");
+  assert.deepEqual([scale.min, scale.max, scale.step, scale.value], ["1", "4", "0.01", "1"]);
+  assert.deepEqual([strength.min, strength.max, strength.step, strength.value], ["0", "1", "0.01", "1"]);
+  assert.deepEqual(quality.options.map((option) => option.value), [
+    "LOW", "MEDIUM", "HIGH", "ULTRA",
+    "HIGHBITRATE_LOW", "HIGHBITRATE_MEDIUM", "HIGHBITRATE_HIGH", "HIGHBITRATE_ULTRA",
+  ]);
+  assert.equal(quality.value, "ULTRA");
+  assert.deepEqual(encoding.options.map((option) => option.value), ["8-bit RGB", "10-bit RGB (RGB10A2)"]);
+  assert.equal(encoding.value, "8-bit RGB");
+  scale.value = "4.5";
+  strength.value = "0";
+  setSelectValue(quality, "HIGHBITRATE_HIGH");
+  setSelectValue(encoding, "10-bit RGB (RGB10A2)");
+  action(dialog, "button.apply").emit("click");
+  const saved = JSON.parse(fixture.node.widgets[0].value);
+  assert.deepEqual(saved.upscale, {
+    ...before, backend: "rtx_vsr", scale_by: 4,
+    rtx_vsr: { keep: 3, quality: "HIGHBITRATE_HIGH", strength: 0, image_encoding: "10-bit RGB (RGB10A2)" },
+  }, "Hidden sampler locks and other upscale settings must not leak into RTX edits");
+  const restored = createFixture({ settings: saved });
+  restored.runtime.openUpscaleSettings(restored.node);
+  const reloaded = restored.dialogs[0];
+  assert.equal(control(reloaded, "Upscale backend").value, "rtx_vsr");
+  assert.equal(control(reloaded, "Effect strength").value, "0");
+  assert.equal(control(reloaded, "VSR quality").value, "HIGHBITRATE_HIGH");
+  assert.equal(control(reloaded, "Image encoding").value, "10-bit RGB (RGB10A2)");
+  setSelectValue(control(reloaded, "Upscale backend"), "resshift");
+  control(reloaded, "Upscale backend").emit("change");
+  action(reloaded, "button.apply").emit("click");
+  assert.deepEqual(restored.node.settings.upscale.rtx_vsr, saved.upscale.rtx_vsr);
+}
+
+{
+  const fixture = createFixture({
+    vsrStatus: "missing", missingByBackend: { rtx_vsr: [rtxVsr.pack] },
+    settings: { upscale: { enabled: true, backend: "rtx_vsr" } },
+  });
+  const before = fixture.node.widgets[0].value;
+  fixture.runtime.openUpscaleSettings(fixture.node);
+  await flushPromises();
+  const dialog = fixture.dialogs[0];
+  const backend = control(dialog, "Upscale backend");
+  assert.equal(backend.value, "rtx_vsr");
+  assert.equal(control(dialog, "Enable upscale").checked, false);
+  assert.deepEqual(fixture.notifications, [], "A saved missing dependency never triggers a modal");
+  backend.emit("change");
+  assert.deepEqual(fixture.notifications, [{ backend: "rtx_vsr", keys: ["rtxVsr"] }]);
+  assert.equal(backend.value, "rtx_vsr", "A missing RTX pack must not silently substitute another backend");
+  const enabled = control(dialog, "Enable upscale");
+  enabled.checked = true;
+  enabled.emit("change");
+  assert.equal(enabled.checked, false);
+  action(dialog, "button.cancel").emit("click");
+  assert.equal(fixture.node.widgets[0].value, before);
+}
+
+{
+  const fixture = createFixture({ vsrStatus: "error", settings: { upscale: { enabled: true, backend: "rtx_vsr" } } });
+  fixture.runtime.openUpscaleSettings(fixture.node);
+  await flushPromises();
+  const dialog = fixture.dialogs[0];
+  assert.ok(fixture.loadCalls.some((options) => options?.retryErrors === true));
+  assert.ok(findByText(dialog.body, "text:warning.rtxVsrLookup"));
+  assert.equal(control(dialog, "Enable upscale").checked, true);
+  action(dialog, "button.apply").emit("click");
+  assert.equal(fixture.node.settings.upscale.enabled, true);
+  assert.deepEqual(fixture.notifications, []);
+}
+
 
 
 modelProfilesModule.aioUpdateModelCapabilities({modelProfile_moss_image: {input: {required: {generation_settings: ["STRING", {aio_capabilities: {
@@ -749,15 +888,25 @@ for (const family of ["moss_image", "krea2"]) {
   for (const stage of ["highres", "detailer", "upscale"]) {
     const stageSettings = stage === "detailer" ? settings.detailer.face : settings[stage];
     const values = clone(stageSettings);
-    values.spectrum.enabled = true;
+    Object.assign(values.spectrum, {enabled: true, window_size: 3.75, tail_actual_steps: 0, future: "keep"});
     values.dit_corrections.enabled = true;
     const editor = fixture.runtime.createStageOptimizationEditor(stage, values, stageSettings, family, stage);
     fixture.resolveLoads();
     await flushPromises();
-    assert.ok(editor.section.querySelectorAll("input, select, textarea, button").every((control) => control.disabled));
-    assert.equal(rowByLabel(editor.section, "Spectrum patch").children[0].checked, true, "locked saved values remain visible");
+    const toggle = rowByLabel(editor.section, "Spectrum patch").children[0];
+    assert.ok(editor.section.querySelectorAll("input, select, textarea, button").every((control) => control === toggle || control.disabled));
+    assert.equal(toggle.checked, true, "Saved values remain visible");
+    assert.equal(toggle.disabled, false);
+    assert.equal(toggle.getAttribute("aria-disabled"), "false");
+    assert.ok(toggle.title.includes("text.modelSpectrumDisableOnly"));
     assert.deepEqual(editor.values(), { spectrum: values.spectrum, dit_corrections: values.dit_corrections });
     assert.ok(findAll(editor.section, (element) => element.textContent.includes(family === "krea2" ? "text.modelSpectrumUnsupported" : "text.modelSpectrumStageUnsupported")).length);
+    toggle.checked = false;
+    toggle.emit("change");
+    assert.equal(toggle.disabled, true);
+    assert.equal(toggle.getAttribute("aria-disabled"), "true");
+    assert.deepEqual(editor.values(), {spectrum: {...values.spectrum, enabled: false}, dit_corrections: values.dit_corrections});
+    assert.equal(values.spectrum.enabled, true, "The editor must not mutate the saved source");
   }
 }
 
@@ -796,15 +945,66 @@ for (const stage of ["highres", "detailer", "upscale"]) {
   assert.deepEqual(editor.values().dit_corrections, values.dit_corrections);
   setMossSpectrum(["sampler"]);
   assert.deepEqual(editor.values(), {spectrum: values.spectrum, dit_corrections: values.dit_corrections}, "Revoked stage permission preserves original saved state at Apply");
-  assert.ok(forecastLabels.every((label) => field(label).disabled));
+  assert.equal(field("Spectrum patch").disabled, false);
+  assert.ok(forecastLabels.slice(1).every((label) => field(label).disabled));
   for (const status of ["missing_dependency", "incompatible"]) {
     setMossSpectrum([], status);
     assert.deepEqual(editor.values(), {spectrum: values.spectrum, dit_corrections: values.dit_corrections});
+    assert.equal(field("Spectrum patch").disabled, false);
     assert.ok(findAll(editor.section, (element) => element.textContent.includes(status === "incompatible" ? "text.modelSpectrumIncompatible" : "text.modelSpectrumMissing")).length);
   }
   setMossSpectrum(["sampler", stage]);
   fixture.availabilityState.spectrumNativeMoss = false;
   assert.deepEqual(editor.values(), {spectrum: values.spectrum, dit_corrections: values.dit_corrections}, "Missing adapter node preserves saved values despite an available manifest");
+  field("Spectrum patch").checked = false;
+  field("Spectrum patch").emit("change");
+  assert.deepEqual(editor.values().spectrum, {...values.spectrum, enabled: false}, "Removing a missing provider keeps all saved numbers, even after a stale edit");
+}
+
+for (const family of ["moss_image", "krea2"]) {
+  setMossSpectrum([], "incompatible");
+  for (const stage of ["highres", "upscale"]) {
+    const settings = settingsModule.aioGenerationDefaultsForFamily(family);
+    for (const target of [settings.sampler, settings.highres, settings.upscale, settings.detailer.face, settings.detailer.eye]) {
+      Object.assign(target.spectrum, {enabled: true, window_size: 4.5, tail_actual_steps: 0, future: "keep"});
+    }
+    const fixture = createFixture({settings});
+    const open = async () => {
+      fixture.runtime[stage === "highres" ? "openHighresSettings" : "openUpscaleSettings"](fixture.node);
+      await flushPromises();
+      const dialog = fixture.dialogs.at(-1);
+      return {dialog, toggle: control(dialog, "Spectrum patch")};
+    };
+    const original = fixture.node.widgets[0].value;
+    const cancel = await open();
+    assert.equal(cancel.toggle.disabled, false);
+    cancel.toggle.checked = false;
+    cancel.toggle.emit("change");
+    action(cancel.dialog, "button.cancel").emit("click");
+    assert.equal(fixture.node.widgets[0].value, original);
+    assert.equal(fixture.writes.length, 0);
+
+    const unrelated = await open();
+    assert.equal(unrelated.toggle.checked, true);
+    control(unrelated.dialog, "Steps").value = "37";
+    action(unrelated.dialog, "button.apply").emit("click");
+    const expected = JSON.parse(original);
+    expected[stage].steps = 37;
+    assert.deepEqual(JSON.parse(fixture.node.widgets[0].value), expected, `${family} ${stage} unedited Spectrum state`);
+
+    const edit = await open();
+    edit.toggle.checked = false;
+    edit.toggle.emit("change");
+    assert.equal(edit.toggle.disabled, true);
+    action(edit.dialog, "button.apply").emit("click");
+    expected[stage].spectrum.enabled = false;
+    assert.deepEqual(JSON.parse(fixture.node.widgets[0].value), expected, `${family} ${stage} changes only its own Spectrum flag`);
+    const saved = await open();
+    assert.equal(saved.toggle.checked, false);
+    assert.equal(saved.toggle.disabled, true);
+    action(saved.dialog, "button.cancel").emit("click");
+    assert.deepEqual(fixture.notifications, []);
+  }
 }
 
 // Exercise actual dialog Apply and hidden-widget serialization for both stage callers.

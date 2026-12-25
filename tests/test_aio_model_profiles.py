@@ -240,6 +240,81 @@ class AIOModelProfileTests(unittest.TestCase):
             )
         generate.assert_called_once_with(1024, 768)
 
+    def test_krea2_saved_forecast_runs_like_explicit_off_without_editing_the_source(self):
+        def stage():
+            return {"enabled": True, "spectrum": {
+                "enabled": True, "warmup_steps": 3, "history_size": 8, "cheby_degree": 1,
+            }}
+
+        source = {
+            "version": 5, "model_family": "krea2",
+            "sampler": {**stage(), "seed": 39, "steps": 52, "cfg": 3.5},
+            "highres": stage(),
+            "upscale": {**stage(), "backend": "usdu"},
+            "detailer": {
+                "enabled": True, "face": stage(), "custom_3": stage(),
+                "eye": {**stage(), "enabled": False},
+            },
+            "model_settings": {"future": {"spectrum": {"enabled": True}}},
+        }
+        settings = self.settings(**source)
+        original = copy.deepcopy(settings)
+        expected = copy.deepcopy(settings)
+        for target in (
+            expected["sampler"], expected["highres"], expected["upscale"],
+            expected["detailer"]["face"], expected["detailer"]["custom_3"],
+        ):
+            self.assertTrue(target["spectrum"]["enabled"])
+            target["spectrum"]["enabled"] = False
+        effective = model_profiles.aio_execution_settings(settings)
+        self.assertEqual(effective, expected)
+        self.assertIs(model_profiles.aio_execution_settings(effective), effective)
+        lookup = Mock(side_effect=AssertionError("Krea2 must not look up a Spectrum provider"))
+        model_profiles.validate_aio_model_settings(effective, node_lookup=lookup)
+        lookup.assert_not_called()
+        key = EasyUseKrea2AIOGenerator.IS_CHANGED
+        self.assertEqual(key(generation_settings=json.dumps(source)), key(generation_settings=expected))
+        self.assertEqual(settings, original)
+        self.assertTrue(source["sampler"]["spectrum"]["enabled"])
+
+    def test_krea2_pipeline_uses_effective_settings_before_loading_resources(self):
+        settings = self.settings(model_family="krea2", sampler={"spectrum": {"enabled": True}})
+        with (
+            patch.object(legacy_generation, "_aio_generation_config_from_dict",
+                         wraps=legacy_generation._aio_generation_config_from_dict) as config,
+            patch.object(legacy_generation, "_load_aio_resources_from_input_context",
+                         side_effect=RuntimeError("resource boundary")),
+            self.assertRaisesRegex(RuntimeError, "resource boundary"),
+        ):
+            legacy_generation._run_aio_generation_pipeline(
+                object(), {"prompt_data": {}, "resource_info": {"clip_type": "krea2"}}, settings,
+            )
+        self.assertFalse(config.call_args.args[0]["sampler"]["spectrum"]["enabled"])
+        self.assertTrue(settings["sampler"]["spectrum"]["enabled"])
+
+    def test_forecast_policy_preserves_non_sampling_stages_and_other_model_contracts(self):
+        for backend in ("rtx_vsr", "resshift"):
+            saved = self.settings(
+                model_family="krea2",
+                sampler={"spectrum": {"enabled": True}},
+                highres={"enabled": False, "spectrum": {"enabled": True}},
+                upscale={"enabled": True, "backend": backend, "spectrum": {"enabled": True}},
+                detailer={"enabled": False, "face": {"enabled": True, "spectrum": {"enabled": True}}},
+            )
+            effective = model_profiles.aio_execution_settings(saved)
+            self.assertFalse(effective["sampler"]["spectrum"]["enabled"])
+            for key in ("highres", "upscale", "detailer"):
+                self.assertEqual(effective[key], saved[key])
+            model_profiles.validate_aio_model_settings(effective)
+        for family in ("anima", "moss_image"):
+            saved = self.settings(model_family=family, sampler={"spectrum": {"enabled": True}})
+            self.assertIs(model_profiles.aio_execution_settings(saved), saved)
+            self.assertTrue(saved["sampler"]["spectrum"]["enabled"])
+        for extra in ({"backend": "spectrum_spd_speed"}, {"dit_corrections": {"enabled": True}}):
+            saved = self.settings(model_family="krea2", sampler={"spectrum": {"enabled": True}, **extra})
+            with self.assertRaisesRegex(ValueError, "does not support|unsupported options"):
+                model_profiles.validate_aio_model_settings(model_profiles.aio_execution_settings(saved))
+
     def test_krea2_rejects_moss_resources_and_unreviewed_features(self):
         context = {"resource_info": {"clip_type": "krea2"}}
         config = SimpleNamespace(unet_config={"image_model": "krea2"})
@@ -286,7 +361,7 @@ class AIOModelProfileTests(unittest.TestCase):
     def test_unsupported_spectrum_fails_before_any_resource_or_adapter_load(self):
         settings = self.settings(sampler={"backend": "spectrum_mod_guidance_advanced"})
         with patch.object(legacy_generation, "_load_aio_resources_from_input_context") as load:
-            with self.assertRaisesRegex(ValueError, "different MOSS loader"):
+            with self.assertRaisesRegex(ValueError, "ComfyUI KSampler for native MOSS"):
                 legacy_generation._run_aio_generation_pipeline(
                     object(), {"prompt_data": {}}, settings,
                 )

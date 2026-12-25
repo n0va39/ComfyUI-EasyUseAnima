@@ -28,13 +28,19 @@ MOSS NegPip은 네이티브 MOSS를 지원하는 ComfyUI-ppm이 필요하며, �
 MOSS Spectrum 예측 가속은 별도 설치된 Spectrum 제공자가 호환되는
 `NativeMossSpectrumPatch` 계약과 해당 단계 지원을 제공할 때 최초 생성,
 Highres, Detailer, USDU 샘플링에서 사용할 수 있습니다. 각 crop·tile은 새 예측
-상태로 시작합니다. 제공자가 없거나 구형이면 미지원 설정은 비활성화하고 저장값은 유지합니다.
+상태로 시작합니다. 지원되지 않는 단계에 저장된 체크가 있으면 그 단계에서
+Spectrum을 끄거나 호환 제공자를 설치한 뒤 실행하세요. 체크를 해제해도 수치는 유지됩니다.
 별도 로더용 `MossSpectrumKSampler`만으로는 이 계약을 충족하지 않습니다.
 검증한 네이티브 MOSS 어댑터는 별도 개발 패치이며, upstream 배포판에 포함됐다는
 의미는 아닙니다.
-Krea2 Spectrum 가속과 두 모델의 Anima Mod Guidance·DAVE·Safe PAG·DiT 보정,
-Advanced/SPD 샘플러 백엔드는 아직 지원하지 않습니다. 예측 가속 지원만으로
-이 기능들이 활성화되지는 않습니다. 기존 Anima Spectrum 지원은 유지됩니다.
+
+Krea2는 1차 생성, Highres, 각 Detailer 블록, USDU에서 Spectrum을 적용하지 않고
+ComfyUI KSampler로 실행합니다. 기존 워크플로우나 프로필에 Spectrum이 켜져 있어도
+바로 실행할 수 있습니다. 실행만으로 저장값은 바뀌지 않습니다. 저장된 체크도 지우려면
+해당 단계에서 해제한 뒤 적용하고 다시 저장하세요. 다른 단계와 세부 수치는 유지됩니다.
+
+MOSS와 Krea2 모두 Anima Mod Guidance·DAVE·Safe PAG·DiT 보정과 Advanced/SPD
+샘플러 백엔드를 지원하지 않습니다. 기존 Anima Spectrum 지원은 유지됩니다.
 
 카테고리: `EasyUse Anima/AiO`
 
@@ -99,8 +105,8 @@ preview를 공개합니다. postprocess hook으로 바뀐 `IMAGE`는 Generator�
 | `spectrum_spd_speed` | `KSampler (Spectrum + SPD / SPEED)` 통합 샘플러 직접 호출 | `ComfyUI-Spectrum-KSampler` |
 
 통합 샘플러를 선택하면 일반 KSampler용 Spectrum model patch는 중복 호출하지
-않습니다. Highres는 기본적으로 1차 샘플러 경로를 재사용하되, `Steps`와
-`Denoise`만 Highres 값으로 바꿉니다. 1차가 `spectrum_spd_speed`이면 Highres는
+않습니다. 메인 샘플러를 따르는 Highres도 자체 `Steps`, `Denoise`와
+Spectrum·보정 설정을 사용합니다. 1차가 `spectrum_spd_speed`이면 Highres는
 SPD를 재사용하지 않고 일반 KSampler 경로로 실행합니다. Highres에서 메인
 샘플러 재사용을 끄면 항상 일반 KSampler만 사용합니다.
 
@@ -121,6 +127,29 @@ Detailer Settings는 Face/Eye 같은 처리 블럭을 탭으로 보여줍니다.
 이름을 바꿀 수 있고 좌우 이동 버튼으로 실행 순서를 조정할 수 있습니다.
 탭 이름은 UI 정리용 메타데이터이며, 실제 실행은 안정적인 내부 키와
 `detailer.order`를 사용합니다.
+
+### Spectrum 고급 보정과 DCW
+
+새 노드와 기본 AiO 예제의 첫 샘플링 웜업은 6입니다. 예제는 DCW에 `auto`를
+저장하지만 **보정 사용**은 꺼져 있습니다. Anima의 통합 고급 샘플러에서
+보정을 켜고 DCW를 `auto`로 두면 적용 또는 실행 시 웜업을 최소 7로 올립니다.
+메인 고급 샘플러를 따르는 활성 Highres는 자체 보정 설정으로 따로 판단합니다.
+기존 파일을 다시 저장할 필요가 없습니다. `manual`, `off`, 일반 KSampler,
+SPD와 이미 7 이상인 값은 이 규칙의 영향을 받지 않습니다.
+
+Spectrum 설치본에 자동 보정기가 없으면 `auto`도 수동 DCW로 실행될 수 있습니다.
+실제 적용 방식은 서버의 `DCW calibrator` 경고에서 확인하세요.
+
+## RTX Video Super Resolution
+
+1. NVIDIA RTX GPU와 CUDA 13.0 이상용 PyTorch 빌드에서 [ComfyUI Nvidia VFX Nodes](https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes#rtx-video-super-resolution)를 설치합니다. ComfyUI가 사용하는 Python에서 이 팩의 `nvidia-vfx>=0.2` 의존성을 확인하고 서버를 재시작한 뒤 브라우저를 새로고침합니다.
+2. AiO의 **업스케일**을 켜고 모드에서 **RTX Video Super Resolution**을 고릅니다. 상세 설정에서도 같은 항목을 선택할 수 있습니다. USDU와 ResShift의 전용 설정은 유지됩니다. 배율은 USDU와 공유하며 1 미만이면 RTX 선택 시 1로 맞춥니다.
+3. 배율은 1~4배, 강도는 0~1입니다. 기본값은 2배, `ULTRA`, 강도 1, 8비트 RGB입니다. 일반·`HIGHBITRATE` 각각 네 단계 중 선택할 수 있습니다. 깨끗한 원본에는 `HIGHBITRATE_ULTRA`도 비교해 보세요. 10비트는 내부 처리 정밀도를 바꿉니다.
+
+Detailer 다음에 디코딩된 이미지를 확대합니다. 추가 샘플링은 없으며 출력 크기는
+8픽셀 단위로 반올림됩니다. 후처리에서 크기 맞춤을 켜면 최종 크기가 다시 바뀝니다.
+팩이 없으면 설치 안내를 확인하고, 저장된 워크플로우를 그대로 실행할 때는
+팩을 설치하거나 해당 단계를 끄세요. 실행 중 다른 업스케일러로 자동 전환하지 않습니다.
 
 ## ResShift 최종 업스케일
 
@@ -197,8 +226,8 @@ Safe PAG는 EasyUse에 내장되어 AiO에서는 외부 Safe PAG 팩이 필요 �
 - 샘플 워크플로우 기본값: `ComfyUI-Spectrum-KSampler`
 - 선택 기능: `ComfyUI-KJNodes` (SageAttention, Torch Compile), `ComfyUI-Impact-Pack` (AiO SAM3 detailer 경로), `ComfyUI-Anima-DAVE` (Anima DAVE 모델 패치)
 
-선택 노드팩이 설치되어 있지 않으면 해당 UI는 잠기고, Queue 직전에도 해당
-옵션이 비활성화되어 누락된 선택 기능으로 인한 실행 오류를 피합니다.
+선택 노드팩이 없으면 해당 설정에서 설치 안내를 확인하세요. RTX VSR을 사용할 때만
+위의 NVIDIA VFX 팩이 필요합니다.
 
 예제 워크플로우:
 
