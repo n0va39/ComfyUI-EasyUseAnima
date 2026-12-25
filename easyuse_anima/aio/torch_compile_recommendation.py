@@ -73,8 +73,8 @@ def classify_torch_compile_workload(
         if backend == "usdu":
             active_shape_stages.append("upscale")
             reasons.append("usdu_uses_tiles")
-        elif backend == "resshift":
-            reasons.append("resshift_has_no_sampling_model")
+        elif backend in ("resshift", "rtx_vsr"):
+            reasons.append(f"{backend}_has_no_sampling_model")
         else:
             stage_contract_known = False
             reasons.append("upscale_backend_unknown")

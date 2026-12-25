@@ -1,12 +1,15 @@
 # EasyUse Anima Development Entry
 
-현재 일반 기능·의존성 계획은 [1.3.0 개발 계획](1.3.0.md)과 연결된 이슈에서
-추적합니다. 아래 FC/PTC 상태와 1.0.0 release queue는 과거 구조 개편의 기록이며,
-새 작업의 실행 큐로 재개하지 않습니다. 적용되는 보존 계약은 계속 유지합니다.
+패치를 시작할 때 [유지보수 체크리스트](patch-checklist.ko.md)에서 변경 영역을
+고르고 [열린 이슈](https://github.com/n0va39/ComfyUI-EasyUseAnima/issues?q=is%3Aissue%20is%3Aopen)와
+[진행 중 PR](https://github.com/n0va39/ComfyUI-EasyUseAnima/pulls)을 확인합니다.
+[2026-12-24 점검 결과](maintenance-2026-12-24.ko.md)에서 호환 범위, 의존성과 이슈별 후속 작업을 확인할 수 있습니다.
+장기 목표인 [SnapRef 연동](snapref-plan.ko.md)과 [MOSS 지원 개선](moss-plan.ko.md)은
+별도 계획입니다. [1.3.0 계획](1.3.0.md)과 아래 FC/PTC 상태는 과거 기록입니다.
 
-Use this file as the first development-doc entry point for a new Codex session. Read
-only the current READY or event task and its direct owners; do not reopen a completed
-lane when neither exists.
+Start with the current request, its issue or PR and the affected code and tests.
+Consult the historical architecture records below only when the change touches
+those contracts.
 
 [1.3.0 release preparation and validation ledger](release-1.3.0.md).
 
@@ -18,11 +21,11 @@ lane when neither exists.
    - use focused edit-loop tests;
    - run official full once on the final candidate SHA;
    - run package/live/benchmark only when triggered.
-3. Current final-convergence status and event queue:
+3. Historical final-convergence record:
    [`../architecture/backend-final-convergence-roadmap.md`](../architecture/backend-final-convergence-roadmap.md)
 4. Total Python Convergence Contract:
    [`../architecture/python-total-convergence-contract.md`](../architecture/python-total-convergence-contract.md).
-   Active owner #593 and parent #185; compatibility inventory remains Issue #186.
+   Historical owner #593 and parent #185. Compatibility inventory is tracked in #186.
 5. Target architecture and original Definition of Done:
    [`../architecture/python-backend.md`](../architecture/python-backend.md)
 6. Read [`codex-blocker-escalation.md`](codex-blocker-escalation.md) only after a
@@ -33,7 +36,7 @@ Do not reread all historical roadmaps, closed PRs or completed Phase D/E/F/G/sec
 lanes. Registry activation is external release administration and does not block
 ordinary `dev` work.
 
-## Current state
+## Historical milestones
 
 ```text
 COMPLETE  Phase D package/root consolidation
@@ -50,7 +53,7 @@ COMPLETE  FC-05 technical architecture completion
 COMPLETE  PTC-01 through PTC-09B total structure, support and root cutover
 COMPLETE  PTC-10 final audit and dead-adapter retirement
 
-READY     FC-06 ordinary release N as EasyUse Anima 1.0.0
+COMPLETE  FC-06 ordinary release as EasyUse Anima 1.0.0
 ```
 
 ## FC and total-convergence completion
@@ -61,10 +64,9 @@ has a final owner, responsibility-owned canonical modules are extracted, and all
 non-entrypoint legacy root/`anima_prompt` modules are removed after canonical caller
 and lifecycle proof.
 
-## Current execution boundary
+## Retained public surface
 
-The only current roadmap task is FC-06, the first ordinary post-PTC release. Version
-1.0.0 defines the stable ComfyUI entrypoint, node, workflow, HTTP and data surface and
+Version 1.0.0 defined the stable ComfyUI entrypoint, node, workflow, HTTP and data surface and
 explicitly records the retired legacy Python imports as a breaking boundary. Exact
 canonical modules remain directly importable; the package root does not become a broad
 SDK re-export. Do not reopen the completed FC/PTC implementation queue or recreate a

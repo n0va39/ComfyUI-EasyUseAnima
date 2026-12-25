@@ -199,6 +199,14 @@ def _normalize_aio_dit_corrections_settings(
     )
 
 
+def _advanced_spectrum_warmup(spectrum: dict[str, Any], corrections: dict[str, Any]) -> int:
+    """SpectrumKSamplerAdvanced checks Auto DCW's seven-step minimum before sampling."""
+    warmup = _as_int(spectrum.get("warmup_steps"), 6)
+    if _as_bool(corrections.get("enabled"), False) and corrections.get("dcw_mode") == "auto":
+        return max(7, warmup)
+    return warmup
+
+
 def _normalize_aio_generation_settings(value, *, model_family: str | None = None) -> dict[str, Any]:
     incoming = _json_object(value)
     if model_family is not None:
@@ -246,7 +254,7 @@ def _normalize_aio_generation_settings(value, *, model_family: str | None = None
         bounded_artist_float=_bounded_artist_mix_float,
         bounded_artist_int=_bounded_artist_mix_int,
     )
-    return _stages_normalize_settings(
+    normalized = _stages_normalize_settings(
         settings,
         as_bool=_as_bool,
         as_float=_as_float,
@@ -264,6 +272,19 @@ def _normalize_aio_generation_settings(value, *, model_family: str | None = None
         normalize_hash_fetchers=_normalize_aio_civitai_hash_fetchers,
         round_trip=_round_trip_aio_generation_settings,
     )
+    # Normalize the effective settings before cache identity and execution metadata
+    # are derived. Highres inherits the backend but keeps its own correction knobs.
+    sampler = normalized["sampler"]
+    if family == "anima" and sampler["backend"] == "spectrum_mod_guidance_advanced":
+        stages = [sampler]
+        highres = normalized["highres"]
+        if highres["enabled"] and highres["inherit_sampler_settings"]:
+            stages.append(highres)
+        for stage in stages:
+            stage["spectrum"]["warmup_steps"] = _advanced_spectrum_warmup(
+                stage["spectrum"], stage["dit_corrections"]
+            )
+    return normalized
 
 
 __all__ = ()

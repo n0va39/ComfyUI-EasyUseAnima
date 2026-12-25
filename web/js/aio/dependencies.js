@@ -53,6 +53,20 @@ export const AIO_OPTIONAL_DEPENDENCY_SPECS = {
     nodeId: "ResShiftUpscale",
     pack: "ComfyUI-Distilled-ResShift",
   },
+  rtxVsr: {
+    nodeId: "RTXVideoSuperResolution",
+    pack: "ComfyUI Nvidia VFX Nodes",
+    url: "https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes",
+    label: "RTX Video Super Resolution",
+    // The SDK also exposes same-size filters. AiO offers only upscale modes.
+    quality: [
+      "LOW", "MEDIUM", "HIGH", "ULTRA",
+      "HIGHBITRATE_LOW", "HIGHBITRATE_MEDIUM", "HIGHBITRATE_HIGH", "HIGHBITRATE_ULTRA",
+    ],
+    encoding: ["8-bit RGB", "10-bit RGB (RGB10A2)"],
+    scale: { min: 1, max: 4, step: 0.01 },
+    strength: { min: 0, max: 1, step: 0.01 },
+  },
   kjFp16: {
     nodeId: "ModelPatchTorchSettings",
     pack: "ComfyUI-KJNodes",
@@ -123,6 +137,9 @@ export function aioUpscaleBackendDependencyKeys(backend) {
   }
   if (backend === "resshift") {
     return ["resShiftLoader", "resShiftUpscale"];
+  }
+  if (backend === "rtx_vsr") {
+    return ["rtxVsr"];
   }
   return [];
 }

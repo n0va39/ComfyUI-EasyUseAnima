@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import Mock, patch
 
-from easyuse_anima.aio import sampling
+from easyuse_anima.aio import generation_normalization, sampling
 from tests.comfy_host_fakes import patch_comfy_helper
 
 
@@ -150,6 +150,84 @@ class AIOSamplingMoveTests(unittest.TestCase):
                 RuntimeError, "EmptyLatentImage returned no LATENT"
             ):
                 sampling._generate_empty_latent_with_comfy(512, 512)
+
+    def test_auto_dcw_normalizes_only_active_advanced_sampling_stages(self):
+        advanced = "spectrum_mod_guidance_advanced"
+        cases = (
+            # backend, highres enabled/inherit, first-pass DCW, highres DCW, expected
+            (advanced, True, True, "auto", "auto", (7, 7)),
+            (advanced, True, True, "manual", "auto", (6, 7)),
+            (advanced, True, True, "auto", "off", (7, 6)),
+            (advanced, False, True, "auto", "auto", (7, 6)),
+            (advanced, True, False, "auto", "auto", (7, 6)),
+            ("comfy_ksampler", True, True, "auto", "auto", (6, 6)),
+            ("spectrum_spd_speed", True, True, "auto", "auto", (6, 6)),
+        )
+
+        def stage(mode):
+            return {
+                "spectrum": {"enabled": False, "warmup_steps": 6},
+                "dit_corrections": {"enabled": True, "dcw_mode": mode},
+            }
+
+        normalize = generation_normalization._normalize_aio_generation_settings
+        with (
+            patch.multiple(
+                generation_normalization,
+                _comfy_sampler_names=lambda: ["euler"],
+                _comfy_scheduler_names=lambda: ["simple"],
+                _impact_scheduler_names=lambda: ["sgm_uniform"],
+            ),
+            patch_comfy_helper(generation_normalization, "_comfy_max_resolution", return_value=16384),
+        ):
+            for backend, enabled, inherit, first, second, expected in cases:
+                with self.subTest(backend=backend, enabled=enabled, inherit=inherit, first=first, second=second):
+                    source = {
+                        "sampler": {"backend": backend, **stage(first)},
+                        "highres": {"enabled": enabled, "inherit_sampler_settings": inherit, **stage(second)},
+                        "upscale": {"enabled": True, **stage("auto")},
+                        "detailer": {"enabled": True, "face": {"enabled": True, **stage("auto")}},
+                    }
+                    normalized = normalize(source)
+                    self.assertEqual(
+                        tuple(normalized[key]["spectrum"]["warmup_steps"] for key in ("sampler", "highres")),
+                        expected,
+                    )
+                    self.assertEqual(normalized["upscale"]["spectrum"]["warmup_steps"], 6)
+                    self.assertEqual(normalized["detailer"]["face"]["spectrum"]["warmup_steps"], 6)
+                    self.assertEqual(source["sampler"]["spectrum"]["warmup_steps"], 6)
+                    self.assertEqual(normalize(normalized), normalized)
+
+    def test_advanced_sampler_enforces_auto_dcw_minimum_for_unmodified_saved_settings(self):
+        calls = []
+
+        class SpectrumKSamplerAdvanced:
+            def sample(self, **kwargs):
+                calls.append((kwargs["dcw_mode"], kwargs["warmup_steps"]))
+                return ("advanced-latent",)
+
+        with patch_comfy_helper(sampling, "_require_custom_node_class", return_value=SpectrumKSamplerAdvanced):
+            for active, mode, warmup, expected in (
+                (True, "auto", 0, 7),
+                (True, "auto", 6, 7),
+                (True, "auto", 7, 7),
+                (True, "auto", 9, 9),
+                (False, "auto", 6, 6),
+                (True, "manual", 6, 6),
+                (True, "off", 6, 6),
+            ):
+                with self.subTest(active=active, mode=mode, warmup=warmup):
+                    settings = {
+                        "seed": 42,
+                        "spectrum": {"enabled": False, "warmup_steps": warmup},
+                        "dit_corrections": {"enabled": active, "dcw_mode": mode},
+                        "spectrum_extra": {"warmup_steps": 1},
+                    }
+                    sampling._sample_latent_with_spectrum_mod_guidance_advanced(
+                        "model", "clip", settings, {"profile": "off"}, False, "pos", "neg", "latent", "", ""
+                    )
+                    self.assertEqual(calls[-1], (mode if active else "off", expected))
+                    self.assertEqual(settings["spectrum"]["warmup_steps"], warmup)
 
     def test_advanced_sampler_preserves_gating_defaults_filtering_and_extra_precedence(
         self,

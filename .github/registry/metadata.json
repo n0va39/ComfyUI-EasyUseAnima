@@ -25,8 +25,18 @@
   ],
   "versions": [
     {
-      "version": "1.7.0",
+      "version": "1.8.0",
       "deprecated": false,
+      "changelog_file": "changelogs/1.8.0.txt"
+    },
+    {
+      "version": "1.8.0-beta.1",
+      "deprecated": true,
+      "changelog_file": "changelogs/1.8.0-beta.1.txt"
+    },
+    {
+      "version": "1.7.0",
+      "deprecated": true,
       "changelog_file": "changelogs/1.7.0.txt"
     },
     {

@@ -268,6 +268,11 @@ export const AIO_DEFAULT_GENERATION_SETTINGS = {
       overlap: 64,
       tile_batch: 4,
     },
+    rtx_vsr: {
+      quality: "ULTRA",
+      strength: 1.0,
+      image_encoding: "8-bit RGB",
+    },
   },
   postprocess: {
     enabled: false,

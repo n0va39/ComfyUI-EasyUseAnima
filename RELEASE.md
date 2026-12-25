@@ -1,5 +1,33 @@
 # Release Notes
 
+## 1.8.0
+
+### Added
+
+- AiO Upscale now offers **RTX Video Super Resolution** for 1× to 4× scaling.
+  RTX shares its scale with USDU. You can switch back to USDU or ResShift
+  without losing their individual settings.
+
+### Fixed
+
+- Anima AiO now raises warmup to at least seven steps when the integrated
+  Advanced sampler uses corrections with automatic DCW. Highres passes
+  following Advanced use their own correction settings. Manual DCW keeps
+  the saved value.
+- Krea2 uses the standard ComfyUI KSampler even when Spectrum was enabled
+  in a beta workflow. Running the workflow leaves the original settings intact.
+  You can clear a saved Spectrum switch for an individual Krea2 or unsupported
+  MOSS stage while keeping the tuning values.
+
+### Update
+
+- Restart ComfyUI and hard-refresh the browser. Existing workflows need no
+  conversion. If MOSS reports an unavailable Spectrum patch, turn off Spectrum
+  for that stage or install a compatible native MOSS adapter.
+- To use RTX upscaling, follow the [NVIDIA installation instructions](https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes#installation)
+  and the [AiO setup guide](docs/nodes/anima-aio-generator.en.md#rtx-video-super-resolution).
+  Other upscalers need no NVIDIA VFX installation.
+
 ## 1.7.0
 
 ### Added

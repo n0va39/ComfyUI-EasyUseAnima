@@ -32,6 +32,11 @@ Registry-facing integration defaults:
   built-in SAM3 detector and Impact Pack classes. It does not dynamically load
   user-provided module names.
 
+## AiO sampling and final upscale
+
+- Spectrum Advanced uses at least seven warmup steps when corrections and DCW `auto` are both enabled. Existing workflows saved with six steps run without resaving.
+- **Final Upscale → RTX Video Super Resolution** is optional. See [setup and controls](docs/nodes/anima-aio-generator.en.md#rtx-video-super-resolution).
+
 ## Using 1.5.0
 
 - Put your own UTF-8 CSV in `ComfyUI/user/__easyuse_anima/autocomplete/`, refresh the browser and select it in Settings. See the [CSV guide](docs/autocomplete-csv.en.md).
@@ -117,8 +122,11 @@ Detailed settings: [AiO Generator (Anima) guide](docs/nodes/anima-aio-generator.
 `AiO Generator (MOSS)` and `AiO Generator (Krea2)` are separate fixed-model nodes
 using the same Input socket and shared settings/seed/save architecture. Their
 compatible extras include Highres, Detailer, Upscale, Artist Mix, generic hooks
-and KJ execution options. Anima-specific patches and Spectrum remain unavailable;
-MOSS NegPip requires current ComfyUI-ppm. Krea2 defaults target Turbo.
+and KJ execution options. Anima-specific patches remain unavailable. MOSS
+Spectrum forecasting requires a separate provider exposing `NativeMossSpectrumPatch`
+and advertising the relevant stages. MOSS NegPip requires a ComfyUI-ppm build
+with native MOSS support. Krea2 defaults to Turbo. It runs without Spectrum
+even when enabled in a saved workflow and leaves the saved settings intact.
 See the same guide for required encoders, VAEs and model-specific defaults.
 
 Compact release workflow:

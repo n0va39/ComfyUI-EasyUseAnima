@@ -25,9 +25,8 @@ Run the matrix after the behavior boundary and final diff are stable:
   documentation, PR-body, label, or branch-management changes.
 - Rerun only when tested code changes or an environment failure invalidates
   the previous result. Record the reason for the rerun.
-- Keep user-instance confirmation separate. The current manual baseline is
-  ComfyUI v0.27.0 and should be checked once after the maintenance goal is
-  complete, unless an earlier user check is explicitly requested.
+- Use the latest official stable release in an isolated instance. Record its
+  frontend version. Keep any explicitly requested user-instance check separate.
 
 Pure helper extraction and test-only infrastructure changes may omit browser
 smoke when the PR states that UI behavior and lifecycle are unchanged. Do not
@@ -38,7 +37,7 @@ use browser evidence from a different diff as a substitute.
 | Target | Purpose | Allowed use |
 | --- | --- | --- |
 | Codex test instance | Agent-run API, queue, and browser smoke | Default automated target |
-| User v0.27.0 instance | Final manual confirmation | Explicit request or maintenance-goal completion |
+| User instance | Separate manual confirmation | Explicit request for that target |
 
 Do not use the user instance as a substitute for the isolated Codex test
 instance. Do not copy partial runtime files into an older install without also
@@ -155,7 +154,7 @@ Node 2.0
 - EasyUse Anima console errors: none | <details>
 
 Not run or rerun reason: <reason, if applicable>
-User v0.27.0 manual check: not run | passed | failed
+User instance manual check: not requested | passed | failed
 ```
 
 Do not put local installation paths, copied-file lists, local file hashes,
@@ -169,5 +168,4 @@ After both surfaces pass:
 2. Restore the recorded starting canvas mode, reload, and confirm the switch
    state.
 3. Close browser tabs opened for the smoke.
-4. Leave the user v0.27.0 instance unchanged unless the task explicitly
-   includes final manual confirmation.
+4. Leave the user instance unchanged unless the task explicitly includes that target.

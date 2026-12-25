@@ -83,6 +83,8 @@ async function flushPromises() {
 }
 
 const samplerDialogModule = await import(dataModule("../web/js/aio/sampler_settings_dialog.js"));
+const { aioBindDcwWarmup } = await import(dataModule("../web/js/aio/dcw_warmup.js"));
+const { aioMarkMissingDependencyControl } = await import(dataModule("../web/js/aio/dependency_controls.js"));
 const settingsModule = await import(dataModule("../web/js/aio/settings.js"));
 const modelProfilesModule = await import(dataModule("../web/js/aio/model_profiles.js"));
 const numericLimits = {
@@ -355,6 +357,7 @@ function createFixture({
   const openSamplerSettings = samplerDialogModule.aioCreateSamplerSettingsDialog({
     document,
     controls: {
+      bindDcwWarmup: aioBindDcwWarmup,
       createDialog,
       field,
       numberInput,
@@ -428,11 +431,7 @@ function createFixture({
         }
         return !Object.hasOwn(availabilityState, key) || !!availabilityState[key];
       },
-      markMissingControl(control, missing, message = "") {
-        control.disabled = false;
-        control.parentElement?.classList.toggle("easyuse-anima-aio-unsupported", missing);
-        control.title = missing ? message : "";
-      },
+      markMissingControl: aioMarkMissingDependencyControl,
       notifyMissing(backend, keys) {
         notifications.push({ backend, keys: [...keys] });
         return true;
@@ -599,6 +598,74 @@ function createFixture({
   assert.equal(fixture.renders.length, 0);
   assert.equal(fixture.applyVisibleCalls.length, 0);
   assert.deepEqual(dialog.trace, ["remove"]);
+}
+
+const advancedBackend = "spectrum_mod_guidance_advanced";
+for (const [backend, enabled, mode, warmup, expected] of [
+  [advancedBackend, true, "auto", 6, 7],
+  [advancedBackend, true, "auto", 0, 7],
+  [advancedBackend, true, "auto", 7, 7],
+  [advancedBackend, true, "auto", 9, 9],
+  [advancedBackend, false, "auto", 6, 6],
+  [advancedBackend, true, "manual", 6, 6],
+  [advancedBackend, true, "off", 6, 6],
+  ["comfy_ksampler", true, "auto", 6, 6],
+  ["spectrum_spd_speed", true, "auto", 6, 6],
+]) {
+  const fixture = createFixture({
+    settings: { sampler: {
+      backend,
+      spectrum: { enabled: false, warmup_steps: warmup },
+      dit_corrections: { enabled, dcw_mode: mode },
+    } },
+  });
+  fixture.openSamplerSettings(fixture.node);
+  await flushPromises();
+  const dialog = fixture.dialogs[0];
+  const warning = findByText(dialog.body, "text:warning.dcwAutoWarmup");
+  assert.equal(warning.hidden, warmup === expected);
+  assert.equal(controlIn(dialog.body, "Warmup steps").value, String(warmup));
+  action(dialog, "button.apply").emit("click");
+  assert.equal(JSON.parse(fixture.node.widgets[0].value).sampler.spectrum.warmup_steps, expected);
+}
+
+{
+  const fixture = createFixture({
+    settings: { sampler: {
+      backend: advancedBackend,
+      spectrum: { warmup_steps: 6 },
+      dit_corrections: { enabled: false, dcw_mode: "auto" },
+    } },
+  });
+  const original = fixture.node.widgets[0].value;
+  fixture.openSamplerSettings(fixture.node);
+  await flushPromises();
+  const dialog = fixture.dialogs[0];
+  const warning = findByText(dialog.body, "text:warning.dcwAutoWarmup");
+  const warmup = controlIn(dialog.body, "Warmup steps");
+  const corrections = controlIn(dialog.body, "Use corrections");
+  const mode = controlIn(dialog.body, "DCW mode");
+  const backend = controlIn(sectionByHeading(dialog, "Sampler Backend"), "Mode");
+  corrections.checked = true;
+  corrections.emit("change");
+  assert.equal(warning.hidden, false);
+  assert.equal(warmup.min, "7");
+  for (const [control, value] of [[mode, "manual"], [backend, "comfy_ksampler"]]) {
+    const previous = control.value;
+    setSelectValue(control, value);
+    control.emit("change");
+    assert.equal(warning.hidden, true);
+    assert.equal(warmup.value, "6");
+    assert.equal(warmup.min, "");
+    setSelectValue(control, previous);
+    control.emit("change");
+    assert.equal(warning.hidden, false);
+  }
+  warmup.value = "8";
+  warmup.emit("input");
+  assert.equal(warning.hidden, true);
+  action(dialog, "button.cancel").emit("click");
+  assert.equal(fixture.node.widgets[0].value, original);
 }
 
 for (const testCase of [
@@ -999,7 +1066,9 @@ for (const family of ["moss_image", "krea2"]) {
   assert.deepEqual(controlIn(sampler, "Mode").options.map((option) => option.value), ["comfy_ksampler"]);
   const mod = sectionByHeading(dialog, "Mod Guidance");
   assert.ok(mod.querySelectorAll("input, select").every((control) => control.disabled));
-  assert.equal(sectionByHeading(dialog, "Spectrum Patch / Advanced Sampler").classList.contains("hidden"), false);
+  const spectrum = sectionByHeading(dialog, "Spectrum Patch / Advanced Sampler");
+  assert.equal(spectrum.classList.contains("hidden"), false);
+  assert.ok(spectrum.querySelectorAll("input, select, textarea, button").every((control) => control.disabled));
   assert.ok(findByText(dialog.body, `format:text.modelSpectrumUnsupported:${JSON.stringify({ model: family === "krea2" ? "Krea2" : "MOSS" })}`));
   controlIn(sectionByHeading(dialog, "Base Parameters"), "CFG").value = "3.2";
   action(dialog, "button.apply").emit("click");
@@ -1010,23 +1079,6 @@ for (const family of ["moss_image", "krea2"]) {
   assert.equal(fixture.node.settings.mod_guidance.mode, "disabled");
 }
 
-
-for (const family of ["moss_image", "krea2"]) {
-  const settings = settingsModule.aioGenerationDefaultsForFamily(family);
-  settings.sampler.spectrum.enabled = true;
-  settings.sampler.dit_corrections.enabled = true;
-  settings.mod_guidance.mode = "enabled";
-  const fixture = createFixture({settings});
-  fixture.openSamplerSettings(fixture.node);
-  await flushPromises();
-  const dialog = fixture.dialogs[0];
-  const spectrum = sectionByHeading(dialog, "Spectrum Patch / Advanced Sampler");
-  assert.ok(spectrum.querySelectorAll("input, select, textarea, button").every((control) => control.disabled));
-  action(dialog, "button.apply").emit("click");
-  assert.deepEqual(fixture.node.settings.sampler.spectrum, settings.sampler.spectrum);
-  assert.deepEqual(fixture.node.settings.sampler.dit_corrections, settings.sampler.dit_corrections);
-  assert.deepEqual(fixture.node.settings.mod_guidance, settings.mod_guidance);
-}
 
 function setMossCapability(status = "available", stages = ["sampler"]) {
   modelProfilesModule.aioUpdateModelCapabilities({modelProfile_moss_image: {input: {required: {generation_settings: ["STRING", {aio_capabilities: {
@@ -1071,23 +1123,63 @@ function setMossCapability(status = "available", stages = ["sampler"]) {
   assert.deepEqual(fixture.node.settings.sampler.spectrum_extra, {saved_extension: "keep"});
   assert.equal(fixture.node.settings.sampler.dit_corrections.enabled, false);
 }
-for (const [status, message] of [["missing_dependency", "text.modelSpectrumMissing"], ["incompatible", "text.modelSpectrumIncompatible"]]) {
-  setMossCapability(status);
-  const settings = settingsModule.aioGenerationDefaultsForFamily("moss_image");
-  settings.sampler.spectrum.enabled = true;
-  settings.sampler.spectrum.window_size = 3.75;
-  const fixture = createFixture({settings});
-  fixture.openSamplerSettings(fixture.node);
-  await flushPromises();
-  const dialog = fixture.dialogs[0];
-  assert.ok(findByText(dialog.body, `format:${message}:${JSON.stringify({model: "MOSS"})}`));
-  const spectrum = sectionByHeading(dialog, "Spectrum Patch / Advanced Sampler");
-  assert.ok(spectrum.querySelectorAll("input, select").every((control) => control.disabled));
-  assert.equal(controlIn(spectrum, "Use Spectrum patch").checked, true);
-  controlIn(sectionByHeading(dialog, "Base Parameters"), "CFG").value = "4";
-  action(dialog, "button.apply").emit("click");
-  assert.deepEqual(fixture.node.settings.sampler.spectrum, settings.sampler.spectrum);
-  assert.equal(fixture.node.settings.sampler.cfg, 4);
+for (const [family, status, stages, message, installed] of [
+  ["krea2", "unsupported", [], "text.modelSpectrumUnsupported", false],
+  ["moss_image", "available", ["highres"], "text.modelSpectrumStageUnsupported", true],
+  ["moss_image", "available", ["sampler"], "text.modelSpectrumMissing", false],
+  ["moss_image", "missing_dependency", [], "text.modelSpectrumMissing", false],
+  ["moss_image", "incompatible", [], "text.modelSpectrumIncompatible", true],
+]) {
+  if (family === "moss_image") setMossCapability(status, stages);
+  const settings = settingsModule.aioGenerationDefaultsForFamily(family);
+  Object.assign(settings.sampler.spectrum, {enabled: true, window_size: 3.75, tail_actual_steps: 0, future: "keep"});
+  settings.sampler.spectrum_extra = {saved_extension: "keep"};
+  settings.highres.spectrum.enabled = true;
+  const fixture = createFixture({settings, available: {spectrumNativeMoss: installed}});
+  const open = async () => {
+    fixture.openSamplerSettings(fixture.node);
+    await flushPromises();
+    const dialog = fixture.dialogs.at(-1);
+    const section = sectionByHeading(dialog, "Spectrum Patch / Advanced Sampler");
+    const toggle = controlIn(section, "Use Spectrum patch");
+    assert.ok(section.querySelectorAll("input, select, textarea, button").every((control) => control === toggle || control.disabled));
+    assert.ok(find(dialog.body, (element) => element.textContent.includes(`format:${message}:`)));
+    return {dialog, toggle};
+  };
+  const original = fixture.node.widgets[0].value;
+  const canceled = await open();
+  assert.equal(canceled.toggle.checked, true);
+  assert.equal(canceled.toggle.disabled, false);
+  assert.equal(canceled.toggle.getAttribute("aria-disabled"), "false");
+  assert.ok(canceled.toggle.title.includes("text.modelSpectrumDisableOnly"));
+  canceled.toggle.checked = false;
+  canceled.toggle.emit("change");
+  assert.equal(canceled.toggle.disabled, true);
+  action(canceled.dialog, "button.cancel").emit("click");
+  assert.equal(fixture.node.widgets[0].value, original);
+  assert.equal(fixture.writes.length, 0);
+
+  const unrelated = await open();
+  controlIn(sectionByHeading(unrelated.dialog, "Base Parameters"), "CFG").value = "4";
+  action(unrelated.dialog, "button.apply").emit("click");
+  const expected = JSON.parse(original);
+  expected.sampler.cfg = 4;
+  assert.deepEqual(JSON.parse(fixture.node.widgets[0].value), expected, "Unrelated edits preserve the saved enabled flag and tuning");
+
+  const edit = await open();
+  edit.toggle.checked = false;
+  edit.toggle.emit("change");
+  assert.equal(edit.toggle.disabled, true);
+  action(edit.dialog, "button.apply").emit("click");
+  expected.sampler.spectrum.enabled = false;
+  assert.deepEqual(JSON.parse(fixture.node.widgets[0].value), expected, "Only the requested first-pass flag changes");
+  const saved = await open();
+  assert.equal(saved.toggle.checked, false);
+  assert.equal(saved.toggle.disabled, true);
+  assert.equal(saved.toggle.getAttribute("aria-disabled"), "true");
+  assert.ok(!saved.toggle.title.includes("text.modelSpectrumDisableOnly"));
+  action(saved.dialog, "button.cancel").emit("click");
+  assert.deepEqual(fixture.notifications, []);
 }
 modelProfilesModule.aioUpdateModelCapabilities({});
 

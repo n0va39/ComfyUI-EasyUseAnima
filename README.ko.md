@@ -31,6 +31,11 @@ Registry 기준 외부 연동 기본값:
   명시적 선택 import로만 사용합니다. 사용자가 지정한 module 이름을 동적으로
   load하지 않습니다.
 
+## AiO 샘플링과 최종 업스케일
+
+- Spectrum 고급 샘플러에서 보정을 켜고 DCW를 `auto`로 선택하면 웜업을 최소 7단계로 맞춥니다. 기존 6단계 설정은 다시 저장하지 않아도 실행됩니다.
+- **최종 업스케일 → RTX Video Super Resolution**은 선택 기능입니다. [설치 조건과 사용법](docs/nodes/anima-aio-generator.ko.md#rtx-video-super-resolution)을 확인하세요.
+
 ## 1.5.0 사용 안내
 
 - UTF-8 CSV를 `ComfyUI/user/__easyuse_anima/autocomplete/`에 저장하고 브라우저를 새로고침한 뒤 설정에서 선택할 수 있습니다. [CSV 가이드](docs/autocomplete-csv.ko.md)를 참고하세요.
@@ -113,8 +118,11 @@ Options에 `ComfyUI-Image-Saver`는 필요하지 않습니다.
 
 `AiO Generator (MOSS)`와 `AiO Generator (Krea2)`는 모델별로 분리된 노드이며
 같은 Input 소켓과 공통 설정·시드·저장 구조를 사용합니다. Highres·Detailer·Upscale,
-Artist Mix, 일반 hook과 KJ 실행 옵션을 지원합니다. Anima 전용 패치와 Spectrum은
-제외되며 MOSS NegPip은 최신 ComfyUI-ppm이 필요합니다. Krea2 기본값은 Turbo용입니다. 필요한 인코더·VAE와 모델별
+Artist Mix, 일반 hook과 KJ 실행 옵션을 지원합니다. Anima 전용 패치는 제외됩니다.
+MOSS의 Spectrum 예측 가속은 `NativeMossSpectrumPatch`와 단계별 지원을 제공하는
+별도 어댑터에서만 사용할 수 있습니다. MOSS NegPip은 네이티브 MOSS를 지원하는
+ComfyUI-ppm이 필요합니다. Krea2 기본값은 Turbo용입니다. 기존 설정에 Spectrum이
+켜져 있어도 Krea2는 이를 적용하지 않고 실행하며 저장값을 유지합니다. 필요한 인코더·VAE와 모델별
 기본값은 위 생성 노드 문서에서 확인할 수 있습니다.
 
 배포용 간단 워크플로우:

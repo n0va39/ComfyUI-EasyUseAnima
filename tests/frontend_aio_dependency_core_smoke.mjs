@@ -165,6 +165,7 @@ const capabilityState = {
     upscaleModelLoader: "error",
     resShiftLoader: "available",
     resShiftUpscale: "missing",
+    rtxVsr: "missing",
   },
   nodeInfo: { present: presentInfo },
 };
@@ -230,6 +231,23 @@ assert(
     === JSON.stringify(["ComfyUI-Distilled-ResShift"]),
   "ResShift must report the pack for its confirmed-missing node",
 );
+const vsr = AIO_OPTIONAL_DEPENDENCY_SPECS.rtxVsr;
+assert(
+  vsr.nodeId === "RTXVideoSuperResolution"
+    && vsr.url === "https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes"
+    && JSON.stringify(aioUpscaleBackendDependencyKeys("rtx_vsr")) === '["rtxVsr"]',
+  "RTX VSR must resolve only the official optional node",
+);
+assert(
+  JSON.stringify(aioUpscaleBackendMissingPacks(capabilityState, "rtx_vsr")) === '["ComfyUI Nvidia VFX Nodes"]',
+  "A missing RTX node must identify its Manager package",
+);
+for (const state of [{ loaded: false }, { loaded: true, status: { rtxVsr: "error" } }]) {
+  assert(
+    aioUpscaleBackendMissingPacks(state, "rtx_vsr").length === 0,
+    "A failed or pending VSR lookup is not a missing installation",
+  );
+}
 
 const inputMap = aioNodeInputMap(capabilityState, "present");
 assert(inputMap.mode === presentInfo.input.required.mode, "Required inputs must be exposed");

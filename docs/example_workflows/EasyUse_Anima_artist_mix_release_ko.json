@@ -1531,13 +1531,13 @@
         {
           "name": "ComfyUI-EasyUseAnima",
           "reason": "Provides the EasyUse Anima custom nodes used by this workflow.",
-          "repository": "https://github.com/N0VA-39/ComfyUI-EasyUseAnima",
+          "repository": "https://github.com/n0va39/ComfyUI-EasyUseAnima",
           "required_for_sample": true
         },
         {
           "name": "ComfyUI-Spectrum-KSampler",
           "reason": "Provides Spectrum KSampler, Mod Guidance, and Spectrum model patch nodes used by this workflow.",
-          "repository": "https://github.com/blepping/ComfyUI-Spectrum-KSampler",
+          "repository": "https://github.com/sorryhyun/ComfyUI-Spectrum-KSampler",
           "required_for_sample": true
         },
         {

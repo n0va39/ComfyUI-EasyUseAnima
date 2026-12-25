@@ -113,6 +113,13 @@ class TorchCompileWorkloadClassificationTests(unittest.TestCase):
                 [],
             ),
             (
+                "rtx_vsr",
+                _settings(upscale=True, backend="rtx_vsr"),
+                {"width": 1024, "height": 1024},
+                "fixed_shapes",
+                [],
+            ),
+            (
                 "missing resolution",
                 _settings(),
                 {},
