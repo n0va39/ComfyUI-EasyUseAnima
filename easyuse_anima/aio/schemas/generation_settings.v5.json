@@ -1521,13 +1521,17 @@
             "coercion": "choice",
             "enum": [
               "usdu",
-              "resshift"
+              "resshift",
+              "rtx_vsr"
             ]
           },
           "scale_by": {
             "type": "number",
             "coercion": "backend_number",
             "minimum": 0.05,
+            "minimum_by_backend": {
+              "rtx_vsr": 1.0
+            },
             "maximum": 4.0
           },
           "steps": {
@@ -1733,6 +1737,40 @@
                 "coercion": "backend_integer",
                 "minimum": 1,
                 "maximum": 32
+              }
+            }
+          },
+          "rtx_vsr": {
+            "type": "object",
+            "unknown_fields": "preserve",
+            "fields": {
+              "quality": {
+                "type": "string",
+                "coercion": "choice",
+                "enum": [
+                  "LOW",
+                  "MEDIUM",
+                  "HIGH",
+                  "ULTRA",
+                  "HIGHBITRATE_LOW",
+                  "HIGHBITRATE_MEDIUM",
+                  "HIGHBITRATE_HIGH",
+                  "HIGHBITRATE_ULTRA"
+                ]
+              },
+              "strength": {
+                "type": "number",
+                "coercion": "backend_number",
+                "minimum": 0.0,
+                "maximum": 1.0
+              },
+              "image_encoding": {
+                "type": "string",
+                "coercion": "choice",
+                "enum": [
+                  "8-bit RGB",
+                  "10-bit RGB (RGB10A2)"
+                ]
               }
             }
           }
@@ -2229,6 +2267,11 @@
         "chop": 512,
         "overlap": 64,
         "tile_batch": 4
+      },
+      "rtx_vsr": {
+        "quality": "ULTRA",
+        "strength": 1.0,
+        "image_encoding": "8-bit RGB"
       }
     },
     "postprocess": {

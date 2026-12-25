@@ -565,6 +565,29 @@ class AIOGenerationResShiftConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class AIOGenerationRTXVSRConfig:
+    state: ObjectState
+    quality: str
+    strength: JsonNumber
+    image_encoding: str
+
+    @classmethod
+    def from_value(cls, value: object, key: str) -> AIOGenerationRTXVSRConfig:
+        source = expect_object(value, key)
+        return cls(
+            state=ObjectState.from_source(source, ("quality", "strength", "image_encoding")),
+            quality=expect_str(required(source, "quality"), f"{key}.quality"),
+            strength=expect_number(required(source, "strength"), f"{key}.strength"),
+            image_encoding=expect_str(required(source, "image_encoding"), f"{key}.image_encoding"),
+        )
+
+    def to_dict(self) -> dict[str, object]:
+        return self.state.compose({
+            "quality": self.quality, "strength": self.strength, "image_encoding": self.image_encoding,
+        })
+
+
+@dataclass(frozen=True, slots=True)
 class AIOGenerationUpscaleConfig:
     state: ObjectState
     enabled: bool
@@ -580,6 +603,7 @@ class AIOGenerationUpscaleConfig:
     dit_corrections: AIOGenerationDiTCorrectionsConfig
     usdu: AIOGenerationUSDUConfig
     resshift: AIOGenerationResShiftConfig
+    rtx_vsr: AIOGenerationRTXVSRConfig
 
     @classmethod
     def from_value(cls, value: object) -> AIOGenerationUpscaleConfig:
@@ -588,7 +612,7 @@ class AIOGenerationUpscaleConfig:
         known = (
             "enabled", "backend", "scale_by", "steps", "inherit_sampler_settings",
             "cfg", "sampler_name", "scheduler", "denoise", "spectrum",
-            "dit_corrections", "usdu", "resshift",
+            "dit_corrections", "usdu", "resshift", "rtx_vsr",
         )
         return cls(
             state=ObjectState.from_source(source, known),
@@ -609,6 +633,7 @@ class AIOGenerationUpscaleConfig:
             ),
             usdu=AIOGenerationUSDUConfig.from_value(required(source, "usdu"), f"{key}.usdu"),
             resshift=AIOGenerationResShiftConfig.from_value(required(source, "resshift"), f"{key}.resshift"),
+            rtx_vsr=AIOGenerationRTXVSRConfig.from_value(required(source, "rtx_vsr"), f"{key}.rtx_vsr"),
         )
 
     def to_dict(self) -> dict[str, object]:
@@ -620,6 +645,7 @@ class AIOGenerationUpscaleConfig:
             "spectrum": self.spectrum.to_dict(),
             "dit_corrections": self.dit_corrections.to_dict(),
             "usdu": self.usdu.to_dict(), "resshift": self.resshift.to_dict(),
+            "rtx_vsr": self.rtx_vsr.to_dict(),
         })
 
 

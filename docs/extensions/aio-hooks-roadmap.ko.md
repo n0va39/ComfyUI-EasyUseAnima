@@ -1,8 +1,10 @@
 # AiO Hook 기능 로드맵
 
-> 기준일: 2026-08-12
-> 추적 이슈: [#622](https://github.com/n0va39/ComfyUI-EasyUseAnima/issues/622)
-> 상태: [PR #623](https://github.com/n0va39/ComfyUI-EasyUseAnima/pull/623)의 postprocess prototype과 후속 first-pass control 확장 기준. 아직 공개 릴리즈에는 포함되지 않았습니다.
+> [#622](https://github.com/n0va39/ComfyUI-EasyUseAnima/issues/622)의 2026-08-12 계획 기록입니다.
+> 현재 [실행 단계](../../easyuse_anima/aio/hooks/contracts.py)는 `first_pass`와 `postprocess`입니다.
+> [Anima IP-Adapter Hook](https://github.com/n0va39/ComfyUI-EasyUseAnima/pull/801)은
+> [1.5.0](https://github.com/n0va39/ComfyUI-EasyUseAnima/pull/803)에 포함됐습니다.
+> 이후 단계 확장은 별도로 검토합니다.
 
 이 문서는 현재 `dev` prototype으로 만들 수 있는 기능, 승격에 사용한 검증,
 그리고 이후 확장 후보를 구분합니다. 공개 사용 계약은

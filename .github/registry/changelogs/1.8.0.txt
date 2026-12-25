@@ -1,0 +1,9 @@
+EasyUse Anima 1.8.0 fixes the automatic DCW warmup error in Anima AiO and adds optional NVIDIA RTX Video Super Resolution upscaling.
+
+Changes:
+1. When corrections and automatic DCW are both enabled in the integrated Anima Advanced sampler, warmup is raised to at least seven steps. This also applies to Highres passes that follow Advanced. Manual DCW keeps its saved warmup.
+2. Choose RTX Video Super Resolution in AiO Upscale for 1x to 4x scaling. RTX and USDU share the scale. Existing USDU and ResShift options are preserved.
+3. Krea2 runs with ComfyUI KSampler even if a beta workflow has Spectrum enabled. You can clear saved Spectrum switches for Krea2 or unsupported MOSS stages without losing the other settings.
+
+Action required:
+Restart ComfyUI and refresh your browser after updating. Existing workflows do not need to be resaved. If MOSS reports an unavailable Spectrum patch, turn it off for the affected stage. Only RTX upscaling requires a compatible RTX GPU and ComfyUI Nvidia VFX Nodes with its dependencies.

@@ -691,7 +691,7 @@ class AIOFrontendSourceTests(unittest.TestCase):
         end = source.index("\n\n  return {", start)
         body = source[start:end]
 
-        self.assertIn('selectInput(["usdu", "resshift"]', body)
+        self.assertIn('selectInput(["usdu", "resshift", "rtx_vsr"]', body)
         self.assertIn('backend.value === "usdu"', body)
         self.assertIn('createStageOptimizationEditor("USDU Spectrum/DCW"', body)
         self.assertIn('"no_general"', body)
@@ -714,6 +714,8 @@ class AIOFrontendSourceTests(unittest.TestCase):
         self.assertIn("enabled: enabled.checked && missingPacks.length === 0", body)
         self.assertIn("resshiftSection", body)
         self.assertIn("resshift:", body)
+        self.assertIn("vsrSection", body)
+        self.assertIn("rtx_vsr:", body)
 
     def test_sam3_checkpoint_uses_checkpoint_loader_catalog_and_late_hydration(self):
         body = AIO_DETAILER_SETTINGS_DIALOG_JS.read_text(encoding="utf-8")
@@ -791,10 +793,10 @@ class AIOFrontendSourceTests(unittest.TestCase):
         self.assertIn("retryErrors = false", load_body)
         self.assertIn('includes("error")', load_body)
         self.assertIn("generatorOptionalDependencyState.loading = null", load_body)
-        self.assertEqual(
-            source.count("load: loadGeneratorOptionalDependencies,"),
-            4,
-        )
+        self.assertEqual(source.count("load: loadGeneratorOptionalDependencies,"), 5)
+        panel_start = source.index("const generatorPanelRuntime = aioCreateGeneratorPanelRuntime({")
+        panel_end = source.index("function hookInputNode", panel_start)
+        self.assertIn("load: loadGeneratorOptionalDependencies,", source[panel_start:panel_end])
         save_start = source.index("const openSaveSettings = aioCreateSaveSettingsDialog({")
         save_end = source.index("const openAdvancedSettings", save_start)
         self.assertNotIn(

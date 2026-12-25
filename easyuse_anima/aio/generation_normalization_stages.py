@@ -11,6 +11,8 @@ from .generation_defaults import (
     AIO_GENERATION_DEFAULT_SETTINGS,
     AIO_RESHIFT_DTYPES,
     AIO_RESHIFT_SCALES,
+    AIO_RTX_VSR_ENCODINGS,
+    AIO_RTX_VSR_QUALITIES,
     AIO_SAMPLER_CFG_MAX,
     AIO_SAMPLER_CFG_MIN,
     AIO_SAMPLER_STEPS_MAX,
@@ -143,7 +145,8 @@ def _normalize_upscale_settings(
     upscale = settings["upscale"]
     defaults = AIO_GENERATION_DEFAULT_SETTINGS["upscale"]
     upscale["backend"] = choice(upscale.get("backend"), AIO_FINAL_UPSCALE_BACKENDS, defaults["backend"])
-    upscale["scale_by"] = max(0.05, min(4.0, as_float(upscale.get("scale_by"), defaults["scale_by"])))
+    min_scale = 1.0 if upscale["backend"] == "rtx_vsr" else 0.05
+    upscale["scale_by"] = max(min_scale, min(4.0, as_float(upscale.get("scale_by"), defaults["scale_by"])))
     upscale["steps"] = max(
         AIO_SAMPLER_STEPS_MIN,
         min(AIO_SAMPLER_STEPS_MAX, as_int(upscale.get("steps"), defaults["steps"])),
@@ -207,6 +210,14 @@ def _normalize_upscale_settings(
     resshift["chop"] = max(256, min(4096, as_int(resshift.get("chop"), resshift_defaults["chop"])))
     resshift["overlap"] = max(0, min(512, as_int(resshift.get("overlap"), resshift_defaults["overlap"])))
     resshift["tile_batch"] = max(1, min(32, as_int(resshift.get("tile_batch"), resshift_defaults["tile_batch"])))
+
+    rtx = upscale.get("rtx_vsr")
+    if not isinstance(rtx, dict):
+        rtx = upscale["rtx_vsr"] = {}
+    rtx_defaults = defaults["rtx_vsr"]
+    rtx["quality"] = choice(rtx.get("quality"), AIO_RTX_VSR_QUALITIES, rtx_defaults["quality"])
+    rtx["strength"] = max(0.0, min(1.0, as_float(rtx.get("strength"), rtx_defaults["strength"])))
+    rtx["image_encoding"] = choice(rtx.get("image_encoding"), AIO_RTX_VSR_ENCODINGS, rtx_defaults["image_encoding"])
     return legacy_fit, max_resolution
 
 

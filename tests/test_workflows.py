@@ -177,6 +177,20 @@ class ReleaseWorkflowTests(unittest.TestCase):
                 self.assertIsInstance(metadata, dict)
                 self.assertEqual(metadata.get("package_version"), current_version)
 
+    def test_example_node_pack_repositories_use_current_owners(self):
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        repositories = {
+            "ComfyUI-EasyUseAnima": project["project"]["urls"]["Repository"],
+            "ComfyUI-Spectrum-KSampler": "https://github.com/sorryhyun/ComfyUI-Spectrum-KSampler",
+        }
+        for path in EXAMPLE_WORKFLOWS:
+            metadata = load_workflow(path)["extra"]["easyuse_anima_workflow"]
+            for pack in metadata.get("required_node_packs", []):
+                name = pack["name"]
+                if name in repositories:
+                    with self.subTest(workflow=path.name, pack=name):
+                        self.assertEqual(pack.get("repository"), repositories[name])
+
     def test_aio_generator_samples_list_required_node_packs(self):
         for workflow_path in AIO_NATIVE_OUTPUT_WORKFLOWS:
             with self.subTest(path=workflow_path.name):

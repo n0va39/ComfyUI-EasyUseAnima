@@ -2065,28 +2065,25 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
             },
         )
 
-    def test_resshift_does_not_resolve_upscale_sampling_model(self):
-        execution = self._execute_case(
-            upscale_enabled=True,
-            intermediate_preview=False,
-            unique_id="node-resshift",
-            upscale_backend="resshift",
-            stage_signatures={
-                "first_pass": "first",
-                "highres": "unused-highres",
-                "detailer": "unused-detailer",
-                "upscale": "must-not-resolve",
-            },
-        )
-
-        self.assertNotIn("run_upscale:model:must-not-resolve", execution["trace"])
-        self.assertEqual(execution["trace"].count("apply_model_patches"), 1)
-        self.assertEqual(
-            execution["result"]["metadata"]["stages"]["model_patches_by_stage"][
-                "upscale"
-            ],
-            [],
-        )
+    def test_image_only_backends_do_not_resolve_upscale_sampling_model(self):
+        for backend in ("resshift", "rtx_vsr"):
+            with self.subTest(backend=backend):
+                execution = self._execute_case(
+                    upscale_enabled=True,
+                    intermediate_preview=False,
+                    unique_id=f"node-{backend}",
+                    upscale_backend=backend,
+                    stage_signatures={
+                        "first_pass": "first",
+                        "highres": "unused-highres",
+                        "detailer": "unused-detailer",
+                        "upscale": "must-not-resolve",
+                    },
+                )
+                self.assertNotIn("run_upscale:model:must-not-resolve", execution["trace"])
+                self.assertEqual(execution["trace"].count("apply_model_patches"), 1)
+                stages = execution["result"]["metadata"]["stages"]
+                self.assertEqual(stages["model_patches_by_stage"]["upscale"], [])
 
     def _execute_case(
         self,

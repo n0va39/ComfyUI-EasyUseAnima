@@ -34,6 +34,14 @@
 
 ## Testing / 검증
 
+<!-- Select applicable rows in https://github.com/n0va39/ComfyUI-EasyUseAnima/blob/dev/docs/development/patch-checklist.ko.md -->
+
+- Base → Head
+- ComfyUI / frontend / optional pack versions
+- Focused checks and full result or reason omitted
+- Legacy Canvas / Node 2.0 / saved workflow and queued inputs
+- Unverified paths and follow-up issues
+
 <!-- List the commands and manual checks you ran. If not tested, explain why. -->
 
 - [ ] `python -m unittest discover -s tests`
