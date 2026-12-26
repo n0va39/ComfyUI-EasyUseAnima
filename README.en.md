@@ -107,6 +107,7 @@ Basic wiring:
 2. In `Easy Use Anima Input`, select the ANIMA diffusion model, VAE, and CLIP separately.
 3. Connect `Easy Use Anima Input` to the generator's `easy use anima input` socket.
 4. If LoRA presets are used, connect `LORA_STACK` from `Anima LoRA Preset` to `lora_stack`.
+5. For character or style references, connect [Easy Anima SnapRef](docs/nodes/easy-anima-snapref.en.md) to `aio_hook`. It targets the first pass and Highres by default. You can also select Detailer and USDU individually. This optional feature requires the SnapRef pack and adapter for Anima.
 
 The compact node surface exposes seed, steps, CFG, shift, denoise, sampler,
 scheduler, Highres, Detailer, Preview, and Save. Model patches and optimization
@@ -167,6 +168,7 @@ Mode details: [Anima Artist Mix Conditioning guide](docs/nodes/anima-artist-mix-
 | [Anima LoRA Preset](docs/nodes/anima-lora-preset.en.md) | `EasyUse Anima/LoRA` | Stores and outputs LoRA profiles, style prompts, and trigger words. |
 | [Easy Use Anima Input](docs/nodes/anima-aio-generator.en.md) | `EasyUse Anima/AiO` | Bundles prompt data plus ANIMA diffusion model, VAE, and CLIP selections into an AiO context. |
 | [AiO Generator (Anima)](docs/nodes/anima-aio-generator.en.md) | `EasyUse Anima/AiO` | Runs sampling, Highres, Detailer, preview, and saving from the prompt-data context. |
+| [Easy Anima SnapRef](docs/nodes/easy-anima-snapref.en.md) | `EasyUse Anima/AiO/Extensions` | Combines Basic, Advanced and Mix controls in one hook and lets you choose which sampling stages use the references. |
 | [AiO Generator (MOSS)](docs/nodes/anima-aio-generator.en.md) | `EasyUse Anima/AiO` | Native MOSS txt2img with independent model settings and shared preview/save behavior. |
 | [AiO Generator (Krea2)](docs/nodes/anima-aio-generator.en.md) | `EasyUse Anima/AiO` | Native Krea2 txt2img with Turbo defaults and FLUX sampling shift. |
 | [Anima Image Scale By Multiple](docs/nodes/anima-image-scale-by-multiple.en.md) | `EasyUse Anima/Image` | Scales images to Highres-safe valid multiples while preserving the original aspect ratio. |

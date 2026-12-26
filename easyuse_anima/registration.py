@@ -38,11 +38,13 @@ from .nodes.regional_nodes import (
     EasyUseAnimaRegionalConditioning,
 )
 from .nodes.safe_pag_nodes import EasyAnimaSafePAG
+from .nodes.snapref_nodes import EasyAnimaSnapRefHook
 from .nodes.wildcard_nodes import EasyUseAnimaWildcard, EasyUseAnimaWildcardLora
 
 NODE_CLASS_MAPPINGS = {
     "EasyAnimaIPAdapterHook": EasyAnimaIPAdapterHook,
     "EasyAnimaSafePAG": EasyAnimaSafePAG,
+    "EasyAnimaSnapRefHook": EasyAnimaSnapRefHook,
     "EasyUseAnima29BLoraStackLoader": EasyUseAnima29BLoraStackLoader,
     "EasyUseAnimaAIOGenerator": EasyUseAnimaAIOGenerator,
     "EasyUseMossAIOGenerator": EasyUseMossAIOGenerator,
@@ -75,6 +77,7 @@ NODE_CLASS_MAPPINGS = {
 NODE_DISPLAY_NAME_MAPPINGS = {
     "EasyAnimaIPAdapterHook": "Easy Anima IP-Adapter Hook",
     "EasyAnimaSafePAG": "Easy Anima Safe PAG",
+    "EasyAnimaSnapRefHook": "Easy Anima SnapRef",
     "EasyUseAnima29BLoraStackLoader": "Anima 2.9B LoRA Stack Loader",
     "EasyUseAnimaAIOGenerator": "AiO Generator (Anima)",
     "EasyUseMossAIOGenerator": "AiO Generator (MOSS)",

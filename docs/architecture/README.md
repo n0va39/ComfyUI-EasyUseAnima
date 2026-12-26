@@ -148,10 +148,12 @@ its lifecycle Contract proved these invariants.
   authoritative lifecycle and cleanup/rollback contract.
 - [`python-compatibility-shims.md`](python-compatibility-shims.md): current root surfaces,
   release evidence and ADR-002 gates.
-- [`../development/codex-execution-efficiency.md`](../development/codex-execution-efficiency.md):
-  task-card, focused validation, evidence reuse and context policy.
+- [Patch checklist](../development/patch-checklist.ko.md) and [project checks](../../MAINTAINING.md#checks)
+  for current validation and reuse of evidence.
 
 ## Completed evidence documents
+
+- [Earlier execution plan](../development/codex-execution-efficiency.md) for the queue and backend migrations.
 
 Read only when the active task touches the boundary:
 

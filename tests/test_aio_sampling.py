@@ -365,33 +365,35 @@ class AIOSamplingMoveTests(unittest.TestCase):
         self.assertIsNot(result["dit_corrections"], corrections)
         self.assertIsNot(result["spd"], spd)
 
-    def test_highres_effective_backend_preserves_disabled_inherit_and_spd_fallback(
-        self,
-    ):
+    def test_highres_backend_matches_the_sampler_that_runs(self):
         self.assertEqual(
             sampling._aio_highres_effective_backend({}, {"enabled": False}), ""
         )
-        self.assertEqual(
-            sampling._aio_highres_effective_backend(
-                {"backend": "spectrum_mod_guidance_advanced"},
-                {"enabled": True, "inherit_sampler_settings": True},
-            ),
-            "spectrum_mod_guidance_advanced",
+        advanced = "spectrum_mod_guidance_advanced"
+        for backend, inherit, expected, sampler_name in (
+            (advanced, True, advanced, "dpmpp_2m"),
+            (advanced, False, "comfy_ksampler", "heun"),
+            ("spectrum_spd_speed", True, "comfy_ksampler", "euler"),
+            ("spectrum_spd_speed", False, "comfy_ksampler", "heun"),
+        ):
+            with self.subTest(backend=backend, inherit=inherit):
+                base = {"backend": backend, "sampler_name": "dpmpp_2m", "seed": 1}
+                stage = {"enabled": True, "inherit_sampler_settings": inherit, "sampler_name": "heun"}
+                self.assertEqual(sampling._aio_highres_effective_backend(base, stage), expected)
+                actual = sampling._aio_stage_sampler_settings(
+                    base, stage, scheduler_default="simple", inherit_backend=True,
+                )
+                self.assertEqual(actual["backend"], expected)
+                self.assertEqual(actual["sampler_name"], sampler_name)
+
+    def test_detailer_and_usdu_can_inherit_sampler_without_spd_backend(self):
+        result = sampling._aio_stage_sampler_settings(
+            {"backend": "spectrum_spd_speed", "sampler_name": "heun", "seed": 1},
+            {"inherit_sampler_settings": True},
+            scheduler_default="normal",
         )
-        self.assertEqual(
-            sampling._aio_highres_effective_backend(
-                {"backend": "spectrum_spd_speed"},
-                {"enabled": True, "inherit_sampler_settings": True},
-            ),
-            "comfy_ksampler",
-        )
-        self.assertEqual(
-            sampling._aio_highres_effective_backend(
-                {"backend": "spectrum_mod_guidance_advanced"},
-                {"enabled": True, "inherit_sampler_settings": False},
-            ),
-            "comfy_ksampler",
-        )
+        self.assertEqual(result["backend"], "comfy_ksampler")
+        self.assertEqual(result["sampler_name"], "heun")
 
 
 if __name__ == "__main__":

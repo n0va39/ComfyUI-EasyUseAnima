@@ -18,6 +18,7 @@ from easyuse_anima.aio import (
 from easyuse_anima.aio.generation_lifecycle import StageModelPatchPlan
 from easyuse_anima.extensions.aio import AioHookExecutionError
 from easyuse_anima.nodes import aio_nodes
+from easyuse_anima.nodes.snapref_nodes import EasyAnimaSnapRefHook
 from tests.comfy_host_fakes import patch_comfy_helper
 from tests.test_node_contracts import _loaded_package_entrypoint
 
@@ -992,7 +993,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
         model = _Token("model")
         stage_model = _Token("stage_model")
         clip = _Token("clip")
-        vae = _Token("vae")
+        vae = SimpleNamespace(latent_dim=3, not_video=False, patcher=object())
         positive = _Token("positive")
         negative = _Token("negative")
         usdu_positive = _Token("usdu_positive")
@@ -1205,17 +1206,10 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 "tile_target_height", "prompt_mode", "sampler",
             ],
         )
-        self.assertEqual(
-            list(captured_kwargs),
-            [
-                "image", "model", "positive", "negative", "vae", "upscale_by",
-                "seed", "steps", "cfg", "sampler_name", "scheduler", "denoise",
-                "upscale_model", "mode_type", "tile_width", "tile_height",
-                "mask_blur", "tile_padding", "seam_fix_mode", "seam_fix_denoise",
-                "seam_fix_mask_blur", "seam_fix_width", "seam_fix_padding",
-                "force_uniform_tiles", "tiled_decode", "batch_size",
-            ],
-        )
+        tile_vae = captured_kwargs.pop("vae")
+        self.assertTrue(tile_vae.not_video)
+        self.assertFalse(vae.not_video)
+        self.assertIs(tile_vae.patcher, vae.patcher)
         self.assertEqual(
             captured_kwargs,
             {
@@ -1223,7 +1217,6 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 "model": stage_model,
                 "positive": usdu_positive,
                 "negative": usdu_negative,
-                "vae": vae,
                 "upscale_by": 2.5,
                 "seed": 123,
                 "steps": 30,
@@ -1252,6 +1245,12 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
         self.assertIn("USDU auto tile", log_calls[0][2][0])
         self.assertIn("USDU sampler", log_calls[1][2][0])
         self.assertLess(trace.index("call:cleanup"), trace.index("call:_node_output_tuple"))
+
+    def test_usdu_preserves_single_tiles_and_image_vae_instances(self):
+        for batch, dims, image_mode in ((1, 3, False), (2, 2, False), (2, 3, True)):
+            with self.subTest(batch=batch, dims=dims, image_mode=image_mode):
+                vae = SimpleNamespace(latent_dim=dims, not_video=image_mode)
+                self.assertIs(legacy_upscale._usdu_tile_vae(vae, batch), vae)
 
     def test_usdu_stage_preserves_cleanup_output_and_lazy_default_boundaries(self):
         model = _Token("model")
@@ -2065,14 +2064,51 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
             },
         )
 
-    def test_image_only_backends_do_not_resolve_upscale_sampling_model(self):
-        for backend in ("resshift", "rtx_vsr"):
-            with self.subTest(backend=backend):
+    def test_snapref_tracks_the_active_sampling_model_per_stage(self):
+        hook, = EasyAnimaSnapRefHook().build(
+            '{"stage_scope":{"detailer":true,"upscale":true}}', image_1=object(),
+        )
+        applied = []
+
+        def apply(_request, model, clip, vae):
+            applied.append((model.name, clip.name, vae.name))
+            return _Token("ref:" + model.name)
+
+        with patch("easyuse_anima.nodes.snapref_nodes.apply_snapref", side_effect=apply):
+            execution = self._execute_case(
+                highres_enabled=True, detailer_enabled=True, upscale_enabled=True,
+                intermediate_preview=False, unique_id="ref", aio_hook=hook,
+                stage_signatures={
+                    "first_pass": "first", "highres": "clean",
+                    "detailer": "detailer", "upscale": "clean",
+                },
+            )
+        self.assertEqual(applied, [
+            ("sample", "clip", "vae"), ("model:clean", "clip", "vae"),
+            ("model:detailer", "clip", "vae"),
+        ])
+        self.assertIn("run_highres:ref:model:clean", execution["trace"])
+        self.assertIn("run_detailer:ref:model:detailer", execution["trace"])
+        self.assertIn("run_upscale:ref:model:clean", execution["trace"])
+        metadata = execution["result"]["metadata"]["extensions"]["hook_data"]["easyuse_anima.snapref#0"]
+        self.assertEqual(metadata["highres"], "applied")
+        self.assertEqual(metadata["upscale"], "reused")
+
+    def test_disabled_stages_and_image_only_upscalers_skip_sampling_model_and_snapref(self):
+        hook, = EasyAnimaSnapRefHook().build(
+            '{"stage_scope":{"first_pass":false,"detailer":true,"upscale":true}}', image_1=object(),
+        )
+        for backend in ("resshift", "rtx_vsr", "usdu"):
+            with (
+                self.subTest(backend=backend),
+                patch("easyuse_anima.nodes.snapref_nodes.apply_snapref") as apply,
+            ):
                 execution = self._execute_case(
-                    upscale_enabled=True,
+                    upscale_enabled=backend != "usdu",
                     intermediate_preview=False,
                     unique_id=f"node-{backend}",
                     upscale_backend=backend,
+                    aio_hook=hook,
                     stage_signatures={
                         "first_pass": "first",
                         "highres": "unused-highres",
@@ -2080,6 +2116,8 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                         "upscale": "must-not-resolve",
                     },
                 )
+                apply.assert_not_called()
+                self.assertIn("get_cache", execution["trace"])
                 self.assertNotIn("run_upscale:model:must-not-resolve", execution["trace"])
                 self.assertEqual(execution["trace"].count("apply_model_patches"), 1)
                 stages = execution["result"]["metadata"]["stages"]
@@ -2097,6 +2135,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
         upscale_backend: str = "usdu",
         stage_signatures: dict[str, str] | None = None,
         negpip_mode: str | None = None,
+        aio_hook=None,
     ) -> dict:
         trace = trace_sink if trace_sink is not None else []
         execution_prompts: list[tuple[str, str]] = []
@@ -2519,6 +2558,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 {"workflow": True},
                 {"pnginfo": True},
                 unique_id,
+                aio_hook=aio_hook,
             )
 
         image, latent, metadata_json = output["result"]

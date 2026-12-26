@@ -1,11 +1,10 @@
 # AiO Hook API v1 개발 가이드
 
 AiO Hook은 다른 커스텀 노드팩이 `Anima AiO Generator`의 명시적인
-`aio_hook` 소켓에 기능을 연결하는 서버 측 Python 계약입니다. v1은
-`first_pass/before`에서 샘플링 MODEL과 제한된 sampler 설정을 바꾸고, 최종
-postprocess 경계에서 이미지를 보정하거나 확장 메타데이터·미리보기를 추가할 수
-있습니다. conditioning, latent, 저장 동작과 sampling backend 교체는 공개 hook
-계약에 포함되지 않습니다.
+`aio_hook` 소켓에 기능을 연결하는 서버 측 Python 계약입니다. v1은 샘플링
+단계별 MODEL 교체, 1차 샘플러의 일부 설정 변경, 최종 이미지 보정, 확장
+메타데이터와 미리보기를 지원합니다. conditioning, latent, 저장 동작과
+샘플링 백엔드 교체는 공개 hook 계약에 포함되지 않습니다.
 
 바로 실행 가능한 최소 노드팩은
 [`examples/third_party_aio_hook`](../../examples/third_party_aio_hook/)에 있습니다.
@@ -16,15 +15,18 @@ postprocess 경계에서 이미지를 보정하거나 확장 메타데이터·�
 | --- | --- |
 | 소켓 타입 | `EASYUSE_ANIMA_AIO_HOOK` |
 | 공개 import | `easyuse_anima.extensions.aio` |
-| hook point | `first_pass/before`, `postprocess/before`, `postprocess/after` |
-| 반환 patch | first pass `MODEL`·sampler 설정, 같은 shape의 `IMAGE`, JSON-safe metadata |
+| 샘플링 지점 | `first_pass/before`, `highres/before`, `detailer/before`, `upscale/before` |
+| 이미지 처리 지점 | `postprocess/before`, `postprocess/after` |
+| 반환 patch | 단계별 `MODEL`, 1차 샘플러 설정, 같은 shape의 `IMAGE`, JSON-safe metadata |
 | 조합 순서 | before: A → B, core, after: B → A |
 | 실패 정책 | 잘못된 계약이나 plugin 예외가 있으면 생성을 실패시킴 |
 | 캐시 계약 | JSON-safe `fingerprint`; `None`이면 매번 변경된 것으로 취급 |
 
-`AioStage`에는 실제로 dispatch되는 `FIRST_PASS`와 `POSTPROCESS`만 있습니다.
-지원되는 phase는 `first_pass/before`, `postprocess/before·after`입니다. stage와
-phase의 임의 조합 대신 `AioHookPoint(stage, phase)`를 각각 선언해야 합니다.
+필요한 지점을 `AioHookPoint(stage, phase)`로 각각 선언하세요. `FIRST_PASS`,
+활성화된 `HIGHRES`, 사용 대상이 있는 `DETAILER`, USDU를 사용하는 `UPSCALE`에서
+`BEFORE`를 호출합니다. Detailer와 USDU는 검출 결과나 타일 수와 관계없이
+해당 단계에서 한 번만 호출합니다. RTX VSR과 ResShift에서는 모델 hook을
+건너뜁니다. `BEFORE`와 `AFTER`를 모두 지원하는 단계는 `POSTPROCESS`입니다.
 
 ## 최소 구현
 
@@ -115,6 +117,7 @@ Generator는 descriptor 전체를 모델·VAE 같은 무거운 자원을 열기 
 
 - `event.request`: normalized mode, node ID, generation settings
 - `event.state`: 현재 stage의 `model`, `image`, width, height, core metadata, extension metadata
+- 샘플링 직전에 `event.state.clip`과 `event.state.vae`로 해당 단계의 인코더를 참조할 수 있습니다. 두 값은 선택 사항이며 패치로 교체할 수 없습니다. 후처리 단계에서는 제공하지 않습니다.
 - `event.services.emit_preview(stage, image, label=None)`: 선택적 중간 미리보기
 - `event.services.register_cleanup(callback)`: run 종료 시 전역 등록 역순(LIFO) 정리
 
@@ -122,11 +125,27 @@ Generator는 descriptor 전체를 모델·VAE 같은 무거운 자원을 열기 
 새 `AioHookPatch`를 반환하세요. v1 image patch는 이전 image와 동일하고 읽을 수
 있는 tensor shape를 가져야 합니다. 일반적인 ComfyUI `IMAGE` shape는 BHWC입니다.
 
-### first pass MODEL과 sampler 설정
+### 단계별 MODEL과 1차 샘플러 설정
 
-`first_pass/before`에서는 `event.state.model`을 provider의 patch 함수에 전달하고
-새 MODEL을 `AioHookPatch(model=...)`로 반환할 수 있습니다. 같은 patch의
-`settings`는 `sampler` section 아래 다음 key만 덮어쓸 수 있습니다.
+선택한 샘플링 단계마다 `event.state.model`을 provider의 patch 함수에 전달하고
+새 MODEL을 `AioHookPatch(model=...)`로 반환합니다. 결과는 해당 단계에만
+적용됩니다. 예를 들어 1차 생성과 Highres에 모두 적용하려면 descriptor에
+두 지점을 선언합니다.
+
+```python
+points = frozenset({
+    AioHookPoint(AioStage.FIRST_PASS, AioStagePhase.BEFORE),
+    AioHookPoint(AioStage.HIGHRES, AioStagePhase.BEFORE),
+})
+```
+
+AiO가 각 단계에 맞춰 모델을 준비하므로 해당 단계에서 받은 MODEL을 사용하세요.
+[Easy Anima SnapRef](../nodes/easy-anima-snapref.ko.md)는 한 세션에서 입력
+MODEL·CLIP·VAE가 모두 같은 객체일 때만 참조를 적용한 모델을 재사용합니다.
+하나라도 달라지면 해당 단계의 모델에 참조를 새로 적용합니다.
+
+`settings`는 `first_pass/before`에서만 반환할 수 있습니다. 다음은
+`settings["sampler"]`에서 허용하는 항목입니다.
 
 ```text
 steps, cfg, sampler_name, scheduler, denoise
@@ -137,6 +156,9 @@ class MySession(AioHookSessionBase):
     def before_stage(self, event):
         # Provider가 소유한 patch 함수는 새 MODEL을 반환해야 합니다.
         model = apply_my_model_patch(event.state.model, strength=0.7)
+        metadata = {event.stage.value: "my_patch_v1"}
+        if event.stage is not AioStage.FIRST_PASS:
+            return AioHookPatch(model=model, metadata=metadata)
         return AioHookPatch(
             model=model,
             settings={
@@ -148,16 +170,13 @@ class MySession(AioHookSessionBase):
                     "denoise": 1.0,
                 }
             },
-            metadata={"model_patch": "my_patch_v1"},
+            metadata=metadata,
         )
 ```
 
-MODEL과 settings patch는 `first_pass/before`에서만 허용됩니다. 여러 provider를
-연결하면 앞 provider의 MODEL/settings 결과를 뒤 provider가 봅니다. Hook이 영향을
-주는 first pass는 공유 first-pass cache를 우회하므로, fingerprint가 없거나 설정이
-바뀌어도 기존 latent/image가 MODEL patch를 건너뛰지 않습니다. 반환 MODEL은 해당
-first pass의 샘플링 입력이며, Highres/Detailer/Upscale의 별도 stage MODEL까지
-자동으로 교체하지 않습니다.
+같은 단계에 여러 provider를 연결하면 뒤 provider가 앞 provider의 MODEL과
+설정 변경을 이어받습니다. `first_pass/before`를 선언하면 공유 1차 생성 캐시를
+우회합니다. 후속 단계만 선택한 hook은 1차 생성 캐시를 그대로 사용할 수 있습니다.
 
 `backend`, `seed`, Spectrum/SPD/DCW 내부 설정과 임의 top-level section은
 fail-closed로 거부합니다. custom sampler object나 sampling backend 전체 교체가
@@ -237,13 +256,12 @@ AiO Hook은 sandbox가 아닙니다. provider 노드팩은 EasyUse Anima 및 Com
   지연 import합니다.
 - `hook_id`는 노드팩 namespace를 포함한 안정적인 ASCII ID로 정합니다.
 - image 연산은 out-of-place이고 shape를 보존하는지 확인합니다.
-- MODEL patch는 `first_pass/before`에서만 반환하고 in-place core MODEL 변경을 피합니다.
+- 샘플링 단계 직전에만 새 MODEL을 반환하고 입력 MODEL을 직접 변경하지 않습니다.
 - sampler override key가 공개 allowlist에 포함되는지 확인합니다.
 - `fingerprint`에 모든 출력 영향 설정이 들어가는지 확인합니다.
 - `NODE_CLASS_MAPPINGS`에 출력 노드를 등록하고 ComfyUI를 재시작합니다.
 - 여러 hook의 순서가 중요하면 `Anima AiO Hook Combine`의 socket 순서를 확인합니다.
-- `repeated metadata keys` 오류가 나면 before/after가 서로 다른 key를 반환하게
-  수정합니다.
+- `repeated metadata keys` 오류가 나면 단계와 phase마다 다른 key를 반환합니다.
 - `must preserve shape` 오류가 나면 resize/crop을 v1 hook 밖에서 수행하거나
   원래 BHWC shape로 되돌립니다.
 

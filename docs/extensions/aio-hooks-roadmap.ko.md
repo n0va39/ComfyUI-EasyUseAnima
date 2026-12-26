@@ -1,7 +1,7 @@
 # AiO Hook 기능 로드맵
 
 > [#622](https://github.com/n0va39/ComfyUI-EasyUseAnima/issues/622)의 2026-08-12 계획 기록입니다.
-> 현재 [실행 단계](../../easyuse_anima/aio/hooks/contracts.py)는 `first_pass`와 `postprocess`입니다.
+> 현재 [실행 단계](../../easyuse_anima/aio/hooks/contracts.py)는 `first_pass`, `highres`, `detailer`, `upscale`, `postprocess`입니다.
 > [Anima IP-Adapter Hook](https://github.com/n0va39/ComfyUI-EasyUseAnima/pull/801)은
 > [1.5.0](https://github.com/n0va39/ComfyUI-EasyUseAnima/pull/803)에 포함됐습니다.
 > 이후 단계 확장은 별도로 검토합니다.
@@ -21,7 +21,7 @@
 | 탐색 예정 | 직접 evidence와 별도 계약 검토 후에만 API에 추가할 기능 |
 | 비범위 | AiO Hook 대신 별도 provider/API가 소유해야 하는 기능 |
 
-## 현재 `dev` prototype이 지원하는 기능
+## 구현된 기능
 
 | 기능 | 계약과 활용 예 |
 | --- | --- |
@@ -29,7 +29,7 @@
 | 형제 노드팩 로드 순서 | provider는 모듈 최상위 import를 피하고 node 실행 시 공개 API를 지연 import |
 | postprocess 전·후 실행 | `POSTPROCESS / BEFORE`, `POSTPROCESS / AFTER` callback |
 | first-pass 실행 전 | `FIRST_PASS / BEFORE`에서 실제 sampling MODEL과 allowlist sampler 설정을 patch |
-| MODEL patch | provider가 `event.state.model`을 새 MODEL로 바꿔 해당 first pass에 적용 |
+| 단계별 MODEL patch | `FIRST_PASS`, `HIGHRES`, `DETAILER`, `UPSCALE`(USDU)의 `BEFORE`에서 해당 단계의 MODEL을 교체. [SnapRef 예](../nodes/easy-anima-snapref.ko.md) |
 | sampler 설정 override | `steps`, `cfg`, `sampler_name`, `scheduler`, `denoise`만 허용. backend와 seed는 제외 |
 | 이미지 후처리 | 이전과 같은 tensor shape를 유지하는 `IMAGE` 교체. 색보정, LUT, 톤·감마, 샤픈, 워터마크 등에 사용 |
 | 확장 metadata | `extensions.hook_data.<hook_id>#<ordinal>` 아래 JSON-safe 기록 추가 |
@@ -110,13 +110,12 @@ adapter로 합치지 않습니다.
 
 | 후보 stage | 지원할 만한 기능 | 선행 계약 |
 | --- | --- | --- |
-| `HIGHRES / BEFORE·AFTER` | highres 입력/결과 관찰, 같은-shape latent 또는 image 보정 | latent identity와 cache mutation 격리 |
+| `HIGHRES / AFTER` | Highres 결과 관찰, 같은 shape의 latent 또는 image 보정 | latent identity와 cache mutation 격리 |
 | `FIRST_PASS / AFTER` | 1차 결과 분석, cache hit마다 재실행할 observer | canonical cache entry 불변성 |
 | `CONDITIONING / AFTER` | positive/negative conditioning adapter | conditioning schema·clone·metadata 계약 |
 | `RESOURCES / AFTER` | MODEL/CLIP/VAE capability adapter | clone ownership, patch order, cleanup owner |
 
-이 stage들은 현재 `AioStage` enum에 미리 넣지 않습니다. 실제 dispatch와 검증을
-제공하는 PR에서만 public enum과 patch DTO를 확장합니다.
+아직 지원하지 않는 지점은 실제 호출과 검증을 제공하는 PR에서 공개합니다.
 
 ## 향후 별도 provider가 적합한 기능
 

@@ -34,25 +34,14 @@
 
 ## Testing / 검증
 
-<!-- Select applicable rows in https://github.com/n0va39/ComfyUI-EasyUseAnima/blob/dev/docs/development/patch-checklist.ko.md -->
+<!-- Select applicable rows in https://github.com/n0va39/ComfyUI-EasyUseAnima/blob/dev/docs/development/patch-checklist.ko.md
+     Use MAINTAINING.md#checks for the full check. Omit local paths, file copy logs, database/cache details and prompt IDs. -->
 
 - Base → Head
 - ComfyUI / frontend / optional pack versions
-- Focused checks and full result or reason omitted
+- Focused checks and full result for code changes, formatting and links for docs-only changes
 - Legacy Canvas / Node 2.0 / saved workflow and queued inputs
 - Unverified paths and follow-up issues
-
-<!-- List the commands and manual checks you ran. If not tested, explain why. -->
-
-- [ ] `python -m unittest discover -s tests`
-- [ ] `python -m compileall -q .`
-- [ ] `git diff --check`
-- [ ] `node --check web/js/<changed-file>.js`
-- [ ] ComfyUI starts without import errors.
-- [ ] The affected node appears in the node menu.
-- [ ] I tested the changed behavior manually.
-- [ ] I tested an existing workflow.
-- [ ] I could not test this locally.
 
 ## Documentation / 문서
 
@@ -63,7 +52,8 @@
 
 ## Screenshots or examples / 스크린샷 또는 예시
 
-<!-- Add screenshots, workflow examples, or before/after results for UI and workflow changes. -->
+<!-- Use only examples cleared for public sharing. Check thumbnails, filenames, tags and embedded metadata.
+     Describe the result in text when the test inputs or output are private. -->
 
 
 

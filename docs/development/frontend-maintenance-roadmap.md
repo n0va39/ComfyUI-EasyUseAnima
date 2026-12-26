@@ -1,5 +1,9 @@
 # Frontend Maintenance Roadmap
 
+> Issue #14와 후속 작업 당시의 기록입니다. 아래 브랜치·인스턴스·검증 일정은
+> 해당 작업에 한정됩니다. 새 변경에는 [현행 지침](README.md)과
+> [두 캔버스 검증표](browser-smoke-matrix.md)를 사용합니다.
+
 ## 목적
 
 이 문서는 Issue #14의 초기 모듈 분리 작업 이후 남은 프론트엔드 유지보수
@@ -7,11 +11,8 @@
 분리하고, 한 이슈가 끝없이 커지지 않도록 Issue #14 종료 범위와 후속 작업을
 명시하는 것이 목적이다.
 
-- 현재 로드맵: 이 문서
-- active Goal의 task/branch/worktree와 통합 증거 ledger:
-  `docs/development/frontend-maintenance-execution-plan.md`
-- 초기 실행 계획과 체크리스트:
-  `docs/development/issue-14-frontend-js-maintenance.md`
+- [당시 브랜치와 통합 검증 기록](frontend-maintenance-execution-plan.md)
+- [초기 실행 계획과 체크리스트](issue-14-frontend-js-maintenance.md)
 - 대상 이슈: `https://github.com/n0va39/ComfyUI-EasyUseAnima/issues/14`
 
 이 문서의 수치는 영구 기준이 아니라 점검 스냅샷이다. 구현을 시작할 때마다

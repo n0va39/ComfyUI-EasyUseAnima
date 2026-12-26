@@ -2,7 +2,7 @@
   "schema_version": 1,
   "baseline_commit": "a0b0dc1f599fcf01ec0f25fc75a23f7524f165ab",
   "inventory": {
-    "expected_files": 229,
+    "expected_files": 231,
     "manual_matrix_source": "tests/fixtures/python_test_ownership_contract.v1.json",
     "patterns": [
       "tests/**/*.json",
@@ -1206,6 +1206,18 @@
         "wildcard"
       ],
       "purpose": "Deterministic Node smoke contract for frontend settings wildcard path editor smoke."
+    },
+    {
+      "execution_mode": "node-smoke",
+      "generated": false,
+      "kind": "test",
+      "owner": "tests/frontend_snapref_smoke.mjs",
+      "path": "tests/frontend_snapref_smoke.mjs",
+      "production_groups": [
+        "aio",
+        "nodes"
+      ],
+      "purpose": "SnapRef panel, uploads, reference sockets and saved workflow state across modes."
     },
     {
       "execution_mode": "node-smoke",
@@ -2463,6 +2475,18 @@
         "seed"
       ],
       "purpose": "Direct Python unittest contract for test seed reservation service."
+    },
+    {
+      "execution_mode": "unittest",
+      "generated": false,
+      "kind": "test",
+      "owner": "tests/test_snapref_hook.py",
+      "path": "tests/test_snapref_hook.py",
+      "production_groups": [
+        "aio",
+        "nodes"
+      ],
+      "purpose": "Optional SnapRef provider selection, reference inputs and first-pass model isolation."
     },
     {
       "execution_mode": "unittest",
