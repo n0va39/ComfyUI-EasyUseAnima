@@ -566,26 +566,6 @@ def write_fixture() -> None:
 
 
 class CommonHelperMoveContractTests(unittest.TestCase):
-    RETIRED_IMAGE_GEOMETRY_HELPERS = (
-        "_align_up",
-        "_aligned_size_near_scale",
-        "_alignment_value",
-    )
-    HELPER_MODULES = (
-        (
-            common_values,
-            ("_single_value", "_as_bool", "_as_int", "_as_float", "_choice"),
-        ),
-        (
-            common_serialization,
-            ("_stable_change_key", "_json_clone", "_json_object"),
-        ),
-        (
-            image_geometry,
-            ("_align_nearest", "_align_down", "_image_tensor_size"),
-        ),
-    )
-
     def test_package_canonical_geometry_preserves_behavior(self):
         with _loaded_package_entrypoint() as (_, package_nodes):
             package_name = package_nodes.__package__
@@ -1788,17 +1768,6 @@ class AioPackageSettingsTests(unittest.TestCase):
 
 
 class ImageNodeMoveContractTests(unittest.TestCase):
-    RETAINED_SCALING_ALIASES = (
-        "IMAGE_SCALE_MULTIPLES",
-        "IMAGE_UPSCALE_METHODS",
-    )
-    RETIRED_SCALING_HELPERS = (
-        "_image_scale_by_multiple_size",
-        "_max_long_edge_value",
-        "_normalize_image_scale_options",
-        "_scale_by_value",
-    )
-
     def test_canonical_image_node_adapters_preserve_behavior(self):
         self.assertIs(
             image_nodes._EasyUseAnimaAlignedDetailerHook,
@@ -1894,52 +1863,6 @@ class ImageNodeMoveContractTests(unittest.TestCase):
 
 
 class WildcardNaiaMoveContractTests(unittest.TestCase):
-    RETIRED_CLIENT_ALIASES = (
-        "DEFAULT_HOST",
-        "DEFAULT_PORT",
-        "HTTP_TIMEOUT",
-        "NAI_1MP",
-        "NAIA_LOCAL_HOSTS",
-        "NAIA_MAX_RESOLUTION",
-        "NAIA_REQUEST_TIMEOUT",
-        "PP_STATE_CHOICES",
-        "PREPROCESSING_KEYS",
-        "_build_naia_random_url",
-        "_clean_prompt",
-        "_fit_to_1mp",
-        "_is_local_naia_host",
-    )
-    RETAINED_CLIENT_ALIASES = (
-        "LATENT_ALIGN",
-        "_parse_random_response",
-        "_post_random",
-    )
-    RETIRED_RESOLUTION_ALIASES = (
-        "ADVANCED_RESOLUTION_BUCKETS",
-        "CUSTOM_ADVANCED_RESOLUTION_BUCKET",
-        "DEFAULT_ADVANCED_RESOLUTION_BUCKET",
-        "DEFAULT_ADVANCED_RESOLUTION_SIZE",
-        "NAIA_ADVANCED_RESOLUTION_BUCKET",
-        "NAIA_RESOLUTION_MODE_BUCKET",
-        "NAIA_RESOLUTION_MODE_SCALE",
-        "_fit_naia_resolution_to_bucket",
-        "_resolve_naia_resolution_bucket",
-        "_resolve_naia_resolution_max_long_edge",
-        "_resolve_naia_resolution_mode",
-        "_resolve_naia_resolution_scale",
-        "_scale_naia_resolution",
-        "_snap_resolution_32",
-        "_snap_scaled_resolution_32",
-        "_sorted_resolution_options",
-    )
-    RETAINED_RESOLUTION_ALIASES = (
-        "_advanced_resolution_from_selection",
-        "_normalize_resolution_bucket",
-        "_ratio_label",
-        "_resolution_label",
-        "_resolve_naia_resolution",
-    )
-
     def test_canonical_wildcard_node_preserves_seed_tooltip(self):
         self.assertIn(
             wildcard_nodes.WILDCARD_SEED_RANGE_NOTE,
@@ -2067,32 +1990,6 @@ class InputTypeMoveContractTests(unittest.TestCase):
 
 
 class LoraPresetMoveContractTests(unittest.TestCase):
-    METADATA_HELPERS = (
-        "_apply_lora_syntax_format",
-        "_fallback_lora_path",
-        "_lora_stack_name",
-        "_dedupe_text_values",
-        "_trigger_words_from_value",
-        "_metadata_json_paths_for_lora",
-        "_load_lora_manager_metadata",
-        "_lora_manager_trigger_words_from_metadata",
-        "_get_lora_manager_trigger_words",
-        "_get_lora_info",
-        "_lora_combo_values",
-        "_lora_model_exists",
-        "_missing_lora_display_name",
-        "_raise_missing_loras",
-    )
-    PRESET_HELPERS = (
-        "_profile_key",
-        "_wrap_profile_index",
-        "_load_profile_data",
-        "_get_loras_list",
-        "_correct_style_prompt",
-        "_format_strength",
-        "_select_profile_values",
-    )
-
     def test_canonical_lora_owners_have_no_runtime_binders(self):
         for module, binder_name in (
             (lora_metadata, "_bind_lora_metadata_runtime"),
@@ -2185,11 +2082,6 @@ print(json.dumps({{
 
 
 class PromptCorrectorMoveContractTests(unittest.TestCase):
-    CORRECTION_HELPERS = (
-        "_split_tag_text",
-        "_translate_prompt_text",
-        "_prompt_translation_change_key",
-    )
     NODE_CLASSES = (
         "EasyUseAnimaPromptCorrector",
         "EasyUseAnimaPromptCorrectorSimple",
@@ -2456,111 +2348,11 @@ class PromptDataConditioningMoveContractTests(unittest.TestCase):
         "_normalize_artist_mix_mode",
         "_parse_artist_mix_items",
     )
-    RETIRED_PROMPT_DATA_ALIASES = (
-        "PROMPT_DATA_COMPAT_OUTPUT_TOOLTIPS",
-        "PROMPT_DATA_COMPAT_RETURN_NAMES",
-        "PROMPT_DATA_COMPAT_RETURN_TYPES",
-        "PROMPT_DATA_SCHEMA",
-        "PROMPT_DATA_VERSION",
-        "_prompt_data_input_default",
-        "_prompt_data_nested",
-        "_prompt_data_output",
-        "_set_prompt_data_output",
-    )
-    RETIRED_CONDITIONING_ALIASES = (
-        "ANIMA_MOD_GUIDANCE_MODE_DISABLED",
-        "ANIMA_MOD_GUIDANCE_MODE_ENABLED",
-        "ANIMA_MOD_GUIDANCE_PROFILES",
-        "_SPECTRUM_ANIMA_MOD_GUIDANCE_OLD_SIGNATURE_WARNED",
-        "_warn_old_spectrum_anima_mod_guidance_once",
-    )
-    RETIRED_ARTIST_MIX_PARSING_ALIASES = (
-        "_artist_group_token",
-        "_artist_mix_prompt_tags",
-        "_artist_variant_prompt_from_prompt_data",
-        "_coalesce_artist_mix_items",
-        "_parse_artist_mix_entries",
-        "_parse_artist_mix_group",
-        "_prompt_data_artist_base_prompt",
-        "_prompt_data_artist_mix_config",
-        "_prompt_data_positive_fields",
-        "_split_artist_mix_blocks",
-        "_split_artist_mix_items",
-    )
-    RETIRED_ARTIST_MIX_MODE_ALIASES = (
-        "ARTIST_MIX_CONTROL_KEY",
-        "ARTIST_MIX_EXACT_KEY",
-        "ARTIST_MIX_MODES",
-        "ARTIST_MIX_MODE_AVERAGE",
-        "ARTIST_MIX_MODE_AVERAGE_LATE_EXACT",
-        "ARTIST_MIX_MODE_CLUSTERED",
-        "ARTIST_MIX_MODE_COMPOSITE_EXACT",
-        "ARTIST_MIX_MODE_DELTA_RMS",
-        "ARTIST_MIX_MODE_DESCRIPTIONS",
-        "ARTIST_MIX_MODE_EXACT",
-        "ARTIST_MIX_MODE_HYBRID",
-        "ARTIST_MIX_MODE_LATE_EXACT",
-        "ARTIST_MIX_MODE_OFF",
-        "ARTIST_MIX_MODE_PROMPT",
-        "ARTIST_MIX_MODE_SCHEDULED_AVERAGE",
-        "ARTIST_MIX_SCHEDULE_KEY",
-        "ARTIST_MIX_STUDIO_MODES",
-        "ARTIST_TAG_POSITION_BACK",
-        "ARTIST_TAG_POSITION_CORRECT",
-        "ARTIST_TAG_POSITION_FRONT",
-        "ARTIST_TAG_POSITION_MODES",
-    )
-    RETIRED_ARTIST_MIX_CONDITIONING_ALIASES = (
-        "_artist_conditioning_feature",
-        "_artist_delta_rms_from_encoded",
-        "_conditionings_with_range",
-        "_conditionings_with_strength",
-        "_conditionings_with_values",
-        "_copy_conditioning_metadata",
-        "_encode_artist_average",
-        "_encode_artist_average_late_exact",
-        "_encode_artist_composite_exact",
-        "_encode_artist_exact",
-        "_encode_artist_hybrid",
-        "_encode_artist_scheduled_average",
-        "_encoded_artist_conditionings",
-        "_equal_artist_weights",
-        "_fallback_artist_average_or_exact",
-        "_greedy_cluster_encoded_artists",
-        "_interpolate_artist_weights",
-        "_mark_artist_mix_conditioning",
-        "_normalize_weight_values",
-        "_normalized_artist_weights",
-        "_pad_conditioning_tensor",
-    )
     NODE_CLASSES = (
         "EasyUseAnimaPromptDataUnpack",
         "EasyUseAnimaArtistMixConditioning",
         "EasyUseAnimaPromptDataConditioning",
     )
-    MOVED_HELPERS = {
-        prompt_data: (
-            "_normalize_prompt_data",
-            "_prompt_data_parameter_snapshot",
-            "_advanced_outputs_from_prompt_data",
-            "_apply_prompt_data_overrides",
-        ),
-        prompt_artist_mix: (
-            "_parse_artist_mix_items",
-            "_artist_prompt_with_position",
-            "_blend_conditionings",
-            "_encode_artist_delta_rms",
-            "_encode_artist_clustered",
-            "_encode_prompt_data_positive_conditioning",
-        ),
-        prompt_conditioning: (
-            "_find_spectrum_anima_mod_guidance_class",
-            "_resolve_anima_mod_guidance_enabled",
-            "_normalize_anima_mod_guidance_profile",
-            "_apply_spectrum_anima_mod_guidance",
-        ),
-    }
-
     def test_canonical_prompt_data_owners_have_no_runtime_binders(self):
         self.assertFalse(hasattr(prompt_artist_mix, "_bind_artist_mix_runtime"))
         self.assertFalse(hasattr(prompt_conditioning, "_bind_conditioning_runtime"))
@@ -2678,21 +2470,6 @@ print(json.dumps({{
 
 
 class PromptBuilderStudioMoveContractTests(unittest.TestCase):
-    RETIRED_FIELD_DEFAULTS = (
-        "DEFAULT_QUALITY_TAGS",
-        "DEFAULT_TRAILING_QUALITY_TAGS",
-    )
-    FIELD_OBJECTS = (
-        "_HASH_COMMENT_RE",
-        "_INLINE_SPACE_RE",
-        "_WEIGHTED_TOKEN_RE",
-        "_prompt_tokens",
-        "_join_prompt_tokens",
-        "_correct_builder_prompt",
-        "_metadata_filter_key",
-        "_metadata_filter_keys",
-        "_filter_metadata_prompt",
-    )
     NODE_CLASSES = (
         "EasyUseAnimaPromptBuilder",
         "EasyUseAnimaPromptStudio",
@@ -2884,41 +2661,6 @@ print(json.dumps({{
 
 
 class PromptAdvancedMoveContractTests(unittest.TestCase):
-    RETIRED_NODE_CLASSES = (
-        "EasyUseAnimaPromptStudioExtend",
-    )
-    RETIRED_ADVANCED_ALIASES = (
-        "ADVANCED_FIELDS_WORKFLOW_PROPERTY",
-        "ADVANCED_FIELD_LABELS",
-        "ADVANCED_FIELD_PANES",
-        "ADVANCED_FIELD_TYPES",
-        "EXTEND_PROMPT_SLOT_SPECS",
-        "PROMPT_STUDIO_ADVANCED_RETURN_NAMES",
-        "PROMPT_STUDIO_ADVANCED_RETURN_TYPES",
-        "PROMPT_STUDIO_LEGACY_FIXED_WILDCARD_MODES",
-        "PROMPT_STUDIO_WILDCARD_SEED_CONTROL_ALIASES",
-        "_advanced_fields_with_artist_override",
-        "_advanced_pane_parts",
-        "_advanced_prompt_data_fields",
-    )
-    SERVICE_OBJECTS = (
-        "_normalize_prompt_studio_wildcard_seed_control",
-        "_translate_prompt_fields",
-        "_advanced_default_fields",
-        "_advanced_fields_json",
-        "_normalize_advanced_fields",
-        "_clone_advanced_fields",
-        "_advanced_field_input_values",
-        "_apply_advanced_field_inputs",
-        "_build_advanced_prompts",
-        "_expand_advanced_wildcard_fields",
-        "_build_advanced_prompt_data",
-    )
-    NODE_CLASSES = (
-        "EasyUseAnimaPromptStudioAdvanced",
-        "EasyUseAnimaPromptStudioAdvancedV2",
-    )
-
     def test_canonical_advanced_owners_have_no_runtime_binders(self):
         self.assertFalse(hasattr(prompt_advanced, "_bind_advanced_runtime"))
         self.assertFalse(
@@ -3092,35 +2834,6 @@ print(json.dumps({{
 
 
 class RegionalMoveContractTests(unittest.TestCase):
-    RETIRED_REGIONAL_ALIASES = (
-        "REGIONAL_CONFIG_VERSION",
-        "REGIONAL_CONFIG_WORKFLOW_PROPERTY",
-        "REGIONAL_FIELDS_WORKFLOW_PROPERTY",
-        "REGIONAL_FIELD_TYPES",
-        "REGIONAL_PROMPT_BUNDLE_SCHEMA",
-        "REGIONAL_PROMPT_DATA_SCHEMA",
-        "REGIONAL_PROMPT_DATA_TYPE",
-        "_normalize_mask_geometry",
-        "_normalize_regional_mask",
-        "_regional_default_config",
-        "_regional_default_fields",
-        "_regional_field_prompt",
-    )
-    SERVICE_OBJECTS = (
-        "_apply_regional_field_inputs",
-        "_build_regional_outputs",
-        "_clone_regional_fields",
-        "_conditioning_set_values",
-        "_normalize_mask_ids",
-        "_normalize_regional_config",
-        "_normalize_regional_fields",
-        "_parse_json_object",
-        "_regional_config_json",
-        "_regional_fields_json",
-        "_regional_mask_bounds_area",
-        "_regional_payload_canvas",
-        "_regional_union_mask_for_ids",
-    )
     NODE_CLASSES = (
         "EasyUseAnimaPromptStudioRegional",
         "EasyUseAnimaRegionalConditioning",
