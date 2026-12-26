@@ -6,8 +6,12 @@ links current plans and historical records.
 
 ## Release Rules
 
-- Use `X.Y.Z` for stable releases. For a Registry prerelease, include its
-  exact suffix (for example `X.Y.Z-beta.1`) in the package and release metadata.
+- Publish only stable `X.Y.Z` releases to the Registry. Distribute test builds
+  as GitHub prereleases or manual ZIPs. Use a separate sequence such as
+  `test-1.9.0-01`, `test-1.9.0-02` for the test tags and ZIP filenames.
+- The Registry can still select a deprecated prerelease over its stable
+  counterpart ([#677](https://github.com/n0va39/ComfyUI-EasyUseAnima/issues/677)).
+  Keep historical version records and use the next planned stable version.
 - Patch version: bug fixes and documentation-only changes.
 - Minor version: backward-compatible node inputs, UI, or behavior additions.
 - Major version: breaking node class names, input names, output types, workflow
@@ -175,10 +179,9 @@ Reuse valid package and installation evidence from the same candidate.
 
 ### 3. Publish or Sync Metadata
 
-For a stable version, confirm the released `main` commit and matching annotated
-tag on the remote. For an authorized prerelease, verify the intended prerelease
-ref and version separately. Dispatch the publish workflow from the verified
-ref with `mode=publish` and the exact version. **The `dry_run` switch only
+Confirm the released `main` commit and matching annotated `vX.Y.Z` tag on the
+remote. Dispatch the publish workflow from the verified release ref with
+`mode=publish` and the exact numeric version. **The `dry_run` switch only
 applies to metadata. Publish mode always submits a version.**
 
 For metadata changes, run the [metadata workflow](.github/workflows/registry_metadata.yml)
@@ -193,6 +196,12 @@ node and publisher, requested version, changelog and download URL. Record
 node deprecation, version status and reason, approval and extraction separately
 where available. A successful upload can still await review. Compare the public
 archive only if a discrepancy invalidates the pre-publish package evidence.
+
+Compare the [node's default version](https://api.comfy.org/nodes/comfyui-easyuse-anima)
+with the intended stable release. When checking Manager installation, record
+the version actually selected and distinguish default selection from an
+explicit version request. If they differ, link the stable GitHub ZIP while
+tracking the mismatch. Deprecation alone does not guarantee a new default.
 
 ### Workflow Security
 

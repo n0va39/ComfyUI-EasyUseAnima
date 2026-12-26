@@ -45,6 +45,8 @@
 
 ### 예제, 버전, 패키지
 
+- [ ] Registry에는 정식판 `X.Y.Z`만 게시한다. 시험 회차는 GitHub 사전 릴리스 태그와 수동 설치 ZIP 이름으로 구분한다(예시 `test-1.9.0-01`). 과거 버전과 태그는 보존한다.
+- [ ] 정식 게시 후 [대표 버전](https://api.comfy.org/nodes/comfyui-easyuse-anima)과 Manager 기본 설치·업데이트가 목표 버전을 선택하는지 확인한다. 버전을 지정한 설치와 구분하고, 불일치하면 정식 GitHub ZIP을 안내한다. 이전 시험판의 폐기 표지만으로 해결됐다고 판단하지 않는다.
 - [ ] [현재 대상 목록](../../tests/test_workflows.py)의 `AIO_NATIVE_OUTPUT_WORKFLOWS`만 현행 패키지 버전에 맞춘다. 버전 변경 **후** [워크플로우 검사](../../CONTRIBUTING.ko.md#검증)를 실행한다. 과거 예제 전체를 일괄 승격하지 않는다.
 - [ ] 각 언어의 `release_filename`, `workflow_id`, `language`, 필수/선택 팩 저장소, 가이드의 모델 파일명을 비교한다. 최상위와 `definitions.subgraphs`의 노드 ID·필수 입력·링크를 실제 서버와 대조한다. 이름이 같은 외부 노드가 코어에 들어오면 저장된 입력도 다시 본다.
 - [ ] 설치 의존성은 `requirements.txt`와 `pyproject.toml`을 대조한다. 팩 요구사항 설치 여부와 `pip check`, 지연 import·클라이언트 생성까지 확인한다. 코어 갱신만으로 팩 설치를 판단하지 않는다.

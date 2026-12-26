@@ -12,7 +12,7 @@ on:
           - "publish"
           - "metadata"
       version:
-        description: "Optional expected package version. Must match pyproject.toml; leave blank to use it."
+        description: "Stable X.Y.Z only. Leave blank to use pyproject.toml or enter its exact version. Keep test builds on GitHub."
         required: false
         default: ""
       dry_run:
