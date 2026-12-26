@@ -1,0 +1,8 @@
+EasyUse Anima 1.9.2 fixes multi-mask selection in Regional Prompt Studio.
+
+Changes:
+1. Selecting multiple masks for one field now applies all active selections. Fields with only missing or disabled masks are skipped during regional conditioning.
+2. Mask bounds use less temporary memory. Global-only prompts avoid duplicate correction.
+
+Action required:
+Restart ComfyUI and refresh your browser. If an older workflow saved only the first mask, reselect missing masks and save again.
