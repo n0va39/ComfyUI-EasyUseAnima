@@ -9,7 +9,7 @@ from typing import Any, TypedDict
 from ..common.values import _as_bool, _as_float, _as_int
 from ..naia.resolution import _ratio_label
 from ..settings.service import resolve_metadata_filter_words
-from .advanced_fields import _correct_advanced_field_sequence
+from .advanced_fields import _advanced_enabled_pane_fields, _correct_advanced_field_sequence
 from .contracts import RegionalField
 from .fields import _filter_metadata_prompt, _join_prompt_tokens
 
@@ -76,22 +76,20 @@ def _regional_masks(payload: dict[str, Any]) -> list:
     return masks if isinstance(masks, list) else []
 
 
+def _regional_artist_prompt(fields: list[RegionalField]) -> str:
+    return _join_prompt_tokens(
+        *(str(field.get("text") or "") for field in fields if field.get("type") == "artist")
+    )
+
+
 def _build_regional_outputs(
     fields: list[RegionalField],
     config: dict[str, Any],
     width: int,
     height: int,
 ) -> tuple[str, str, str, str, dict[str, Any]]:
-    positive_fields = [
-        field
-        for field in fields
-        if field.get("pane") == "positive" and _as_bool(field.get("enabled"), True)
-    ]
-    negative_fields = [
-        field
-        for field in fields
-        if field.get("pane") == "negative" and _as_bool(field.get("enabled"), True)
-    ]
+    positive_fields = _advanced_enabled_pane_fields(fields, "positive")
+    negative_fields = _advanced_enabled_pane_fields(fields, "negative")
     global_positive_fields: list[RegionalField] = []
     mask_positive_fields: list[tuple[RegionalField, list[int]]] = []
     for field in positive_fields:
@@ -101,13 +99,7 @@ def _build_regional_outputs(
         else:
             global_positive_fields.append(field)
 
-    global_artist_prompt = _join_prompt_tokens(
-        *(str(field.get("text") or "") for field in global_positive_fields if field.get("type") == "artist")
-    )
-    negative_artist_prompt = _join_prompt_tokens(
-        *(str(field.get("text") or "") for field in negative_fields if field.get("type") == "artist")
-    )
-
+    global_artist_prompt = _regional_artist_prompt(global_positive_fields)
     positive_prompt = _correct_advanced_field_sequence(
         global_positive_fields,
         include_quality=True,
@@ -117,14 +109,12 @@ def _build_regional_outputs(
     negative_prompt = _correct_advanced_field_sequence(
         negative_fields,
         include_quality=True,
-        artist_overrides=negative_artist_prompt,
+        artist_overrides=_regional_artist_prompt(negative_fields),
     )
     all_artist_prompt = global_artist_prompt
     metadata_prompt = positive_prompt
     if mask_positive_fields:
-        all_artist_prompt = _join_prompt_tokens(
-            *(str(field.get("text") or "") for field in positive_fields if field.get("type") == "artist")
-        )
+        all_artist_prompt = _regional_artist_prompt(positive_fields)
         metadata_prompt = _correct_advanced_field_sequence(
             positive_fields,
             include_quality=True,
@@ -145,17 +135,18 @@ def _build_regional_outputs(
     assignments: list[dict[str, Any]] = []
     mask_prompts: list[dict[str, Any]] = []
     for field, mask_ids in mask_positive_fields:
+        field_id = str(field.get("id") or "")
         valid_mask_ids = [mask_id for mask_id in mask_ids if mask_id in enabled_mask_ids]
         missing_mask_ids = [mask_id for mask_id in mask_ids if mask_id not in enabled_mask_ids]
         prompt = _regional_field_prompt(field, all_artist_prompt)
         assignments.append({
-            "field_id": str(field.get("id") or ""),
+            "field_id": field_id,
             "mask_ids": mask_ids,
             "valid_mask_ids": valid_mask_ids,
             "missing_mask_ids": missing_mask_ids,
         })
         mask_prompts.append({
-            "field_id": str(field.get("id") or ""),
+            "field_id": field_id,
             "type": str(field.get("type") or "general"),
             "label": str(field.get("label") or ""),
             "text": str(field.get("text") or ""),
