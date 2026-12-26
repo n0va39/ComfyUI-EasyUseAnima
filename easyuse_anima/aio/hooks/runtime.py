@@ -39,8 +39,11 @@ from .contracts import (
 
 logger = logging.getLogger("ComfyUI-EasyUseAnima")
 
-_SUPPORTED_POINTS = frozenset({
-    AioHookPoint(AioStage.FIRST_PASS, AioStagePhase.BEFORE),
+_SAMPLING_POINTS = frozenset(
+    AioHookPoint(stage, AioStagePhase.BEFORE)
+    for stage in (AioStage.FIRST_PASS, AioStage.HIGHRES, AioStage.DETAILER, AioStage.UPSCALE)
+)
+_SUPPORTED_POINTS = _SAMPLING_POINTS | frozenset({
     AioHookPoint(AioStage.POSTPROCESS, AioStagePhase.BEFORE),
     AioHookPoint(AioStage.POSTPROCESS, AioStagePhase.AFTER),
 })
@@ -407,7 +410,7 @@ class AioHookRun:
 
     def _state_view(self, stage: AioStage) -> AioHookStateView:
         resources = getattr(self._request, "resources", None)
-        encoders = resources if stage is AioStage.FIRST_PASS else None
+        encoders = resources if stage is not AioStage.POSTPROCESS else None
         return AioHookStateView(
             model=getattr(resources, "model", None),
             clip=getattr(encoders, "clip", None),
@@ -488,11 +491,11 @@ class AioHookRun:
             AioStagePhase.BEFORE,
         )
         if patch.model is not UNSET:
-            if point != first_pass_before:
+            if point not in _SAMPLING_POINTS:
                 raise AioHookContractError(
                     f"AiO hook {active.prepared.hook_id} returned a model at "
                     f"{point.stage.value}/{point.phase.value}; model patches are "
-                    "allowed only at first_pass/before"
+                    "allowed only before sampling stages"
                 )
             if patch.model is None:
                 raise AioHookContractError(
@@ -504,10 +507,7 @@ class AioHookRun:
                     f"AiO hook {active.prepared.hook_id} cannot patch a model "
                     "because the stage request has no model resource"
                 )
-            request = replace(
-                request,
-                resources=replace(resources, model=patch.model),
-            )
+            request = request.with_model(patch.model)
         if not isinstance(patch.settings, Mapping):
             raise AioHookContractError(
                 f"AiO hook {active.prepared.hook_id} settings must be a mapping"
@@ -628,9 +628,16 @@ class AioHookRun:
         request: GenerationRequest,
         state: GenerationState,
         capabilities: GenerationCapabilities,
+        *,
+        dispatch_hooks: bool = True,
     ) -> GenerationRequest:
-        stage_id = AioStage(stage.name)
         stage.validate(request, capabilities)
+        # Disabled stages still produce their normal status and previews. Pixel
+        # upscalers also run here, without consuming an Anima sampling model.
+        if not dispatch_hooks:
+            stage.run(request, state)
+            return request
+        stage_id = AioStage(stage.name)
         request = self._dispatch(stage_id, AioStagePhase.BEFORE, request)
         stage.run(request, state)
         return self._dispatch(stage_id, AioStagePhase.AFTER, request)

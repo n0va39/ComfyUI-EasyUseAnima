@@ -1247,7 +1247,7 @@
   },
   "EasyAnimaSnapRefHook": {
     "display_name": "Anima SnapRef 参考",
-    "description": "在 Anima AiO 的首次生成中应用人物或画风参考。启用时需要 SnapRef 节点包和适配器。",
+    "description": "在选定的 Anima 采样阶段应用人物或画风参考。请连接到 AiO 的 aio_hook。使用参考时需要 Anima 版 SnapRef 节点包和适配器。",
     "inputs": {
       "settings_json": {
         "name": "参考设置",

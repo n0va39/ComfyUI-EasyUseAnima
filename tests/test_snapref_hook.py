@@ -1,7 +1,8 @@
-"""SnapRef first-pass routing with disposable ComfyUI providers, no model downloads."""
+"""SnapRef sampling stages with disposable ComfyUI providers, no model downloads."""
 
 import json
 import unittest
+from dataclasses import replace
 from unittest.mock import patch
 
 from easyuse_anima.aio import snapref_provider as provider
@@ -93,6 +94,36 @@ class SnapRefTests(unittest.TestCase):
         self.assertIsNone(self.build({"image_3": object()}, panel="mix", style_strength=0))
         self.assertEqual(EasyAnimaSnapRefHook.IS_CHANGED('{"enabled":false}'), ())
         self.lookup.assert_not_called()
+
+    def test_stage_defaults_partial_selection_and_all_off(self):
+        source = {"image_1": object()}
+        default = self.build(source)
+        self.assertEqual({p.stage.value for p in default.describe().points}, {"first_pass", "highres"})
+        edited = self.build(source, stage_scope={"highres": False, "detailer": True})
+        self.assertEqual({p.stage.value for p in edited.describe().points}, {"first_pass", "detailer"})
+        self.assertIsNone(self.build(stage_scope={"first_pass": False, "highres": False}))
+        self.lookup.assert_not_called()
+
+    def test_reuse_is_limited_to_matching_model_clip_vae_in_one_session(self):
+        hook = self.build({"image_1": object()})
+        request = _sampling_request()
+        for field in ("model", "clip", "vae", None):
+            with self.subTest(field=field):
+                state = GenerationState(None, None, 64, 96)
+                second = request
+                if field:
+                    second = replace(request, resources=replace(request.resources, **{field: object()}))
+                before = len(self.calls)
+                with AioHookRun(prepare_aio_hook(hook), request, state, "test", None) as run:
+                    run.run_stage(_FirstPassStage([]), request, state, {})
+                    highres = _FirstPassStage([])
+                    highres.name = "highres"
+                    result = run.run_stage(highres, second, state, {})
+                self.assertEqual(result.resources.model, "patched")
+                self.assertEqual(len(self.calls) - before, 2 if field else 1)
+                data = state.extensions["hook_data"]["easyuse_anima.snapref#0"]
+                self.assertEqual(data["first_pass"], "applied")
+                self.assertEqual(data["highres"], "applied" if field else "reused")
 
     def test_basic_mix_with_eight_ordered_file_roles(self):
         rows = [{"file": f"{i}.png", "weight": 0.5, "role": "style" if i else "cs"} for i in range(8)]

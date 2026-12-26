@@ -235,7 +235,7 @@ class AioHookRuntimeTests(unittest.TestCase):
         self.assertEqual(EASYUSE_ANIMA_AIO_HOOK_TYPE, "EASYUSE_ANIMA_AIO_HOOK")
         self.assertEqual(
             list(AioStage),
-            [AioStage.FIRST_PASS, AioStage.POSTPROCESS],
+            [AioStage.FIRST_PASS, AioStage.HIGHRES, AioStage.DETAILER, AioStage.UPSCALE, AioStage.POSTPROCESS],
         )
         self.assertEqual(chain.definitions, (first, second))
         input_types = EasyUseAnimaAIOHookCombine.INPUT_TYPES()
@@ -573,6 +573,30 @@ class AioHookRuntimeTests(unittest.TestCase):
                 None,
             ) as hook_run:
                 hook_run.run_stage(_FirstPassStage([]), request, state, {})
+
+    def test_secondary_sampling_only_allows_before_and_keeps_sampler_settings(self):
+        class Override(AioHookSessionBase):
+            def before_stage(self, event):
+                return AioHookPatch(settings={"sampler": {"steps": 9}})
+
+        class Definition(_Definition):
+            def create_session(self, context):
+                return Override()
+
+        request = _sampling_request()
+        for target in (AioStage.HIGHRES, AioStage.DETAILER, AioStage.UPSCALE):
+            with self.subTest(stage=target):
+                after = AioHookPoint(target, AioStagePhase.AFTER)
+                with self.assertRaisesRegex(AioHookContractError, "unsupported hook points"):
+                    prepare_aio_hook(Definition("example.invalid", [], points={after}))
+                before = AioHookPoint(target, AioStagePhase.BEFORE)
+                hooks = prepare_aio_hook(Definition("example.override", [], points={before}))
+                stage = _FirstPassStage([])
+                stage.name = target.value
+                state = GenerationState(None, None, 64, 96)
+                with AioHookRun(hooks, request, state, "test", None) as run:
+                    with self.assertRaisesRegex(AioHookContractError, "only at first_pass/before"):
+                        run.run_stage(stage, request, state, {})
 
     def test_shape_change_is_rejected_and_cleanup_runs(self):
         class InvalidSession(_Session):

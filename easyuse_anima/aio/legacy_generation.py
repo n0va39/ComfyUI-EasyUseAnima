@@ -3,7 +3,6 @@ from functools import partial
 
 import logging
 import random
-from dataclasses import replace
 from typing import Any, cast
 
 from ..common.values import _as_bool, _as_float, _as_int, _single_value
@@ -739,13 +738,7 @@ def _run_aio_generation_pipeline(
                 )
             else:
                 highres_model, highres_use_mod_guidance = first_pass_model, False
-            highres_request = replace(
-                generation_request,
-                resources=replace(
-                    generation_request.resources,
-                    model=highres_model,
-                ),
-            )
+            highres_request = generation_request.with_model(highres_model)
             highres_stage = AIOHighresStage(
                 runtime=HighresRuntime(
                     run_highres=_run_aio_highres_stage,
@@ -754,11 +747,10 @@ def _run_aio_generation_pipeline(
                 add_preview=preview_collector.add,
                 preview_before_detailer=will_run_detailer,
             )
-            highres_stage.validate(
-                highres_request,
-                {"sampler_backend": highres_backend},
+            hook_run.run_stage(
+                highres_stage, highres_request, generation_state,
+                {"sampler_backend": highres_backend}, dispatch_hooks=will_run_highres,
             )
-            highres_stage.run(highres_request, generation_state)
             if will_run_detailer:
                 detailer_stage_model = stage_models.resolve("detailer")
                 model_patches_by_stage["detailer"] = list(
@@ -767,13 +759,7 @@ def _run_aio_generation_pipeline(
                 detailer_model = variants_for(detailer_stage_model).standalone_model()
             else:
                 detailer_model = first_pass_model
-            detailer_request = replace(
-                generation_request,
-                resources=replace(
-                    generation_request.resources,
-                    model=detailer_model,
-                ),
-            )
+            detailer_request = generation_request.with_model(detailer_model)
             detailer_stage = AIODetailerStage(
                 runtime=DetailerRuntime(
                     run_detailer=_run_aio_detailer_stage,
@@ -781,8 +767,9 @@ def _run_aio_generation_pipeline(
                 ),
                 add_preview=preview_collector.add,
             )
-            detailer_stage.validate(detailer_request, {})
-            detailer_stage.run(detailer_request, generation_state)
+            hook_run.run_stage(
+                detailer_stage, detailer_request, generation_state, {}, dispatch_hooks=will_run_detailer,
+            )
             if will_run_usdu:
                 upscale_stage_model = stage_models.resolve("upscale")
                 model_patches_by_stage["upscale"] = list(
@@ -791,13 +778,7 @@ def _run_aio_generation_pipeline(
                 upscale_model = variants_for(upscale_stage_model).standalone_model()
             else:
                 upscale_model = first_pass_model
-            upscale_request = replace(
-                generation_request,
-                resources=replace(
-                    generation_request.resources,
-                    model=upscale_model,
-                ),
-            )
+            upscale_request = generation_request.with_model(upscale_model)
             upscale_stage = AIOUpscaleStage(
                 runtime=UpscaleRuntime(
                     run_upscale=_run_aio_upscale_stage,
@@ -811,8 +792,9 @@ def _run_aio_generation_pipeline(
                 ),
                 add_preview=preview_collector.add,
             )
-            upscale_stage.validate(upscale_request, {})
-            upscale_stage.run(upscale_request, generation_state)
+            hook_run.run_stage(
+                upscale_stage, upscale_request, generation_state, {}, dispatch_hooks=will_run_usdu,
+            )
             postprocess_stage = AIOPostprocessStage(
                 runtime=PostprocessRuntime(
                     run_postprocess=_run_aio_postprocess_stage,

@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
+from .generation_migrations import AIO_GENERATION_STAGE_IDS
+
 _SLOTS = MappingProxyType({"basic": 8, "advanced": 3, "mix": 4})
 
 
@@ -24,6 +26,7 @@ class SnapRefRequest:
     adapter: str
     panel: str
     mode: str
+    stages: tuple[str, ...]
     references: tuple[Reference, ...]
     fidelity: float
     two_characters: bool
@@ -33,6 +36,7 @@ class SnapRefRequest:
         # The workflow holds input filenames and links. Keep tensors out of generation metadata.
         return {
             "adapter": self.adapter, "panel": self.panel, "mode": self.mode,
+            "selected_stages": list(self.stages),
             "references": [
                 {"slot": ref.slot, "role": ref.role, "weight": ref.weight,
                  "source": "file" if ref.file else "socket"}
@@ -85,8 +89,17 @@ def _selection(settings_json):
         raise ValueError("SnapRef settings must be a JSON object.")
     if not settings.get("enabled", True):
         return None
+    scope = settings.get("stage_scope", {})
+    if not isinstance(scope, dict):
+        raise ValueError("SnapRef stage_scope must be an object.")
+    stages = tuple(
+        stage for stage in AIO_GENERATION_STAGE_IDS
+        if scope.get(stage, stage in ("first_pass", "highres"))
+    )
+    if not stages:
+        return None
     panel = _choice(settings, "panel", "basic", _SLOTS)
-    return settings, panel, _rows(settings, panel)
+    return settings, panel, _rows(settings, panel), stages
 
 
 def upload_filenames(settings_json: str) -> tuple[str, ...]:
@@ -94,7 +107,7 @@ def upload_filenames(settings_json: str) -> tuple[str, ...]:
     selection = _selection(settings_json)
     if not selection:
         return ()
-    _, _, rows = selection
+    _, _, rows, _ = selection
     return tuple(r["file"] for r in rows if isinstance(r, dict) and r.get("file"))
 
 
@@ -129,7 +142,7 @@ def parse_snapref(settings_json: str, images: tuple) -> SnapRefRequest | None:
     selection = _selection(settings_json)
     if not selection:
         return None
-    settings, panel, rows = selection
+    settings, panel, rows, stages = selection
     if panel == "mix":
         mode = _choice(settings, "character_mode", "char", ("char", "cs"))
     elif panel == "advanced":
@@ -143,6 +156,7 @@ def parse_snapref(settings_json: str, images: tuple) -> SnapRefRequest | None:
         adapter=str(settings.get("adapter", "snapref_v3.safetensors")),
         panel=panel,
         mode=mode,
+        stages=stages,
         references=refs,
         fidelity=_number(settings, "fidelity", 1, 0, 1),
         two_characters=bool(settings.get("two_characters", False)),

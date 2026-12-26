@@ -1247,7 +1247,7 @@
   },
   "EasyAnimaSnapRefHook": {
     "display_name": "Anima SnapRef 参照",
-    "description": "参照画像の人物や画風を Anima AiO の初回生成に適用します。有効時には SnapRef ノードとアダプターが必要です。",
+    "description": "選択した Anima のサンプリング段階に参照画像の人物や画風を適用します。AiO の aio_hook に接続してください。参照には Anima 用 SnapRef ノードパックとアダプターが必要です。",
     "inputs": {
       "settings_json": {
         "name": "参照設定",

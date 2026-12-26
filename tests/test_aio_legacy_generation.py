@@ -18,6 +18,7 @@ from easyuse_anima.aio import (
 from easyuse_anima.aio.generation_lifecycle import StageModelPatchPlan
 from easyuse_anima.extensions.aio import AioHookExecutionError
 from easyuse_anima.nodes import aio_nodes
+from easyuse_anima.nodes.snapref_nodes import EasyAnimaSnapRefHook
 from tests.comfy_host_fakes import patch_comfy_helper
 from tests.test_node_contracts import _loaded_package_entrypoint
 
@@ -2065,6 +2066,50 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
             },
         )
 
+    def test_snapref_tracks_the_active_sampling_model_per_stage(self):
+        hook, = EasyAnimaSnapRefHook().build(
+            '{"stage_scope":{"detailer":true,"upscale":true}}', image_1=object(),
+        )
+        applied = []
+
+        def apply(_request, model, clip, vae):
+            applied.append((model.name, clip.name, vae.name))
+            return _Token("ref:" + model.name)
+
+        with patch("easyuse_anima.nodes.snapref_nodes.apply_snapref", side_effect=apply):
+            execution = self._execute_case(
+                highres_enabled=True, detailer_enabled=True, upscale_enabled=True,
+                intermediate_preview=False, unique_id="ref", aio_hook=hook,
+                stage_signatures={
+                    "first_pass": "first", "highres": "clean",
+                    "detailer": "detailer", "upscale": "clean",
+                },
+            )
+        self.assertEqual(applied, [
+            ("sample", "clip", "vae"), ("model:clean", "clip", "vae"),
+            ("model:detailer", "clip", "vae"),
+        ])
+        self.assertIn("run_highres:ref:model:clean", execution["trace"])
+        self.assertIn("run_detailer:ref:model:detailer", execution["trace"])
+        self.assertIn("run_upscale:ref:model:clean", execution["trace"])
+        metadata = execution["result"]["metadata"]["extensions"]["hook_data"]["easyuse_anima.snapref#0"]
+        self.assertEqual(metadata["highres"], "applied")
+        self.assertEqual(metadata["upscale"], "reused")
+
+    def test_disabled_stages_and_image_only_upscalers_skip_snapref(self):
+        hook, = EasyAnimaSnapRefHook().build(
+            '{"stage_scope":{"first_pass":false,"detailer":true,"upscale":true}}', image_1=object(),
+        )
+        with patch("easyuse_anima.nodes.snapref_nodes.apply_snapref") as apply:
+            for backend in ("resshift", "rtx_vsr", "usdu"):
+                with self.subTest(backend=backend):
+                    result = self._execute_case(
+                        upscale_enabled=backend != "usdu", upscale_backend=backend,
+                        intermediate_preview=False, unique_id="ref", aio_hook=hook,
+                    )
+                    self.assertIn("get_cache", result["trace"])
+                    apply.assert_not_called()
+
     def test_image_only_backends_do_not_resolve_upscale_sampling_model(self):
         for backend in ("resshift", "rtx_vsr"):
             with self.subTest(backend=backend):
@@ -2097,6 +2142,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
         upscale_backend: str = "usdu",
         stage_signatures: dict[str, str] | None = None,
         negpip_mode: str | None = None,
+        aio_hook=None,
     ) -> dict:
         trace = trace_sink if trace_sink is not None else []
         execution_prompts: list[tuple[str, str]] = []
@@ -2519,6 +2565,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 {"workflow": True},
                 {"pnginfo": True},
                 unique_id,
+                aio_hook=aio_hook,
             )
 
         image, latent, metadata_json = output["result"]

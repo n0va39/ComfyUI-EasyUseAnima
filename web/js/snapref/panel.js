@@ -6,7 +6,7 @@ import { easyuseAnimaLanguage, easyuseAnimaWatchLocale } from "../easyuse_anima_
 import { snapRefLabels } from "./labels.js";
 import { button, choice, createReferenceCard, element, field, number, snapRefCatalog,
   uploadReference } from "./references.js";
-import { LIMITS, clearReference, newReference, readSnapRefSettings, referenceCount,
+import { LIMITS, STAGE_DEFAULTS, clearReference, newReference, readSnapRefSettings, referenceCount,
   setReference } from "./state.js";
 import { ensureSnapRefStyle } from "./style.js";
 
@@ -42,6 +42,7 @@ export function createSnapRefPanel(node, api, save) {
       if (settings.mode === "mix") message = "mixedInputs";
       else if (linked[3] || settings.references.slice(3).some(ref => ref.file)) message = "socketLimit";
     }
+    if (!Object.keys(STAGE_DEFAULTS).some(key => settings.stage_scope[key])) message = "noStages";
     status.textContent = settings.enabled && message ? text(message) : "";
   }
 
@@ -143,6 +144,23 @@ export function createSnapRefPanel(node, api, save) {
     return field(key, text(key), input);
   }
 
+  function stageFields() {
+    const group = element("div", "sr-line sr-stages");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", text("stages"));
+    group.title = text("stagesTip");
+    group.append(element("span", "sr-name", text("stages")));
+    for (const key of Object.keys(STAGE_DEFAULTS)) {
+      const input = aioCreateCheckboxInput(settings.stage_scope[key]);
+      input.onchange = () => {
+        saveSetting("stage_scope", { ...settings.stage_scope, [key]: input.checked });
+        notify();
+      };
+      group.append(field("stage_scope." + key, text(key), input));
+    }
+    return group;
+  }
+
   function select(key, keys, title = key, after = () => {}) {
     const input = choice(settings[key], keys, text, value => {
       saveSetting(key, value);
@@ -227,7 +245,7 @@ export function createSnapRefPanel(node, api, save) {
     if (panel === "mix") {
       grid.append(numeric("character_strength", 0, 2, 0.05), numeric("style_strength", 0, 2, 0.05));
     }
-    controls.replaceChildren(line, grid, check("two_characters"), refs);
+    controls.replaceChildren(line, stageFields(), grid, check("two_characters"), refs);
     if (panel === "advanced") advancedFields();
     syncVisibleFields();
     renderReferences();

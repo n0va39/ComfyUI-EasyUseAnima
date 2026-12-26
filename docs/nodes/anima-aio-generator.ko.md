@@ -63,14 +63,16 @@ MOSS와 Krea2 모두 Anima Mod Guidance·DAVE·Safe PAG·DiT 보정과 Advanced/
 ## 확장 hook
 
 인물이나 화풍을 참조하려면 [Easy Anima SnapRef](easy-anima-snapref.ko.md)를
-Anima 생성기의 `aio_hook`에 연결하세요. 1차 생성 때 AiO가 불러온 모델과 CLIP,
-VAE를 사용합니다. 이 기능을 사용할 때만 외부 SnapRef 노드팩과 어댑터가 필요합니다.
+Anima 생성기의 `aio_hook`에 연결하세요. 기본으로 1차 생성과 Highres에 적용하며,
+Detailer와 USDU도 따로 선택할 수 있습니다. AiO에서 켠 단계만 실행하며 각 단계의
+모델과 CLIP, VAE를 사용합니다. 이 기능을 사용할 때만 외부 SnapRef 노드팩과
+어댑터가 필요합니다.
 
 `aio_hook`은 연결하지 않아도 기존 생성과 저장 동작이 그대로 유지되는 선택
-입력입니다. 현재 v1은 `first_pass/before`의 MODEL·sampler allowlist patch와 최종
-postprocess의 before/after callback, 같은 shape의 `IMAGE`, 확장 metadata, 선택적
-preview를 공개합니다. postprocess hook으로 바뀐 `IMAGE`는 Generator의 `LATENT`와
-일치하도록 다시 인코딩되지 않습니다.
+입력입니다. v1은 각 샘플링 단계 직전에 해당 단계의 MODEL을 바꿀 수 있습니다.
+샘플러 설정은 1차 생성 직전에만 허용된 항목을 바꿀 수 있습니다. 최종 후처리
+전후에는 같은 크기의 `IMAGE`를 반환할 수 있습니다. 이 이미지를 다시 인코딩하지
+않으므로 Generator의 `LATENT` 출력에는 후처리 hook의 변경이 반영되지 않습니다.
 
 직접 hook 노드를 만들려면 [AiO Hook API v1 개발 가이드](../extensions/aio-hooks.ko.md)와
 [복사 가능한 예제](../../examples/third_party_aio_hook/)를 참고하세요.

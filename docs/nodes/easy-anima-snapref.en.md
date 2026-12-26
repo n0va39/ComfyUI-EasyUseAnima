@@ -1,8 +1,8 @@
 # Easy Anima SnapRef
 
-Use one node to guide the first pass of [AiO Generator (Anima)](anima-aio-generator.en.md)
-with a character, an art style or both. The generator supplies its model, CLIP
-and VAE. The external SnapRef pack processes the references.
+Choose which sampling stages of [AiO Generator (Anima)](anima-aio-generator.en.md)
+use a character reference, an art style or both. The generator supplies each
+stage's model, CLIP and VAE. The external SnapRef pack processes the references.
 
 ## First image
 
@@ -23,6 +23,23 @@ The new node starts enabled. To compare results, fix the seed, run once,
 turn off **Enabled** and run again. Workflows with the hook disabled or
 disconnected can run without the SnapRef pack.
 
+## Choose the stages
+
+Basic, Advanced and Mix share the same stage selection. Selecting a stage in
+SnapRef leaves it off if it is disabled in AiO. Clear all four selections to
+generate without references.
+
+| Stage | Default | When to use it |
+| --- | --- | --- |
+| First pass | On | Apply the reference while creating the initial image. |
+| Highres | On | Keep the reference during the second sampling pass at a higher resolution. |
+| Detailer | Off | Guide redrawing of a local area such as the face. |
+| USDU | Off | Guide tile sampling in Ultimate SD Upscale. This setting has no effect on RTX VSR or ResShift. |
+
+To introduce a reference only at higher resolution, select **Highres** alone
+and enable Highres in AiO. If the reference composition repeats inside a crop
+or tile, try clearing just Detailer or USDU.
+
 ## Choose the panel
 
 | Panel | Reference inputs | When to use it |
@@ -37,7 +54,9 @@ in this case. For mixed roles with connected images, use the **Mix panel**.
 For example, connect a portrait to `image_1` and a painting to `image_3`,
 choose Character for the portrait, and describe the scene in the prompt.
 
-For repeatable comparisons, keep the seed, panel and input method fixed.
+When comparing against the original nodes, match the seed, model shift, panel
+and input method. Use the final positive and negative prompts in the exact
+order produced by Prompt Studio.
 SnapRef reads files directly in Basic when no images are connected. Advanced
 and Mix read files through ComfyUI's `LoadImage`. The same JPEG can decode
 to slightly different pixel values.
@@ -65,12 +84,18 @@ to slightly different pixel values.
 
 ## Save and reuse
 
-The workflow stores selections on the SnapRef node separately from the AiO
-profile. Keep the input files with their original names or reconnect the
-upstream image nodes when moving the workflow.
+The workflow stores references and stage selections on the SnapRef node
+separately from the AiO profile. Missing stage settings in older workflows use
+the defaults above. To retain first-pass-only behavior, clear **Highres** and
+save the workflow. When moving it, keep the input files with their original
+names or reconnect the upstream image nodes.
 
-The hook runs after the usual LoRAs and leaves the sampler settings intact.
-Highres, Detailer and Upscale continue from the first result without reapplying
-SnapRef. For troubleshooting, start with Anima Base 1.0 and the standard
-ComfyUI KSampler, then add other patches such as Spectrum one at a time.
-This hook is specific to Anima. MOSS uses a different node pack and adapter.
+The hook runs after the usual LoRAs and leaves each stage's sampler settings
+intact. Within a run, SnapRef can reuse the patched model when the input model,
+CLIP and VAE are identical. If any of them changes, it applies the reference
+to the current stage's model.
+
+For troubleshooting, start with Anima Base 1.0 and the standard ComfyUI KSampler,
+then add other patches one at a time. Reference guidance combined with Spectrum
+is untested. This hook is specific to Anima. MOSS uses a different node pack and
+adapter.

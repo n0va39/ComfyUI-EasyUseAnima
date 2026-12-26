@@ -67,14 +67,16 @@ Prompt Studio, so the generator UI does not expose prompt fields.
 ## Extension hooks
 
 For character or style references, connect [Easy Anima SnapRef](easy-anima-snapref.en.md)
-to `aio_hook` on the Anima generator. It uses the generator's model, CLIP and VAE
-for the first pass. Install the SnapRef pack and adapter only if you use this hook.
+to `aio_hook` on the Anima generator. The first pass and Highres are selected by
+default. You can select Detailer and USDU separately. The hook uses each active
+stage's model, CLIP and VAE. Install the SnapRef pack and adapter only if you use
+this hook.
 
-`aio_hook` is optional; leaving it disconnected preserves existing generation
-and save behavior. Version 1 exposes first-pass MODEL and allowlisted sampler
-patches, final postprocess before/after callbacks, same-shape `IMAGE` patches,
-extension metadata, and optional previews. A postprocess hook-modified `IMAGE`
-is not re-encoded to make the Generator's `LATENT` output match it.
+Leaving `aio_hook` disconnected preserves existing generation and save behavior.
+Version 1 lets hooks replace the MODEL before each sampling stage. Only the
+first pass accepts overrides for selected sampler settings. Before and after
+postprocessing, hooks can return a same-shape `IMAGE`. The generator keeps its
+last `LATENT` output without re-encoding the modified image.
 
 To build a hook node, see the [AiO Hook API v1 developer guide](../extensions/aio-hooks.en.md)
 and the [copyable example](../../examples/third_party_aio_hook/).

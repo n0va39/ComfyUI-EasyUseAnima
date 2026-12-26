@@ -1262,7 +1262,7 @@
   },
   "EasyAnimaSnapRefHook": {
     "display_name": "Anima SnapRef 참조",
-    "description": "참조 이미지의 인물과 화풍을 Anima AiO 1차 생성에 적용합니다. 사용하려면 SnapRef 노드팩과 어댑터가 필요합니다.",
+    "description": "선택한 Anima 샘플링 단계에 인물이나 화풍을 적용합니다. AiO의 aio_hook에 연결하세요. 참조를 사용하려면 Anima용 SnapRef 노드팩과 어댑터가 필요합니다.",
     "inputs": {
       "settings_json": {
         "name": "참조 설정",

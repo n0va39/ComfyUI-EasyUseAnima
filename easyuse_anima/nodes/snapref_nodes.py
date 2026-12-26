@@ -1,8 +1,8 @@
-"""One optional SnapRef node for the Anima AiO first pass."""
+"""Optional SnapRef references for selected Anima sampling stages."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from ..aio.hooks import (
     EASYUSE_ANIMA_AIO_HOOK_TYPE,
@@ -17,18 +17,30 @@ from ..aio.snapref import SnapRefRequest, parse_snapref
 from ..aio.snapref_provider import apply_snapref, image_changes
 
 
-@dataclass(frozen=True)
+@dataclass
 class _SnapRefSession(AioHookSessionBase):
     request: SnapRefRequest
+    _variants: list[tuple[object, object, object, object]] = field(default_factory=list, init=False)
 
     def before_stage(self, event):
         if event.request.settings.get("model_family", "anima") != "anima":
             raise ValueError("Easy Anima SnapRef requires AiO Generator (Anima).")
         state = event.state
         if state.model is None or state.clip is None or state.vae is None:
-            raise RuntimeError("SnapRef requires the current first-pass MODEL, CLIP and VAE.")
+            raise RuntimeError("SnapRef requires the current sampling stage's MODEL, CLIP and VAE.")
+        # The stage resolver can share a model or supply a different patch stack.
+        # Reuse only an exact input triple in this run, never a previous stage's output.
+        stage = event.stage.value
+        for source, clip, vae, patched in self._variants:
+            if source is state.model and clip is state.clip and vae is state.vae:
+                return AioHookPatch(model=patched, metadata={stage: "reused"})
         model = apply_snapref(self.request, state.model, state.clip, state.vae)
-        return AioHookPatch(model=model, metadata=self.request.metadata())
+        metadata = self.request.metadata() if not self._variants else {}
+        self._variants.append((state.model, state.clip, state.vae, model))
+        return AioHookPatch(model=model, metadata={**metadata, stage: "applied"})
+
+    def close(self):
+        self._variants.clear()
 
 
 @dataclass(frozen=True)
@@ -37,8 +49,11 @@ class _SnapRefHook:
 
     def describe(self):
         return AioHookDescriptor(
-            hook_id="easyuse_anima.snapref", hook_version="1.0.0",
-            points=frozenset({AioHookPoint(AioStage.FIRST_PASS, AioStagePhase.BEFORE)}),
+            hook_id="easyuse_anima.snapref", hook_version="1.1.0",
+            points=frozenset(
+                AioHookPoint(AioStage(stage), AioStagePhase.BEFORE)
+                for stage in self.request.stages
+            ),
             # References may be live image tensors. Do not reuse the shared first-pass result.
             fingerprint=None,
         )
@@ -49,7 +64,7 @@ class _SnapRefHook:
 
 class EasyAnimaSnapRefHook:
     DESCRIPTION = (
-        "Apply character or style references to the first pass of AiO Generator (Anima). "
+        "Apply character or style references to selected Anima sampling stages. "
         "Connect aio_hook. Enabled references require the Anima SnapRef node pack and adapter."
     )
     RETURN_TYPES = (EASYUSE_ANIMA_AIO_HOOK_TYPE,)

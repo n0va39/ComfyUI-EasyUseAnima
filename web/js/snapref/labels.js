@@ -2,6 +2,23 @@
 
 const labels = {
   enabled: ["Enabled", "사용", "有効", "启用"],
+  stages: ["Stages", "적용 단계", "適用先", "应用阶段"],
+  first_pass: ["First pass", "1차", "初回", "首轮"],
+  highres: ["Highres", "Highres", "Highres", "Highres"],
+  detailer: ["Detailer", "Detailer", "Detailer", "Detailer"],
+  upscale: ["USDU", "USDU", "USDU", "USDU"],
+  stagesTip: [
+    "Only active Anima sampling stages use references. RTX VSR and ResShift are excluded.",
+    "AiO에서 켜진 Anima 샘플링 단계에만 적용합니다. RTX VSR과 ResShift에는 적용되지 않습니다.",
+    "AiO で有効な Anima のサンプリング段階にのみ適用します。RTX VSR と ResShift は対象外です。",
+    "仅应用于 AiO 中已启用的 Anima 采样阶段，RTX VSR 和 ResShift 除外。",
+  ],
+  noStages: [
+    "No stages selected. References are off.",
+    "선택한 단계가 없어 참조를 적용하지 않습니다.",
+    "適用先が未選択のため参照は無効です。",
+    "未选择应用阶段，参考已关闭。",
+  ],
   basic: ["Basic", "기본", "基本", "基础"],
   advanced: ["Advanced", "고급", "詳細", "高级"],
   mix: ["Mix", "믹스", "ミックス", "混合"],

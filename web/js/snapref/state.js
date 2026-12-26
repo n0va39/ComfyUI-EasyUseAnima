@@ -1,6 +1,7 @@
 // @ts-check
 
 export const LIMITS = { basic: 8, advanced: 3, mix: 4 };
+export const STAGE_DEFAULTS = { first_pass: true, highres: true, detailer: false, upscale: false };
 
 export function newReference(index) {
   return { file: "", weight: 1, role: index === 0 ? "char" : "style" };
@@ -17,6 +18,7 @@ export function readSnapRefSettings(value) {
     ref_guidance_on: false, ref_guidance: 4.5, correction: "apg", ref_end: 1,
     character_mode: "char", character_strength: 1, style_strength: 1,
     ...source,
+    stage_scope: { ...STAGE_DEFAULTS, ...source.stage_scope },
     references: references.map((item, index) => ({ ...newReference(index), ...item })),
   };
 }
