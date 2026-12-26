@@ -56,7 +56,6 @@ function createRuntime(hostWindow, hostDocument, app) {
     saveSyncDisposed: 0,
   };
   let localeCallback = null;
-  let now = 100;
   let saveSyncInstalled = false;
   const lifecycle = createLoraPresetEntryLifecycle({
     app,
@@ -104,12 +103,11 @@ function createRuntime(hostWindow, hostDocument, app) {
         calls.beforeRegister.push([nodeType, nodeData]);
       },
     },
-    now: () => now,
+    now: () => 100,
   });
   return {
     calls,
     lifecycle,
-    tick() { now += 1; },
     triggerLocale() { localeCallback?.(); },
   };
 }

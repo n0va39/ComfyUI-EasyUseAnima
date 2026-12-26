@@ -9,7 +9,7 @@ from .knowledge import PromptKnowledgeBase
 from .models import CorrectionResult, TagToken
 from .normalize import lookup_key, normalize_tag, render_artist_tag
 from .ordering import classify_tag, section_sort_key
-from .parser import parse_prompt, render_tags
+from .parser import _is_escaped, parse_prompt, render_tags
 
 _WORD_RE = re.compile(r"[A-Za-z]+")
 
@@ -20,15 +20,6 @@ class PromptSyntax:
     prefix: str = ""
     weight_suffix: str = ""
     suffix: str = ""
-
-
-def _is_escaped(text: str, index: int) -> bool:
-    slash_count = 0
-    cursor = index - 1
-    while cursor >= 0 and text[cursor] == "\\":
-        slash_count += 1
-        cursor -= 1
-    return slash_count % 2 == 1
 
 
 def _outer_parens_span(text: str) -> bool:

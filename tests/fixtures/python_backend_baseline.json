@@ -37011,6 +37011,24 @@
       },
       {
         "alias": null,
+        "bound_name": "_is_escaped",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".parser:_is_escaped",
+        "kind": "static_from",
+        "line": 12,
+        "name": "_is_escaped",
+        "optional": false,
+        "requested": ".parser",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/prompt/anima/correction.py",
+        "target": "easyuse_anima/prompt/anima/parser.py"
+      },
+      {
+        "alias": null,
         "bound_name": "parse_prompt",
         "branch_context": [],
         "classification": "internal",
@@ -37099,24 +37117,6 @@
       },
       {
         "alias": null,
-        "bound_name": "PACKAGE_DATA_DIR",
-        "branch_context": [],
-        "classification": "internal",
-        "column": 0,
-        "conditional": false,
-        "imported": "...infrastructure.filesystem.paths:PACKAGE_DATA_DIR",
-        "kind": "static_from",
-        "line": 8,
-        "name": "PACKAGE_DATA_DIR",
-        "optional": false,
-        "requested": "...infrastructure.filesystem.paths",
-        "role": "ordinary",
-        "scope": "<module>",
-        "source": "easyuse_anima/prompt/anima/knowledge.py",
-        "target": "easyuse_anima/infrastructure/filesystem/paths.py"
-      },
-      {
-        "alias": null,
         "bound_name": "TagInfo",
         "branch_context": [],
         "classification": "internal",
@@ -37124,7 +37124,7 @@
         "conditional": false,
         "imported": ".models:TagInfo",
         "kind": "static_from",
-        "line": 9,
+        "line": 8,
         "name": "TagInfo",
         "optional": false,
         "requested": ".models",
@@ -37142,7 +37142,7 @@
         "conditional": false,
         "imported": ".normalize:lookup_key",
         "kind": "static_from",
-        "line": 10,
+        "line": 9,
         "name": "lookup_key",
         "optional": false,
         "requested": ".normalize",
@@ -37160,7 +37160,7 @@
         "conditional": false,
         "imported": ".ordering:TagSection",
         "kind": "static_from",
-        "line": 11,
+        "line": 10,
         "name": "TagSection",
         "optional": false,
         "requested": ".ordering",
@@ -37178,7 +37178,7 @@
         "conditional": false,
         "imported": ".ordering:builtin_tag_section",
         "kind": "static_from",
-        "line": 11,
+        "line": 10,
         "name": "builtin_tag_section",
         "optional": false,
         "requested": ".ordering",
@@ -49455,10 +49455,6 @@
       },
       {
         "from": "easyuse_anima/prompt/anima/knowledge.py",
-        "to": "easyuse_anima/infrastructure/filesystem/paths.py"
-      },
-      {
-        "from": "easyuse_anima/prompt/anima/knowledge.py",
         "to": "easyuse_anima/prompt/anima/models.py"
       },
       {
@@ -59190,77 +59186,69 @@
           },
           {
             "async": false,
-            "end_line": 506,
+            "end_line": 510,
             "kind": "function",
             "line": 505,
-            "loc": 2,
-            "qualified_name": "_entry_map"
-          },
-          {
-            "async": false,
-            "end_line": 514,
-            "kind": "function",
-            "line": 509,
             "loc": 6,
             "qualified_name": "autocomplete_entry_lookup"
           },
           {
             "async": false,
-            "end_line": 528,
+            "end_line": 524,
             "kind": "function",
-            "line": 517,
+            "line": 513,
             "loc": 12,
             "qualified_name": "_status_from_key"
           },
           {
             "async": false,
-            "end_line": 535,
+            "end_line": 531,
             "kind": "function",
-            "line": 531,
+            "line": 527,
             "loc": 5,
             "qualified_name": "_snapshot_status"
           },
           {
             "async": false,
-            "end_line": 541,
+            "end_line": 537,
             "kind": "function",
-            "line": 538,
+            "line": 534,
             "loc": 4,
             "qualified_name": "_cached_snapshot_for_key"
           },
           {
             "async": false,
-            "end_line": 556,
+            "end_line": 552,
             "kind": "function",
-            "line": 544,
+            "line": 540,
             "loc": 13,
             "qualified_name": "_builtin_manifest_entry_count"
           },
           {
             "async": false,
-            "end_line": 582,
+            "end_line": 578,
             "kind": "function",
-            "line": 559,
+            "line": 555,
             "loc": 24,
             "qualified_name": "_autocomplete_status_with_owner"
           },
           {
             "async": false,
-            "end_line": 592,
+            "end_line": 588,
             "kind": "function",
-            "line": 585,
+            "line": 581,
             "loc": 8,
             "qualified_name": "autocomplete_status"
           }
         ],
         "is_package": false,
-        "loc": 610,
+        "loc": 606,
         "module": "easyuse_anima.autocomplete.dataset",
-        "normalized_git_blob_sha1": "79d67be09a9d69c3056d50cb6095766888b3cdf4",
+        "normalized_git_blob_sha1": "61bc590b9b4c68347e2fcbda6ffe84fe6799444b",
         "path": "easyuse_anima/autocomplete/dataset.py",
         "top_level": {
           "class_count": 7,
-          "function_count": 27,
+          "function_count": 26,
           "global_count": 20
         }
       },
@@ -62301,137 +62289,137 @@
           },
           {
             "async": false,
-            "end_line": 276,
+            "end_line": 275,
             "kind": "method",
             "line": 225,
-            "loc": 52,
+            "loc": 51,
             "qualified_name": "EasyUseAnimaPromptStudioAdvanced.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 325,
+            "end_line": 324,
             "kind": "method",
-            "line": 278,
+            "line": 277,
             "loc": 48,
             "qualified_name": "EasyUseAnimaPromptStudioAdvanced._update_metadata_fields"
           },
           {
             "async": false,
-            "end_line": 343,
+            "end_line": 342,
             "kind": "method",
-            "line": 327,
+            "line": 326,
             "loc": 17,
             "qualified_name": "EasyUseAnimaPromptStudioAdvanced._ui"
           },
           {
             "async": false,
-            "end_line": 401,
+            "end_line": 400,
             "kind": "method",
-            "line": 345,
+            "line": 344,
             "loc": 57,
             "qualified_name": "EasyUseAnimaPromptStudioAdvanced.build"
           },
           {
             "async": false,
-            "end_line": 479,
+            "end_line": 478,
             "kind": "method",
-            "line": 415,
+            "line": 414,
             "loc": 65,
             "qualified_name": "EasyUseAnimaPromptStudioAdvancedV2.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 575,
+            "end_line": 574,
             "kind": "method",
-            "line": 481,
+            "line": 480,
             "loc": 95,
             "qualified_name": "EasyUseAnimaPromptStudioAdvancedV2.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 655,
+            "end_line": 654,
             "kind": "method",
-            "line": 577,
+            "line": 576,
             "loc": 79,
             "qualified_name": "EasyUseAnimaPromptStudioAdvancedV2.build"
           },
           {
             "async": false,
-            "end_line": 723,
+            "end_line": 722,
             "kind": "method",
-            "line": 657,
+            "line": 656,
             "loc": 67,
             "qualified_name": "EasyUseAnimaPromptStudioAdvancedV2._build_with_seed"
           },
           {
             "async": false,
-            "end_line": 777,
+            "end_line": 776,
             "kind": "method",
-            "line": 729,
+            "line": 728,
             "loc": 49,
             "qualified_name": "EasyUseAnimaPromptStudioExtend.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 804,
+            "end_line": 803,
             "kind": "method",
-            "line": 802,
+            "line": 801,
             "loc": 3,
             "qualified_name": "EasyUseAnimaPromptStudioExtend._widget_input_names"
           },
           {
             "async": false,
-            "end_line": 829,
+            "end_line": 828,
             "kind": "method",
-            "line": 806,
+            "line": 805,
             "loc": 24,
             "qualified_name": "EasyUseAnimaPromptStudioExtend.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 863,
+            "end_line": 862,
             "kind": "method",
-            "line": 831,
+            "line": 830,
             "loc": 33,
             "qualified_name": "EasyUseAnimaPromptStudioExtend._update_metadata_slots"
           },
           {
             "async": false,
-            "end_line": 881,
+            "end_line": 880,
             "kind": "method",
-            "line": 865,
+            "line": 864,
             "loc": 17,
             "qualified_name": "EasyUseAnimaPromptStudioExtend._active_slot_set"
           },
           {
             "async": false,
-            "end_line": 903,
+            "end_line": 902,
             "kind": "method",
-            "line": 883,
+            "line": 882,
             "loc": 21,
             "qualified_name": "EasyUseAnimaPromptStudioExtend._fields_from_slots"
           },
           {
             "async": false,
-            "end_line": 913,
+            "end_line": 912,
             "kind": "method",
-            "line": 905,
+            "line": 904,
             "loc": 9,
             "qualified_name": "EasyUseAnimaPromptStudioExtend._ui"
           },
           {
             "async": false,
-            "end_line": 977,
+            "end_line": 976,
             "kind": "method",
-            "line": 915,
+            "line": 914,
             "loc": 63,
             "qualified_name": "EasyUseAnimaPromptStudioExtend.build"
           }
         ],
         "is_package": false,
-        "loc": 979,
+        "loc": 978,
         "module": "easyuse_anima.nodes.prompt_advanced_nodes",
-        "normalized_git_blob_sha1": "7ba0d15ecc61fb751c19f107e2718b60234c85c4",
+        "normalized_git_blob_sha1": "d05ab43a272d3d56d6da73658a3b520f70bf499d",
         "path": "easyuse_anima/nodes/prompt_advanced_nodes.py",
         "top_level": {
           "class_count": 3,
@@ -62739,25 +62727,17 @@
           },
           {
             "async": false,
-            "end_line": 350,
+            "end_line": 338,
             "kind": "method",
-            "line": 306,
-            "loc": 45,
-            "qualified_name": "EasyUseAnimaPromptStudio.INPUT_TYPES"
-          },
-          {
-            "async": false,
-            "end_line": 384,
-            "kind": "method",
-            "line": 354,
+            "line": 308,
             "loc": 31,
             "qualified_name": "EasyUseAnimaPromptStudio.build"
           }
         ],
         "is_package": false,
-        "loc": 392,
+        "loc": 346,
         "module": "easyuse_anima.nodes.prompt_nodes",
-        "normalized_git_blob_sha1": "ec00f48168df6a5ac02a38aa0b3e8c45ca8c7f87",
+        "normalized_git_blob_sha1": "62b83126a6f7071b7681419eb99811e144eda89c",
         "path": "easyuse_anima/nodes/prompt_nodes.py",
         "top_level": {
           "class_count": 4,
@@ -62823,65 +62803,65 @@
           },
           {
             "async": false,
-            "end_line": 225,
+            "end_line": 224,
             "kind": "method",
             "line": 183,
-            "loc": 43,
+            "loc": 42,
             "qualified_name": "EasyUseAnimaPromptStudioRegional.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 274,
+            "end_line": 273,
             "kind": "method",
-            "line": 227,
+            "line": 226,
             "loc": 48,
             "qualified_name": "EasyUseAnimaPromptStudioRegional._update_metadata_fields"
           },
           {
             "async": false,
-            "end_line": 292,
+            "end_line": 291,
             "kind": "method",
-            "line": 276,
+            "line": 275,
             "loc": 17,
             "qualified_name": "EasyUseAnimaPromptStudioRegional._ui"
           },
           {
             "async": false,
-            "end_line": 397,
+            "end_line": 396,
             "kind": "method",
-            "line": 294,
+            "line": 293,
             "loc": 104,
             "qualified_name": "EasyUseAnimaPromptStudioRegional.build"
           },
           {
             "async": false,
-            "end_line": 435,
+            "end_line": 434,
             "kind": "method",
-            "line": 412,
+            "line": 411,
             "loc": 24,
             "qualified_name": "EasyUseAnimaRegionalConditioning.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 459,
+            "end_line": 458,
             "kind": "method",
-            "line": 442,
+            "line": 441,
             "loc": 18,
             "qualified_name": "EasyUseAnimaRegionalConditioning.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 474,
+            "end_line": 473,
             "kind": "method",
-            "line": 461,
+            "line": 460,
             "loc": 14,
             "qualified_name": "EasyUseAnimaRegionalConditioning.encode"
           }
         ],
         "is_package": false,
-        "loc": 477,
+        "loc": 476,
         "module": "easyuse_anima.nodes.regional_nodes",
-        "normalized_git_blob_sha1": "db691575d8c9ce03241b0370ddbfddf1980c269a",
+        "normalized_git_blob_sha1": "cb1311374e94b07447858e664e1cdc6dfac58cf6",
         "path": "easyuse_anima/nodes/regional_nodes.py",
         "top_level": {
           "class_count": 2,
@@ -64060,109 +64040,101 @@
         "functions": [
           {
             "async": false,
-            "end_line": 31,
+            "end_line": 36,
             "kind": "function",
             "line": 25,
-            "loc": 7,
-            "qualified_name": "_is_escaped"
-          },
-          {
-            "async": false,
-            "end_line": 45,
-            "kind": "function",
-            "line": 34,
             "loc": 12,
             "qualified_name": "_outer_parens_span"
           },
           {
             "async": false,
-            "end_line": 52,
+            "end_line": 43,
             "kind": "function",
-            "line": 48,
+            "line": 39,
             "loc": 5,
             "qualified_name": "_last_unescaped_colon"
           },
           {
             "async": false,
-            "end_line": 76,
+            "end_line": 67,
             "kind": "function",
-            "line": 55,
+            "line": 46,
             "loc": 22,
             "qualified_name": "_prompt_syntax"
           },
           {
             "async": false,
-            "end_line": 85,
+            "end_line": 76,
             "kind": "function",
-            "line": 79,
+            "line": 70,
             "loc": 7,
             "qualified_name": "_escape_literal_parentheses"
           },
           {
             "async": false,
-            "end_line": 98,
+            "end_line": 89,
             "kind": "function",
-            "line": 88,
+            "line": 79,
             "loc": 11,
             "qualified_name": "_is_natural_language_token"
           },
           {
             "async": false,
-            "end_line": 106,
+            "end_line": 97,
             "kind": "function",
-            "line": 101,
+            "line": 92,
             "loc": 6,
             "qualified_name": "_render_token"
           },
           {
             "async": false,
-            "end_line": 122,
+            "end_line": 113,
             "kind": "function",
-            "line": 109,
+            "line": 100,
             "loc": 14,
             "qualified_name": "_render_prompt_token"
           },
           {
             "async": false,
-            "end_line": 126,
+            "end_line": 117,
             "kind": "function",
-            "line": 125,
+            "line": 116,
             "loc": 2,
             "qualified_name": "_tag_key_set"
           },
           {
             "async": false,
-            "end_line": 147,
+            "end_line": 138,
             "kind": "function",
-            "line": 129,
+            "line": 120,
             "loc": 19,
             "qualified_name": "_classify_with_artist_options"
           },
           {
             "async": false,
-            "end_line": 229,
+            "end_line": 220,
             "kind": "function",
-            "line": 150,
+            "line": 141,
             "loc": 80,
             "qualified_name": "inspect_prompt"
           },
           {
             "async": false,
-            "end_line": 287,
+            "end_line": 278,
             "kind": "function",
-            "line": 232,
+            "line": 223,
             "loc": 56,
             "qualified_name": "correct_prompt"
           }
         ],
         "is_package": false,
-        "loc": 287,
+        "loc": 278,
         "module": "easyuse_anima.prompt.anima.correction",
-        "normalized_git_blob_sha1": "aa386be64f20c13e08fa4085ed95ab65b805643d",
+        "normalized_git_blob_sha1": "ba26294a0342f4ab66c605fe338e629560c1a10e",
         "path": "easyuse_anima/prompt/anima/correction.py",
         "top_level": {
           "class_count": 1,
-          "function_count": 12,
+          "function_count": 11,
           "global_count": 1
         }
       },
@@ -64170,33 +64142,33 @@
         "functions": [
           {
             "async": false,
-            "end_line": 22,
+            "end_line": 21,
             "kind": "method",
-            "line": 20,
+            "line": 19,
             "loc": 3,
             "qualified_name": "PromptKnowledgeBase.empty"
           },
           {
             "async": false,
-            "end_line": 37,
+            "end_line": 36,
             "kind": "method",
-            "line": 24,
+            "line": 23,
             "loc": 14,
             "qualified_name": "PromptKnowledgeBase.lookup"
           },
           {
             "async": false,
-            "end_line": 47,
+            "end_line": 46,
             "kind": "function",
-            "line": 40,
+            "line": 39,
             "loc": 8,
             "qualified_name": "load_knowledge_base"
           }
         ],
         "is_package": false,
-        "loc": 47,
+        "loc": 46,
         "module": "easyuse_anima.prompt.anima.knowledge",
-        "normalized_git_blob_sha1": "2c667cd958c2b892decac7ef0be668856d6f2a21",
+        "normalized_git_blob_sha1": "dd31a55f972049aede97fdfd265ac615b6f71afa",
         "path": "easyuse_anima/prompt/anima/knowledge.py",
         "top_level": {
           "class_count": 2,
