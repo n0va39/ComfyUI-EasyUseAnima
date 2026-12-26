@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import cast
 
 from ..aio.hooks import (
     EASYUSE_ANIMA_AIO_HOOK_TYPE,
@@ -34,10 +36,8 @@ class _SnapRefSession(AioHookSessionBase):
         # The stage resolver can share a model or supply a different patch stack.
         # Reuse only an exact input triple in this run, never a previous stage's output.
         stage = event.stage.value
-        if any(
-            key.startswith(_HOOK_ID + "#") and stage in data
-            for key, data in state.extension_metadata["hook_data"].items()
-        ):
+        applied = cast(Mapping[str, Mapping[str, object]], state.extension_metadata["hook_data"])
+        if any(key.startswith(_HOOK_ID + "#") and stage in data for key, data in applied.items()):
             logging.getLogger(__name__).warning(
                 "SnapRef references can replace each other at %s. Use Mix or select different stages.", stage,
             )
