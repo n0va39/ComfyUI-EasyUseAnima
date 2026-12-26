@@ -6,21 +6,30 @@ links current plans and historical records.
 
 ## Release Rules
 
-- Keep `pyproject.toml` version in semantic version format: `X.Y.Z`.
+- Use `X.Y.Z` for stable releases. For a Registry prerelease, include its
+  exact suffix (for example `X.Y.Z-beta.1`) in the package and release metadata.
 - Patch version: bug fixes and documentation-only changes.
 - Minor version: backward-compatible node inputs, UI, or behavior additions.
 - Major version: breaking node class names, input names, output types, workflow
   behavior, HTTP/data contracts, or supported Python import/API surfaces.
-- Once a version is published to Comfy Registry, do not rewrite that release. Publish a newer version instead.
+- Published tags and packages are immutable. Ship code changes under a new
+  version. Use the metadata workflow for corrections to published descriptions
+  or changelogs.
 
 ## Branch Rules
 
-- Keep `main` as the stable user/install branch.
-- Do regular development, UI experiments, Node 2.0 compatibility work, and compatibility investigations on `dev` or short-lived `feature/*` branches.
-- Merge into `main` only after local tests, custom-node checks, and at least one ComfyUI instance validation pass.
-- Create release tags only from `main` commits. Do not tag `dev`.
-- If `main` breaks after release, fix from a short-lived `hotfix/*` branch, merge into `main`, bump the patch version, and create a new tag.
-- Treat ComfyUI Manager nightly/latest installs as `main` consumers, so do not push unvalidated development work directly to `main`.
+- Start from the latest `dev` and target `dev` for development PRs. Reserve
+  `main` for approved releases and bring any `main` hotfix back to `dev`.
+- In the shared workspace, use a `codex/<short-goal>` branch in
+  `worktrees/<RepoName>/<branch-type>/<goal>`. Check `git status --short --branch`,
+  `git branch --show-current`, and `git worktree list` before editing. Keep
+  the metadata anchor, installed copies and other tasks' worktrees separate.
+- When a development PR is requested, push the verified branch and open a
+  draft against `dev`. Record Base → Head and the evidence from [Checks](#checks).
+- Preserve open PRs and in-progress work. Clean up only completed, verified,
+  pushed work with a clean worktree. For a squash merge, verify the PR's
+  merged state and final head because the branch tip can lie outside the
+  base branch's ancestry.
 
 ## Registry Rules
 
@@ -34,16 +43,20 @@ links current plans and historical records.
 - Keep `[project.urls].Repository` pointed at the public GitHub repository.
 - Keep install dependencies in `pyproject.toml` and `requirements.txt`; do not install packages at runtime.
 - Use `.comfyignore` for files that should stay in git but not ship in the Registry archive.
-- Reference: https://docs.comfy.org/registry/publishing
+- See the [Registry publishing guide](https://docs.comfy.org/registry/publishing).
 
 ## Workflow File Rules
 
-- Store user-facing Registry workflow templates and preview/source images under
-  `docs/example_workflows/`.
+- Store public workflow examples and cleared preview assets under
+  `docs/example_workflows/`. The Registry archive excludes this directory.
+  Follow the [test image and publication checklist](docs/development/patch-checklist.ko.md#테스트-이미지와-공개-범위).
+  Keep private inputs, tags, generated outputs, thumbnails and embedded
+  metadata out of public examples. Let users choose their own image when
+  redistribution rights are unclear.
 - Use `docs/development/README.md` as the development-document entry point before changing workflow or release-template policy.
-- Keep workflow filenames release-suffixed so they do not collide with user-edited local workflow names:
-  - Korean release files: `*_release_ko.json`
-  - English release files: `*_release_en.json`
+- Keep language-specific `*_release_<language>.json` filenames, such as
+  `*_release_ko.json` and `*_release_en.json`, to avoid collisions with local
+  workflows.
 - Do not commit bare working names such as `Anima_AiO_v6.0.json` for release workflows.
 - Do not keep duplicate workflow JSON outside `docs/example_workflows/`; keep implementation notes or node ids in development docs instead.
 - When syncing to a live ComfyUI user workflow folder, copy from the release-suffixed repository file and keep the same basename. Overwrite only release-suffixed copies; never overwrite unsuffixed or user-named working files.
@@ -82,13 +95,22 @@ links current plans and historical records.
 
 ## Checks
 
-Run the checked-in validation entrypoint from the repository root:
+Use focused tests during editing. For code review, PR, merge and release
+preparation, run the full check on the candidate. Reuse results for unchanged
+code, tests, tooling and environment. For documentation-only changes, check
+formatting and links.
+
+Run the checked-in validation entrypoint from the candidate worktree root.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\check_project.ps1 -Profile full
 ```
 
-Use `-Profile quick` for Python compile, frontend, and diff checks. The `full`
+In the shared workspace, pass the absolute candidate worktree to the workspace
+validation adapter. Its full profile prepares the isolated ComfyUI environment
+and invokes this project check.
+
+Use `-Profile quick` for Python compile, static, frontend and diff checks. The `full`
 profile additionally runs the complete Python suite. Pass
 `-Python <path-to-python>` when the ComfyUI environment is not the default
 `python` command.
@@ -99,26 +121,43 @@ to import the repository-root `__init__.py` as a top-level module and fails
 before test bodies run. Supporting pytest would require a separate package and
 runner design change.
 
-Before publishing, also install and test the node pack in a supported ComfyUI
-instance. Record the tested ComfyUI and frontend versions instead of relying on
-a fixed local instance path.
+Verify host-visible changes in an isolated ComfyUI instance. Record the tested
+ComfyUI, frontend and relevant optional pack versions, results and untested
+cases. For affected UI behavior, use the [two-canvas matrix](docs/development/browser-smoke-matrix.md).
+
+## GitHub Release
+
+For an authorized stable release, verify the candidate checks, package contents
+and installation in the isolated instance. Match the release tree to the
+reviewed candidate. Confirm the annotated `v<version>` tag resolves to the
+intended release commit on `main` before publishing.
+
+Attach a manual-install ZIP rooted at `ComfyUI-EasyUseAnima/` and provide
+its SHA256. Check that `__init__.py` sits directly inside that directory.
+Explain how to download and extract the ZIP into `ComfyUI/custom_nodes/`,
+verify the resulting path, restart ComfyUI and hard-refresh the browser.
+Keep Registry-only tasks scoped to the requested Registry action.
 
 ## Comfy Registry Release Procedure
 
-Use this procedure when publishing a release to Comfy Registry / ComfyUI Manager.
+Preparation does not authorize publishing. Before any publish, check the live
+Registry for the intended publisher, node and version. If it exists, inspect
+its status and metadata instead of resubmitting it.
 
 ### 1. Prepare Metadata
 
-- Confirm `pyproject.toml` has:
+- Confirm the following fields in `pyproject.toml`.
   - `[project].name = "comfyui-easyuse-anima"`
-  - `[project].version = "X.Y.Z"` with semantic versioning.
+  - `[project].version` matching the exact requested release.
   - `[project].description` matches the intended Comfy Registry summary.
   - `[project.urls].Repository = "https://github.com/n0va39/ComfyUI-EasyUseAnima"`
   - `[tool.comfy].PublisherId = "n0va39"`
   - `[tool.comfy].DisplayName = "ComfyUI EasyUse Anima"`
-- If a version was already published, never reuse it. Bump to a new version.
-- Confirm the current package version has a `changelog_file`, that the file
-  exists, and that its copy follows the user-facing plain-text rule above.
+- Check [Registry metadata](.github/registry/metadata.json) against the
+  package, including `node.description`, the version and its `changelog_file`.
+  After changing the version, check the [current workflow templates](docs/development/patch-checklist.ko.md#예제-버전-패키지).
+  Confirm the [changelog extractor](.github/scripts/extract_release_changelog.py)
+  produces the intended plain text for that version.
 - Keep the top summary in `README.md`, `README.en.md`, and `README.ko.md`
   aligned with `[project].description`.
 - Keep the GitHub repository description aligned with `[project].description`
@@ -126,50 +165,36 @@ Use this procedure when publishing a release to Comfy Registry / ComfyUI Manager
 - Keep `LICENSE`, `README.md`, `README.en.md`, and `README.ko.md` current.
 - Keep `.comfyignore` committed so Registry archives exclude development-only files consistently.
 
-### 2. Prepare Registry API Key
+### 2. Validate the Candidate
 
-- Create the key from the Comfy Registry publisher page for publisher `n0va39`.
-- Recommended key name: `ComfyUI-EasyUseAnima publish`.
-- Recommended description: `Publish n0va39/ComfyUI-EasyUseAnima to Comfy Registry`.
-- Do not commit the key or write it into local project files.
-- For GitHub Actions, store it as repository secret `REGISTRY_ACCESS_TOKEN`.
+Confirm [project checks](#checks) and the [Registry scanner checklist](docs/development/registry-scanner-safety.md).
+Use the CLI version pinned in the [publish workflow](.github/workflows/publish_action.yml)
+for `comfy node validate` and `comfy node pack`. Inspect the archive for
+required runtime files, local imports, licenses and unintended private files.
+Reuse valid package and installation evidence from the same candidate.
 
-### 3. Validate Before Publishing
+### 3. Publish or Sync Metadata
 
-Run from repository root:
+For a stable version, confirm the released `main` commit and matching annotated
+tag on the remote. For an authorized prerelease, verify the intended prerelease
+ref and version separately. Dispatch the publish workflow from the verified
+ref with `mode=publish` and the exact version. **The `dry_run` switch only
+applies to metadata. Publish mode always submits a version.**
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\check_project.ps1 -Profile full
-comfy node validate
-```
+For metadata changes, run the [metadata workflow](.github/workflows/registry_metadata.yml)
+with `dry_run=true` and review the affected versions. Apply an authorized
+diff with `dry_run=false`, then verify that another preview shows no changes.
+The repository secret `REGISTRY_ACCESS_TOKEN` is required only for writes.
 
-Also verify ComfyUI starts with the intended test installation after applying
-the candidate changes.
+### 4. Verify the Result
 
-### 4. Manual Publish With Comfy CLI
+Check workflow completion and read back the live Registry API. Confirm the
+node and publisher, requested version, changelog and download URL. Record
+node deprecation, version status and reason, approval and extraction separately
+where available. A successful upload can still await review. Compare the public
+archive only if a discrepancy invalidates the pre-publish package evidence.
 
-Install or update Comfy CLI if needed, then run from repository root:
-
-```powershell
-comfy node publish
-```
-
-When prompted for `API Key for publisher 'n0va39'`, paste the Comfy Registry API key.
-On Windows, prefer right-click paste. The official docs note that `Ctrl+V` can append an extra hidden character in some terminals.
-
-### 5. GitHub Actions Publish Option
-
-Use this only after adding repository secret `REGISTRY_ACCESS_TOKEN`.
-
-This repository keeps `.github/workflows/publish_action.yml` as a manual-only
-workflow to avoid accidental Registry publishing while release metadata is being
-edited. Trigger it from GitHub Actions with `workflow_dispatch`.
-
-The checked-in workflow accepts a required `mode`, an optional `version`, and
-a `dry_run` switch used by metadata mode. Treat
-`.github/workflows/publish_action.yml` and
-`.github/workflows/registry_metadata.yml` as the only executable sources of
-truth; do not copy their full YAML into maintainer documentation.
+### Workflow Security
 
 Preserve these release-control security invariants when updating either
 workflow:
@@ -190,23 +215,3 @@ workflow:
 - Keep setup/download caching disabled in the publish control plane unless a
   separately reviewed change establishes an equivalent cache-poisoning
   boundary.
-
-For a new version, merge the validated release metadata to protected `main`,
-create and read back the matching immutable annotated tag, then dispatch
-`publish_action.yml` from `main` with `mode=publish` and the exact version.
-After Registry read-back, dispatch `registry_metadata.yml` with
-`dry_run=false`, then run a final local metadata dry-run and verify that it is a
-no-op. Do not add an automatic push trigger without a separately reviewed
-release-policy change.
-
-### 6. After Publishing
-
-- Confirm the Registry page for publisher `n0va39` shows the new version.
-- Confirm the already-pushed annotated tag resolves to the released `main`
-  commit. Tag creation is a pre-publish gate, not a post-publish repair step.
-- Verify the live Registry API state, changelog, and download URL after publish
-  and metadata sync. Do not redownload or compare the public archive as a
-  routine release step when the pre-publish package evidence is still valid.
-- Download and compare a public archive only when a demonstrated package or
-  Registry discrepancy invalidates that evidence.
-- Do not rewrite the tag after public release. Use a new patch version for fixes.

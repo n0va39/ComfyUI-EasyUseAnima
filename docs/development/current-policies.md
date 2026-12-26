@@ -55,49 +55,22 @@ This document records decisions that supersede earlier experimental notes.
 
 ## Frontend Maintenance Workflow
 
-- Keep each PR at one reviewable ownership boundary. Group two or three related
-  pure helpers or one complete UI lifecycle instead of creating a PR for every
-  mechanical extraction.
+- Keep each PR focused on a reviewable change. Group related helpers or the
+  parts of a single UI lifecycle together.
 - Keep observable behavior changes separate from mechanical moves. Preserve the
   original order, return values, `this`, serialization keys, API payloads, and
   registration count in extraction-only slices.
-- For a mechanical move, require independent behavior and test-contract audits.
-  Add an architecture/lifecycle audit when behavior changes or the UI lifecycle
-  is complex.
-- After each maintenance PR is merged, append its completed boundary, merge PR,
-  validation evidence, and deferred findings to the owning Issue ledger. At the
-  close checkpoint, reconcile the cumulative ledger with every completion item.
-- If a GitHub push, PR, or merge mutation reports abort or timeout, read the
-  remote branch or PR state before retrying. Do not assume the mutation failed.
-- Follow `docs/development/browser-smoke-matrix.md` for focused, full,
-  dual-canvas, and final user-instance validation timing.
+- For a mechanical move, compare behavior and test coverage. Check lifecycle
+  ownership when registration, observers or cleanup change.
+- If a GitHub push, PR or merge times out, check the remote state before retrying.
 
-## Codex Execution Efficiency
+## Development and Validation
 
-- Follow [`codex-execution-efficiency.md`](codex-execution-efficiency.md) for
-  every roadmap and implementation task.
-- Start from one bounded task card. Read the active task section, owning Issue,
-  direct owner files, direct tests, and targeted callers; do not reread the full
-  repository or all historical plans by default.
-- During implementation, run changed-file syntax checks and focused tests only.
-- The `quick` project profile is a broad repository check, not a per-edit focused
-  command.
-- Run the official `full` project check once on the final candidate SHA. Rerun it
-  only after an invalidating code, test, runner, shared fixture, configuration,
-  or overlapping-rebase change.
-- Run package validation only when import/registration/archive/metadata closure
-  can change. Run live ComfyUI only for host-visible behavior. Run benchmarks
-  only for performance or output-quality policy work.
-- Reuse evidence for the same SHA and environment. Documentation, PR text,
-  labels, and comments do not invalidate code or live evidence.
-- Every test command must state the invariant it proves. Do not run broad suites
-  merely because they share a high-level feature name.
-- Stop at the first focused failure, identify the root cause, and do not rerun
-  the complete suite until the focused failure passes.
-- Use one implementation agent by default. Parallel workers require disjoint
-  file ownership, a frozen shared contract, and bounded handoff output.
-- PR and Issue completion records use the compact evidence template from the
-  efficiency protocol instead of duplicating full logs or roadmap bodies.
+- Use the [branch rules](../../MAINTAINING.md#branch-rules) and select relevant
+  rows from the [patch checklist](patch-checklist.ko.md). Check direct callers,
+  tests and affected stored workflows.
+- Use [project checks](../../MAINTAINING.md#checks) for validation timing and
+  evidence reuse. Report tested behavior, limitations and outstanding issues.
 
 ## Detailer and SAM3
 
@@ -110,7 +83,8 @@ This document records decisions that supersede earlier experimental notes.
 
 ## Documentation Cleanup
 
-- Old exploratory plans can be deleted or rewritten when they conflict with current implementation decisions.
+- Mark superseded plans as historical and link to current guidance. Preserve
+  dated validation evidence.
 - Keep version plans focused on the current implementation path and explicit exclusions.
 - Do not keep duplicated workflow JSON outside the managed example workflow directory.
 - Public and documentation-linked example workflow assets live under `docs/example_workflows/`; readable workflow documentation lives under `docs/Anima AiO/`.
@@ -118,9 +92,9 @@ This document records decisions that supersede earlier experimental notes.
 
 ## Version Planning
 
-- Track what will be reflected in each upcoming package version under `docs/development/<version>.md`.
-- Treat these files as development plans, not release announcements.
-- `pyproject.toml` may be bumped early to the next intended Registry version to avoid reusing a published version number.
+- Keep version plans and feature proposals in `docs/development/`. Distinguish
+  proposed changes from shipped behavior and published release notes.
+- When bumping `pyproject.toml`, check the [version and packaging checklist](patch-checklist.ko.md#예제-버전-패키지).
 - Do not publish to Comfy Registry, create release tags, or convert `RELEASE.md` entries into final release notes unless explicitly requested.
 
 ## Registry Scanner Safety
@@ -136,25 +110,16 @@ This document records decisions that supersede earlier experimental notes.
 - Keep `.comfyignore` focused on shipping runtime files only: exclude tests,
   development docs, examples, workflow samples, generated media, local caches,
   logs, and CI files. Keep root README files available.
-- Before Registry publish, run the scanner checks in
-  `docs/development/registry-scanner-safety.md` and `comfy node validate`.
+- Before publication, follow the [Registry release procedure](../../MAINTAINING.md#comfy-registry-release-procedure)
+  and [scanner checklist](registry-scanner-safety.md).
 
 ## Local ComfyUI Instance Usage
 
-- Implement changes in the assigned `codex/*` worktree. Use the
-  workspace-managed Codex test instance only for API, queue, and browser
-  validation.
-- Treat the user-side instance as a separate manual surface. The current manual
-  baseline is ComfyUI v0.27.0 unless the user explicitly changes it.
-- Agent-run frontend smoke must record the legacy canvas and Node 2.0 as
-  separate surfaces by following
-  `docs/development/browser-smoke-matrix.md`.
-- Sync or update the user instance only when explicitly requested or once at
-  the end of the active maintenance goal.
-- When both instances may be running, use separate ports and state clearly which
-  instance was used for validation.
-- Do not overwrite user-edited workflow files while syncing to an agent-only
-  instance.
+- Use an isolated latest stable ComfyUI for automated validation. In the shared
+  workspace, use the managed test instance and keep the user's installation
+  separate. Only target the user's instance when explicitly requested.
+- Confirm the active instance, port and loaded extension. Check changed UI
+  behavior separately on [Legacy Canvas and Node 2.0](browser-smoke-matrix.md).
 
 ## Release Workflow Management
 

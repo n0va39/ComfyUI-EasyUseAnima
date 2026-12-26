@@ -2,26 +2,10 @@
 
 ## Status and authority
 
-- Status: active cross-roadmap execution policy
-- Applies to: all implementation, maintenance, bug-fix, migration, quality, and release work
-- Current active lane: `docs/architecture/queue-ui-execution-state-hotfix.md`
-- Follow-on lane: `docs/architecture/aio-advanced-integrations-roadmap.md`
-- Ordinary backend lane: `docs/architecture/python-backend-execution-roadmap.md`
-
-This document reduces unnecessary repository reading, agent reasoning, tool calls,
-and repeated validation without weakening correctness or release gates.
-
-Use the following authority order:
-
-1. repository policy in `MAINTAINING.md` and `docs/development/current-policies.md`;
-2. the current owning Issue and its latest accepted task manifest;
-3. the active sequencing document for that task;
-4. this execution-efficiency protocol;
-5. area-specific implementation documents and historical plans.
-
-A task-specific requirement may add tests or evidence. It may not silently remove a
-repository or release gate. When two documents disagree, use the newer explicit
-Issue decision and update the stale document before implementing.
+This record preserves the execution protocol and task-specific test maps used
+for the queue hotfix, AiO integrations and backend migration. For current work
+use the [patch checklist](patch-checklist.ko.md) and [project checks](../../MAINTAINING.md#checks).
+The task IDs, sequencing and test commands below belong to those earlier plans.
 
 ## 1. Core rule
 
@@ -314,9 +298,9 @@ node tests/frontend_lora_preset_node_runtime_smoke.mjs
 Do not paste entire passing logs. Record pass/fail, test count when useful, and the
 first actionable failure. Preserve raw logs only when needed for CI/debugging.
 
-## 8. Active hotfix test map
+## 8. Queue hotfix test map
 
-This section applies while Issue #415 owns the active queue.
+This section records the tests selected for issue #415.
 
 ### QSTATE-01 — Contract and failure fixtures
 

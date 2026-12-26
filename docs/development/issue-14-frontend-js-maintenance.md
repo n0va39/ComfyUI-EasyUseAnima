@@ -1,10 +1,8 @@
 # Issue 14 Frontend JS Maintenance Plan
 
-> Historical record: this document is the execution plan and checklist used for
-> PR #18, which was squash-merged into `dev` as `4eb7992` on 2026-07-05. It is
-> not the current work queue. Use
-> `docs/development/frontend-maintenance-roadmap.md` for the verified current
-> status, remaining work, estimates, and Issue #14 close boundary.
+> This plan records PR #18, squash-merged into `dev` as `4eb7992` on 2026-07-05.
+> See the [historical roadmap](frontend-maintenance-roadmap.md) for the
+> issue #14 close boundary and the [development index](README.md) for current work.
 
 ## Position
 

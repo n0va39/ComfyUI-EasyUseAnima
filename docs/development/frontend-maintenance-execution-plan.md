@@ -1,5 +1,9 @@
 # Frontend Maintenance Execution Plan
 
+> Historical ledger for the 0.5.2 maintenance cycle. The owners, branch state,
+> test instances and release approvals below belonged to that cycle. Follow
+> the [development index](README.md) for current maintenance.
+
 ## Document Contract
 
 This is the version-controlled execution ledger for the active frontend
