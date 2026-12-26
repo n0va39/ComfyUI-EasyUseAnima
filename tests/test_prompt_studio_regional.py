@@ -179,6 +179,28 @@ class PromptStudioRegionalTests(unittest.TestCase):
         self.assertTrue(model_patch_data["regional_attention"]["enabled"])
         self.assertEqual(model_patch_data["regional_attention"]["assignments"][0]["mask_ids"], [1])
 
+    def test_all_selected_masks_survive_save_and_affect_the_change_key(self):
+        node = EasyUseAnimaPromptStudioRegional()
+        config = json.dumps({"masks": [
+            {"mask_id": 1}, {"mask_id": 2}, {"mask_id": 3, "enabled": False},
+        ]})
+
+        def fields(ids):
+            return json.dumps([{"id": "red", "pane": "positive", "type": "general",
+                                "text": "red dress", "mask_ids": ids}])
+
+        self.assertNotEqual(node.IS_CHANGED(fields([1]), config), node.IS_CHANGED(fields([1, 2]), config))
+        self.assertEqual(node.IS_CHANGED(fields([1, 2]), config), node.IS_CHANGED(fields("1, 2"), config))
+        result = node.build(fields([2, 3, 1, 2, 8]), config)
+        saved = result["ui"]["prompt_studio_regional"][0]["regional_fields"]
+        self.assertEqual(json.loads(saved)[0]["mask_ids"], [2, 3, 1, 8])
+        reopened = node.build(saved, config)["result"][4]
+        self.assertEqual(reopened["assignments"], [{
+            "field_id": "red", "mask_ids": [2, 3, 1, 8],
+            "valid_mask_ids": [2, 1], "missing_mask_ids": [3, 8],
+        }])
+        self.assertEqual(reopened["mask_prompts"][0]["valid_mask_ids"], [2, 1])
+
     def test_build_mirrors_regional_state_into_workflow_metadata(self):
         fields = [
             {
@@ -287,6 +309,36 @@ class PromptStudioRegionalTests(unittest.TestCase):
         self.assertFalse(positive[1][1]["set_area_to_bounds"])
         self.assertEqual(positive[1][1]["area"], (3, 4, 2, 2))
         self.assertEqual(negative[0][1]["encoded_text"], "bad hands")
+
+    def test_conditioning_unions_masks_and_skips_fields_without_active_regions(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("torch is required for regional mask generation")
+
+        masks = [
+            {"mask_id": 1, "geometry": {"x": 0, "y": 0, "width": 0.25, "height": 1}},
+            {"mask_id": 2, "geometry": {"type": "ellipse", "x": 0.75, "y": 0, "width": 0.25, "height": 1}},
+            {"mask_id": 3, "enabled": False},
+        ]
+        fields = [
+            {"id": "both", "pane": "positive", "type": "general", "text": "sun", "mask_ids": [1, 2]},
+            {"id": "off", "pane": "positive", "type": "general", "text": "moon", "mask_ids": [3, 9]},
+        ]
+        data = EasyUseAnimaPromptStudioRegional().build(
+            json.dumps(fields), json.dumps({"masks": masks}),
+            resolution_bucket="Custom", resolution_custom_width=64, resolution_custom_height=32,
+        )["result"][4]
+        with patch_comfy_helper(regional_nodes, "_encode_with_comfy_clip", lambda clip, text: [[text, {}]]):
+            positive, _ = EasyUseAnimaRegionalConditioning().encode(data, object(), 1.0, "mask bounds")
+        self.assertEqual([item[0] for item in positive], ["", "sun"])
+        metadata = positive[1][1]
+        self.assertEqual(metadata["easyuse_anima_region"]["mask_ids"], [1, 2])
+        self.assertEqual(metadata["area"], (4, 8, 0, 0))
+        mask = metadata["mask"]
+        self.assertEqual(mask.dtype, torch.float32)
+        self.assertEqual(mask[0, 16, [0, 32, 56]].tolist(), [1, 0, 1])
+        self.assertEqual(mask[0, 0, 48].item(), 0)
 
     def test_regional_prompt_data_uses_dedicated_socket_type(self):
         regional_input = EasyUseAnimaRegionalConditioning.INPUT_TYPES()["required"]["regional_prompt_data"]

@@ -6,7 +6,7 @@ import json
 import re
 from typing import Any
 
-from ..common.values import _as_bool, _as_float, _as_int, _single_value
+from ..common.values import _as_bool, _as_float, _as_int
 from ..naia.resolution import _ratio_label
 from ..settings.service import resolve_metadata_filter_words
 from .advanced_fields import _correct_advanced_field_sequence
@@ -20,22 +20,15 @@ REGIONAL_PROMPT_BUNDLE_SCHEMA = "easyuse_anima_prompt_studio_regional_bundle"
 
 
 def _normalize_mask_ids(value) -> list[int]:
-    value = _single_value(value)
-    if value is None:
-        return []
-    if isinstance(value, str):
-        raw_values = re.split(r"[,;\s]+", value.strip())
-    elif isinstance(value, (list, tuple, set)):
-        raw_values = list(value)
-    else:
-        raw_values = [value]
-
-    mask_ids: list[int] = []
-    for raw in raw_values:
-        mask_id = _as_int(raw, 0)
-        if mask_id > 0 and mask_id not in mask_ids:
-            mask_ids.append(mask_id)
-    return mask_ids
+    values = value if isinstance(value, (list, tuple, set)) else (value,)
+    mask_ids: dict[int, None] = {}
+    for item in values:
+        parts = re.split(r"[,;\s]+", item.strip()) if isinstance(item, str) else (item,)
+        for part in parts:
+            mask_id = _as_int(part, 0)
+            if mask_id > 0:
+                mask_ids[mask_id] = None
+    return list(mask_ids)
 
 
 def _normalize_mask_geometry(value) -> dict[str, float]:
