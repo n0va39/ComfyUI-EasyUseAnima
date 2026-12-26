@@ -248,7 +248,6 @@ class EasyUseAnimaPromptStudioAdvanced:
             return float("nan")
         effective_fields = _apply_advanced_field_inputs(fields, kwargs)
         wildcard_mode_key = normalize_prompt_studio_wildcard_mode(wildcard_mode)
-        wildcard_active = True
         wildcard_seed_control = _normalize_prompt_studio_wildcard_seed_control(
             wildcard_seed_after_generate,
             wildcard_mode,
@@ -259,7 +258,7 @@ class EasyUseAnimaPromptStudioAdvanced:
             "mode": "prompt_studio_advanced",
             "metadata_filter_words": resolve_metadata_filter_words(),
             "prompt_translation": _prompt_translation_change_key(),
-            "wildcard_sources": wildcard_sources_signature() if wildcard_active else {},
+            "wildcard_sources": wildcard_sources_signature(),
             "wildcard_mode": wildcard_mode_key,
             "wildcard_seed": normalize_seed(wildcard_seed),
             "wildcard_seed_after_generate": wildcard_seed_control,

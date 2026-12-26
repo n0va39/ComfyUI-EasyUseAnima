@@ -41,7 +41,7 @@ def _encode_regional_conditioning(
         for entry in mask_prompts:
             if not isinstance(entry, dict):
                 continue
-            valid_mask_ids = _normalize_mask_ids(entry.get("valid_mask_ids") or entry.get("mask_ids"))
+            valid_mask_ids = _normalize_mask_ids(entry.get("valid_mask_ids", entry.get("mask_ids")))
             prompt = str(entry.get("prompt") or entry.get("text") or "").strip()
             if not valid_mask_ids or not prompt:
                 continue

@@ -785,15 +785,6 @@ export function createLoraPresetCanvasWidgets(dependencies) {
       }
       return false;
     }
-
-    promptStrength(event, node, lora) {
-      getCanvas().prompt(text("lora.strengthPrompt"), lora.strength ?? 1, (value) => {
-        const next = Number(value);
-        if (Number.isFinite(next)) {
-          updateLoraEntry(node, this.index, { strength: roundStrength(next) });
-        }
-      }, event);
-    }
   }
 
   class AddLoraWidget {
