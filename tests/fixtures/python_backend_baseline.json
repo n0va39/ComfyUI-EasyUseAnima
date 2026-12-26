@@ -15344,24 +15344,6 @@
       },
       {
         "alias": null,
-        "bound_name": "upload_filenames",
-        "branch_context": [],
-        "classification": "internal",
-        "column": 0,
-        "conditional": false,
-        "imported": ".snapref:upload_filenames",
-        "kind": "static_from",
-        "line": 10,
-        "name": "upload_filenames",
-        "optional": false,
-        "requested": ".snapref",
-        "role": "ordinary",
-        "scope": "<module>",
-        "source": "easyuse_anima/aio/snapref_provider.py",
-        "target": "easyuse_anima/aio/snapref.py"
-      },
-      {
-        "alias": null,
         "bound_name": "annotations",
         "branch_context": [],
         "classification": "external",
@@ -56847,37 +56829,29 @@
           },
           {
             "async": false,
-            "end_line": 111,
+            "end_line": 128,
             "kind": "function",
             "line": 105,
-            "loc": 7,
-            "qualified_name": "upload_filenames"
-          },
-          {
-            "async": false,
-            "end_line": 138,
-            "kind": "function",
-            "line": 114,
-            "loc": 25,
+            "loc": 24,
             "qualified_name": "_references"
           },
           {
             "async": false,
-            "end_line": 169,
+            "end_line": 164,
             "kind": "function",
-            "line": 141,
-            "loc": 29,
+            "line": 131,
+            "loc": 34,
             "qualified_name": "parse_snapref"
           }
         ],
         "is_package": false,
-        "loc": 169,
+        "loc": 164,
         "module": "easyuse_anima.aio.snapref",
-        "normalized_git_blob_sha1": "b26e8071fb8de056be9722429597717253c0358a",
+        "normalized_git_blob_sha1": "0f1fa5dcdebc9866fa22968cf7eb5d979a259d0b",
         "path": "easyuse_anima/aio/snapref.py",
         "top_level": {
           "class_count": 2,
-          "function_count": 8,
+          "function_count": 7,
           "global_count": 1
         }
       },
@@ -56901,57 +56875,57 @@
           },
           {
             "async": false,
-            "end_line": 39,
+            "end_line": 41,
             "kind": "function",
             "line": 32,
-            "loc": 8,
+            "loc": 10,
             "qualified_name": "image_changes"
           },
           {
             "async": false,
-            "end_line": 45,
+            "end_line": 47,
             "kind": "function",
-            "line": 42,
+            "line": 44,
             "loc": 4,
             "qualified_name": "_image"
           },
           {
             "async": false,
-            "end_line": 56,
+            "end_line": 58,
             "kind": "function",
-            "line": 48,
+            "line": 50,
             "loc": 9,
             "qualified_name": "_simple"
           },
           {
             "async": false,
-            "end_line": 68,
+            "end_line": 70,
             "kind": "function",
-            "line": 59,
+            "line": 61,
             "loc": 10,
             "qualified_name": "_advanced"
           },
           {
             "async": false,
-            "end_line": 80,
+            "end_line": 82,
             "kind": "function",
-            "line": 71,
+            "line": 73,
             "loc": 10,
             "qualified_name": "_mix"
           },
           {
             "async": false,
-            "end_line": 120,
+            "end_line": 122,
             "kind": "function",
-            "line": 83,
+            "line": 85,
             "loc": 38,
             "qualified_name": "apply_snapref"
           }
         ],
         "is_package": false,
-        "loc": 120,
+        "loc": 122,
         "module": "easyuse_anima.aio.snapref_provider",
-        "normalized_git_blob_sha1": "174d7c8f2d319821e27cba4220a15994adef01d2",
+        "normalized_git_blob_sha1": "2be92d6302ef97325c18789fa80fd1bc3383987e",
         "path": "easyuse_anima/aio/snapref_provider.py",
         "top_level": {
           "class_count": 0,
@@ -63067,33 +63041,41 @@
           },
           {
             "async": false,
-            "end_line": 95,
+            "end_line": 98,
             "kind": "method",
             "line": 85,
-            "loc": 11,
+            "loc": 14,
             "qualified_name": "EasyAnimaSnapRefHook.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 99,
+            "end_line": 102,
             "kind": "method",
-            "line": 97,
+            "line": 100,
             "loc": 3,
             "qualified_name": "EasyAnimaSnapRefHook.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 103,
+            "end_line": 111,
             "kind": "method",
-            "line": 101,
+            "line": 104,
+            "loc": 8,
+            "qualified_name": "EasyAnimaSnapRefHook.check_lazy_status"
+          },
+          {
+            "async": false,
+            "end_line": 115,
+            "kind": "method",
+            "line": 113,
             "loc": 3,
             "qualified_name": "EasyAnimaSnapRefHook.build"
           }
         ],
         "is_package": false,
-        "loc": 106,
+        "loc": 118,
         "module": "easyuse_anima.nodes.snapref_nodes",
-        "normalized_git_blob_sha1": "4057e8366d40f6f2876c2fb39133b3675cdc6155",
+        "normalized_git_blob_sha1": "d94c3d51b5e86be5997856452bef66eb2210dd79",
         "path": "easyuse_anima/nodes/snapref_nodes.py",
         "top_level": {
           "class_count": 3,

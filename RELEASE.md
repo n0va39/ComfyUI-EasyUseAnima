@@ -1,5 +1,19 @@
 # Release Notes
 
+## 1.9.1
+
+### Fixed
+
+- Easy Anima SnapRef now requests only connected images used by the selected
+  panel. Disabling SnapRef, clearing all stages or setting a reference strength
+  to zero skips the corresponding inputs. Mix respects both group strengths.
+- Replacing an ignored upload no longer triggers a rerun. When the same active
+  file fills multiple slots, SnapRef checks it once and keeps each slot's role.
+
+### Update
+
+- Restart ComfyUI and refresh your browser. Existing workflows need no edits.
+
 ## 1.9.0
 
 ### Added

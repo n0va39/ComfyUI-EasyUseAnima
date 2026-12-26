@@ -102,24 +102,16 @@ def _selection(settings_json):
     return settings, panel, _rows(settings, panel), stages
 
 
-def upload_filenames(settings_json: str) -> tuple[str, ...]:
-    # ComfyUI evaluates IS_CHANGED before the upstream IMAGE tensors are available.
-    selection = _selection(settings_json)
-    if not selection:
-        return ()
-    _, _, rows, _ = selection
-    return tuple(r["file"] for r in rows if isinstance(r, dict) and r.get("file"))
-
-
 def _references(settings, images, panel, mode, rows) -> tuple[Reference, ...]:
     refs = []
     for index in range(_SLOTS[panel]):
         row = rows[index] if index < len(rows) else {}
         if not isinstance(row, dict):
             raise ValueError(f"SnapRef: invalid reference slot {index + 1}.")
-        image = images[index] if index < len(images) else None
-        file = row.get("file", "") if image is None else ""
-        if image is None and not file:
+        # During cache and lazy checks, a connected socket is present with value None.
+        socket = f"image_{index + 1}"
+        file = "" if socket in images else row.get("file", "")
+        if socket not in images and not file:
             continue
         if not isinstance(file, str):
             raise ValueError("SnapRef requires an input image filename.")
@@ -132,13 +124,11 @@ def _references(settings, images, panel, mode, rows) -> tuple[Reference, ...]:
             if mode == "mix":
                 role = _choice(row, "role", "style" if index else "char", ("char", "cs", "style"))
             weight = _number(row, "weight", 1, 0, 2)
-        refs.append(Reference(index + 1, role, weight, file, image))
-    if not refs:
-        raise ValueError("SnapRef: upload a reference image or connect an IMAGE input.")
-    return tuple(ref for ref in refs if ref.weight > 0)
+        refs.append(Reference(index + 1, role, weight, file, images.get(socket)))
+    return tuple(refs)
 
 
-def parse_snapref(settings_json: str, images: tuple) -> SnapRefRequest | None:
+def parse_snapref(settings_json: str, images: dict[str, Any], *, require_input: bool = True) -> SnapRefRequest | None:
     selection = _selection(settings_json)
     if not selection:
         return None
@@ -150,8 +140,13 @@ def parse_snapref(settings_json: str, images: tuple) -> SnapRefRequest | None:
     else:
         mode = _choice(settings, "mode", "char", ("char", "cs", "style", "mix"))
     refs = _references(settings, images, panel, mode, rows)
+    if require_input and not refs:
+        raise ValueError("SnapRef: upload a reference image or connect an IMAGE input.")
+    refs = tuple(ref for ref in refs if ref.weight > 0)
     if not refs:
         return None  # Linear weights at zero disable every reference.
+    if require_input and any(not ref.file and ref.image is None for ref in refs):
+        raise ValueError("SnapRef: a connected IMAGE input returned no image.")
     two_characters = bool(settings.get("two_characters", False)) and mode != "style"
     advanced = _advanced(settings) if panel == "advanced" else {}
     if two_characters and advanced:
