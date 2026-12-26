@@ -100,27 +100,15 @@ pip install -r requirements.txt
 
 ## 검증
 
-변경한 파일에 맞는 검증을 실행해 주세요. 저장소 루트에서:
-
-```bash
-python -m unittest discover -s tests
-python -m compileall -q .
-git diff --check
-```
-
-프론트엔드 JavaScript 파일을 변경했다면:
-
-```bash
-node --check web/js/<changed-file>.js
-```
-
-워크플로우 템플릿을 변경했다면:
+작업 중인 저장소 루트에서 변경한 동작에 맞는 검사를 먼저 실행해 주세요.
+예를 들어 워크플로우 템플릿을 바꾸었다면 아래 명령을 사용합니다.
 
 ```bash
 python -m unittest discover -s tests -p test_workflows.py
 ```
 
-PowerShell에서는 다음 명령으로 저장소 전체 검증을 실행할 수 있습니다.
+코드 PR은 최종 후보에서 [저장소 전체 검사](MAINTAINING.md#checks)를 실행합니다.
+문서만 고쳤다면 형식과 링크를 확인합니다.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\check_project.ps1 -Profile full
@@ -129,8 +117,11 @@ powershell -ExecutionPolicy Bypass -File tools\check_project.ps1 -Profile full
 Python suite의 공식 runner는 `unittest`입니다. 이 custom-node package
 구조에서는 pytest를 full-suite runner로 지원하지 않습니다.
 
-변경이 실제 ComfyUI 동작에 의존한다면 실제 ComfyUI 인스턴스에서도 테스트하고,
-PR에 테스트한 ComfyUI 버전을 적어 주세요.
+ComfyUI에서 동작이 바뀌면 격리된 최신 안정판에서 실행하고 ComfyUI와
+프론트엔드 버전, 결과와 미확인 범위를 PR에 적어 주세요. 화면 변경은
+[Legacy Canvas와 Node 2.0](docs/development/browser-smoke-matrix.md)에서 각각
+확인합니다. 공개 예제와 스크린샷에서 비공개 테스트 이미지, 태그, 경로와
+내장 메타데이터를 제외해 주세요.
 
 ## 코드 작성 기준
 

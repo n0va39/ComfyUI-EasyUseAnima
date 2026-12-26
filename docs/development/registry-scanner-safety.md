@@ -65,9 +65,10 @@ updating a release branch that will be scanned by Registry automation.
   `extra_pnginfo`, depth/item/string, per-image, and per-save batch limits.
   Limit failures must occur before image publication and must not be replaced
   with unbounded fallback sidecars.
-- AiO ResShift execution is fail-closed before optional-node lookup. Its saved
-  settings remain readable, but re-enabling the adapter requires the safe
-  loader contract tracked in issue #679.
+- AiO ResShift uses the [local model adapter](../../easyuse_anima/aio/resshift_loader.py)
+  from [issue #679](resshift-safe-loader.md). Both student and VQGAN checkpoints
+  must use ComfyUI's `load_torch_file(..., safe_load=True)`. Reject invalid
+  checkpoints without downloading a replacement or using an unsafe loader.
 - The native EasyUse output backend tracked in issue #678 owns format,
   workflow, metadata, and Civitai compatibility without calling the external
   Image Saver node pack.
@@ -90,9 +91,9 @@ Use the leading slash for `/autocomplete/`. A bare `autocomplete/` pattern also
 matches `web/js/autocomplete/` in Comfy Registry packaging and can remove the
 runtime controller modules while leaving unrelated tooltip metadata available.
 
-Keep runtime Python files, `anima_prompt/`, `__easyuse_anima__/`, `web/`,
-`locales/`, `requirements.txt`, `pyproject.toml`, `README*`, and `LICENSE`
-available to the package.
+Keep the root `__init__.py`, `easyuse_anima/`, `__easyuse_anima__/`, `web/`,
+`locales/`, `requirements.txt`, `pyproject.toml`, `README*`, licenses and
+notices, including `third_party/`, available to the package.
 
 Tests are required for repository and CI validation, but they are not required
 in the Registry package archive unless a runtime self-test feature imports them.
@@ -102,18 +103,16 @@ verified to preserve `README.md`, `README.en.md`, and `README.ko.md`.
 
 ## Preflight Commands
 
-Run from the repository root:
+Use the [release procedure](../../MAINTAINING.md#comfy-registry-release-procedure)
+for project checks, `comfy node validate` and archive inspection. Review these
+runtime matches from the candidate root. A match calls for inspection of the
+actual code path and its constraints.
 
 ```powershell
 rg -n "importlib\.import_module|__import__\(|eval\(|exec\(|os\.system|subprocess|pickle\.loads|marshal\.loads|base64\.b64decode|GOOGLE_TRANSLATION_API_KEY|os\.environ" __init__.py easyuse_anima -g "*.py"
 rg -n "session\.post" easyuse_anima/naia/client.py
 rg -n "requests\.get" easyuse_anima/aio/native_civitai.py
 rg -n "fetch\(|XMLHttpRequest|new Function|eval\(" web/js -g "!easyuse_anima_api.js"
-git diff --check
-python -m unittest discover -s tests
-python -m compileall -q .
-node --check web/js/easyuse_anima_settings.js
-comfy node validate
 ```
 
 Expected exception: `easyuse_anima/naia/client.py` contains one NAIA

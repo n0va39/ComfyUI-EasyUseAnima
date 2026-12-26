@@ -22,7 +22,7 @@ contract. RAW needs its own steps, CFG and shift settings.
 MOSS/Krea2 support txt2img, core LoRA loading, Artist Mix, Highres, SAM3 Detailer,
 USDU/ResShift Upscale, KJ SageAttention/FP16 accumulation, generic
 AiO hooks, preview, postprocessing and saving. Optional features require their
-external nodes and local weights. The Anima IP-Adapter hook remains Anima-only.
+external nodes and local weights. The IP-Adapter and SnapRef hooks are specific to Anima.
 Torch Compile is available for Krea2. MOSS Torch Compile is disabled because
 the current native attention and quantized kernels fail compilation.
 MOSS NegPip requires native-MOSS-capable ComfyUI-ppm; both MODEL and CLIP must
@@ -61,16 +61,22 @@ Prompt Studio, so the generator UI does not expose prompt fields.
 2. In `Easy Use Anima Input`, select the ANIMA diffusion model, VAE, and CLIP separately.
 3. Connect `Easy Use Anima Input` to the generator's `easy use anima input` socket.
 4. Optionally connect `LORA_STACK` from `Anima LoRA Preset` to `lora_stack`.
-5. Only for a third-party AiO extension, connect its `EASYUSE_ANIMA_AIO_HOOK`
+5. To use an AiO extension, connect its `EASYUSE_ANIMA_AIO_HOOK`
    output to `aio_hook`. Compose multiple hooks with `Anima AiO Hook Combine`.
 
 ## Extension hooks
 
-`aio_hook` is optional; leaving it disconnected preserves existing generation
-and save behavior. Version 1 exposes first-pass MODEL and allowlisted sampler
-patches, final postprocess before/after callbacks, same-shape `IMAGE` patches,
-extension metadata, and optional previews. A postprocess hook-modified `IMAGE`
-is not re-encoded to make the Generator's `LATENT` output match it.
+For character or style references, connect [Easy Anima SnapRef](easy-anima-snapref.en.md)
+to `aio_hook` on the Anima generator. The first pass and Highres are selected by
+default. You can select Detailer and USDU separately. The hook uses each active
+stage's model, CLIP and VAE. Install the SnapRef pack and adapter only if you use
+this hook.
+
+Leaving `aio_hook` disconnected preserves existing generation and save behavior.
+Version 1 lets hooks replace the MODEL before each sampling stage. Only the
+first pass accepts overrides for selected sampler settings. Before and after
+postprocessing, hooks can return a same-shape `IMAGE`. The generator keeps its
+last `LATENT` output without re-encoding the modified image.
 
 To build a hook node, see the [AiO Hook API v1 developer guide](../extensions/aio-hooks.en.md)
 and the [copyable example](../../examples/third_party_aio_hook/).

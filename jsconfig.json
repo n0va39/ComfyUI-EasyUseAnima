@@ -19,6 +19,8 @@
     "web/js/lifecycle/**/*.js",
     "web/js/image_output/**/*.js",
     "web/js/settings/**/*.js",
+    "web/js/snapref/**/*.js",
+    "web/js/easyuse_anima_snapref.js",
     "web/js/easyuse_anima_api.js",
     "web/js/easyuse_anima_aio.js",
     "web/js/easyuse_anima_autocomplete.js",

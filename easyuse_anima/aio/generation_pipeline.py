@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import ClassVar, Protocol, TypeAlias
 
 from .generation_settings import AIOGenerationConfig
@@ -76,6 +76,10 @@ class GenerationRequest:
     resources: ResourceBundle
     conditioning: ConditioningBundle
     workflow: WorkflowContext
+
+    def with_model(self, model: object) -> GenerationRequest:
+        """Keep stage-specific model patches local to the returned request."""
+        return replace(self, resources=replace(self.resources, model=model))
 
 
 @dataclass(slots=True)

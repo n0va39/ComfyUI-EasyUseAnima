@@ -7,30 +7,15 @@ legacy canvas and Node 2.0. It is the reusable browser evidence contract for
 maintenance PRs that change UI behavior, DOM lifecycle, workflow
 serialization, or queue preparation.
 
-Browser evidence supplements the repository-owned focused and full runners. It
-does not replace them.
+Use the [project checks](../../MAINTAINING.md#checks) for focused and full
+validation alongside browser evidence.
 
 ## When To Run
 
-Run the matrix after the behavior boundary and final diff are stable:
-
-- During implementation, run only focused static and semantic checks.
-- Run the official full runner once when the PR diff is ready.
-- Run one legacy-canvas smoke and one Node 2.0 smoke only when the PR changes
-  frontend behavior.
-- At an Issue-close checkpoint, confirm that the current final diff has valid
-  evidence for both surfaces. Do not rerun if that same final diff was already
-  covered.
-- Reuse valid evidence for the same final diff. Do not repeat the matrix after
-  documentation, PR-body, label, or branch-management changes.
-- Rerun only when tested code changes or an environment failure invalidates
-  the previous result. Record the reason for the rerun.
-- Use the latest official stable release in an isolated instance. Record its
-  frontend version. Keep any explicitly requested user-instance check separate.
-
-Pure helper extraction and test-only infrastructure changes may omit browser
-smoke when the PR states that UI behavior and lifecycle are unchanged. Do not
-use browser evidence from a different diff as a substitute.
+Run the affected flows on both surfaces once the implementation is stable.
+Use the latest official stable ComfyUI in an isolated instance. Reuse evidence
+when the tested code and environment are unchanged. For helper or test-only
+edits that leave UI behavior and lifecycle unchanged, state that in the PR.
 
 ## Test Targets
 
@@ -50,8 +35,8 @@ checking their local import dependencies.
 3. Sync the target branch to the Codex test instance.
 4. Restart only the Codex-owned test server when changed static or Python files
    require it.
-5. Confirm the server loads one EasyUse Anima node-pack directory and the
-   extension module requests return HTTP 200.
+5. Confirm the server loads one EasyUse Anima node-pack directory and serves
+   the expected extension code, including its imported modules.
 6. Load the same saved workflow for both canvas modes.
 7. Capture the initial setting values and modern-node switch state so test
    markers and the starting canvas mode can be restored.
@@ -87,10 +72,13 @@ marked “when changed” are required only when the PR affects that boundary.
 | Backdrop/Escape path, when changed | Close through backdrop and Escape | No active overlay listener remains after close and no listener is installed twice |
 | Reset path, when changed | Change a value and use Reset | Default value is restored after reopen and reload |
 | Workflow persistence | Save and reload the workflow | Custom widget data and settings remain serialized without duplicate entries |
-| Queue | Queue the loaded workflow once | History reports `success` and `completed`; running and pending queues return to zero |
+| Queue preparation | Inspect the submitted inputs for the saved workflow | Values and links match the UI, including hidden fields |
+| Execution, when changed | Run the workflow and inspect history | Execution succeeds and completes, with no jobs left running or pending |
 | Console | Compare warning and error logs with the recorded post-reload baseline | No new EasyUse Anima error; unrelated ComfyUI baseline messages are identified separately |
 
-Use unique, disposable marker values. Restore them after evidence is captured.
+Check the UI and queue inputs on each surface. When the executable inputs,
+code and environment match, the same GPU execution can cover both. Record
+which run was reused. Use unique, disposable marker values.
 
 ## Area-Specific Checks
 
@@ -116,9 +104,7 @@ Use unique, disposable marker values. Restore them after evidence is captured.
 - Open and close the menu, search results, and preview.
 - For an individual PR, exercise the changed profile or FIX flow.
 - Verify drag/canvas interaction only when that lifecycle changed.
-- Save, reload, reopen, and queue once.
-- At the #55 close checkpoint, cover load, edit, FIX, menu/preview cleanup,
-  save/reload, and queue on both surfaces.
+- Save, reload, reopen and check the queued inputs.
 
 ### Autocomplete
 
@@ -133,36 +119,37 @@ Use unique, disposable marker values. Restore them after evidence is captured.
 
 ## Evidence Record
 
-Add a concise record to the PR and the owning Issue ledger:
+For a PR or issue, summarize the applicable results.
 
 ```text
-Commit: <tested SHA>
-ComfyUI target: Codex test instance, <version/build if known>
+Base → Head: <tested commits>
+ComfyUI and frontend: <versions>
 
 Legacy canvas
 - Surface proof: modern-node switch off
 - Changed flow: <actions and result>
 - Reload/serialization: <result>
-- Queue: history success/completed; running=0; pending=0
+- Queued inputs and execution: <result or reused evidence>
 - EasyUse Anima console errors: none | <details>
 
 Node 2.0
 - Surface proof: modern-node switch on; optional Vue-node signal
 - Changed flow: <actions and result>
 - Reload/serialization: <result>
-- Queue: history success/completed; running=0; pending=0
+- Queued inputs and execution: <result or reused evidence>
 - EasyUse Anima console errors: none | <details>
 
 Not run or rerun reason: <reason, if applicable>
 User instance manual check: not requested | passed | failed
 ```
 
-Do not put local installation paths, copied-file lists, local file hashes,
-database paths, prompt IDs, or other workstation operations in the PR body.
+Omit local paths, copy logs, database or cache details and prompt IDs.
+Check [image publication guidance](patch-checklist.ko.md#테스트-이미지와-공개-범위)
+before sharing workflows, thumbnails or screenshots.
 
 ## Cleanup
 
-After both surfaces pass:
+Restore the starting state even when a check fails.
 
 1. Restore changed settings and remove temporary marker values.
 2. Restore the recorded starting canvas mode, reload, and confirm the switch

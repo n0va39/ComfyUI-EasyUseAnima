@@ -1260,6 +1260,38 @@
       }
     }
   },
+  "EasyAnimaSnapRefHook": {
+    "display_name": "Anima SnapRef 참조",
+    "description": "선택한 Anima 샘플링 단계에 인물이나 화풍을 적용합니다. AiO의 aio_hook에 연결하세요. 참조를 사용하려면 Anima용 SnapRef 노드팩과 어댑터가 필요합니다.",
+    "inputs": {
+      "settings_json": {
+        "name": "참조 설정",
+        "tooltip": "참조 이미지 파일명과 설정을 저장합니다."
+      },
+      "image_1": {
+        "name": "image_1",
+        "tooltip": "업로드한 이미지보다 우선합니다. Mix에서 1·2는 인물, 3·4는 화풍입니다."
+      },
+      "image_2": {
+        "name": "image_2",
+        "tooltip": "업로드한 이미지보다 우선합니다. Mix에서 1·2는 인물, 3·4는 화풍입니다."
+      },
+      "image_3": {
+        "name": "image_3",
+        "tooltip": "업로드한 이미지보다 우선합니다. Mix에서 1·2는 인물, 3·4는 화풍입니다."
+      },
+      "image_4": {
+        "name": "image_4",
+        "tooltip": "업로드한 이미지보다 우선합니다. Mix에서 1·2는 인물, 3·4는 화풍입니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook",
+        "tooltip": "Anima AiO의 aio_hook에 연결하세요."
+      }
+    }
+  },
   "EasyAnimaSafePAG": {
     "display_name": "Easy Anima Safe PAG",
     "description": "Anima 계열 MODEL에 Safe PAG를 적용합니다. 추가 모델이나 외부 노드팩이 필요하지 않으며 실행 후 attention을 복원합니다.",

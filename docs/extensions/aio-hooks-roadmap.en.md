@@ -2,7 +2,8 @@
 
 > Baseline: 2026-08-12
 > Tracking issue: [#622](https://github.com/n0va39/ComfyUI-EasyUseAnima/issues/622)
-> Status: covers the postprocess prototype from [PR #623](https://github.com/n0va39/ComfyUI-EasyUseAnima/pull/623) and its follow-up first-pass controls; not yet in a public release.
+> The original postprocess prototype came from [PR #623](https://github.com/n0va39/ComfyUI-EasyUseAnima/pull/623).
+> The [current stages](../../easyuse_anima/aio/hooks/contracts.py) are `first_pass`, `highres`, `detailer`, `upscale` and `postprocess`.
 
 This roadmap separates what the current `dev` prototype can do, the evidence
 that promoted it, and later extension candidates.
@@ -19,7 +20,7 @@ and `easyuse_anima.extensions.aio`.
 | Exploration | Requires direct evidence and a separate contract review |
 | Out of scope | Better owned by a distinct provider/API |
 
-## Current `dev` prototype
+## Implemented features
 
 | Capability | Contract and example uses |
 | --- | --- |
@@ -27,7 +28,7 @@ and `easyuse_anima.extensions.aio`.
 | Sibling load order | Providers avoid top-level imports and load the public API when the node executes |
 | Postprocess callbacks | `POSTPROCESS / BEFORE` and `POSTPROCESS / AFTER` |
 | Before first pass | Patch the sampling MODEL and allowlisted sampler settings at `FIRST_PASS / BEFORE` |
-| MODEL patch | Replace `event.state.model` for that first-pass sampling call |
+| Stage-specific MODEL patch | Replace the stage model at `BEFORE` for `FIRST_PASS`, `HIGHRES`, `DETAILER` and `UPSCALE` (USDU). See [SnapRef](../nodes/easy-anima-snapref.en.md). |
 | Sampler settings override | Only `steps`, `cfg`, `sampler_name`, `scheduler`, and `denoise`; no backend or seed override |
 | Image postprocessing | Same-shape `IMAGE` replacement for color, tone, gamma, sharpen, LUT, or watermark operations |
 | Extension metadata | JSON-safe values under `extensions.hook_data.<hook_id>#<ordinal>` |
@@ -84,13 +85,12 @@ its patch allowlist, disabled-stage behavior, preview order, and cache impact.
 
 | Candidate stage | Potential uses | Required evidence |
 | --- | --- | --- |
-| `HIGHRES / BEFORE·AFTER` | Observe or adjust highres inputs/results | Latent identity and cache-mutation isolation |
+| `HIGHRES / AFTER` | Observe or adjust Highres results | Latent identity and cache-mutation isolation |
 | `FIRST_PASS / AFTER` | First-pass analysis and cache-hit observers | Canonical cache entry immutability |
 | `CONDITIONING / AFTER` | Positive/negative conditioning adapters | Conditioning schema, clone, and metadata contract |
 | `RESOURCES / AFTER` | MODEL/CLIP/VAE capability adapters | Clone ownership, patch order, and cleanup owner |
 
-Stages are not added to the public enum before a PR provides real dispatch and
-validation for them.
+New hook points require a PR providing dispatch and validation.
 
 ## Better served by separate providers
 
