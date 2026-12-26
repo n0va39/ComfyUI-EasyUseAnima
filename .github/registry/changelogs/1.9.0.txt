@@ -1,0 +1,9 @@
+EasyUse Anima 1.9.0 adds optional character and style references to Anima AiO with Easy Anima SnapRef.
+
+Changes:
+1. Connect Easy Anima SnapRef to the generator's aio_hook input. Use Basic for files, Advanced for detailed controls or Mix to set character and style strengths independently.
+2. References apply to the first pass and Highres by default. You can select Detailer and USDU separately. Each stage uses its own model and encoders.
+3. Two characters keeps the two references separate. Turning it off restores your previous layout.
+
+Action required:
+Restart ComfyUI and refresh your browser. Existing workflows need no changes. Only the new node requires the Anima SnapRef pack and an adapter in models/loras. Read the non-commercial terms for the SnapRef v3 weights before downloading them.

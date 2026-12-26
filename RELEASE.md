@@ -1,5 +1,29 @@
 # Release Notes
 
+## 1.9.0
+
+### Added
+
+- Connect **Easy Anima SnapRef** to the Anima AiO Generator’s `aio_hook` input
+  for character and style references. Choose Basic, Advanced or Mix in one node.
+- References apply to the first pass and Highres by default. You can also select
+  Detailer and USDU. Each selected stage uses its own model, CLIP and VAE.
+
+### Fixed
+
+- Two characters keeps each person’s reference separate and restores the
+  previous layout when switched off. If two SnapRef nodes target the same
+  stage, the log suggests using Mix or assigning separate stages.
+
+### Update
+
+- Restart ComfyUI and refresh the browser. Existing workflows need no edits.
+- Only SnapRef users need the [Anima node pack](https://github.com/ArcAnima/SnapRef#snapref-for-anima)
+  and an adapter in `models/loras`. Review the [v3 weight terms](https://huggingface.co/0ppxnhximxr/snapref-v3/blob/main/LICENSE.md)
+  before downloading. The weights are for non-commercial use.
+- See the [setup guide](docs/nodes/easy-anima-snapref.en.md) or
+  [한국어 사용법](docs/nodes/easy-anima-snapref.ko.md) for stage selection and sampler recommendations.
+
 ## 1.8.0
 
 ### Added
