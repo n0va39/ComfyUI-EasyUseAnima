@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build a deterministic, AST-only inventory of the production Python backend.
 
-The analyzer reads source files and ``.comfyignore`` only.  It never imports
-production modules, starts ComfyUI, invokes Git, opens a network connection, or
-executes repository code.
+The analyzer reads source files, ``.comfyignore`` and an optional baseline.
+It never imports production modules, starts ComfyUI, invokes Git, opens a
+network connection, or executes repository code.
 
 Deterministic output rules:
 
@@ -19,12 +19,13 @@ from __future__ import annotations
 
 import argparse
 import ast
+import difflib
 import hashlib
 import json
 import re
 from collections import deque
 from pathlib import Path
-from typing import Iterable, Mapping, Sequence
+from typing import Any, Iterable, Mapping, Sequence
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -1681,6 +1682,58 @@ def render_json(report: Mapping[str, object]) -> str:
     return json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
+_REVIEW_OMISSIONS = {
+    "line", "end_line", "column", "handler_line", "loc",
+    "normalized_git_blob_sha1", "ignore_file_normalized_git_blob_sha1",
+}
+
+
+def _structure(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: _structure(v) for k, v in value.items() if k not in _REVIEW_OMISSIONS}
+    if isinstance(value, list):
+        return [_structure(item) for item in value]
+    return value
+
+
+def _fingerprints(report: Mapping[str, Any]) -> dict[str, str]:
+    sources = {
+        item["path"]: item["normalized_git_blob_sha1"]
+        for item in report["inventory"]["modules"]
+    }
+    registry = report["registry"]
+    sources[registry["ignore_file"]] = registry["ignore_file_normalized_git_blob_sha1"]
+    return sources
+
+
+def render_review(baseline: dict[str, Any], current: dict[str, Any]) -> str:
+    """Describe changes for review while keeping the full reports intact."""
+    if not isinstance(baseline, dict) or baseline.get("schema_version") != current["schema_version"]:
+        raise ValueError("Review requires matching backend inventory schema versions")
+    old, new = _fingerprints(baseline), _fingerprints(current)
+    lines = ["[source changes]"]
+    for path in sorted(old.keys() | new.keys()):
+        if old.get(path) != new.get(path):
+            status = "A" if path not in old else "D" if path not in new else "M"
+            lines.append(f"{status} {path}")
+
+    before, after = _structure(baseline), _structure(current)
+    lines.append("[structural changes]")
+    if before == after:
+        lines.append("None. Review changed sources and run the full checks.")
+    else:
+        lines.extend(
+            difflib.unified_diff(
+                render_json(before).splitlines(),
+                render_json(after).splitlines(),
+                fromfile="baseline",
+                tofile="current",
+                lineterm="",
+            )
+        )
+    return "\n".join(lines) + "\n"
+
+
 def _render_branch_context(contexts: Sequence[Mapping[str, object]]) -> str:
     labels = []
     for context in contexts:
@@ -1782,11 +1835,28 @@ def render_text(report: Mapping[str, object]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=REPOSITORY_ROOT)
-    parser.add_argument("--format", choices=("json", "text"), default="json")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--format", choices=("json", "text"), default="json")
+    mode.add_argument(
+        "--review-against",
+        type=Path,
+        metavar="BASELINE",
+        help="Print a read-only review of changes since a saved JSON inventory",
+    )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
+    if args.review_against and args.output:
+        parser.error("--review-against cannot be combined with --output")
 
     report = analyze_repository(args.root)
+    if args.review_against:
+        try:
+            baseline = json.loads(args.review_against.read_text(encoding="utf-8-sig"))
+            print(render_review(baseline, report), end="")
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        return 0
+
     rendered = render_json(report) if args.format == "json" else render_text(report)
     if args.output:
         args.output.write_text(rendered, encoding="utf-8", newline="\n")

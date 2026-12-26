@@ -132,10 +132,16 @@ cases. For affected UI behavior, use the [two-canvas matrix](docs/development/br
 ### Reviewing Python backend changes
 
 Compare the working tree with the versioned [backend inventory](tests/fixtures/python_backend_baseline.json)
-before updating it. A review summary should list changed module paths and
-`.comfyignore` by fingerprint, then show the structural diff without source
-positions, line counts or fingerprints. Compare reports of the same schema.
-Keep the summary deterministic and read-only.
+before updating it. Run the following command from the repository root.
+
+```powershell
+python tools/analyze_python_backend.py --review-against tests/fixtures/python_backend_baseline.json
+```
+
+The read-only summary lists added, modified and deleted modules and changes
+to `.comfyignore` by fingerprint. The structural diff omits source positions,
+line counts and fingerprints. If the fixture was already regenerated, pass a
+copy of the base revision's inventory with the same schema instead.
 
 Read the source diff even when the structural diff is empty. Changing the
 class behind an existing node ID can change only a fingerprint. The full
