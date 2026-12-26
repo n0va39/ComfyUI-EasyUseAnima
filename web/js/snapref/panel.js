@@ -7,7 +7,7 @@ import { snapRefLabels } from "./labels.js";
 import { button, choice, createReferenceCard, element, field, number, snapRefCatalog,
   uploadReference } from "./references.js";
 import { LIMITS, STAGE_DEFAULTS, clearReference, newReference, readSnapRefSettings, referenceCount,
-  setReference } from "./state.js";
+  setReference, usesDuoLayout } from "./state.js";
 import { ensureSnapRefStyle } from "./style.js";
 
 export function createSnapRefPanel(node, api, save) {
@@ -32,11 +32,14 @@ export function createSnapRefPanel(node, api, save) {
   const connections = () => [1, 2, 3, 4].map(i =>
     node.inputs?.find(input => input.name === "image_" + i)?.link != null,
   );
+  // SnapRefSimple only lists filenames containing "snapref". IMAGE inputs use Advanced.
+  const fileOnly = () => settings.panel === "basic" && !connections().includes(true);
 
   function notify() {
     const linked = connections();
     let message = error;
     if (!message && catalog && !catalog.adapters.includes(settings.adapter)) message = "unavailable";
+    if (!message && fileOnly() && !/snapref/i.test(settings.adapter)) message = "basicAdapter";
     if (settings.panel === "advanced" && linked[3]) message = "socketLimit";
     if (settings.panel === "basic" && linked.includes(true)) {
       if (settings.mode === "mix") message = "mixedInputs";
@@ -48,7 +51,8 @@ export function createSnapRefPanel(node, api, save) {
 
   function updateAdapter() {
     adapter.replaceChildren(new Option(settings.adapter, settings.adapter));
-    aioReconcileSelectInput(adapter, catalog?.adapters || []);
+    const names = catalog?.adapters || [];
+    aioReconcileSelectInput(adapter, fileOnly() ? names.filter(name => /snapref/i.test(name)) : names);
     adapter.title = settings.adapter;
     notify();
   }
@@ -186,6 +190,11 @@ export function createSnapRefPanel(node, api, save) {
     const fidelity = controls.querySelector('[data-field="fidelity"]');
     fidelity.disabled = advanced && (settings.ref_in_uncond || guidance);
     if (advanced) {
+      /** @type {HTMLSelectElement} */
+      const layout = controls.querySelector('[data-field="multi_layout"]');
+      layout.disabled = usesDuoLayout(settings);
+      layout.value = layout.disabled ? "separate" : settings.multi_layout;
+      layout.title = layout.disabled ? text("duoTip") : "";
       /** @type {HTMLInputElement} */
       const negative = controls.querySelector('[data-field="ref_in_uncond"]');
       negative.disabled = guidance;
@@ -207,6 +216,7 @@ export function createSnapRefPanel(node, api, save) {
     guidance.append(
       numeric("ref_guidance", 0, 15, 0.1), numeric("ref_end", 0, 1, 0.01),
       select("correction", ["apg", "rescale", "none"]),
+      element("span", "sr-guidance-tip", text("guidanceTip")),
     );
     const caption = aioCreateTextareaInput(settings.ref_caption);
     caption.oninput = () => saveSetting("ref_caption", caption.value);
@@ -245,7 +255,10 @@ export function createSnapRefPanel(node, api, save) {
     if (panel === "mix") {
       grid.append(numeric("character_strength", 0, 2, 0.05), numeric("style_strength", 0, 2, 0.05));
     }
-    controls.replaceChildren(line, stageFields(), grid, check("two_characters"), refs);
+    controls.replaceChildren(line, stageFields(), grid, check("two_characters", () => {
+      syncVisibleFields();
+      renderReferences();
+    }), refs);
     if (panel === "advanced") advancedFields();
     syncVisibleFields();
     renderReferences();
@@ -297,7 +310,11 @@ export function createSnapRefPanel(node, api, save) {
   window.addEventListener("wheel", wheel, { capture: true, passive: true });
 
   return {
-    root, renderReferences,
+    root,
+    renderReferences() {
+      updateAdapter();
+      renderReferences();
+    },
     configure(value) {
       uploads.clear();
       settings = readSnapRefSettings(value);

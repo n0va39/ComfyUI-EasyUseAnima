@@ -29,6 +29,18 @@ const labels = {
   adapter: ["Adapter", "어댑터", "アダプター", "适配器"],
   refresh: ["Refresh lists", "목록 새로고침", "一覧を更新", "刷新列表"],
   two_characters: ["Two characters", "두 인물", "二人", "双角色"],
+  duoTip: [
+    "Two characters uses one separate image per person.",
+    "두 인물은 한 사람당 한 장씩 개별 처리합니다.",
+    "二人の場合は一人につき一枚ずつ個別に処理します。",
+    "双角色模式会分别处理每人的一张参考图。",
+  ],
+  basicAdapter: [
+    "For files in Basic, choose an adapter with snapref in its name or use Advanced.",
+    "기본에서 파일만 쓸 때는 이름에 snapref가 포함된 어댑터를 선택하거나 고급으로 전환하세요.",
+    "基本でファイルのみ使う場合は名前に snapref を含むアダプターを選ぶか、詳細に切り替えてください。",
+    "基础模式仅使用文件时，请选择名称含 snapref 的适配器，或切换至高级模式。",
+  ],
   fidelity: ["Fidelity", "충실도", "忠実度", "保真度"],
   fidelityTip: [
     "Lower values give the prompt more freedom.",
@@ -63,6 +75,12 @@ const labels = {
   ],
   ref_caption: ["Reference caption", "참조 이미지 설명", "参照画像の説明", "参考图描述"],
   ref_guidance_on: ["Reference guidance", "참조 가이던스", "参照ガイダンス", "参考引导"],
+  guidanceTip: [
+    "Guidance adds a model call. Turn off Spectrum prediction for these stages.",
+    "가이던스는 모델을 한 번 더 호출합니다. 해당 단계에서는 Spectrum 예측을 꺼 주세요.",
+    "モデル呼び出しが増えるため、対象段階の Spectrum 予測をオフにしてください。",
+    "引导会额外调用模型。请在这些阶段关闭 Spectrum 预测。",
+  ],
   ref_guidance: ["Guidance", "가이던스 강도", "ガイダンス", "引导强度"],
   ref_end: ["End fraction", "종료 비율", "終了比率", "结束比例"],
   correction: ["Correction", "보정", "補正", "校正"],

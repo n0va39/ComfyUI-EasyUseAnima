@@ -4,7 +4,7 @@ import {
   aioCreateNumberInput, aioCreateSelectInput, aioReconcileSelectInput,
 } from "../aio/dom_controls.js";
 import { easyuseAnimaFetchComfyJson } from "../easyuse_anima_api.js";
-import { inputFile } from "./state.js";
+import { inputFile, usesDuoLayout } from "./state.js";
 
 export function element(tag, className = "", text = "") {
   const item = document.createElement(tag);
@@ -166,7 +166,7 @@ export function createReferenceCard({
   if (!mix) {
     const controls = element("div", "sr-line");
     const weight = number(ref.weight, 0, 2, 0.05, value => update({ weight: value }));
-    if (settings.panel === "advanced" && settings.multi_layout === "stitch") {
+    if (settings.panel === "advanced" && settings.multi_layout === "stitch" && !usesDuoLayout(settings)) {
       weight.title = text("stitchTip");
     }
     if (settings.panel === "basic" && settings.mode === "mix") {

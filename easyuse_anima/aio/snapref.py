@@ -152,6 +152,11 @@ def parse_snapref(settings_json: str, images: tuple) -> SnapRefRequest | None:
     refs = _references(settings, images, panel, mode, rows)
     if not refs:
         return None  # Linear weights at zero disable every reference.
+    two_characters = bool(settings.get("two_characters", False)) and mode != "style"
+    advanced = _advanced(settings) if panel == "advanced" else {}
+    if two_characters and advanced:
+        # SnapRef's duo branch encodes one image per person. Keep the saved layout for single mode.
+        advanced["multi_layout"] = "separate"
     return SnapRefRequest(
         adapter=str(settings.get("adapter", "snapref_v3.safetensors")),
         panel=panel,
@@ -159,6 +164,6 @@ def parse_snapref(settings_json: str, images: tuple) -> SnapRefRequest | None:
         stages=stages,
         references=refs,
         fidelity=_number(settings, "fidelity", 1, 0, 1),
-        two_characters=bool(settings.get("two_characters", False)),
-        advanced=_advanced(settings) if panel == "advanced" else {},
+        two_characters=two_characters,
+        advanced=advanced,
     )

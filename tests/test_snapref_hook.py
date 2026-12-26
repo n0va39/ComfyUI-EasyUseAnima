@@ -8,7 +8,7 @@ from unittest.mock import patch
 from easyuse_anima.aio import snapref_provider as provider
 from easyuse_anima.aio.generation_pipeline import GenerationState
 from easyuse_anima.aio.hooks import (
-    AioHookExecutionError, AioHookRun, aio_hook_change_token, prepare_aio_hook,
+    AioHookExecutionError, AioHookRun, aio_hook_change_token, combine_aio_hooks, prepare_aio_hook,
 )
 from easyuse_anima.nodes.snapref_nodes import EasyAnimaSnapRefHook
 from easyuse_anima.registration import NODE_CLASS_MAPPINGS
@@ -165,6 +165,40 @@ class SnapRefTests(unittest.TestCase):
         self.assertEqual((args["weight_2"], args["strength"], args["ref_guidance"]), (2, -0.7, 0))
         self.assertEqual((args["ref_caption"], args["multi_layout"], args["ref_end"]), ("portrait", "stitch", 0.65))
         self.assertTrue(args["use_batch"] and args["ref_guidance_on"])
+
+    def test_duo_keeps_each_person_separate_and_preserves_single_and_style_layouts(self):
+        refs = [{"file": "0.png", "weight": 0.5}, {"file": "1.png", "weight": 1.25}]
+        for mode, duo, layout in (
+            ("char", True, "separate"), ("cs", True, "separate"),
+            ("char", False, "stitch"), ("style", True, "stitch"),
+        ):
+            with self.subTest(mode=mode, duo=duo):
+                _, args, data = self.sample(
+                    panel="advanced", advanced_mode=mode, references=refs,
+                    two_characters=duo, multi_layout="stitch",
+                )
+                self.assertEqual(args["multi_layout"], layout)
+                self.assertEqual(data["advanced"]["multi_layout"], layout)
+                self.assertEqual(args.get("two_characters", False), layout == "separate")
+                self.assertEqual((args["weight_1"], args["weight_2"]), (0.5, 1.25))
+
+    def test_combined_references_warn_only_on_an_executed_overlap(self):
+        first = self.build({"image_1": object()}, stage_scope={"highres": False})
+        for overlap in (False, True):
+            second = self.build({"image_2": object()}, stage_scope={"first_pass": overlap})
+            hooks = prepare_aio_hook(combine_aio_hooks(first, second))
+            request = _sampling_request()
+            state = GenerationState(None, None, 64, 96)
+            logger = "easyuse_anima.nodes.snapref_nodes"
+            self.calls.clear()
+            with AioHookRun(hooks, request, state, "test", None) as run:
+                with self.assertLogs(logger) if overlap else self.assertNoLogs(logger):
+                    run.run_stage(_FirstPassStage([]), request, state, {})
+                highres = _FirstPassStage([])
+                highres.name = "highres"
+                with self.assertNoLogs(logger):
+                    run.run_stage(highres, request, state, {})
+            self.assertEqual(len(self.calls), 3 if overlap else 2)
 
     def test_mix_group_strengths_and_second_inputs(self):
         first, second = object(), object()

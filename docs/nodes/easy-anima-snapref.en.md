@@ -70,8 +70,9 @@ to slightly different pixel values.
   or 2 for double. **Fidelity** starts at 1. Lower it to let the prompt change
   more details, such as clothing.
 - **Two characters** assigns one reference per person, up to two people.
-  Keep it off for several views of the same person. In Advanced, choose
-  **Layout → Separate**. Style-only pictures do not count as people.
+  Keep it off for several views of the same person. Advanced uses **Separate**
+  while this option is on and restores your previous layout when you turn it off.
+  Style-only pictures do not count as people.
 - **Advanced** adds **Strength (log)**. Leave it at **0** for normal
   influence. A positive value increases the effect of all references.
   Start with 1 megapixel. Optionally describe the reference in the caption.
@@ -95,7 +96,11 @@ intact. Within a run, SnapRef can reuse the patched model when the input model,
 CLIP and VAE are identical. If any of them changes, it applies the reference
 to the current stage's model.
 
-For troubleshooting, start with Anima Base 1.0 and the standard ComfyUI KSampler,
-then add other patches one at a time. Reference guidance combined with Spectrum
-is untested. This hook is specific to Anima. MOSS uses a different node pack and
-adapter.
+When two SnapRef nodes target the same stage, one reference can replace the other.
+Use **Mix** in one node to combine references or assign each node its own stages.
+
+Start with Anima Base 1.0 and the standard ComfyUI KSampler, then add patches one
+at a time. Extra guidance evaluations and split CFG batches can affect Spectrum
+prediction. We recommend turning prediction off for affected stages, especially
+when using reference guidance or USDU tile batches of two or more. This hook is
+specific to Anima. MOSS uses a different node pack and adapter.

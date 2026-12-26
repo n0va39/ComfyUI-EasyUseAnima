@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 
 from ..aio.hooks import (
@@ -15,6 +16,8 @@ from ..aio.hooks import (
 )
 from ..aio.snapref import SnapRefRequest, parse_snapref
 from ..aio.snapref_provider import apply_snapref, image_changes
+
+_HOOK_ID = "easyuse_anima.snapref"
 
 
 @dataclass
@@ -31,6 +34,13 @@ class _SnapRefSession(AioHookSessionBase):
         # The stage resolver can share a model or supply a different patch stack.
         # Reuse only an exact input triple in this run, never a previous stage's output.
         stage = event.stage.value
+        if any(
+            key.startswith(_HOOK_ID + "#") and stage in data
+            for key, data in state.extension_metadata["hook_data"].items()
+        ):
+            logging.getLogger(__name__).warning(
+                "SnapRef references can replace each other at %s. Use Mix or select different stages.", stage,
+            )
         for source, clip, vae, patched in self._variants:
             if source is state.model and clip is state.clip and vae is state.vae:
                 return AioHookPatch(model=patched, metadata={stage: "reused"})
@@ -49,7 +59,7 @@ class _SnapRefHook:
 
     def describe(self):
         return AioHookDescriptor(
-            hook_id="easyuse_anima.snapref", hook_version="1.1.0",
+            hook_id=_HOOK_ID, hook_version="1.1.0",
             points=frozenset(
                 AioHookPoint(AioStage(stage), AioStagePhase.BEFORE)
                 for stage in self.request.stages

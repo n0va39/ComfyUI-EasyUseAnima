@@ -3,6 +3,10 @@
 export const LIMITS = { basic: 8, advanced: 3, mix: 4 };
 export const STAGE_DEFAULTS = { first_pass: true, highres: true, detailer: false, upscale: false };
 
+export function usesDuoLayout(settings) {
+  return settings.panel === "advanced" && settings.two_characters && settings.advanced_mode !== "style";
+}
+
 export function newReference(index) {
   return { file: "", weight: 1, role: index === 0 ? "char" : "style" };
 }

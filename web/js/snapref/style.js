@@ -58,6 +58,7 @@ export function ensureSnapRefStyle() {
     .easyuse-anima-snapref input[type=checkbox] { width:15px; height:15px; cursor:pointer; flex-shrink:0; }
     .easyuse-anima-snapref textarea { height:54px; width:100%; resize:vertical; }
     .easyuse-anima-snapref .sr-caption { flex-direction:column; align-items:stretch; }
+    .easyuse-anima-snapref .sr-guidance-tip { grid-column:1 / -1; white-space:normal; }
     .easyuse-anima-snapref fieldset[disabled],
     .easyuse-anima-snapref fieldset:not([disabled]) label:has(:disabled) { opacity:.55; }
     .easyuse-anima-snapref .sr-grid {

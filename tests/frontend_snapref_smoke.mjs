@@ -39,7 +39,7 @@ globalThis.api = {
     requests.push(url);
     const id = url.split("/").at(-1);
     const required = id === "LoadImage" ? { image: [["face.png", "dir/sub.png", "log.txt"]] }
-      : { lora_name: [["snapref_v3.safetensors", "other.safetensors"]] };
+      : { lora_name: [["snapref_v3.safetensors", "anima_ref_kv.safetensors", "other.safetensors"]] };
     return { ok: true, json: async () => ({ [id]: { input: { required } } }) };
   },
 };
@@ -107,12 +107,28 @@ for (let i = 1; i < 8; i++) find('[data-action="add"]').onclick();
 assert.equal(find('[data-action="add"]'), null);
 assert.equal(settings().references[7].role, "style");
 tab("advanced");
+assert.deepEqual(field("adapter").children.map(o => o.value),
+  ["snapref_v3.safetensors", "anima_ref_kv.safetensors"]);
+change(field("multi_layout"), "stitch");
+change(field("two_characters"), true);
+assert.equal(field("multi_layout").value, "separate");
+assert.equal(field("multi_layout").disabled, true);
+assert.equal(settings().multi_layout, "stitch");
+assert.ok(!field("weight").title);
+change(field("two_characters"), false);
+assert.equal(field("multi_layout").value, "stitch");
+assert.equal(field("multi_layout").disabled, false);
+assert.ok(field("weight").title);
+change(field("two_characters"), true);
 assert.equal(stage("first_pass").checked, false);
 change(stage("detailer"), true);
 assert.equal(node.root.querySelectorAll("[data-reference]").length, 3);
 change(field("advanced_mode"), "style");
 assert.equal(field("two_characters").disabled, true);
+assert.equal(field("multi_layout").value, "stitch");
+assert.equal(field("multi_layout").disabled, false);
 change(field("ref_guidance_on"), true);
+assert.match(find(".sr-guidance").lastElementChild.textContent, /Spectrum/);
 assert.equal(field("fidelity").disabled, true);
 input(field("ref_guidance"), 0);
 input(field("strength"), -0.7);

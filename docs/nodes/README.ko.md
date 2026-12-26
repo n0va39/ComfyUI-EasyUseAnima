@@ -23,7 +23,7 @@
 | Anima AiO Generator | prompt data context를 받아 샘플링, Highres, Detailer, 저장을 한 노드에서 실행 | [문서](anima-aio-generator.ko.md) |
 | Easy Anima Safe PAG | 외부 Safe PAG 팩 없이 MODEL에 적용하는 내장 보정 노드 | [문서](easy-anima-safe-pag.ko.md) |
 | Easy Anima IP-Adapter Hook | 외부 IP-Adapter로 AiO 첫 패스에 선택적으로 참조 이미지 적용 | [문서](anima-ipadapter-hook.ko.md) |
-| Easy Anima SnapRef | 외부 SnapRef로 Anima 1차 생성에 인물과 화풍 참조 적용 | [문서](easy-anima-snapref.ko.md) |
+| Easy Anima SnapRef | Anima 1차 생성·Highres·Detailer·USDU에 단계별로 인물과 화풍 참조 적용 | [문서](easy-anima-snapref.ko.md) |
 | Anima AiO Hook Combine | 여러 AiO extension hook을 middleware 순서로 조합 | [개발 가이드](../extensions/aio-hooks.ko.md) |
 | Anima Image Scale By Multiple | 원본 비율을 유지하며 지정 배수에 맞는 유효 크기로 이미지 확대 | [문서](anima-image-scale-by-multiple.ko.md) |
 | Anima Detailer Align Hook | Impact detailer crop sampling 크기 정렬 hook | [문서](anima-detailer-align-hook.ko.md) |
