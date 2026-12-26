@@ -37,6 +37,11 @@ in this case. For mixed roles with connected images, use the **Mix panel**.
 For example, connect a portrait to `image_1` and a painting to `image_3`,
 choose Character for the portrait, and describe the scene in the prompt.
 
+For repeatable comparisons, keep the seed, panel and input method fixed.
+SnapRef reads files directly in Basic when no images are connected. Advanced
+and Mix read files through ComfyUI's `LoadImage`. The same JPEG can decode
+to slightly different pixel values.
+
 ## Tune the result
 
 - **Character** keeps the subject and lets the prompt set the style.
