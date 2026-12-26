@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import ast
 import importlib.util
-import json
 import subprocess
 import unittest
 from pathlib import Path
@@ -45,11 +44,32 @@ def git_paths(*args):
 
 
 class PythonBackendAnalyzerTests(unittest.TestCase):
-    def test_fixture_generation_twice_is_byte_identical(self):
-        first = analyzer.render_json(analyzer.analyze_repository(ROOT)).encode("utf-8")
-        second = analyzer.render_json(analyzer.analyze_repository(ROOT)).encode("utf-8")
+    def test_review_keeps_source_changes_visible_without_structural_changes(self):
+        before = analyzer.analyze_source_set({"__init__.py": "NODE = First\n"})
+        after = analyzer.analyze_source_set({"__init__.py": "\nNODE = Second\n"})
+        original = analyzer.render_json(after)
 
-        self.assertEqual(first, second)
+        review = analyzer.render_review(before, after)
+
+        self.assertIn("M __init__.py\n", review)
+        self.assertIn("[structural changes]\nNone", review)
+        self.assertEqual(analyzer.render_json(after), original)
+        self.assertNotEqual(analyzer.render_json(before), original)
+
+    def test_review_lists_changes_and_shows_import_and_package_diffs(self):
+        before = analyzer.analyze_source_set({"__init__.py": "", "old.py": ""})
+        after = analyzer.analyze_source_set(
+            {"__init__.py": "import os\n", "new.py": ""}, comfyignore=b"old.py\n"
+        )
+        review = analyzer.render_review(before, after)
+
+        self.assertIn("M .comfyignore\nM __init__.py\nA new.py\nD old.py\n", review)
+        self.assertIn('"imported": "os"', review)
+        self.assertIn('"shipped_python_modules"', review)
+        self.assertNotIn("blob_sha1", review)
+        self.assertEqual(review, analyzer.render_review(before, after))
+        with self.assertRaisesRegex(ValueError, "schema"):
+            analyzer.render_review({**before, "schema_version": 0}, after)
 
     def test_crlf_and_lf_sources_have_identical_reports(self):
         lf_sources = {
@@ -758,9 +778,20 @@ ignored/
 
     def test_current_repository_fixture_matches_and_uses_real_runtime_surface(self):
         report = analyzer.analyze_repository(ROOT)
+        actual_text = analyzer.render_json(report)
         expected_text = BASELINE_PATH.read_text(encoding="utf-8")
 
-        self.assertEqual(analyzer.render_json(report), expected_text)
+        self.assertEqual(
+            actual_text,
+            expected_text,
+            "Before updating the fixture, review the changes by running "
+            "python tools/analyze_python_backend.py --review-against tests/fixtures/python_backend_baseline.json",
+        )
+        self.assertEqual(
+            actual_text.encode("utf-8"),
+            analyzer.render_json(analyzer.analyze_repository(ROOT)).encode("utf-8"),
+            "Repeated inventory generation must be byte-identical",
+        )
         self.assertEqual(report["schema_version"], 3)
         current_module_count = len(report["inventory"]["modules"])
         self.assertEqual(report["inventory"]["module_count"], current_module_count)
@@ -1181,7 +1212,6 @@ ignored/
                 for module, _name in mutable_by_name
             )
         )
-        json.loads(expected_text)
 
     def test_human_render_has_module_edge_and_state_review_sections(self):
         report = analyzer.analyze_source_set(
