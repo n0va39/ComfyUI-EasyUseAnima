@@ -93,7 +93,39 @@ class SnapRefTests(unittest.TestCase):
         self.assertIsNone(self.build(references=[{"file": "old.png", "weight": 0}]))
         self.assertIsNone(self.build({"image_3": object()}, panel="mix", style_strength=0))
         self.assertEqual(EasyAnimaSnapRefHook.IS_CHANGED('{"enabled":false}'), ())
+        node = EasyAnimaSnapRefHook()
+        for settings in (
+            {"enabled": False}, {"stage_scope": {"first_pass": False, "highres": False}},
+            {"references": [{"file": "0.png", "weight": 0}]},
+        ):
+            config = json.dumps(settings)
+            self.assertEqual(node.check_lazy_status(config, image_1=None), [])
+            self.assertEqual(node.IS_CHANGED(config), ())
+            self.assertEqual(node.build(config, image_1=None), (None,))
         self.lookup.assert_not_called()
+
+    def test_pending_sockets_follow_panel_and_strength_before_images_arrive(self):
+        node = EasyAnimaSnapRefHook()
+        pending = dict.fromkeys(("image_1", "image_2", "image_3", "image_4"))
+        advanced = json.dumps({"panel": "advanced", "references": [{"file": "0.png"}, {"weight": 0}]})
+        self.assertEqual(node.check_lazy_status(advanced, **pending), ["image_1", "image_3"])
+        self.assertEqual(node.check_lazy_status(advanced, **{**pending, "image_1": object()}), ["image_3"])
+        self.assertEqual(node.IS_CHANGED(advanced, **pending), ())
+        mix = json.dumps({"panel": "mix", "character_strength": 0, "references": [
+            {"file": "1.png"}, {}, {"file": "2.png", "weight": 0},
+        ]})
+        self.assertEqual(node.check_lazy_status(mix, image_2=None, image_4=None), ["image_4"])
+        self.assertEqual(node.IS_CHANGED(mix, image_2=None, image_4=None), ("digest:2.png",))
+
+    def test_hashes_only_unique_active_uploads_without_merging_their_roles(self):
+        rows = [{"file": "0.png"}, {"file": "0.png"}, {"file": "1.png", "weight": 0}]
+        config = json.dumps({"mode": "mix", "references": rows})
+        with patch.object(Loader, "IS_CHANGED", wraps=Loader.IS_CHANGED) as digest:
+            self.assertEqual(EasyAnimaSnapRefHook.IS_CHANGED(config), ("digest:0.png",))
+            digest.assert_called_once_with("0.png")
+        _, args, _ = self.sample(mode="mix", references=rows)
+        self.assertEqual((args["reference"], args["reference_2"], args["mix_roles"]),
+                         ("0.png", "0.png", "char,style"))
 
     def test_stage_defaults_partial_selection_and_all_off(self):
         source = {"image_1": object()}
@@ -244,6 +276,8 @@ class SnapRefTests(unittest.TestCase):
     def test_no_silent_fallback_for_invalid_inputs(self):
         with self.assertRaisesRegex(ValueError, "upload"):
             self.build()
+        with self.assertRaisesRegex(ValueError, "IMAGE"):
+            self.build({"image_1": None}, references=[{"file": "0.png"}])
         with self.assertRaisesRegex(ValueError, "fidelity"):
             self.build({"image_1": object()}, fidelity=1.1)
         with self.assertRaisesRegex(AioHookExecutionError, "Mix panel"):

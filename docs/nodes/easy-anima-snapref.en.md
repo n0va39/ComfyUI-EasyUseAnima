@@ -48,8 +48,12 @@ or tile, try clearing just Detailer or USDU.
 | Advanced | First three files or `image_1` through `image_3` | Control reference resolution, caption, batches and guidance. |
 | Mix | Characters in slots 1 and 2, styles in slots 3 and 4 | Set character and style strength separately. Each connected batch contributes all its images, up to eight images in total. |
 
-An `IMAGE` connection takes precedence over the file in that slot. In Basic,
-connecting an image switches processing to SnapRef (Advanced). Use slots 1–3
+An `IMAGE` connection takes precedence over the file in that slot. SnapRef
+requests no connected images when disabled or when all stages are off.
+It skips zero-strength inputs, using the group strengths in Mix. Replacing a
+file overridden by a connection or set to zero strength does not trigger a rerun.
+
+In Basic, connecting an image switches processing to SnapRef (Advanced). Use slots 1–3
 in this case. For mixed roles with connected images, use the **Mix panel**.
 For example, connect a portrait to `image_1` and a painting to `image_3`,
 choose Character for the portrait, and describe the scene in the prompt.
