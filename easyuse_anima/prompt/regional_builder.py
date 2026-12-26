@@ -9,7 +9,10 @@ from typing import Any, TypedDict
 from ..common.values import _as_bool, _as_float, _as_int
 from ..naia.resolution import _ratio_label
 from ..settings.service import resolve_metadata_filter_words
-from .advanced_fields import _advanced_enabled_pane_fields, _correct_advanced_field_sequence
+from .advanced_fields import (
+    _advanced_enabled_pane_fields,
+    _correct_advanced_field_sequence,
+)
 from .contracts import RegionalField
 from .fields import _filter_metadata_prompt, _join_prompt_tokens
 

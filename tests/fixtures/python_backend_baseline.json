@@ -37116,6 +37116,24 @@
         "target": "easyuse_anima/errors.py"
       },
       {
+        "alias": "PACKAGE_DATA_DIR",
+        "bound_name": "PACKAGE_DATA_DIR",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "...infrastructure.filesystem.paths:PACKAGE_DATA_DIR",
+        "kind": "static_from",
+        "line": 8,
+        "name": "PACKAGE_DATA_DIR",
+        "optional": false,
+        "requested": "...infrastructure.filesystem.paths",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/prompt/anima/knowledge.py",
+        "target": "easyuse_anima/infrastructure/filesystem/paths.py"
+      },
+      {
         "alias": null,
         "bound_name": "TagInfo",
         "branch_context": [],
@@ -37124,7 +37142,7 @@
         "conditional": false,
         "imported": ".models:TagInfo",
         "kind": "static_from",
-        "line": 8,
+        "line": 9,
         "name": "TagInfo",
         "optional": false,
         "requested": ".models",
@@ -37142,7 +37160,7 @@
         "conditional": false,
         "imported": ".normalize:lookup_key",
         "kind": "static_from",
-        "line": 9,
+        "line": 10,
         "name": "lookup_key",
         "optional": false,
         "requested": ".normalize",
@@ -37160,7 +37178,7 @@
         "conditional": false,
         "imported": ".ordering:TagSection",
         "kind": "static_from",
-        "line": 10,
+        "line": 11,
         "name": "TagSection",
         "optional": false,
         "requested": ".ordering",
@@ -37178,7 +37196,7 @@
         "conditional": false,
         "imported": ".ordering:builtin_tag_section",
         "kind": "static_from",
-        "line": 10,
+        "line": 11,
         "name": "builtin_tag_section",
         "optional": false,
         "requested": ".ordering",
@@ -41897,7 +41915,7 @@
         "conditional": false,
         "imported": ".contracts:RegionalField",
         "kind": "static_from",
-        "line": 13,
+        "line": 16,
         "name": "RegionalField",
         "optional": false,
         "requested": ".contracts",
@@ -41915,7 +41933,7 @@
         "conditional": false,
         "imported": ".fields:_filter_metadata_prompt",
         "kind": "static_from",
-        "line": 14,
+        "line": 17,
         "name": "_filter_metadata_prompt",
         "optional": false,
         "requested": ".fields",
@@ -41933,7 +41951,7 @@
         "conditional": false,
         "imported": ".fields:_join_prompt_tokens",
         "kind": "static_from",
-        "line": 14,
+        "line": 17,
         "name": "_join_prompt_tokens",
         "optional": false,
         "requested": ".fields",
@@ -41951,7 +41969,7 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 256
+            "line": 259
           }
         ],
         "classification": "external",
@@ -41959,7 +41977,7 @@
         "conditional": true,
         "imported": "torch",
         "kind": "static_import",
-        "line": 257,
+        "line": 260,
         "name": null,
         "optional": true,
         "requested": "torch",
@@ -41976,7 +41994,7 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 294
+            "line": 297
           }
         ],
         "classification": "external",
@@ -41984,7 +42002,7 @@
         "conditional": true,
         "imported": "torch",
         "kind": "static_import",
-        "line": 295,
+        "line": 298,
         "name": null,
         "optional": true,
         "requested": "torch",
@@ -49469,6 +49487,10 @@
       {
         "from": "easyuse_anima/prompt/anima/knowledge.py",
         "to": "easyuse_anima/errors.py"
+      },
+      {
+        "from": "easyuse_anima/prompt/anima/knowledge.py",
+        "to": "easyuse_anima/infrastructure/filesystem/paths.py"
       },
       {
         "from": "easyuse_anima/prompt/anima/knowledge.py",
@@ -64159,33 +64181,33 @@
         "functions": [
           {
             "async": false,
-            "end_line": 21,
+            "end_line": 22,
             "kind": "method",
-            "line": 19,
+            "line": 20,
             "loc": 3,
             "qualified_name": "PromptKnowledgeBase.empty"
           },
           {
             "async": false,
-            "end_line": 36,
+            "end_line": 37,
             "kind": "method",
-            "line": 23,
+            "line": 24,
             "loc": 14,
             "qualified_name": "PromptKnowledgeBase.lookup"
           },
           {
             "async": false,
-            "end_line": 46,
+            "end_line": 47,
             "kind": "function",
-            "line": 39,
+            "line": 40,
             "loc": 8,
             "qualified_name": "load_knowledge_base"
           }
         ],
         "is_package": false,
-        "loc": 46,
+        "loc": 47,
         "module": "easyuse_anima.prompt.anima.knowledge",
-        "normalized_git_blob_sha1": "dd31a55f972049aede97fdfd265ac615b6f71afa",
+        "normalized_git_blob_sha1": "24879a1f6109f7f25deda2efd5f50b2023b0ac09",
         "path": "easyuse_anima/prompt/anima/knowledge.py",
         "top_level": {
           "class_count": 2,
@@ -65301,97 +65323,97 @@
         "functions": [
           {
             "async": false,
-            "end_line": 31,
+            "end_line": 34,
             "kind": "function",
-            "line": 22,
+            "line": 25,
             "loc": 10,
             "qualified_name": "_normalize_mask_ids"
           },
           {
             "async": false,
-            "end_line": 62,
+            "end_line": 65,
             "kind": "function",
-            "line": 42,
+            "line": 45,
             "loc": 21,
             "qualified_name": "_normalize_mask_geometry"
           },
           {
             "async": false,
-            "end_line": 71,
+            "end_line": 74,
             "kind": "function",
-            "line": 65,
+            "line": 68,
             "loc": 7,
             "qualified_name": "_regional_field_prompt"
           },
           {
             "async": false,
-            "end_line": 76,
+            "end_line": 79,
             "kind": "function",
-            "line": 74,
+            "line": 77,
             "loc": 3,
             "qualified_name": "_regional_masks"
           },
           {
             "async": false,
-            "end_line": 82,
+            "end_line": 85,
             "kind": "function",
-            "line": 79,
+            "line": 82,
             "loc": 4,
             "qualified_name": "_regional_artist_prompt"
           },
           {
             "async": false,
-            "end_line": 213,
+            "end_line": 216,
             "kind": "function",
-            "line": 85,
+            "line": 88,
             "loc": 129,
             "qualified_name": "_build_regional_outputs"
           },
           {
             "async": false,
-            "end_line": 226,
+            "end_line": 229,
             "kind": "function",
-            "line": 216,
+            "line": 219,
             "loc": 11,
             "qualified_name": "_parse_json_object"
           },
           {
             "async": false,
-            "end_line": 235,
+            "end_line": 238,
             "kind": "function",
-            "line": 229,
+            "line": 232,
             "loc": 7,
             "qualified_name": "_regional_payload_canvas"
           },
           {
             "async": false,
-            "end_line": 247,
+            "end_line": 250,
             "kind": "function",
-            "line": 238,
+            "line": 241,
             "loc": 10,
             "qualified_name": "_conditioning_set_values"
           },
           {
             "async": false,
-            "end_line": 286,
+            "end_line": 289,
             "kind": "function",
-            "line": 250,
+            "line": 253,
             "loc": 37,
             "qualified_name": "_regional_union_mask_for_ids"
           },
           {
             "async": false,
-            "end_line": 326,
+            "end_line": 329,
             "kind": "function",
-            "line": 289,
+            "line": 292,
             "loc": 38,
             "qualified_name": "_regional_mask_bounds_area"
           }
         ],
         "is_package": false,
-        "loc": 329,
+        "loc": 332,
         "module": "easyuse_anima.prompt.regional_builder",
-        "normalized_git_blob_sha1": "284824b425b134aa02964b3207ad4027ad04d1e3",
+        "normalized_git_blob_sha1": "e8b71ccb65c4c3e9f92d3f733260ec258c18fb70",
         "path": "easyuse_anima/prompt/regional_builder.py",
         "top_level": {
           "class_count": 1,
@@ -77094,14 +77116,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 256
+            "line": 259
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "torch",
         "kind": "static_import",
-        "line": 257,
+        "line": 260,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/prompt/regional_builder.py"
@@ -77113,14 +77135,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 294
+            "line": 297
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "torch",
         "kind": "static_import",
-        "line": 295,
+        "line": 298,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/prompt/regional_builder.py"
@@ -79676,14 +79698,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 256
+            "line": 259
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "torch",
         "kind": "static_import",
-        "line": 257,
+        "line": 260,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/prompt/regional_builder.py"
@@ -79695,14 +79717,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 294
+            "line": 297
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "torch",
         "kind": "static_import",
-        "line": 295,
+        "line": 298,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/prompt/regional_builder.py"
