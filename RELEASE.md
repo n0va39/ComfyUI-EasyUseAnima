@@ -1,5 +1,27 @@
 # Release Notes
 
+## 1.9.2
+
+### Fixed
+
+- Regional Prompt Studio keeps all masks selected for a field through
+  save, reload and execution. Changing a second selection updates the result.
+  Regional Conditioning combines the selected active regions and skips fields
+  whose assigned masks are all disabled or missing.
+
+### Performance
+
+- Regional Conditioning uses less temporary memory to find mask bounds.
+  Regional Prompt Studio avoids correcting the same positive prompt twice
+  when no fields use masks.
+
+### Update
+
+- Restart ComfyUI and refresh the browser. Workflows that still contain
+  multiple selections can produce different results because all selected
+  masks now apply. If an older save kept only one mask, reselect any missing
+  regions and save the workflow again.
+
 ## 1.9.1
 
 ### Fixed

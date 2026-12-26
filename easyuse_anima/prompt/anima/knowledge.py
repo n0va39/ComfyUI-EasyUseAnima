@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ...errors import NotFoundError
-from ...infrastructure.filesystem.paths import PACKAGE_DATA_DIR
+from ...infrastructure.filesystem.paths import PACKAGE_DATA_DIR as PACKAGE_DATA_DIR
 from .models import TagInfo
 from .normalize import lookup_key
 from .ordering import TagSection, builtin_tag_section
@@ -18,7 +18,7 @@ class KnowledgeBaseNotFound(NotFoundError, FileNotFoundError):
 @dataclass
 class PromptKnowledgeBase:
     @classmethod
-    def empty(cls) -> "PromptKnowledgeBase":
+    def empty(cls) -> PromptKnowledgeBase:
         return cls()
 
     def lookup(self, tag: str) -> TagInfo | None:

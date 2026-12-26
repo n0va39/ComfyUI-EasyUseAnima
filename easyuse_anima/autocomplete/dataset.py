@@ -502,10 +502,6 @@ def _entries(path: Path = AUTOCOMPLETE_CSV) -> tuple[AutocompleteEntry, ...]:
     return _snapshot(path).entries
 
 
-def _entry_map(path: Path = AUTOCOMPLETE_CSV) -> Mapping[str, AutocompleteEntry]:
-    return _snapshot(path).entry_map
-
-
 def autocomplete_entry_lookup(
     path: Path = AUTOCOMPLETE_CSV,
 ) -> Callable[[str], AutocompleteEntry | None]:
