@@ -99,8 +99,17 @@ to the current stage's model.
 When two SnapRef nodes target the same stage, one reference can replace the other.
 Use **Mix** in one node to combine references or assign each node its own stages.
 
-Start with Anima Base 1.0 and the standard ComfyUI KSampler, then add patches one
-at a time. Extra guidance evaluations and split CFG batches can affect Spectrum
-prediction. We recommend turning prediction off for affected stages, especially
-when using reference guidance or USDU tile batches of two or more. This hook is
-specific to Anima. MOSS uses a different node pack and adapter.
+## Using Spectrum
+
+Start with Anima Base 1.0 and the standard ComfyUI KSampler. When SnapRef splits
+positive and negative conditions, DiT Spectrum Patch in Spectrum 2.15.0 can skip
+prediction throughout a single-image run or fail on the first cached step with
+a batch of two. Batch size here counts generated images, regardless of how many
+reference pictures you supply.
+
+**Turn off Spectrum prediction for the affected stage** and retry. Check Highres
+separately. Reference guidance adds an extra evaluation without a reference.
+We also recommend disabling prediction when using reference guidance or USDU
+tile batches of two or more. AiO leaves your settings unchanged.
+
+This hook is specific to Anima. MOSS uses a different node pack and adapter.

@@ -56736,29 +56736,37 @@
           },
           {
             "async": false,
-            "end_line": 460,
+            "end_line": 405,
             "kind": "function",
             "line": 398,
-            "loc": 63,
+            "loc": 8,
+            "qualified_name": "_stage_backend"
+          },
+          {
+            "async": false,
+            "end_line": 441,
+            "kind": "function",
+            "line": 408,
+            "loc": 34,
             "qualified_name": "_aio_stage_sampler_settings"
           },
           {
             "async": false,
-            "end_line": 472,
+            "end_line": 452,
             "kind": "function",
-            "line": 463,
-            "loc": 10,
+            "line": 444,
+            "loc": 9,
             "qualified_name": "_aio_highres_effective_backend"
           }
         ],
         "is_package": false,
-        "loc": 475,
+        "loc": 455,
         "module": "easyuse_anima.aio.sampling",
-        "normalized_git_blob_sha1": "045258c7f341f0e51f112451aac77ec81744e1b0",
+        "normalized_git_blob_sha1": "93ede06102223d4f01ce632657854df13a06d367",
         "path": "easyuse_anima/aio/sampling.py",
         "top_level": {
           "class_count": 0,
-          "function_count": 15,
+          "function_count": 16,
           "global_count": 1
         }
       },

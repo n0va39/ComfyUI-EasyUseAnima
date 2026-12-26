@@ -2096,28 +2096,21 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
         self.assertEqual(metadata["highres"], "applied")
         self.assertEqual(metadata["upscale"], "reused")
 
-    def test_disabled_stages_and_image_only_upscalers_skip_snapref(self):
+    def test_disabled_stages_and_image_only_upscalers_skip_sampling_model_and_snapref(self):
         hook, = EasyAnimaSnapRefHook().build(
             '{"stage_scope":{"first_pass":false,"detailer":true,"upscale":true}}', image_1=object(),
         )
-        with patch("easyuse_anima.nodes.snapref_nodes.apply_snapref") as apply:
-            for backend in ("resshift", "rtx_vsr", "usdu"):
-                with self.subTest(backend=backend):
-                    result = self._execute_case(
-                        upscale_enabled=backend != "usdu", upscale_backend=backend,
-                        intermediate_preview=False, unique_id="ref", aio_hook=hook,
-                    )
-                    self.assertIn("get_cache", result["trace"])
-                    apply.assert_not_called()
-
-    def test_image_only_backends_do_not_resolve_upscale_sampling_model(self):
-        for backend in ("resshift", "rtx_vsr"):
-            with self.subTest(backend=backend):
+        for backend in ("resshift", "rtx_vsr", "usdu"):
+            with (
+                self.subTest(backend=backend),
+                patch("easyuse_anima.nodes.snapref_nodes.apply_snapref") as apply,
+            ):
                 execution = self._execute_case(
-                    upscale_enabled=True,
+                    upscale_enabled=backend != "usdu",
                     intermediate_preview=False,
                     unique_id=f"node-{backend}",
                     upscale_backend=backend,
+                    aio_hook=hook,
                     stage_signatures={
                         "first_pass": "first",
                         "highres": "unused-highres",
@@ -2125,6 +2118,8 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                         "upscale": "must-not-resolve",
                     },
                 )
+                apply.assert_not_called()
+                self.assertIn("get_cache", execution["trace"])
                 self.assertNotIn("run_upscale:model:must-not-resolve", execution["trace"])
                 self.assertEqual(execution["trace"].count("apply_model_patches"), 1)
                 stages = execution["result"]["metadata"]["stages"]

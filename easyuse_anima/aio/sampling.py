@@ -395,6 +395,16 @@ def _encode_image_with_comfy_vae(vae, image):
     return values[0]
 
 
+def _stage_backend(base_sampler: dict[str, Any], inherit: bool) -> tuple[str, bool]:
+    """Return the backend and whether Highres must replace the first-pass SPD sampler."""
+    if not inherit:
+        return "comfy_ksampler", False
+    backend = str(base_sampler.get("backend") or "comfy_ksampler")
+    if backend == "spectrum_spd_speed":
+        return "comfy_ksampler", True
+    return backend, False
+
+
 def _aio_stage_sampler_settings(
     base_sampler: dict[str, Any],
     stage_settings: dict[str, Any],
@@ -405,18 +415,12 @@ def _aio_stage_sampler_settings(
     inherit_sampler = _as_bool(
         stage_settings.get("inherit_sampler_settings"), False
     )
-    inherited_spd_fallback = False
-    if inherit_backend and inherit_sampler:
-        inherited_backend = str(base_sampler.get("backend") or "comfy_ksampler")
-        if inherited_backend == "spectrum_spd_speed":
-            backend = "comfy_ksampler"
-            inherited_spd_fallback = True
-        else:
-            backend = inherited_backend
-    elif inherit_backend:
-        backend = "comfy_ksampler"
-    else:
-        backend = "comfy_ksampler"
+    backend, force_euler = _stage_backend(base_sampler, inherit_backend and inherit_sampler)
+    source = base_sampler if inherit_sampler else stage_settings
+    cfg = _as_float(base_sampler.get("cfg"), 5.0)
+    if not inherit_sampler:
+        cfg = _as_float(stage_settings.get("cfg"), cfg)
+    sampler_name = source.get("sampler_name") or base_sampler.get("sampler_name")
     return {
         "backend": backend,
         "seed": _resolve_aio_runtime_seed(base_sampler.get("seed")),
@@ -425,32 +429,9 @@ def _aio_stage_sampler_settings(
             stage_settings.get("steps"),
             _as_int(base_sampler.get("steps"), 28),
         ),
-        "cfg": (
-            _as_float(base_sampler.get("cfg"), 5.0)
-            if inherit_sampler
-            else _as_float(
-                stage_settings.get("cfg"),
-                _as_float(base_sampler.get("cfg"), 5.0),
-            )
-        ),
-        "sampler_name": (
-            (
-                "euler"
-                if inherited_spd_fallback
-                else str(base_sampler.get("sampler_name") or "euler")
-            )
-            if inherit_sampler
-            else str(
-                stage_settings.get("sampler_name")
-                or base_sampler.get("sampler_name")
-                or "euler"
-            )
-        ),
-        "scheduler": (
-            str(base_sampler.get("scheduler") or scheduler_default)
-            if inherit_sampler
-            else str(stage_settings.get("scheduler") or scheduler_default)
-        ),
+        "cfg": cfg,
+        "sampler_name": "euler" if force_euler else str(sampler_name or "euler"),
+        "scheduler": str(source.get("scheduler") or scheduler_default),
         "denoise": _as_float(stage_settings.get("denoise"), 1.0),
         "spectrum": _json_clone(stage_settings.get("spectrum") or {}),
         "dit_corrections": _json_clone(stage_settings.get("dit_corrections") or {}),
@@ -466,10 +447,9 @@ def _aio_highres_effective_backend(
 ) -> str:
     if not _as_bool(highres_settings.get("enabled"), False):
         return ""
-    if _as_bool(highres_settings.get("inherit_sampler_settings"), False):
-        backend = str(sampler_settings.get("backend") or "comfy_ksampler")
-        return "comfy_ksampler" if backend == "spectrum_spd_speed" else backend
-    return "comfy_ksampler"
+    inherit = _as_bool(highres_settings.get("inherit_sampler_settings"), False)
+    backend, _ = _stage_backend(sampler_settings, inherit)
+    return backend
 
 
 __all__ = ()

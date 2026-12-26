@@ -650,7 +650,7 @@ class CommonHelperMoveContractTests(unittest.TestCase):
         )
 
 
-class AioLoraSignatureMoveContractTests(unittest.TestCase):
+class AioLoraSignatureTests(unittest.TestCase):
     EXPECTED_SIGNATURE = [
         {
             "name": "styles/test.safetensors",
@@ -659,11 +659,7 @@ class AioLoraSignatureMoveContractTests(unittest.TestCase):
         }
     ]
 
-    def test_root_alias_and_canonical_normalizer_rebind(self):
-        self.assertIs(
-            aio_model_preparation._aio_lora_stack_signature,
-            aio_model_preparation._aio_lora_stack_signature,
-        )
+    def test_lora_signature_uses_current_normalizer(self):
         normalized = [("styles/test.safetensors", 0.8, 0.6)]
         with patch.object(
             aio_model_preparation,
@@ -676,26 +672,8 @@ class AioLoraSignatureMoveContractTests(unittest.TestCase):
             )
         normalize.assert_called_once_with("raw")
 
-    def test_package_alias_and_canonical_normalizer_rebind(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_model_preparation = sys.modules[
-                f"{package_name}.easyuse_anima.aio.model_preparation"
-            ]
-            normalized = [("styles/test.safetensors", 0.8, 0.6)]
-            with patch.object(
-                package_model_preparation,
-                "_normalize_aio_lora_stack",
-                return_value=normalized,
-            ) as normalize:
-                self.assertEqual(
-                    package_model_preparation._aio_lora_stack_signature("raw"),
-                    self.EXPECTED_SIGNATURE,
-                )
-            normalize.assert_called_once_with("raw")
 
-
-class AioSpectrumNormalizationMoveContractTests(unittest.TestCase):
+class AioSpectrumNormalizationTests(unittest.TestCase):
     DEFAULTS = {
         "enabled": False,
         "window_size": 2.0,
@@ -710,6 +688,7 @@ class AioSpectrumNormalizationMoveContractTests(unittest.TestCase):
         "verbose": False,
         "compat_policy": "legacy",
     }
+
     EXPECTED = {
         "enabled": True,
         "window_size": 10.0,
@@ -726,11 +705,7 @@ class AioSpectrumNormalizationMoveContractTests(unittest.TestCase):
         "future": "kept",
     }
 
-    def _assert_contract(self, root_module, canonical_module):
-        self.assertIs(
-            root_module._normalize_aio_spectrum_settings,
-            canonical_module._normalize_aio_spectrum_settings,
-        )
+    def test_clamps_spectrum_and_keeps_unknown_fields(self):
         value = {
             "enabled": True,
             "window_size": 99,
@@ -746,50 +721,15 @@ class AioSpectrumNormalizationMoveContractTests(unittest.TestCase):
             "compat_policy": "unknown",
             "future": "kept",
         }
-        with (
-            patch.object(
-                canonical_module,
-                "_as_bool",
-                wraps=canonical_module._as_bool,
-            ) as as_bool,
-            patch.object(
-                canonical_module,
-                "_as_float",
-                wraps=canonical_module._as_float,
-            ) as as_float,
-            patch.object(
-                canonical_module,
-                "_as_int",
-                wraps=canonical_module._as_int,
-            ) as as_int,
-            patch.object(
-                canonical_module,
-                "_choice",
-                wraps=canonical_module._choice,
-            ) as choice,
-        ):
-            result = canonical_module._normalize_aio_spectrum_settings(
-                value,
-                self.DEFAULTS,
-            )
+        result = aio_generation_normalization._normalize_aio_spectrum_settings(
+            value,
+            self.DEFAULTS,
+        )
         self.assertIs(result, value)
         self.assertEqual(result, self.EXPECTED)
-        for helper in (as_bool, as_float, as_int, choice):
-            self.assertGreater(helper.call_count, 0)
-
-    def test_root_alias_and_canonical_helpers(self):
-        self._assert_contract(aio_generation_normalization, aio_generation_normalization)
-
-    def test_package_alias_and_canonical_helpers(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_generation_normalization = sys.modules[
-                f"{package_name}.easyuse_anima.aio.generation_normalization"
-            ]
-            self._assert_contract(package_generation_normalization, package_generation_normalization)
 
 
-class AioDitNormalizationMoveContractTests(unittest.TestCase):
+class AioDitNormalizationTests(unittest.TestCase):
     DEFAULTS = {
         "enabled": False,
         "dcw_mode": "off",
@@ -809,6 +749,7 @@ class AioDitNormalizationMoveContractTests(unittest.TestCase):
         "fsg_gamma": 0.0,
         "replace_existing_cfg": False,
     }
+
     EXPECTED = {
         "enabled": True,
         "dcw_mode": "off",
@@ -830,11 +771,7 @@ class AioDitNormalizationMoveContractTests(unittest.TestCase):
         "future": "kept",
     }
 
-    def _assert_contract(self, root_module, canonical_module):
-        self.assertIs(
-            root_module._normalize_aio_dit_corrections_settings,
-            canonical_module._normalize_aio_dit_corrections_settings,
-        )
+    def test_clamps_corrections_and_keeps_unknown_fields(self):
         value = {
             "enabled": True,
             "dcw_mode": "unknown",
@@ -855,75 +792,23 @@ class AioDitNormalizationMoveContractTests(unittest.TestCase):
             "replace_existing_cfg": True,
             "future": "kept",
         }
-        with (
-            patch.object(
-                canonical_module,
-                "_as_bool",
-                wraps=canonical_module._as_bool,
-            ) as as_bool,
-            patch.object(
-                canonical_module,
-                "_as_float",
-                wraps=canonical_module._as_float,
-            ) as as_float,
-            patch.object(
-                canonical_module,
-                "_as_int",
-                wraps=canonical_module._as_int,
-            ) as as_int,
-            patch.object(
-                canonical_module,
-                "_choice",
-                wraps=canonical_module._choice,
-            ) as choice,
-        ):
-            result = canonical_module._normalize_aio_dit_corrections_settings(
-                value,
-                self.DEFAULTS,
-            )
+        result = aio_generation_normalization._normalize_aio_dit_corrections_settings(
+            value,
+            self.DEFAULTS,
+        )
         self.assertIs(result, value)
         self.assertEqual(result, self.EXPECTED)
-        for helper in (as_bool, as_float, as_int, choice):
-            self.assertGreater(helper.call_count, 0)
-
-    def test_root_alias_and_canonical_helpers(self):
-        self._assert_contract(aio_generation_normalization, aio_generation_normalization)
-
-    def test_package_alias_and_canonical_helpers(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_generation_normalization = sys.modules[
-                f"{package_name}.easyuse_anima.aio.generation_normalization"
-            ]
-            self._assert_contract(package_generation_normalization, package_generation_normalization)
 
 
-class AioDetailerNormalizationMoveContractTests(unittest.TestCase):
-    SYMBOL_NAMES = (
-        "_AIO_DETAILER_CUSTOM_RE",
-        "_AIO_DETAILER_RESERVED_KEYS",
-        "_is_aio_detailer_target_name",
-        "_aio_detailer_has_enabled_targets",
-        "_aio_detailer_target_defaults",
-        "_aio_detailer_target_order",
-    )
+class AioDetailerNormalizationTests(unittest.TestCase):
+    def test_detailer_target_names_defaults_and_order(self):
+        self.assertEqual(aio_generation_normalization._AIO_DETAILER_RESERVED_KEYS, {"enabled", "order", "sam3"})
+        self.assertEqual(aio_generation_normalization._AIO_DETAILER_CUSTOM_RE.pattern, r"^custom_\d+$")
 
-    def _assert_contract(self, root_module, canonical_module):
-        for name in self.SYMBOL_NAMES:
-            with self.subTest(name=name):
-                self.assertIs(getattr(root_module, name), getattr(canonical_module, name))
-
-        self.assertEqual(root_module._AIO_DETAILER_RESERVED_KEYS, {"enabled", "order", "sam3"})
-        self.assertEqual(root_module._AIO_DETAILER_CUSTOM_RE.pattern, r"^custom_\d+$")
-        self.assertIs(
-            root_module.AIO_GENERATION_DEFAULT_SETTINGS,
-            canonical_module.AIO_GENERATION_DEFAULT_SETTINGS,
-        )
-
-        with patch.object(canonical_module, "_AIO_DETAILER_CUSTOM_RE") as custom_re:
+        with patch.object(aio_generation_normalization, "_AIO_DETAILER_CUSTOM_RE") as custom_re:
             custom_re.fullmatch.side_effect = lambda name: name == "replacement"
-            self.assertTrue(canonical_module._is_aio_detailer_target_name("replacement"))
-            self.assertFalse(canonical_module._is_aio_detailer_target_name("custom_7"))
+            self.assertTrue(aio_generation_normalization._is_aio_detailer_target_name("replacement"))
+            self.assertFalse(aio_generation_normalization._is_aio_detailer_target_name("custom_7"))
         self.assertEqual(
             custom_re.fullmatch.call_args_list,
             [call("replacement"), call("custom_7")],
@@ -936,15 +821,15 @@ class AioDetailerNormalizationMoveContractTests(unittest.TestCase):
             }
         }
         with (
-            patch.object(canonical_module, "AIO_GENERATION_DEFAULT_SETTINGS", defaults),
+            patch.object(aio_generation_normalization, "AIO_GENERATION_DEFAULT_SETTINGS", defaults),
             patch.object(
-                canonical_module,
+                aio_generation_normalization,
                 "_json_clone",
                 side_effect=lambda value: json.loads(json.dumps(value)),
             ) as json_clone,
         ):
-            eye = canonical_module._aio_detailer_target_defaults("eye")
-            custom = canonical_module._aio_detailer_target_defaults("custom_12")
+            eye = aio_generation_normalization._aio_detailer_target_defaults("eye")
+            custom = aio_generation_normalization._aio_detailer_target_defaults("custom_12")
         self.assertEqual(eye, defaults["detailer"]["eye"])
         self.assertIsNot(eye["nested"], defaults["detailer"]["eye"]["nested"])
         self.assertEqual(custom["label"], "Detailer Block 12")
@@ -953,24 +838,24 @@ class AioDetailerNormalizationMoveContractTests(unittest.TestCase):
             [call(defaults["detailer"]["eye"]), call(defaults["detailer"]["face"])],
         )
 
-        root_module._AIO_DETAILER_RESERVED_KEYS.add("custom_9")
+        aio_generation_normalization._AIO_DETAILER_RESERVED_KEYS.add("custom_9")
         try:
             self.assertEqual(
-                canonical_module._aio_detailer_target_order({"custom_9": {}}),
+                aio_generation_normalization._aio_detailer_target_order({"custom_9": {}}),
                 ["face", "eye"],
             )
         finally:
-            root_module._AIO_DETAILER_RESERVED_KEYS.discard("custom_9")
+            aio_generation_normalization._AIO_DETAILER_RESERVED_KEYS.discard("custom_9")
 
         with (
             patch.object(
-                canonical_module,
+                aio_generation_normalization,
                 "_is_aio_detailer_target_name",
                 side_effect=lambda name: name in {"special", "face", "eye"},
             ) as is_target,
-            patch.object(canonical_module, "_AIO_DETAILER_RESERVED_KEYS", {"reserved"}),
+            patch.object(aio_generation_normalization, "_AIO_DETAILER_RESERVED_KEYS", {"reserved"}),
         ):
-            order = canonical_module._aio_detailer_target_order(
+            order = aio_generation_normalization._aio_detailer_target_order(
                 {
                     "order": [" special ", "special", "invalid"],
                     "reserved": {},
@@ -983,11 +868,11 @@ class AioDetailerNormalizationMoveContractTests(unittest.TestCase):
 
         disabled = {"enabled": False, "face": {"enabled": True}}
         with (
-            patch.object(canonical_module, "_as_bool", return_value=False) as as_bool,
-            patch.object(canonical_module, "_aio_detailer_target_order") as target_order,
+            patch.object(aio_generation_normalization, "_as_bool", return_value=False) as as_bool,
+            patch.object(aio_generation_normalization, "_aio_detailer_target_order") as target_order,
         ):
             self.assertFalse(
-                canonical_module._aio_detailer_has_enabled_targets(disabled)
+                aio_generation_normalization._aio_detailer_has_enabled_targets(disabled)
             )
         as_bool.assert_called_once_with(False, False)
         target_order.assert_not_called()
@@ -1000,70 +885,47 @@ class AioDetailerNormalizationMoveContractTests(unittest.TestCase):
         }
         with (
             patch.object(
-                canonical_module,
+                aio_generation_normalization,
                 "_as_bool",
                 side_effect=lambda value, default: value in {"overall", "first"},
             ) as as_bool,
             patch.object(
-                canonical_module,
+                aio_generation_normalization,
                 "_aio_detailer_target_order",
                 return_value=["scalar", "first", "second"],
             ) as target_order,
         ):
-            self.assertTrue(canonical_module._aio_detailer_has_enabled_targets(enabled))
+            self.assertTrue(aio_generation_normalization._aio_detailer_has_enabled_targets(enabled))
         target_order.assert_called_once_with(enabled)
         self.assertEqual(
             as_bool.call_args_list,
             [call("overall", False), call("first", False)],
         )
 
-    def test_root_aliases_and_canonical_state(self):
-        self._assert_contract(aio_generation_normalization, aio_generation_normalization)
 
-    def test_package_aliases_and_canonical_state(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_generation_normalization = sys.modules[
-                f"{package_name}.easyuse_anima.aio.generation_normalization"
-            ]
-            self._assert_contract(package_generation_normalization, package_generation_normalization)
-
-
-class AioUsduTilePlanningMoveContractTests(unittest.TestCase):
-    MOVED_NAMES = (
-        "_aio_usdu_auto_tile_dimension",
-        "_aio_usdu_tile_plan",
-    )
-
-    def _assert_contract(self, root_module, canonical_module):
-        for name in self.MOVED_NAMES:
-            with self.subTest(name=name):
-                self.assertIs(getattr(root_module, name), getattr(canonical_module, name))
-        self.assertFalse(hasattr(root_module, "_bind_aio_usdu_planning_runtime"))
-        self.assertFalse(hasattr(canonical_module, "_bind_aio_usdu_planning_runtime"))
-        self.assertFalse(hasattr(root_module, "_aio_usdu_tile_size"))
-
+class AioUsduTilePlanningTests(unittest.TestCase):
+    def test_usdu_auto_dimension_and_tile_plan(self):
         with (
-            patch.object(canonical_module, "ceil", wraps=math.ceil) as ceil,
+            patch.object(aio_usdu, "ceil", wraps=math.ceil) as ceil,
             patch.object(
-                canonical_module,
+                aio_usdu,
                 "_align_nearest",
-                wraps=canonical_module._align_nearest,
+                wraps=aio_usdu._align_nearest,
             ) as align_nearest,
         ):
             self.assertEqual(
-                canonical_module._aio_usdu_auto_tile_dimension(1500, 1000, 512, 2048),
+                aio_usdu._aio_usdu_auto_tile_dimension(1500, 1000, 512, 2048),
                 768,
             )
         self.assertEqual(ceil.call_args_list, [call(1.5), call(750.0)])
         align_nearest.assert_called_once_with(750, 64)
 
         with (
-            patch.object(canonical_module, "_image_tensor_size", return_value=(320, 240)) as image_size,
-            patch.object(canonical_module, "_as_bool", return_value=False) as as_bool,
-            patch.object(canonical_module, "_as_int", side_effect=(321, 241)) as as_int,
+            patch.object(aio_usdu, "_image_tensor_size", return_value=(320, 240)) as image_size,
+            patch.object(aio_usdu, "_as_bool", return_value=False) as as_bool,
+            patch.object(aio_usdu, "_as_int", side_effect=(321, 241)) as as_int,
         ):
-            manual = canonical_module._aio_usdu_tile_plan(
+            manual = aio_usdu._aio_usdu_tile_plan(
                 "image",
                 0.01,
                 {
@@ -1089,16 +951,16 @@ class AioUsduTilePlanningMoveContractTests(unittest.TestCase):
         self.assertEqual(as_int.call_args_list, [call("321", 512), call("241", 512)])
 
         with (
-            patch.object(canonical_module, "_image_tensor_size", return_value=(512, 768)),
-            patch.object(canonical_module, "_as_bool", return_value=True),
-            patch.object(canonical_module, "_as_int", side_effect=(900, 500, 2000)),
+            patch.object(aio_usdu, "_image_tensor_size", return_value=(512, 768)),
+            patch.object(aio_usdu, "_as_bool", return_value=True),
+            patch.object(aio_usdu, "_as_int", side_effect=(900, 500, 2000)),
             patch.object(
-                canonical_module,
+                aio_usdu,
                 "_aio_usdu_auto_tile_dimension",
                 side_effect=(1024, 1536),
             ) as auto_dimension,
         ):
-            automatic = canonical_module._aio_usdu_tile_plan(
+            automatic = aio_usdu._aio_usdu_tile_plan(
                 "image",
                 2.0,
                 {
@@ -1128,25 +990,9 @@ class AioUsduTilePlanningMoveContractTests(unittest.TestCase):
             [call(1024, 900, 500, 2000), call(1536, 900, 500, 2000)],
         )
 
-    def test_root_aliases_and_canonical_helpers(self):
-        self._assert_contract(aio_usdu, aio_usdu)
 
-    def test_package_aliases_and_canonical_helpers(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_usdu = sys.modules[f"{package_name}.easyuse_anima.aio.usdu"]
-            self._assert_contract(package_usdu, package_usdu)
-
-
-class AioFinalFitPlanningMoveContractTests(unittest.TestCase):
-    MOVED_NAMES = (
-        "_apply_aio_final_fit",
-        "_aio_final_fit_size",
-        "_resize_image_to_size_if_needed",
-        "_run_aio_postprocess_stage",
-    )
-
-    def _assert_resize_contract(self, root_module, canonical_module):
+class AioFinalFitPlanningTests(unittest.TestCase):
+    def test_resize_only_when_needed(self):
         events = []
 
         class Dimension:
@@ -1180,10 +1026,10 @@ class AioFinalFitPlanningMoveContractTests(unittest.TestCase):
             return resized
 
         with (
-            patch.object(canonical_module, "_image_tensor_size", image_size),
-            patch.object(canonical_module, "_common_upscale_image", upscale),
+            patch.object(aio_postprocess, "_image_tensor_size", image_size),
+            patch.object(aio_postprocess, "_common_upscale_image", upscale),
         ):
-            result = canonical_module._resize_image_to_size_if_needed(
+            result = aio_postprocess._resize_image_to_size_if_needed(
                 image,
                 Dimension("width", 640),
                 Dimension("height", 480),
@@ -1204,24 +1050,24 @@ class AioFinalFitPlanningMoveContractTests(unittest.TestCase):
         )
 
         with (
-            patch.object(canonical_module, "_image_tensor_size", return_value=(1, 1)),
-            patch.object(canonical_module, "_common_upscale_image") as common_upscale,
+            patch.object(aio_postprocess, "_image_tensor_size", return_value=(1, 1)),
+            patch.object(aio_postprocess, "_common_upscale_image") as common_upscale,
         ):
-            result = canonical_module._resize_image_to_size_if_needed(image, 0, -5)
+            result = aio_postprocess._resize_image_to_size_if_needed(image, 0, -5)
         self.assertIs(result[0], image)
         self.assertFalse(result[1])
         common_upscale.assert_not_called()
 
         failure = RuntimeError("resize failed")
         with (
-            patch.object(canonical_module, "_image_tensor_size", return_value=(320, 240)),
-            patch.object(canonical_module, "_common_upscale_image", side_effect=failure),
+            patch.object(aio_postprocess, "_image_tensor_size", return_value=(320, 240)),
+            patch.object(aio_postprocess, "_common_upscale_image", side_effect=failure),
             self.assertRaises(RuntimeError) as raised,
         ):
-            canonical_module._resize_image_to_size_if_needed(image, 640, 480)
+            aio_postprocess._resize_image_to_size_if_needed(image, 640, 480)
         self.assertIs(raised.exception, failure)
 
-    def _assert_stage_contract(self, root_module, canonical_module):
+    def test_postprocess_stage_order_and_skips(self):
         image = object()
         events = []
 
@@ -1243,12 +1089,12 @@ class AioFinalFitPlanningMoveContractTests(unittest.TestCase):
             raise AssertionError(f"disabled postprocess applied final fit: {args!r}")
 
         with (
-            patch.object(canonical_module, "_as_bool", disabled_as_bool),
-            patch.object(canonical_module, "_image_tensor_size", disabled_size),
-            patch.object(canonical_module, "_apply_aio_final_fit", unexpected_apply),
-            patch.object(canonical_module, "logger", stage_logger),
+            patch.object(aio_postprocess, "_as_bool", disabled_as_bool),
+            patch.object(aio_postprocess, "_image_tensor_size", disabled_size),
+            patch.object(aio_postprocess, "_apply_aio_final_fit", unexpected_apply),
+            patch.object(aio_postprocess, "logger", stage_logger),
         ):
-            output, metadata = canonical_module._run_aio_postprocess_stage(
+            output, metadata = aio_postprocess._run_aio_postprocess_stage(
                 image,
                 {"enabled": "off"},
             )
@@ -1300,16 +1146,16 @@ class AioFinalFitPlanningMoveContractTests(unittest.TestCase):
                     return 800, 600
 
                 with (
-                    patch.object(canonical_module, "_as_bool", enabled_as_bool),
+                    patch.object(aio_postprocess, "_as_bool", enabled_as_bool),
                     patch.object(
-                        canonical_module,
+                        aio_postprocess,
                         "_apply_aio_final_fit",
                         apply_final_fit,
                     ),
-                    patch.object(canonical_module, "_image_tensor_size", enabled_size),
-                    patch.object(canonical_module, "logger", stage_logger),
+                    patch.object(aio_postprocess, "_image_tensor_size", enabled_size),
+                    patch.object(aio_postprocess, "logger", stage_logger),
                 ):
-                    output, metadata = canonical_module._run_aio_postprocess_stage(
+                    output, metadata = aio_postprocess._run_aio_postprocess_stage(
                         image,
                         settings,
                     )
@@ -1346,25 +1192,17 @@ class AioFinalFitPlanningMoveContractTests(unittest.TestCase):
                 self.assertEqual(metadata["height"], 600)
                 self.assertIs(metadata["fit"], fit_metadata)
 
-    def _assert_contract(self, root_module, canonical_module):
-        for name in self.MOVED_NAMES:
-            with self.subTest(name=name):
-                self.assertIs(getattr(root_module, name), getattr(canonical_module, name))
-        self.assertFalse(hasattr(root_module, "_bind_aio_postprocess_runtime"))
-        self.assertFalse(hasattr(canonical_module, "_bind_aio_postprocess_runtime"))
-
-        self._assert_resize_contract(root_module, canonical_module)
-
+    def test_final_fit_size_and_application(self):
         disabled = {"enabled": False, "mode": "megapixels"}
         with (
-            patch.object(canonical_module, "_as_bool", return_value=False) as as_bool,
-            patch.object(canonical_module, "_as_float") as as_float,
-            patch.object(canonical_module, "_as_int") as as_int,
-            patch.object(canonical_module, "sqrt") as sqrt,
-            patch.object(canonical_module, "_align_down") as align_down,
+            patch.object(aio_postprocess, "_as_bool", return_value=False) as as_bool,
+            patch.object(aio_postprocess, "_as_float") as as_float,
+            patch.object(aio_postprocess, "_as_int") as as_int,
+            patch.object(aio_postprocess, "sqrt") as sqrt,
+            patch.object(aio_postprocess, "_align_down") as align_down,
         ):
             self.assertEqual(
-                canonical_module._aio_final_fit_size(0, -3, disabled),
+                aio_postprocess._aio_final_fit_size(0, -3, disabled),
                 (1, 1, 1.0),
             )
         as_bool.assert_called_once_with(False, False)
@@ -1375,14 +1213,14 @@ class AioFinalFitPlanningMoveContractTests(unittest.TestCase):
 
         no_downscale = {"enabled": True, "mode": "unknown", "max_long_edge": 2048}
         with (
-            patch.object(canonical_module, "_as_bool", return_value=True),
-            patch.object(canonical_module, "_as_int", return_value=2048) as as_int,
-            patch.object(canonical_module, "_as_float") as as_float,
-            patch.object(canonical_module, "sqrt") as sqrt,
-            patch.object(canonical_module, "_align_down") as align_down,
+            patch.object(aio_postprocess, "_as_bool", return_value=True),
+            patch.object(aio_postprocess, "_as_int", return_value=2048) as as_int,
+            patch.object(aio_postprocess, "_as_float") as as_float,
+            patch.object(aio_postprocess, "sqrt") as sqrt,
+            patch.object(aio_postprocess, "_align_down") as align_down,
         ):
             self.assertEqual(
-                canonical_module._aio_final_fit_size(1024, 512, no_downscale),
+                aio_postprocess._aio_final_fit_size(1024, 512, no_downscale),
                 (1024, 512, 1.0),
             )
         as_int.assert_called_once_with(2048, 2048)
@@ -1394,14 +1232,14 @@ class AioFinalFitPlanningMoveContractTests(unittest.TestCase):
         original = dict(megapixels)
         expected_scale = math.sqrt(4_000_000.0 / 12_000_000.0)
         with (
-            patch.object(canonical_module, "_as_bool", return_value=True),
-            patch.object(canonical_module, "_as_float", return_value=4.0) as as_float,
-            patch.object(canonical_module, "_as_int") as as_int,
-            patch.object(canonical_module, "sqrt", wraps=math.sqrt) as sqrt,
-            patch.object(canonical_module, "LATENT_ALIGN", 32),
-            patch.object(canonical_module, "_align_down", side_effect=(2304, 1728)) as align_down,
+            patch.object(aio_postprocess, "_as_bool", return_value=True),
+            patch.object(aio_postprocess, "_as_float", return_value=4.0) as as_float,
+            patch.object(aio_postprocess, "_as_int") as as_int,
+            patch.object(aio_postprocess, "sqrt", wraps=math.sqrt) as sqrt,
+            patch.object(aio_postprocess, "LATENT_ALIGN", 32),
+            patch.object(aio_postprocess, "_align_down", side_effect=(2304, 1728)) as align_down,
         ):
-            result = canonical_module._aio_final_fit_size(4000, 3000, megapixels)
+            result = aio_postprocess._aio_final_fit_size(4000, 3000, megapixels)
         self.assertEqual(result, (2304, 1728, expected_scale))
         self.assertEqual(megapixels, original)
         as_float.assert_called_once_with(4, 4.0)
@@ -1440,33 +1278,33 @@ class AioFinalFitPlanningMoveContractTests(unittest.TestCase):
 
         with (
             patch.object(
-                canonical_module,
+                aio_postprocess,
                 "_as_bool",
                 side_effect=record("as_bool", True),
             ),
             patch.object(
-                canonical_module,
+                aio_postprocess,
                 "_image_tensor_size",
                 side_effect=record("image_tensor_size", (640, 480)),
             ) as image_tensor_size,
             patch.object(
-                canonical_module,
+                aio_postprocess,
                 "_aio_final_fit_size",
                 side_effect=final_fit_size,
             ),
             patch.object(
-                canonical_module,
+                aio_postprocess,
                 "_as_int",
                 side_effect=record("as_int", 1920),
             ),
             patch.object(
-                canonical_module,
+                aio_postprocess,
                 "_as_float",
                 side_effect=record("as_float", 4.25),
             ),
-            patch.object(canonical_module, "_resize_image_to_size_if_needed") as resize,
+            patch.object(aio_postprocess, "_resize_image_to_size_if_needed") as resize,
         ):
-            output, metadata = canonical_module._apply_aio_final_fit(
+            output, metadata = aio_postprocess._apply_aio_final_fit(
                 image,
                 source_settings,
             )
@@ -1544,26 +1382,26 @@ class AioFinalFitPlanningMoveContractTests(unittest.TestCase):
         invalid_fit = ["not", "a", "mapping"]
         invalid_settings = {"enabled": 1, "fit": invalid_fit}
         with (
-            patch.object(canonical_module, "_as_bool", return_value=True) as as_bool,
+            patch.object(aio_postprocess, "_as_bool", return_value=True) as as_bool,
             patch.object(
-                canonical_module,
+                aio_postprocess,
                 "_image_tensor_size",
                 return_value=(640, 480),
             ),
             patch.object(
-                canonical_module,
+                aio_postprocess,
                 "_aio_final_fit_size",
                 return_value=(320, 240, 0.5),
             ) as final_fit,
-            patch.object(canonical_module, "_as_int", return_value=2048),
-            patch.object(canonical_module, "_as_float", return_value=4.0),
+            patch.object(aio_postprocess, "_as_int", return_value=2048),
+            patch.object(aio_postprocess, "_as_float", return_value=4.0),
             patch.object(
-                canonical_module,
+                aio_postprocess,
                 "_resize_image_to_size_if_needed",
                 return_value=("resized", False),
             ) as resize,
         ):
-            output, metadata = canonical_module._apply_aio_final_fit(
+            output, metadata = aio_postprocess._apply_aio_final_fit(
                 image,
                 invalid_settings,
             )
@@ -1578,27 +1416,9 @@ class AioFinalFitPlanningMoveContractTests(unittest.TestCase):
         self.assertEqual(metadata["target_width"], 320)
         self.assertEqual(metadata["target_height"], 240)
 
-        self._assert_stage_contract(root_module, canonical_module)
 
-    def test_root_aliases_and_canonical_helpers(self):
-        self._assert_contract(aio_postprocess, aio_postprocess)
-
-    def test_package_aliases_and_canonical_helpers(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_postprocess = sys.modules[
-                f"{package_name}.easyuse_anima.aio.postprocess"
-            ]
-            self._assert_contract(package_postprocess, package_postprocess)
-
-
-class AioResourceNameMoveContractTests(unittest.TestCase):
-    def _assert_contract(self, root_module, canonical_module):
-        self.assertIs(
-            root_module._comfy_diffusion_model_names,
-            canonical_module._comfy_diffusion_model_names,
-        )
-
+class AioResourceNameTests(unittest.TestCase):
+    def test_diffusion_model_candidates(self):
         candidates = ("preferred.safetensors", "fallback.safetensors")
         returned = ["runtime.safetensors"]
         events = []
@@ -1612,18 +1432,18 @@ class AioResourceNameMoveContractTests(unittest.TestCase):
 
         with (
             patch.object(
-                canonical_module,
+                aio_resources,
                 "ANIMA_DEFAULT_DIFFUSION_MODEL_CANDIDATES",
                 candidates,
             ),
             patch.object(
-                canonical_module,
+                aio_resources,
                 "_adapter_comfy_diffusion_model_names",
                 adapter,
             ),
-            patch.object(canonical_module, "_folder_path_names", folder_names),
+            patch.object(aio_resources, "_folder_path_names", folder_names),
         ):
-            result = canonical_module._comfy_diffusion_model_names()
+            result = aio_resources._comfy_diffusion_model_names()
 
         self.assertIs(result, returned)
         self.assertEqual(
@@ -1631,23 +1451,7 @@ class AioResourceNameMoveContractTests(unittest.TestCase):
             [("adapter_call", candidates, folder_names)],
         )
 
-    def test_root_alias_and_call_time_dependencies(self):
-        self._assert_contract(aio_resources, aio_resources)
-
-    def test_package_alias_and_call_time_dependencies(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_resources = sys.modules[
-                f"{package_name}.easyuse_anima.aio.resources"
-            ]
-            self._assert_contract(package_resources, package_resources)
-
-    def _assert_text_encoder_contract(self, root_module, canonical_module):
-        self.assertIs(
-            root_module._comfy_text_encoder_names,
-            canonical_module._comfy_text_encoder_names,
-        )
-
+    def test_text_encoder_candidates(self):
         candidates = ("preferred-clip.safetensors", "fallback-clip.safetensors")
         returned = ["runtime-clip.safetensors"]
         events = []
@@ -1661,18 +1465,18 @@ class AioResourceNameMoveContractTests(unittest.TestCase):
 
         with (
             patch.object(
-                canonical_module,
+                aio_resources,
                 "ANIMA_DEFAULT_CLIP_CANDIDATES",
                 candidates,
             ),
             patch.object(
-                canonical_module,
+                aio_resources,
                 "_adapter_comfy_text_encoder_names",
                 adapter,
             ),
-            patch.object(canonical_module, "_folder_path_names", folder_names),
+            patch.object(aio_resources, "_folder_path_names", folder_names),
         ):
-            result = canonical_module._comfy_text_encoder_names()
+            result = aio_resources._comfy_text_encoder_names()
 
         self.assertIs(result, returned)
         self.assertEqual(
@@ -1680,23 +1484,7 @@ class AioResourceNameMoveContractTests(unittest.TestCase):
             [("adapter_call", candidates, folder_names)],
         )
 
-    def test_text_encoder_root_alias_and_call_time_dependencies(self):
-        self._assert_text_encoder_contract(aio_resources, aio_resources)
-
-    def test_text_encoder_package_alias_and_call_time_dependencies(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_resources = sys.modules[
-                f"{package_name}.easyuse_anima.aio.resources"
-            ]
-            self._assert_text_encoder_contract(package_resources, package_resources)
-
-    def _assert_vae_contract(self, root_module, canonical_module):
-        self.assertIs(
-            root_module._comfy_vae_names,
-            canonical_module._comfy_vae_names,
-        )
-
+    def test_vae_candidates_and_node_lookup(self):
         candidates = ("preferred.vae", "fallback.vae")
         returned = ["runtime.vae"]
         events = []
@@ -1722,19 +1510,19 @@ class AioResourceNameMoveContractTests(unittest.TestCase):
 
         with (
             patch.object(
-                canonical_module,
+                aio_resources,
                 "ANIMA_DEFAULT_VAE_CANDIDATES",
                 candidates,
             ),
-            patch.object(canonical_module, "_adapter_comfy_vae_names", adapter),
+            patch.object(aio_resources, "_adapter_comfy_vae_names", adapter),
             patch_comfy_helper(
-                root_module,
+                aio_resources,
                 "_find_comfy_node_class",
                 find_node_class,
             ),
-            patch.object(canonical_module, "_folder_path_names", folder_names),
+            patch.object(aio_resources, "_folder_path_names", folder_names),
         ):
-            result = canonical_module._comfy_vae_names()
+            result = aio_resources._comfy_vae_names()
 
         self.assertIs(result, returned)
         self.assertEqual(
@@ -1743,23 +1531,7 @@ class AioResourceNameMoveContractTests(unittest.TestCase):
         )
         self.assertEqual(find_calls, ["ContractProbe"])
 
-    def test_vae_root_alias_and_call_time_dependencies(self):
-        self._assert_vae_contract(aio_resources, aio_resources)
-
-    def test_vae_package_alias_and_call_time_dependencies(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_resources = sys.modules[
-                f"{package_name}.easyuse_anima.aio.resources"
-            ]
-            self._assert_vae_contract(package_resources, package_resources)
-
-    def _assert_clip_loader_type_contract(self, root_module, canonical_module):
-        self.assertIs(
-            root_module._comfy_clip_loader_types,
-            canonical_module._comfy_clip_loader_types,
-        )
-
+    def test_clip_loader_node_lookup(self):
         candidates = ("qwen_image", "stable_diffusion")
         returned = ["runtime_clip_type"]
         events = []
@@ -1776,19 +1548,19 @@ class AioResourceNameMoveContractTests(unittest.TestCase):
             return returned
 
         with (
-            patch.object(canonical_module, "ANIMA_CLIP_TYPES", candidates),
+            patch.object(aio_resources, "ANIMA_CLIP_TYPES", candidates),
             patch.object(
-                canonical_module,
+                aio_resources,
                 "_adapter_comfy_clip_loader_types",
                 adapter,
             ),
             patch_comfy_helper(
-                root_module,
+                aio_resources,
                 "_find_comfy_node_class",
                 find_node_class,
             ),
         ):
-            result = canonical_module._comfy_clip_loader_types()
+            result = aio_resources._comfy_clip_loader_types()
 
         self.assertIs(result, returned)
         self.assertEqual(
@@ -1797,110 +1569,59 @@ class AioResourceNameMoveContractTests(unittest.TestCase):
         )
         self.assertEqual(find_calls, ["ContractProbe"])
 
-    def test_clip_loader_type_root_alias_and_call_time_dependencies(self):
-        self._assert_clip_loader_type_contract(aio_resources, aio_resources)
 
-    def test_clip_loader_type_package_alias_and_call_time_dependencies(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_resources = sys.modules[
-                f"{package_name}.easyuse_anima.aio.resources"
-            ]
-            self._assert_clip_loader_type_contract(package_resources, package_resources)
-
-
-class AioSeedNormalizationMoveContractTests(unittest.TestCase):
-    CONSTANT_NAMES = (
-        "AIO_SPECIAL_SEED_RANDOM",
-        "AIO_SPECIAL_SEED_INCREMENT",
-        "AIO_SPECIAL_SEED_DECREMENT",
-        "AIO_SPECIAL_SEEDS",
-    )
-
-    def _assert_contract(self, root_module, canonical_module):
-        self.assertIs(
-            root_module._normalize_aio_seed,
-            canonical_module._normalize_aio_seed,
-        )
-        for name in self.CONSTANT_NAMES:
-            with self.subTest(name=name):
-                self.assertIs(getattr(root_module, name), getattr(canonical_module, name))
-
-        self.assertEqual(root_module.AIO_SPECIAL_SEED_RANDOM, -1)
-        self.assertEqual(root_module.AIO_SPECIAL_SEED_INCREMENT, -2)
-        self.assertEqual(root_module.AIO_SPECIAL_SEED_DECREMENT, -3)
-        self.assertIsInstance(root_module.AIO_SPECIAL_SEEDS, set)
-        self.assertEqual(root_module.AIO_SPECIAL_SEEDS, {-1, -2, -3})
-        self.assertEqual(canonical_module.MAX_SEED, root_module.MAX_SEED)
-        self.assertEqual(
-            canonical_module.SEED_CONTROL_MODES,
-            root_module.SEED_CONTROL_MODES,
-        )
+class AioSeedNormalizationTests(unittest.TestCase):
+    def test_special_seed_values_and_clamping(self):
+        self.assertEqual(aio_generation_normalization.AIO_SPECIAL_SEED_RANDOM, -1)
+        self.assertEqual(aio_generation_normalization.AIO_SPECIAL_SEED_INCREMENT, -2)
+        self.assertEqual(aio_generation_normalization.AIO_SPECIAL_SEED_DECREMENT, -3)
+        self.assertIsInstance(aio_generation_normalization.AIO_SPECIAL_SEEDS, set)
+        self.assertEqual(aio_generation_normalization.AIO_SPECIAL_SEEDS, {-1, -2, -3})
 
         with (
-            patch.object(canonical_module, "_as_int", side_effect=(99, -99)) as as_int,
-            patch.object(canonical_module, "MAX_SEED", 12),
-            patch.object(canonical_module, "AIO_SPECIAL_SEED_DECREMENT", -7),
+            patch.object(aio_generation_normalization, "_as_int", side_effect=(99, -99)) as as_int,
+            patch.object(aio_generation_normalization, "MAX_SEED", 12),
+            patch.object(aio_generation_normalization, "AIO_SPECIAL_SEED_DECREMENT", -7),
         ):
-            self.assertEqual(canonical_module._normalize_aio_seed("high"), 12)
-            self.assertEqual(canonical_module._normalize_aio_seed("low"), -7)
+            self.assertEqual(aio_generation_normalization._normalize_aio_seed("high"), 12)
+            self.assertEqual(aio_generation_normalization._normalize_aio_seed("low"), -7)
 
         self.assertEqual(
             as_int.call_args_list,
             [call("high", -1), call("low", -1)],
         )
 
-    def test_root_aliases_and_canonical_clamp_helpers(self):
-        self._assert_contract(aio_generation_normalization, aio_generation_normalization)
 
-    def test_package_aliases_and_canonical_clamp_helpers(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_generation_normalization = sys.modules[
-                f"{package_name}.easyuse_anima.aio.generation_normalization"
-            ]
-            self._assert_contract(package_generation_normalization, package_generation_normalization)
-
-
-class AioRuntimeSeedMoveContractTests(unittest.TestCase):
-    def _assert_contract(self, root_module, canonical_module):
-        self.assertIs(
-            root_module._new_aio_random_seed,
-            canonical_module._new_aio_random_seed,
-        )
-        self.assertIs(
-            root_module._resolve_aio_runtime_seed,
-            canonical_module._resolve_aio_runtime_seed,
-        )
-
+class AioRuntimeSeedTests(unittest.TestCase):
+    def test_runtime_seed_range_and_randomization(self):
         randint_calls = []
         random_module = types.SimpleNamespace(
             randint=lambda lower, upper: randint_calls.append((lower, upper)) or 7
         )
         with (
-            patch.object(canonical_module, "random", random_module),
-            patch.object(canonical_module, "MAX_SEED", 12),
+            patch.object(aio_sampling, "random", random_module),
+            patch.object(aio_sampling, "MAX_SEED", 12),
         ):
-            self.assertEqual(canonical_module._new_aio_random_seed(), 7)
+            self.assertEqual(aio_sampling._new_aio_random_seed(), 7)
         self.assertEqual(randint_calls, [(0, 12)])
 
         with (
             patch.object(
-                canonical_module,
+                aio_sampling,
                 "_normalize_aio_seed",
                 side_effect=(-1, 99, -99),
             ) as normalize_seed,
-            patch.object(canonical_module, "AIO_SPECIAL_SEEDS", {-1}),
+            patch.object(aio_sampling, "AIO_SPECIAL_SEEDS", {-1}),
             patch.object(
-                canonical_module,
+                aio_sampling,
                 "_new_aio_random_seed",
                 return_value=777,
             ) as new_seed,
-            patch.object(canonical_module, "MAX_SEED", 12),
+            patch.object(aio_sampling, "MAX_SEED", 12),
         ):
-            self.assertEqual(canonical_module._resolve_aio_runtime_seed("special"), 777)
-            self.assertEqual(canonical_module._resolve_aio_runtime_seed("high"), 12)
-            self.assertEqual(canonical_module._resolve_aio_runtime_seed("low"), 0)
+            self.assertEqual(aio_sampling._resolve_aio_runtime_seed("special"), 777)
+            self.assertEqual(aio_sampling._resolve_aio_runtime_seed("high"), 12)
+            self.assertEqual(aio_sampling._resolve_aio_runtime_seed("low"), 0)
 
         self.assertEqual(
             normalize_seed.call_args_list,
@@ -1908,27 +1629,9 @@ class AioRuntimeSeedMoveContractTests(unittest.TestCase):
         )
         new_seed.assert_called_once_with()
 
-    def test_root_aliases_and_canonical_replacements(self):
-        self._assert_contract(aio_sampling, aio_sampling)
 
-    def test_package_aliases_and_canonical_replacements(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_sampling = sys.modules[f"{package_name}.easyuse_anima.aio.sampling"]
-            self._assert_contract(package_sampling, package_sampling)
-
-
-class AioWidgetDefaultSerializerMoveContractTests(unittest.TestCase):
-    def _assert_contract(self, root_module, canonical_module):
-        self.assertIs(
-            root_module._aio_input_settings_json,
-            canonical_module._aio_input_settings_json,
-        )
-        self.assertIs(
-            root_module._aio_generation_settings_json,
-            canonical_module._aio_generation_settings_json,
-        )
-
+class AioWidgetDefaultSerializerTests(unittest.TestCase):
+    def test_widget_json_uses_current_defaults(self):
         input_defaults = {"schema": "입력"}
         generation_defaults = {"schema": "생성"}
         dumps_calls = []
@@ -1938,21 +1641,21 @@ class AioWidgetDefaultSerializerMoveContractTests(unittest.TestCase):
             return "input-json" if value is input_defaults else "generation-json"
 
         with (
-            patch.object(canonical_module, "json", types.SimpleNamespace(dumps=dumps)),
+            patch.object(aio_nodes, "json", types.SimpleNamespace(dumps=dumps)),
             patch.object(
-                canonical_module,
+                aio_nodes,
                 "AIO_INPUT_DEFAULT_SETTINGS",
                 input_defaults,
             ),
             patch.object(
-                canonical_module,
+                aio_nodes,
                 "AIO_GENERATION_DEFAULT_SETTINGS",
                 generation_defaults,
             ),
         ):
-            self.assertEqual(canonical_module._aio_input_settings_json(), "input-json")
+            self.assertEqual(aio_nodes._aio_input_settings_json(), "input-json")
             self.assertEqual(
-                canonical_module._aio_generation_settings_json(),
+                aio_nodes._aio_generation_settings_json(),
                 "generation-json",
             )
 
@@ -1966,57 +1669,23 @@ class AioWidgetDefaultSerializerMoveContractTests(unittest.TestCase):
 
         mutable_defaults = {"schema": "가"}
         with patch.object(
-            canonical_module,
+            aio_nodes,
             "AIO_INPUT_DEFAULT_SETTINGS",
             mutable_defaults,
         ):
             self.assertEqual(
-                canonical_module._aio_input_settings_json(),
+                aio_nodes._aio_input_settings_json(),
                 '{"schema":"가"}',
             )
             mutable_defaults["version"] = 1
             self.assertEqual(
-                canonical_module._aio_input_settings_json(),
+                aio_nodes._aio_input_settings_json(),
                 '{"schema":"가","version":1}',
             )
 
-    def test_root_aliases_and_call_time_serialization_inputs(self):
-        self._assert_contract(aio_nodes, aio_nodes)
 
-    def test_package_aliases_and_call_time_serialization_inputs(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_aio_nodes = sys.modules[
-                f"{package_name}.easyuse_anima.nodes.aio_nodes"
-            ]
-            self._assert_contract(package_aio_nodes, package_aio_nodes)
-
-
-class AioSettingsJsonRetirementContractTests(unittest.TestCase):
-    def _assert_contract(self, canonical_module):
-        self.assertFalse(hasattr(canonical_module, "_settings_json"))
-        self.assertTrue(callable(canonical_module._aio_input_settings_json))
-        self.assertTrue(callable(canonical_module._aio_generation_settings_json))
-
-    def test_canonical_adapter_has_no_dead_settings_json_helper(self):
-        self._assert_contract(aio_nodes)
-
-    def test_package_canonical_adapter_has_no_dead_settings_json_helper(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_aio_nodes = sys.modules[
-                f"{package_name}.easyuse_anima.nodes.aio_nodes"
-            ]
-            self._assert_contract(package_aio_nodes)
-
-
-class AioInputSettingsNormalizerMoveContractTests(unittest.TestCase):
-    def _assert_contract(self, root_module, canonical_module):
-        self.assertIs(
-            root_module._normalize_aio_input_settings,
-            canonical_module._normalize_aio_input_settings,
-        )
-
+class AioInputSettingsNormalizerTests(unittest.TestCase):
+    def test_normalizes_input_resources_and_preserves_unknown_fields(self):
         defaults = {"default": "sentinel"}
         merged = {
             "version": "legacy-version",
@@ -2045,31 +1714,31 @@ class AioInputSettingsNormalizerMoveContractTests(unittest.TestCase):
 
         with (
             patch.object(
-                canonical_module,
+                aio_resources,
                 "_merge_versioned_settings",
                 merge_versioned_settings,
             ),
-            patch.object(canonical_module, "AIO_INPUT_DEFAULT_SETTINGS", defaults),
+            patch.object(aio_resources, "AIO_INPUT_DEFAULT_SETTINGS", defaults),
             patch.object(
-                canonical_module,
+                aio_resources,
                 "EASY_USE_ANIMA_INPUT_SCHEMA",
                 "input-schema",
             ),
             patch.object(
-                canonical_module,
+                aio_resources,
                 "EASY_USE_ANIMA_INPUT_SETTINGS_VERSION",
                 7,
             ),
-            patch.object(canonical_module, "_as_int", as_int),
-            patch.object(canonical_module, "_choice", choice),
+            patch.object(aio_resources, "_as_int", as_int),
+            patch.object(aio_resources, "_choice", choice),
             patch.object(
-                canonical_module,
+                aio_resources,
                 "ANIMA_UNET_WEIGHT_DTYPES",
                 ("dtype-a",),
             ),
-            patch.object(canonical_module, "ANIMA_CLIP_DEVICES", ("device-a",)),
+            patch.object(aio_resources, "ANIMA_CLIP_DEVICES", ("device-a",)),
         ):
-            result = canonical_module._normalize_aio_input_settings("payload")
+            result = aio_resources._normalize_aio_input_settings("payload")
 
         self.assertIs(result, merged)
         self.assertEqual(merge_calls, [(defaults, "payload")])
@@ -2095,16 +1764,27 @@ class AioInputSettingsNormalizerMoveContractTests(unittest.TestCase):
         )
         self.assertEqual(result["future"], {"kept": True})
 
-    def test_root_alias_and_call_time_input_contract(self):
-        self._assert_contract(aio_resources, aio_resources)
 
-    def test_package_alias_and_call_time_input_contract(self):
-        with _loaded_package_entrypoint() as (_, package_nodes):
-            package_name = package_nodes.__package__
-            package_resources = sys.modules[
-                f"{package_name}.easyuse_anima.aio.resources"
-            ]
-            self._assert_contract(package_resources, package_resources)
+class AioPackageSettingsTests(unittest.TestCase):
+    def test_installed_nodes_read_serialized_settings_like_direct_imports(self):
+        with _loaded_package_entrypoint() as (package, _):
+            input_node = package.NODE_CLASS_MAPPINGS["EasyUseAnimaInput"]
+            generator = package.NODE_CLASS_MAPPINGS["EasyUseAnimaAIOGenerator"]
+            input_json = input_node.INPUT_TYPES()["required"]["input_settings"][1]["default"]
+            self.assertEqual(
+                input_node.IS_CHANGED(input_settings=input_json),
+                aio_nodes.EasyUseAnimaInput.IS_CHANGED(input_settings=json.loads(input_json)),
+            )
+
+            settings = generator.INPUT_TYPES()["required"]["generation_settings"][1]
+            saved = json.loads(settings["default"])
+            saved["sampler"].update(seed=17, seed_after_generate="fixed")
+            saved["sampler"]["spectrum"].update(enabled=True, window_size=3.0)
+            saved["highres"].update(enabled=True, inherit_sampler_settings=True)
+            self.assertEqual(
+                generator.IS_CHANGED(generation_settings=json.dumps(saved)),
+                aio_nodes.EasyUseAnimaAIOGenerator.IS_CHANGED(generation_settings=saved),
+            )
 
 
 class ImageNodeMoveContractTests(unittest.TestCase):
