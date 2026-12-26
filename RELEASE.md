@@ -11,13 +11,18 @@
 
 ### Fixed
 
-- Two characters keeps each person’s reference separate and restores the
+- **Two characters** keeps each person’s reference separate and restores the
   previous layout when switched off. If two SnapRef nodes target the same
   stage, the log suggests using Mix or assigning separate stages.
+- Fixed a failure when Anima AiO upscaled multiple USDU tiles in one batch.
+  Each tile is now encoded and decoded as a separate image.
 
 ### Update
 
 - Restart ComfyUI and refresh the browser. Existing workflows need no edits.
+- With SnapRef and DiT Spectrum Patch 2.15.0, split CFG can skip acceleration
+  or cause a batch size error. If this happens, turn off Spectrum prediction
+  for the affected stage. Check Highres separately.
 - Only SnapRef users need the [Anima node pack](https://github.com/ArcAnima/SnapRef#snapref-for-anima)
   and an adapter in `models/loras`. Review the [v3 weight terms](https://huggingface.co/0ppxnhximxr/snapref-v3/blob/main/LICENSE.md)
   before downloading. The weights are for non-commercial use.
