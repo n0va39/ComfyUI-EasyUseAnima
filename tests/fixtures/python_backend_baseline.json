@@ -41747,6 +41747,23 @@
       },
       {
         "alias": null,
+        "bound_name": "TypedDict",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "typing:TypedDict",
+        "kind": "static_from",
+        "line": 7,
+        "name": "TypedDict",
+        "optional": false,
+        "requested": "typing",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/prompt/regional_builder.py"
+      },
+      {
+        "alias": null,
         "bound_name": "_as_bool",
         "branch_context": [],
         "classification": "internal",
@@ -41916,7 +41933,7 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 246
+            "line": 265
           }
         ],
         "classification": "external",
@@ -41924,7 +41941,7 @@
         "conditional": true,
         "imported": "torch",
         "kind": "static_import",
-        "line": 247,
+        "line": 266,
         "name": null,
         "optional": true,
         "requested": "torch",
@@ -41941,7 +41958,7 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 284
+            "line": 303
           }
         ],
         "classification": "external",
@@ -41949,7 +41966,7 @@
         "conditional": true,
         "imported": "torch",
         "kind": "static_import",
-        "line": 285,
+        "line": 304,
         "name": null,
         "optional": true,
         "requested": "torch",
@@ -65236,25 +65253,25 @@
           },
           {
             "async": false,
-            "end_line": 258,
+            "end_line": 259,
             "kind": "function",
             "line": 214,
-            "loc": 45,
+            "loc": 46,
             "qualified_name": "_normalize_regional_config"
           },
           {
             "async": false,
-            "end_line": 266,
+            "end_line": 267,
             "kind": "function",
-            "line": 261,
+            "line": 262,
             "loc": 6,
             "qualified_name": "_regional_config_json"
           }
         ],
         "is_package": false,
-        "loc": 269,
+        "loc": 270,
         "module": "easyuse_anima.prompt.regional",
-        "normalized_git_blob_sha1": "0ed348382ee42227bab255204c541eabef1bf91b",
+        "normalized_git_blob_sha1": "a733baf6eb77c9574b188333a8901c1f33b85d8c",
         "path": "easyuse_anima/prompt/regional.py",
         "top_level": {
           "class_count": 0,
@@ -65274,77 +65291,85 @@
           },
           {
             "async": false,
-            "end_line": 54,
+            "end_line": 62,
             "kind": "function",
-            "line": 34,
+            "line": 42,
             "loc": 21,
             "qualified_name": "_normalize_mask_geometry"
           },
           {
             "async": false,
-            "end_line": 63,
+            "end_line": 71,
             "kind": "function",
-            "line": 57,
+            "line": 65,
             "loc": 7,
             "qualified_name": "_regional_field_prompt"
           },
           {
             "async": false,
-            "end_line": 205,
+            "end_line": 76,
             "kind": "function",
-            "line": 66,
-            "loc": 140,
+            "line": 74,
+            "loc": 3,
+            "qualified_name": "_regional_masks"
+          },
+          {
+            "async": false,
+            "end_line": 222,
+            "kind": "function",
+            "line": 79,
+            "loc": 144,
             "qualified_name": "_build_regional_outputs"
           },
           {
             "async": false,
-            "end_line": 218,
+            "end_line": 235,
             "kind": "function",
-            "line": 208,
+            "line": 225,
             "loc": 11,
             "qualified_name": "_parse_json_object"
           },
           {
             "async": false,
-            "end_line": 225,
+            "end_line": 244,
             "kind": "function",
-            "line": 221,
-            "loc": 5,
+            "line": 238,
+            "loc": 7,
             "qualified_name": "_regional_payload_canvas"
           },
           {
             "async": false,
-            "end_line": 237,
+            "end_line": 256,
             "kind": "function",
-            "line": 228,
+            "line": 247,
             "loc": 10,
             "qualified_name": "_conditioning_set_values"
           },
           {
             "async": false,
-            "end_line": 276,
+            "end_line": 295,
             "kind": "function",
-            "line": 240,
+            "line": 259,
             "loc": 37,
             "qualified_name": "_regional_union_mask_for_ids"
           },
           {
             "async": false,
-            "end_line": 320,
+            "end_line": 335,
             "kind": "function",
-            "line": 279,
-            "loc": 42,
+            "line": 298,
+            "loc": 38,
             "qualified_name": "_regional_mask_bounds_area"
           }
         ],
         "is_package": false,
-        "loc": 323,
+        "loc": 338,
         "module": "easyuse_anima.prompt.regional_builder",
-        "normalized_git_blob_sha1": "4236b594c4fb9a14f3850a503809fa0da5573e32",
+        "normalized_git_blob_sha1": "0a7dd01b5c9a9c67c8548455ee6077649874b9d7",
         "path": "easyuse_anima/prompt/regional_builder.py",
         "top_level": {
-          "class_count": 0,
-          "function_count": 9,
+          "class_count": 1,
+          "function_count": 10,
           "global_count": 5
         }
       },
@@ -77026,20 +77051,31 @@
         "source": "easyuse_anima/prompt/regional_builder.py"
       },
       {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "typing:TypedDict",
+        "kind": "static_from",
+        "line": 7,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/prompt/regional_builder.py"
+      },
+      {
         "branch_context": [
           {
             "branch": "body",
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 246
+            "line": 265
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "torch",
         "kind": "static_import",
-        "line": 247,
+        "line": 266,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/prompt/regional_builder.py"
@@ -77051,14 +77087,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 284
+            "line": 303
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "torch",
         "kind": "static_import",
-        "line": 285,
+        "line": 304,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/prompt/regional_builder.py"
@@ -79614,14 +79650,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 246
+            "line": 265
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "torch",
         "kind": "static_import",
-        "line": 247,
+        "line": 266,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/prompt/regional_builder.py"
@@ -79633,14 +79669,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 284
+            "line": 303
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "torch",
         "kind": "static_import",
-        "line": 285,
+        "line": 304,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/prompt/regional_builder.py"

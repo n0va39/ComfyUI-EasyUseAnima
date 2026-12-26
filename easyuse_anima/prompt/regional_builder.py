@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any
+from typing import Any, TypedDict
 
 from ..common.values import _as_bool, _as_float, _as_int
 from ..naia.resolution import _ratio_label
@@ -31,7 +31,15 @@ def _normalize_mask_ids(value) -> list[int]:
     return list(mask_ids)
 
 
-def _normalize_mask_geometry(value) -> dict[str, float]:
+class _MaskGeometry(TypedDict):
+    type: str
+    x: float
+    y: float
+    width: float
+    height: float
+
+
+def _normalize_mask_geometry(value) -> _MaskGeometry:
     if not isinstance(value, dict):
         value = {}
     shape = str(value.get("type") or "rect").strip().lower()
@@ -63,6 +71,11 @@ def _regional_field_prompt(field: RegionalField, artist_overrides: str = "") -> 
     )
 
 
+def _regional_masks(payload: dict[str, Any]) -> list:
+    masks = payload.get("masks")
+    return masks if isinstance(masks, list) else []
+
+
 def _build_regional_outputs(
     fields: list[RegionalField],
     config: dict[str, Any],
@@ -79,18 +92,17 @@ def _build_regional_outputs(
         for field in fields
         if field.get("pane") == "negative" and _as_bool(field.get("enabled"), True)
     ]
-    global_positive_fields = [
-        field for field in positive_fields if not _normalize_mask_ids(field.get("mask_ids"))
-    ]
-    mask_positive_fields = [
-        field for field in positive_fields if _normalize_mask_ids(field.get("mask_ids"))
-    ]
+    global_positive_fields: list[RegionalField] = []
+    mask_positive_fields: list[tuple[RegionalField, list[int]]] = []
+    for field in positive_fields:
+        mask_ids = _normalize_mask_ids(field.get("mask_ids"))
+        if mask_ids:
+            mask_positive_fields.append((field, mask_ids))
+        else:
+            global_positive_fields.append(field)
 
     global_artist_prompt = _join_prompt_tokens(
         *(str(field.get("text") or "") for field in global_positive_fields if field.get("type") == "artist")
-    )
-    all_artist_prompt = _join_prompt_tokens(
-        *(str(field.get("text") or "") for field in positive_fields if field.get("type") == "artist")
     )
     negative_artist_prompt = _join_prompt_tokens(
         *(str(field.get("text") or "") for field in negative_fields if field.get("type") == "artist")
@@ -107,18 +119,24 @@ def _build_regional_outputs(
         include_quality=True,
         artist_overrides=negative_artist_prompt,
     )
-    metadata_prompt = _correct_advanced_field_sequence(
-        positive_fields,
-        include_quality=True,
-        artist_overrides=all_artist_prompt,
-        force_pin_triggers=True,
-    )
+    all_artist_prompt = global_artist_prompt
+    metadata_prompt = positive_prompt
+    if mask_positive_fields:
+        all_artist_prompt = _join_prompt_tokens(
+            *(str(field.get("text") or "") for field in positive_fields if field.get("type") == "artist")
+        )
+        metadata_prompt = _correct_advanced_field_sequence(
+            positive_fields,
+            include_quality=True,
+            artist_overrides=all_artist_prompt,
+            force_pin_triggers=True,
+        )
 
     filter_words = resolve_metadata_filter_words()
     metadata_prompt = _filter_metadata_prompt(metadata_prompt, filter_words)
     metadata_negative_prompt = _filter_metadata_prompt(negative_prompt, filter_words)
 
-    masks = config.get("masks") if isinstance(config.get("masks"), list) else []
+    masks = _regional_masks(config)
     enabled_mask_ids = {
         _as_int(mask.get("mask_id"), 0)
         for mask in masks
@@ -126,8 +144,7 @@ def _build_regional_outputs(
     }
     assignments: list[dict[str, Any]] = []
     mask_prompts: list[dict[str, Any]] = []
-    for field in mask_positive_fields:
-        mask_ids = _normalize_mask_ids(field.get("mask_ids"))
+    for field, mask_ids in mask_positive_fields:
         valid_mask_ids = [mask_id for mask_id in mask_ids if mask_id in enabled_mask_ids]
         missing_mask_ids = [mask_id for mask_id in mask_ids if mask_id not in enabled_mask_ids]
         prompt = _regional_field_prompt(field, all_artist_prompt)
@@ -219,7 +236,9 @@ def _parse_json_object(value: str | dict | None) -> dict[str, Any]:
 
 
 def _regional_payload_canvas(payload: dict[str, Any]) -> tuple[int, int]:
-    canvas = payload.get("canvas") if isinstance(payload.get("canvas"), dict) else {}
+    canvas = payload.get("canvas")
+    if not isinstance(canvas, dict):
+        canvas = {}
     width = max(8, _as_int(canvas.get("width"), 1024))
     height = max(8, _as_int(canvas.get("height"), 1024))
     return width, height
@@ -250,8 +269,7 @@ def _regional_union_mask_for_ids(
 
     selected_ids = set(mask_ids)
     mask_tensor = torch.zeros((height, width), dtype=torch.float32)
-    masks = payload.get("masks") if isinstance(payload.get("masks"), list) else []
-    for mask in masks:
+    for mask in _regional_masks(payload):
         if not isinstance(mask, dict) or not _as_bool(mask.get("enabled"), True):
             continue
         mask_id = _as_int(mask.get("mask_id"), 0)
@@ -270,7 +288,8 @@ def _regional_union_mask_for_ids(
             rx = max(0.5, (x1 - x0) / 2.0)
             ry = max(0.5, (y1 - y0) / 2.0)
             ellipse = (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) <= 1.0
-            mask_tensor[y0:y1, x0:x1] = torch.maximum(mask_tensor[y0:y1, x0:x1], ellipse.to(torch.float32))
+            region = mask_tensor[y0:y1, x0:x1]
+            torch.maximum(region, ellipse, out=region)
         else:
             mask_tensor[y0:y1, x0:x1] = 1.0
     return mask_tensor.unsqueeze(0)
@@ -286,24 +305,20 @@ def _regional_mask_bounds_area(
     except Exception:
         return None
 
-    if not hasattr(mask, "shape"):
+    if not hasattr(mask, "shape") or len(mask.shape) not in (2, 3) or mask.numel() == 0:
         return None
-    if len(mask.shape) == 3:
-        mask_2d = torch.max(torch.abs(mask), dim=0).values
-    elif len(mask.shape) == 2:
-        mask_2d = mask
-    else:
+    # Reduce to occupied rows and columns instead of allocating a coordinate per pixel.
+    occupied = mask != 0
+    if occupied.ndim == 3:
+        occupied = occupied[0] if occupied.shape[0] == 1 else occupied.any(dim=0)
+    rows = torch.where(occupied.any(dim=1))[0]
+    if rows.numel() == 0:
         return None
-
-    if mask_2d.numel() == 0 or torch.max(mask_2d != 0) == False:  # noqa: E712
-        return None
-    y, x = torch.where(mask_2d != 0)
-    height = max(1, int(canvas_height or mask_2d.shape[-2]))
-    width = max(1, int(canvas_width or mask_2d.shape[-1]))
-    y0 = int(torch.min(y).item())
-    y1 = int(torch.max(y).item())
-    x0 = int(torch.min(x).item())
-    x1 = int(torch.max(x).item())
+    columns = torch.where(occupied.any(dim=0))[0]
+    height = max(1, int(canvas_height or occupied.shape[-2]))
+    width = max(1, int(canvas_width or occupied.shape[-1]))
+    y0, y1 = int(rows[0].item()), int(rows[-1].item())
+    x0, x1 = int(columns[0].item()), int(columns[-1].item())
     latent_height = max(1, height // 8)
     latent_width = max(1, width // 8)
     area_y = max(0, min(latent_height - 1, round(y0 / height * latent_height)))

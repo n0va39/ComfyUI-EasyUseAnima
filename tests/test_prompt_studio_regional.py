@@ -340,6 +340,20 @@ class PromptStudioRegionalTests(unittest.TestCase):
         self.assertEqual(mask[0, 16, [0, 32, 56]].tolist(), [1, 0, 1])
         self.assertEqual(mask[0, 0, 48].item(), 0)
 
+    def test_mask_bounds_include_all_planes_and_ignore_empty_masks(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("torch is required for regional mask generation")
+
+        bounds = regional_builder._regional_mask_bounds_area
+        masks = torch.zeros((2, 32, 64))
+        self.assertIsNone(bounds(masks))
+        masks[0, 8, 16] = -0.5
+        masks[1, 23, 47] = 0.25
+        self.assertEqual(bounds(masks), (2, 4, 1, 2))
+        self.assertEqual(bounds(masks[0]), (1, 1, 1, 2))
+
     def test_regional_prompt_data_uses_dedicated_socket_type(self):
         regional_input = EasyUseAnimaRegionalConditioning.INPUT_TYPES()["required"]["regional_prompt_data"]
 

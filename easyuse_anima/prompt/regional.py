@@ -239,14 +239,15 @@ def _normalize_regional_config(
     used_ids: set[int] = set()
     raw_masks = raw.get("masks")
     if not isinstance(raw_masks, list):
-        raw_masks = raw.get("regions") if isinstance(raw.get("regions"), list) else []
+        regions = raw.get("regions")
+        raw_masks = regions if isinstance(regions, list) else []
     for index, item in enumerate(raw_masks):
         mask = _normalize_regional_mask(item, index + 1)
         if mask is None or mask["mask_id"] in used_ids:
             continue
         used_ids.add(mask["mask_id"])
         masks.append(mask)
-    next_mask_id = max([_as_int(raw.get("next_mask_id"), 1), 1, *(mask["mask_id"] + 1 for mask in masks)])
+    next_mask_id = max(_as_int(raw.get("next_mask_id"), 1), max(used_ids, default=0) + 1)
     config["next_mask_id"] = next_mask_id
     config["masks"] = masks
     config["canvas"] = {
