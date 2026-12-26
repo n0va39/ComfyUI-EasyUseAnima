@@ -347,8 +347,8 @@ function createFixture({
       context: clone(context),
     });
     if (deferRecommendations) {
-      return new Promise((resolve, reject) => {
-        recommendationResolvers.push({ resolve, reject });
+      return new Promise((resolve) => {
+        recommendationResolvers.push(resolve);
       });
     }
     const next = recommendationResults.shift();
@@ -444,14 +444,9 @@ function createFixture({
       }
     },
     resolveNextRecommendation(result) {
-      const pending = recommendationResolvers.shift();
-      assert.ok(pending, "missing deferred recommendation request");
-      pending.resolve(clone(result));
-    },
-    rejectNextRecommendation(error) {
-      const pending = recommendationResolvers.shift();
-      assert.ok(pending, "missing deferred recommendation request");
-      pending.reject(error);
+      const resolve = recommendationResolvers.shift();
+      assert.ok(resolve, "missing deferred recommendation request");
+      resolve(clone(result));
     },
   };
 }

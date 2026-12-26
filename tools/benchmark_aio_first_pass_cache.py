@@ -229,17 +229,6 @@ def _validate_workload(payload_bytes: int, iterations: int) -> None:
         )
 
 
-def _entry(
-    payload_bytes: int,
-    counters: CloneCounters,
-) -> tuple[dict[str, Any], BenchmarkTensor]:
-    return _entry_pair(
-        payload_bytes,
-        payload_bytes,
-        counters,
-    )
-
-
 def _entry_pair(
     latent_bytes: int,
     image_bytes: int,

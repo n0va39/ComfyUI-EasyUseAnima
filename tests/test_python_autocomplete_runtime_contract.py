@@ -150,19 +150,6 @@ def _function_references(module: str, function_name: str) -> set[str]:
     }
 
 
-def _called_attributes(module: str, function_name: str) -> set[str]:
-    called: set[str] = set()
-    for node in ast.walk(_top_level_function(module, function_name)):
-        if not isinstance(node, ast.Call):
-            continue
-        function = node.func
-        if isinstance(function, ast.Attribute):
-            called.add(function.attr)
-        elif isinstance(function, ast.Name):
-            called.add(function.id)
-    return called
-
-
 def _top_level_assignment_call(module: str, assigned_name: str) -> str:
     for statement in _tree(module).body:
         if not isinstance(statement, (ast.Assign, ast.AnnAssign)):
