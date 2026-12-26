@@ -129,6 +129,24 @@ Verify host-visible changes in an isolated ComfyUI instance. Record the tested
 ComfyUI, frontend and relevant optional pack versions, results and untested
 cases. For affected UI behavior, use the [two-canvas matrix](docs/development/browser-smoke-matrix.md).
 
+### Reviewing Python backend changes
+
+Compare the working tree with the versioned [backend inventory](tests/fixtures/python_backend_baseline.json)
+before updating it. A review summary should list changed module paths and
+`.comfyignore` by fingerprint, then show the structural diff without source
+positions, line counts or fingerprints. Compare reports of the same schema.
+Keep the summary deterministic and read-only.
+
+Read the source diff even when the structural diff is empty. Changing the
+class behind an existing node ID can change only a fingerprint. The full
+inventory comparison and [public node contract tests](tests/test_node_contracts.py)
+remain required. Regenerate the inventory only after reviewing the changes.
+
+```powershell
+python tools/analyze_python_backend.py --output tests/fixtures/python_backend_baseline.json
+git diff -- tests/fixtures/python_backend_baseline.json
+```
+
 ## GitHub Release
 
 For an authorized stable release, verify the candidate checks, package contents
