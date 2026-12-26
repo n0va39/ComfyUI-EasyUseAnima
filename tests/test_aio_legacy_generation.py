@@ -993,7 +993,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
         model = _Token("model")
         stage_model = _Token("stage_model")
         clip = _Token("clip")
-        vae = _Token("vae")
+        vae = SimpleNamespace(latent_dim=3, not_video=False, patcher=object())
         positive = _Token("positive")
         negative = _Token("negative")
         usdu_positive = _Token("usdu_positive")
@@ -1206,17 +1206,10 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 "tile_target_height", "prompt_mode", "sampler",
             ],
         )
-        self.assertEqual(
-            list(captured_kwargs),
-            [
-                "image", "model", "positive", "negative", "vae", "upscale_by",
-                "seed", "steps", "cfg", "sampler_name", "scheduler", "denoise",
-                "upscale_model", "mode_type", "tile_width", "tile_height",
-                "mask_blur", "tile_padding", "seam_fix_mode", "seam_fix_denoise",
-                "seam_fix_mask_blur", "seam_fix_width", "seam_fix_padding",
-                "force_uniform_tiles", "tiled_decode", "batch_size",
-            ],
-        )
+        tile_vae = captured_kwargs.pop("vae")
+        self.assertTrue(tile_vae.not_video)
+        self.assertFalse(vae.not_video)
+        self.assertIs(tile_vae.patcher, vae.patcher)
         self.assertEqual(
             captured_kwargs,
             {
@@ -1224,7 +1217,6 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 "model": stage_model,
                 "positive": usdu_positive,
                 "negative": usdu_negative,
-                "vae": vae,
                 "upscale_by": 2.5,
                 "seed": 123,
                 "steps": 30,
@@ -1253,6 +1245,12 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
         self.assertIn("USDU auto tile", log_calls[0][2][0])
         self.assertIn("USDU sampler", log_calls[1][2][0])
         self.assertLess(trace.index("call:cleanup"), trace.index("call:_node_output_tuple"))
+
+    def test_usdu_preserves_single_tiles_and_image_vae_instances(self):
+        for batch, dims, image_mode in ((1, 3, False), (2, 2, False), (2, 3, True)):
+            with self.subTest(batch=batch, dims=dims, image_mode=image_mode):
+                vae = SimpleNamespace(latent_dim=dims, not_video=image_mode)
+                self.assertIs(legacy_upscale._usdu_tile_vae(vae, batch), vae)
 
     def test_usdu_stage_preserves_cleanup_output_and_lazy_default_boundaries(self):
         model = _Token("model")

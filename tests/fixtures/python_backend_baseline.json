@@ -9442,6 +9442,23 @@
       },
       {
         "alias": null,
+        "bound_name": "copy",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "copy:copy",
+        "kind": "static_from",
+        "line": 4,
+        "name": "copy",
+        "optional": false,
+        "requested": "copy",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/legacy_upscale.py"
+      },
+      {
+        "alias": null,
         "bound_name": "Any",
         "branch_context": [],
         "classification": "external",
@@ -9449,7 +9466,7 @@
         "conditional": false,
         "imported": "typing:Any",
         "kind": "static_from",
-        "line": 4,
+        "line": 5,
         "name": "Any",
         "optional": false,
         "requested": "typing",
@@ -9466,7 +9483,7 @@
         "conditional": false,
         "imported": ".resshift_loader:load_local_resshift_model",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "load_local_resshift_model",
         "optional": false,
         "requested": ".resshift_loader",
@@ -54110,53 +54127,61 @@
         "functions": [
           {
             "async": false,
-            "end_line": 22,
+            "end_line": 23,
             "kind": "function",
-            "line": 9,
+            "line": 10,
             "loc": 14,
             "qualified_name": "_usdu_flash_attention_error"
           },
           {
             "async": false,
-            "end_line": 184,
+            "end_line": 32,
             "kind": "function",
-            "line": 25,
-            "loc": 160,
+            "line": 26,
+            "loc": 7,
+            "qualified_name": "_usdu_tile_vae"
+          },
+          {
+            "async": false,
+            "end_line": 188,
+            "kind": "function",
+            "line": 35,
+            "loc": 154,
             "qualified_name": "run_aio_usdu_upscale_stage"
           },
           {
             "async": false,
-            "end_line": 235,
+            "end_line": 239,
             "kind": "function",
-            "line": 187,
+            "line": 191,
             "loc": 49,
             "qualified_name": "run_aio_resshift_upscale_stage"
           },
           {
             "async": false,
-            "end_line": 276,
+            "end_line": 280,
             "kind": "function",
-            "line": 238,
+            "line": 242,
             "loc": 39,
             "qualified_name": "run_aio_rtx_vsr_upscale_stage"
           },
           {
             "async": false,
-            "end_line": 337,
+            "end_line": 341,
             "kind": "function",
-            "line": 279,
+            "line": 283,
             "loc": 59,
             "qualified_name": "run_aio_upscale_stage"
           }
         ],
         "is_package": false,
-        "loc": 340,
+        "loc": 344,
         "module": "easyuse_anima.aio.legacy_upscale",
-        "normalized_git_blob_sha1": "b19ec9311c1bc0f411de90171cc06268d38a4575",
+        "normalized_git_blob_sha1": "9ea8c14471c6f3263cdb3c84eeb0364c51063ce9",
         "path": "easyuse_anima/aio/legacy_upscale.py",
         "top_level": {
           "class_count": 0,
-          "function_count": 5,
+          "function_count": 6,
           "global_count": 1
         }
       },
@@ -69567,9 +69592,20 @@
         "branch_context": [],
         "classification": "external",
         "conditional": false,
-        "imported": "typing:Any",
+        "imported": "copy:copy",
         "kind": "static_from",
         "line": 4,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/legacy_upscale.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "typing:Any",
+        "kind": "static_from",
+        "line": 5,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/legacy_upscale.py"

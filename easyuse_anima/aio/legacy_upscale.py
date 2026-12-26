@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from copy import copy
 from typing import Any
 
 from .resshift_loader import load_local_resshift_model
@@ -20,6 +21,15 @@ def _usdu_flash_attention_error(error: Exception) -> RuntimeError | None:
         "PyTorch/CUDA/GPU. If AiO SageAttention is enabled for the Upscale stage, "
         f"disable that stage scope and retry. Original error: {original}"
     )
+
+
+def _usdu_tile_vae(vae, batch_size: int):
+    # USDU sends independent tiles as BHWC. A temporal VAE would compress them
+    # as frames of one video. Keep the flag local and share weights and patcher.
+    if batch_size > 1 and getattr(vae, "latent_dim", None) == 3 and not vae.not_video:
+        vae = copy(vae)
+        vae.not_video = True
+    return vae
 
 
 def run_aio_usdu_upscale_stage(
@@ -63,9 +73,8 @@ def run_aio_usdu_upscale_stage(
         "ComfyUI_UltimateSDUpscale",
         "Required for AiO Generator final Upscale > USDU.",
     )
-    upscale_model = load_upscale_model(
-        str(usdu_settings.get("upscale_model_name") or "")
-    )
+    upscale_model = load_upscale_model(str(usdu_settings.get("upscale_model_name") or ""))
+    batch_size = as_int(usdu_settings.get("batch_size"), 1)
     stage_sampler = stage_sampler_settings(
         sampler_settings,
         upscale_settings,
@@ -100,13 +109,17 @@ def run_aio_usdu_upscale_stage(
             tile_width,
             tile_height,
         )
+    sampler_args = {
+        "steps": as_int(stage_sampler.get("steps"), 20),
+        "denoise": as_float(stage_sampler.get("denoise"), 0.2),
+        "cfg": as_float(stage_sampler.get("cfg"), 8.0),
+        "sampler_name": str(stage_sampler.get("sampler_name") or "euler"),
+        "scheduler": str(stage_sampler.get("scheduler") or "simple"),
+    }
     logger.info(
-        "[EasyUseAnima][AiO] USDU sampler: steps=%s denoise=%.3f cfg=%.3g sampler=%s scheduler=%s",
-        as_int(stage_sampler.get("steps"), 20),
-        as_float(stage_sampler.get("denoise"), 0.2),
-        as_float(stage_sampler.get("cfg"), 8.0),
-        str(stage_sampler.get("sampler_name") or "euler"),
-        str(stage_sampler.get("scheduler") or "simple"),
+        "[EasyUseAnima][AiO] USDU sampler: steps=%(steps)s denoise=%(denoise).3f "
+        "cfg=%(cfg).3g sampler=%(sampler_name)s scheduler=%(scheduler)s",
+        sampler_args,
     )
     usdu_positive, usdu_negative = usdu_conditioning(
         clip,
@@ -120,26 +133,17 @@ def run_aio_usdu_upscale_stage(
         exclude_negative_quality,
         negpip_mode,
     )
-    stage_model = apply_model_patches(
-        model,
-        clip,
-        usdu_positive,
-        stage_sampler,
-    )
+    stage_model = apply_model_patches(model, clip, usdu_positive, stage_sampler)
     try:
         result = usdu_cls().upscale(
             image=image,
             model=stage_model,
             positive=usdu_positive,
             negative=usdu_negative,
-            vae=vae,
+            vae=_usdu_tile_vae(vae, batch_size),
             upscale_by=scale_by,
             seed=resolve_runtime_seed(stage_sampler.get("seed")),
-            steps=as_int(stage_sampler.get("steps"), 20),
-            cfg=as_float(stage_sampler.get("cfg"), 8.0),
-            sampler_name=str(stage_sampler.get("sampler_name") or "euler"),
-            scheduler=str(stage_sampler.get("scheduler") or "simple"),
-            denoise=as_float(stage_sampler.get("denoise"), 0.2),
+            **sampler_args,
             upscale_model=upscale_model,
             mode_type=str(usdu_settings.get("mode_type") or "Linear"),
             tile_width=tile_width,
@@ -153,7 +157,7 @@ def run_aio_usdu_upscale_stage(
             seam_fix_padding=as_int(usdu_settings.get("seam_fix_padding"), 16),
             force_uniform_tiles=as_bool(usdu_settings.get("force_uniform_tiles"), True),
             tiled_decode=as_bool(usdu_settings.get("tiled_decode"), False),
-            batch_size=as_int(usdu_settings.get("batch_size"), 1),
+            batch_size=batch_size,
         )
     except Exception as error:
         diagnostic = _usdu_flash_attention_error(error)
