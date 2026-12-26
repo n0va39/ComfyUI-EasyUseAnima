@@ -1245,6 +1245,38 @@
       }
     }
   },
+  "EasyAnimaSnapRefHook": {
+    "display_name": "Anima SnapRef 参考",
+    "description": "在选定的 Anima 采样阶段应用人物或画风参考。请连接到 AiO 的 aio_hook。使用参考时需要 Anima 版 SnapRef 节点包和适配器。",
+    "inputs": {
+      "settings_json": {
+        "name": "参考设置",
+        "tooltip": "保存参考图文件名和参数。"
+      },
+      "image_1": {
+        "name": "image_1",
+        "tooltip": "优先于上传的图像。Mix 模式中 1、2 为人物，3、4 为画风。"
+      },
+      "image_2": {
+        "name": "image_2",
+        "tooltip": "优先于上传的图像。Mix 模式中 1、2 为人物，3、4 为画风。"
+      },
+      "image_3": {
+        "name": "image_3",
+        "tooltip": "优先于上传的图像。Mix 模式中 1、2 为人物，3、4 为画风。"
+      },
+      "image_4": {
+        "name": "image_4",
+        "tooltip": "优先于上传的图像。Mix 模式中 1、2 为人物，3、4 为画风。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook",
+        "tooltip": "请连接到 Anima AiO 的 aio_hook。"
+      }
+    }
+  },
   "EasyAnimaSafePAG": {
     "display_name": "Easy Anima Safe PAG",
     "description": "對 Anima 系列 MODEL 套用 Safe PAG。不需要額外模型或外部節點套件，執行後會還原 attention。",

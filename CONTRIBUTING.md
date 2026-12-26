@@ -107,27 +107,15 @@ frontend JavaScript changes, a browser hard refresh may also be required.
 
 ## Validation
 
-Run focused checks for the files you changed. From the repository root:
-
-```bash
-python -m unittest discover -s tests
-python -m compileall -q .
-git diff --check
-```
-
-For changed frontend JavaScript files:
-
-```bash
-node --check web/js/<changed-file>.js
-```
-
-For changed workflow templates:
+Run focused checks for the changed behavior from the candidate repository
+root. For example, use this command for workflow templates.
 
 ```bash
 python -m unittest discover -s tests -p test_workflows.py
 ```
 
-On PowerShell, the complete repository check is available as:
+For a code PR, run the [full project check](MAINTAINING.md#checks) on the
+candidate. Documentation-only edits need formatting and link checks.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\check_project.ps1 -Profile full
@@ -136,8 +124,11 @@ powershell -ExecutionPolicy Bypass -File tools\check_project.ps1 -Profile full
 The Python suite uses `unittest`. Pytest is not a supported full-suite runner
 for this custom-node package layout.
 
-If a change depends on live ComfyUI behavior, also test it in a real ComfyUI
-instance and mention the tested ComfyUI version in the PR.
+Test host-visible changes on the latest stable ComfyUI in an isolated instance.
+Record the ComfyUI and frontend versions, results and gaps in the PR. For UI
+changes, check [Legacy Canvas and Node 2.0](docs/development/browser-smoke-matrix.md)
+separately. Keep private test images, tags, paths and embedded metadata out of
+public examples and screenshots.
 
 ## Coding Guidelines
 

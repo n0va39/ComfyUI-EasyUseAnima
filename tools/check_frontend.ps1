@@ -29,6 +29,11 @@ try {
         }
     }
 
+    & node "tests\frontend_snapref_smoke.mjs"
+    if ($LASTEXITCODE -ne 0) {
+        throw "SnapRef controls smoke failed with exit code $LASTEXITCODE."
+    }
+
     & node "tests\frontend_image_output_migration_smoke.mjs"
     if ($LASTEXITCODE -ne 0) {
         throw "Image output workflow migration smoke failed with exit code $LASTEXITCODE."

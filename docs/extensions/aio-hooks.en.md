@@ -2,10 +2,10 @@
 
 AiO Hook is a server-side Python contract for connecting features from another
 custom node pack to the explicit `aio_hook` socket on `Anima AiO Generator`.
-Version 1 supports replacing the sampling MODEL and selected sampler settings at
-`first_pass/before`, plus final postprocess image adjustment, extension metadata,
-and optional previews. Conditioning, latent mutation, saving, and sampling
-backend replacement are not public hook contracts.
+Version 1 supports stage-specific sampling MODEL patches, selected first-pass
+sampler settings, final image adjustment, extension metadata and optional
+previews. Conditioning, latent mutation, saving and sampling backend replacement
+are outside this contract.
 
 A runnable minimal node pack is available under
 [`examples/third_party_aio_hook`](../../examples/third_party_aio_hook/).
@@ -16,16 +16,18 @@ A runnable minimal node pack is available under
 | --- | --- |
 | Socket type | `EASYUSE_ANIMA_AIO_HOOK` |
 | Public import | `easyuse_anima.extensions.aio` |
-| Hook points | `first_pass/before`, `postprocess/before`, `postprocess/after` |
-| Patch fields | First-pass `MODEL` and sampler settings, same-shape `IMAGE`, JSON-safe metadata |
+| Sampling points | `first_pass/before`, `highres/before`, `detailer/before`, `upscale/before` |
+| Image points | `postprocess/before`, `postprocess/after` |
+| Patch fields | Stage-specific `MODEL`, first-pass sampler settings, same-shape `IMAGE`, JSON-safe metadata |
 | Composition | before: A → B, core, after: B → A |
 | Failure policy | Invalid contracts and plugin failures fail the generation |
 | Cache contract | JSON-safe `fingerprint`; `None` always reports changed |
 
-`AioStage` contains only `FIRST_PASS` and `POSTPROCESS`, which the runtime
-actually dispatches. Supported pairs are `first_pass/before` and
-`postprocess/before·after`. Declare each pair explicitly with
-`AioHookPoint(stage, phase)`.
+Declare each pair explicitly with `AioHookPoint(stage, phase)`. The runtime
+dispatches `BEFORE` for `FIRST_PASS`, enabled `HIGHRES`, `DETAILER` with active
+targets, and `UPSCALE` using USDU. A Detailer or USDU hook runs once for the
+stage, regardless of the number of detections or tiles. RTX VSR and ResShift
+skip the model hook. Only `POSTPROCESS` supports both `BEFORE` and `AFTER`.
 
 ## Minimal implementation
 
@@ -113,6 +115,7 @@ order. A partial creation failure also unwinds resources already registered.
 
 - `event.request`: normalized mode, node ID, and generation settings
 - `event.state`: current stage model, image, dimensions, core metadata, and extension metadata
+- Before sampling, `event.state.clip` and `event.state.vae` expose the current stage's optional encoders. Patches cannot replace them. They are absent during postprocessing.
 - `event.services.emit_preview(stage, image, label=None)`: optional preview
 - `event.services.register_cleanup(callback)`: global reverse-registration (LIFO) cleanup
 
@@ -120,11 +123,27 @@ Do not mutate dictionaries in the views or modify the input image in place.
 Return a new `AioHookPatch`. A v1 image patch must have the same readable tensor
 shape as the previous image; normal ComfyUI `IMAGE` tensors use BHWC layout.
 
-### First-pass MODEL and sampler settings
+### Sampling models and first-pass settings
 
-At `first_pass/before`, pass `event.state.model` through a provider-owned patch
-function and return the new MODEL with `AioHookPatch(model=...)`. The same
-patch may override only these keys under its `settings["sampler"]` section:
+At each selected sampling point, pass `event.state.model` to your patch
+function and return a new MODEL with `AioHookPatch(model=...)`. The result
+applies only to that stage. For example, to guide both the initial image and
+the Highres pass, declare both points on the descriptor.
+
+```python
+points = frozenset({
+    AioHookPoint(AioStage.FIRST_PASS, AioStagePhase.BEFORE),
+    AioHookPoint(AioStage.HIGHRES, AioStagePhase.BEFORE),
+})
+```
+
+Use the model supplied for each stage. The generator prepares that model with
+its own patches. [Easy Anima SnapRef](../nodes/easy-anima-snapref.en.md)
+reuses a patched model within a session only when the incoming MODEL, CLIP
+and VAE are the same objects. It reapplies the reference if any changes.
+
+Only `first_pass/before` accepts `settings`. Its `sampler` section allows
+the following keys.
 
 ```text
 steps, cfg, sampler_name, scheduler, denoise
@@ -135,6 +154,9 @@ class MySession(AioHookSessionBase):
     def before_stage(self, event):
         # A provider-owned patch function returns a new MODEL.
         model = apply_my_model_patch(event.state.model, strength=0.7)
+        metadata = {event.stage.value: "my_patch_v1"}
+        if event.stage is not AioStage.FIRST_PASS:
+            return AioHookPatch(model=model, metadata=metadata)
         return AioHookPatch(
             model=model,
             settings={
@@ -146,16 +168,13 @@ class MySession(AioHookSessionBase):
                     "denoise": 1.0,
                 }
             },
-            metadata={"model_patch": "my_patch_v1"},
+            metadata=metadata,
         )
 ```
 
-MODEL and settings patches are accepted only at `first_pass/before`. With a
-combined chain, each provider sees the MODEL/settings returned by earlier
-providers. A hook-affected first pass bypasses the shared first-pass cache so a
-cached latent/image cannot skip the provider's model patch. The returned MODEL
-is used for first-pass sampling only; it does not automatically replace the
-separate Highres, Detailer, or Upscale stage models.
+Within a stage, each provider sees the MODEL and settings returned by earlier
+providers. Declaring `first_pass/before` bypasses the shared first-pass cache.
+Hooks that target only later stages leave this cache available.
 
 `backend`, `seed`, nested Spectrum/SPD/DCW options, and arbitrary top-level
 sections fail closed. Custom sampler objects or complete sampling backend
@@ -235,12 +254,12 @@ Only install and connect providers whose source and code you trust.
   the top level of a sibling node pack.
 - Use a stable, namespaced ASCII `hook_id`.
 - Keep image operations out-of-place and shape-preserving.
-- Return MODEL patches only at `first_pass/before` and avoid mutating the core MODEL in place.
+- Return a new MODEL only before a sampling stage. Keep the incoming MODEL intact.
 - Keep sampler overrides inside the documented allowlist.
 - Include every output-affecting setting in `fingerprint`.
 - Export the producer node through `NODE_CLASS_MAPPINGS`, then restart ComfyUI.
 - Check Combine socket order when multiple hooks interact.
-- For `repeated metadata keys`, return distinct keys from before and after.
+- For `repeated metadata keys`, use separate keys for each stage and phase.
 - For `must preserve shape`, move resize/crop outside v1 or restore the original
   BHWC shape.
 

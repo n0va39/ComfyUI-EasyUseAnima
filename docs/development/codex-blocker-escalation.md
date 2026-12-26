@@ -2,14 +2,9 @@
 
 ## Status and purpose
 
-- Status: active cross-roadmap policy
-- Read only when a documented stop condition, repeated final live failure, or
-  predeclared technical review gate is reached.
-- Complements `codex-execution-efficiency.md`; it does not replace task correctness,
-  compatibility, or release gates.
-
-A stop condition starts **bounded triage**. It is not an automatic whole-roadmap stop
-or PRO request.
+Historical review plan for the queue and AiO seed work. Its named review
+checkpoints applied to those tasks. Current maintenance starts with the
+[patch checklist](patch-checklist.ko.md) and [project checks](../../MAINTAINING.md#checks).
 
 ## 1. PRO review definition
 

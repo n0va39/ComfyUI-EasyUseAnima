@@ -20,7 +20,7 @@ FLUX mu로 적용됩니다. RAW 모델은 별도의 steps·CFG·shift 설정이 
 MOSS/Krea2는 txt2img, 코어 LoRA 로딩, Artist Mix, Highres, SAM3 Detailer,
 USDU/ResShift Upscale, KJ SageAttention·FP16 accumulation,
 일반 AiO hook, 미리보기·후처리·저장을 지원합니다. 선택 기능의 외부 노드와
-로컬 모델은 별도로 필요합니다. Anima IP-Adapter hook은 Anima 전용입니다.
+로컬 모델은 별도로 필요합니다. IP-Adapter와 SnapRef hook은 Anima 전용입니다.
 Torch Compile은 Krea2에서 지원합니다. MOSS는 현재 네이티브 attention 및
 양자화 커널의 컴파일 호환성 문제로 비활성화되어 있습니다.
 MOSS NegPip은 네이티브 MOSS를 지원하는 ComfyUI-ppm이 필요하며, 실제 MODEL·CLIP
@@ -57,16 +57,22 @@ MOSS와 Krea2 모두 Anima Mod Guidance·DAVE·Safe PAG·DiT 보정과 Advanced/
 2. `Easy Use Anima Input`에서 ANIMA diffusion model, VAE, CLIP을 각각 선택합니다.
 3. `Easy Use Anima Input` 출력을 `AiO Generator (Anima)`의 `easy use anima input`에 연결합니다.
 4. 필요하면 `Anima LoRA Preset`의 `LORA_STACK`을 `lora_stack`에 연결합니다.
-5. 다른 노드팩의 AiO 확장을 쓸 때만 `EASYUSE_ANIMA_AIO_HOOK` 출력을
+5. AiO 확장을 사용하려면 `EASYUSE_ANIMA_AIO_HOOK` 출력을
    `aio_hook`에 연결합니다. 여러 hook은 `Anima AiO Hook Combine`으로 합칩니다.
 
 ## 확장 hook
 
+인물이나 화풍을 참조하려면 [Easy Anima SnapRef](easy-anima-snapref.ko.md)를
+Anima 생성기의 `aio_hook`에 연결하세요. 기본으로 1차 생성과 Highres에 적용하며,
+Detailer와 USDU도 따로 선택할 수 있습니다. AiO에서 켠 단계만 실행하며 각 단계의
+모델과 CLIP, VAE를 사용합니다. 이 기능을 사용할 때만 외부 SnapRef 노드팩과
+어댑터가 필요합니다.
+
 `aio_hook`은 연결하지 않아도 기존 생성과 저장 동작이 그대로 유지되는 선택
-입력입니다. 현재 v1은 `first_pass/before`의 MODEL·sampler allowlist patch와 최종
-postprocess의 before/after callback, 같은 shape의 `IMAGE`, 확장 metadata, 선택적
-preview를 공개합니다. postprocess hook으로 바뀐 `IMAGE`는 Generator의 `LATENT`와
-일치하도록 다시 인코딩되지 않습니다.
+입력입니다. v1은 각 샘플링 단계 직전에 해당 단계의 MODEL을 바꿀 수 있습니다.
+샘플러 설정은 1차 생성 직전에만 허용된 항목을 바꿀 수 있습니다. 최종 후처리
+전후에는 같은 크기의 `IMAGE`를 반환할 수 있습니다. 이 이미지를 다시 인코딩하지
+않으므로 Generator의 `LATENT` 출력에는 후처리 hook의 변경이 반영되지 않습니다.
 
 직접 hook 노드를 만들려면 [AiO Hook API v1 개발 가이드](../extensions/aio-hooks.ko.md)와
 [복사 가능한 예제](../../examples/third_party_aio_hook/)를 참고하세요.
