@@ -1,0 +1,9 @@
+EasyUse Anima 1.9.1 skips unused SnapRef image inputs.
+
+Changes:
+1. Turning off SnapRef or all sampling stages stops SnapRef from requesting connected images.
+2. Inputs at zero strength and slots outside the selected panel are skipped. Mix uses the character and style strengths.
+3. Replacing an unused file or a file overridden by an IMAGE connection no longer triggers another run. Active files still refresh when edited.
+
+Action required:
+Restart ComfyUI and refresh your browser. Existing workflows need no edits.

@@ -89,17 +89,29 @@ class EasyAnimaSnapRefHook:
                 "settings_json": ("STRING", {"default": "{}", "tooltip": "SnapRef panel settings and input filenames."}),
             },
             "optional": {
-                f"image_{i}": ("IMAGE", {"tooltip": f"Overrides upload {i}. In Mix, inputs 1–2 are characters and 3–4 are styles."})
+                f"image_{i}": ("IMAGE", {
+                    "lazy": True,
+                    "tooltip": f"Overrides upload {i}. In Mix, inputs 1–2 are characters and 3–4 are styles.",
+                })
                 for i in range(1, 5)
             },
         }
 
     @classmethod
-    def IS_CHANGED(cls, settings_json, **kwargs):
-        return image_changes(settings_json)
+    def IS_CHANGED(cls, settings_json, **images):
+        return image_changes(parse_snapref(settings_json, images, require_input=False))
 
-    def build(self, settings_json, image_1=None, image_2=None, image_3=None, image_4=None):
-        request = parse_snapref(settings_json, (image_1, image_2, image_3, image_4))
+    def check_lazy_status(self, settings_json, **images):
+        request = parse_snapref(settings_json, images, require_input=False)
+        if request is None:
+            return []
+        return [
+            f"image_{ref.slot}" for ref in request.references
+            if not ref.file and ref.image is None
+        ]
+
+    def build(self, settings_json, **images):
+        request = parse_snapref(settings_json, images)
         return (_SnapRefHook(request) if request else None,)
 
 

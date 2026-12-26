@@ -356,22 +356,30 @@
         {
           "entries": [
             {
-              "config": {},
+              "config": {
+                "lazy": true
+              },
               "name": "image_1",
               "type": "IMAGE"
             },
             {
-              "config": {},
+              "config": {
+                "lazy": true
+              },
               "name": "image_2",
               "type": "IMAGE"
             },
             {
-              "config": {},
+              "config": {
+                "lazy": true
+              },
               "name": "image_3",
               "type": "IMAGE"
             },
             {
-              "config": {},
+              "config": {
+                "lazy": true
+              },
               "name": "image_4",
               "type": "IMAGE"
             }

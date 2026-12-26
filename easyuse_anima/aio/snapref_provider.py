@@ -7,7 +7,7 @@ from types import MappingProxyType
 from typing import Any
 
 from ..infrastructure.comfy.wiring import resolve_comfy_host_helper
-from .snapref import Reference, SnapRefRequest, upload_filenames
+from .snapref import Reference, SnapRefRequest
 
 _MODES = MappingProxyType({"char": "Character", "cs": "Character & Style", "style": "Style", "mix": "Mix"})
 _MIX_SOCKETS = ("character", "character_2", "style", "style_2")
@@ -29,9 +29,11 @@ def _input_files():
     return _node("LoadImage").INPUT_TYPES()["required"]["image"][0]
 
 
-def image_changes(settings_json: str):
+def image_changes(request: SnapRefRequest | None):
     """Follow the host's file change detection for uploads edited in place."""
-    files = upload_filenames(settings_json)
+    if request is None:
+        return ()
+    files = dict.fromkeys(ref.file for ref in request.references if ref.file)
     if not files:
         return ()
     available = _input_files()
