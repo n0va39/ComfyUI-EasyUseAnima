@@ -54,6 +54,7 @@ from .advanced_fields import (
 )
 from .advanced_fields import (
     _advanced_enabled_pane_fields,
+    _advanced_negative_prompts,
     _advanced_pane_parts,
     _correct_advanced_field_sequence,
     _normalize_advanced_fields,
@@ -269,9 +270,7 @@ def _build_advanced_prompts(
     use_negative_amg = _as_bool(use_negative_anima_mod_guidance, False)
     force_pin_triggers = _as_bool(pin_trigger_tags_to_front, False)
     positive = _advanced_pane_parts(fields, "positive")
-    negative = _advanced_pane_parts(fields, "negative")
     positive_fields = _advanced_enabled_pane_fields(fields, "positive")
-    negative_fields = _advanced_enabled_pane_fields(fields, "negative")
 
     quality_prompt = _join_prompt_tokens(*positive["quality"])
     artist_prompt = _join_prompt_tokens(*positive["artist"])
@@ -289,18 +288,7 @@ def _build_advanced_prompts(
     )
     metadata_prompt = regular_prompt
 
-    negative_quality_prompt = _join_prompt_tokens(*negative["quality"])
-    negative_artist_prompt = _join_prompt_tokens(*negative["artist"])
-    negative_regular_prompt = _correct_advanced_field_sequence(
-        negative_fields,
-        include_quality=True,
-        artist_overrides=negative_artist_prompt,
-    )
-    negative_amg_prompt = _correct_advanced_field_sequence(
-        negative_fields,
-        include_quality=False,
-        artist_overrides=negative_artist_prompt,
-    )
+    negative_regular_prompt, negative_amg_prompt, negative_quality_prompt = _advanced_negative_prompts(fields)
 
     filter_words = resolve_metadata_filter_words()
     metadata_prompt = _filter_metadata_prompt(metadata_prompt, filter_words)

@@ -55,6 +55,10 @@ and runs prompt encoding, first-pass sampling, optional Highres, optional
 Detailer, and image saving in one output node. Prompt editing stays upstream in
 Prompt Studio, so the generator UI does not expose prompt fields.
 
+When Mod Guidance follows the prompt data and only the negative switch is
+on, AiO includes negative quality tags in the regular negative prompt.
+Enable positive Mod Guidance as well to apply the quality difference to the model.
+
 ## Basic Wiring
 
 1. Connect prompt data from `Anima Prompt Studio Advanced v2` to `Easy Use Anima Input`.

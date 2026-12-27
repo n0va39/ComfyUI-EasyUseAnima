@@ -50,6 +50,7 @@ class AIOUpscaleStage:
     exclude_positive_quality: bool
     exclude_negative_quality: bool
     add_preview: UpscalePreview | None = None
+    defer_encode: bool = False
 
     name: ClassVar[str] = "upscale"
 
@@ -97,7 +98,8 @@ class AIOUpscaleStage:
         height = state.height
         if metadata.get("enabled"):
             width, height = self.runtime.image_size(image, width, height)
-            latent = self.runtime.encode_image(request.resources.vae, image)
+            # Without image hooks, Fit can encode its final pixels once instead.
+            latent = None if self.defer_encode else self.runtime.encode_image(request.resources.vae, image)
             if (
                 request.config.preview.intermediate_images
                 and self.add_preview is not None

@@ -58,9 +58,8 @@ class FirstPassRuntime:
 @dataclass(frozen=True, slots=True)
 class AIOFirstPassStage:
     runtime: FirstPassRuntime
-    cache_key: str
+    cache_key: str | None
     use_mod_guidance: bool
-    use_cache: bool = True
     add_preview: FirstPassPreview | None = None
 
     name: ClassVar[str] = "first_pass"
@@ -97,7 +96,7 @@ class AIOFirstPassStage:
 
         cached_first_pass = (
             self.runtime.get_cache(self.cache_key)
-            if self.use_cache
+            if self.cache_key is not None
             else None
         )
         cache_hit = cached_first_pass is not None
@@ -136,7 +135,7 @@ class AIOFirstPassStage:
                 request.resources.vae,
                 image,
             )
-        if self.use_cache and (not cache_hit or resized):
+        if self.cache_key is not None and (not cache_hit or resized):
             try:
                 self.runtime.put_cache(self.cache_key, latent, image)
             except Exception as exc:

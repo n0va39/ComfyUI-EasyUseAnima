@@ -101,24 +101,24 @@ def _get_anima_blocks(model):
     return blocks
 
 
-def _expand_cond_labels(transformer_options, batch_size, device):
+def _pag_rows(transformer_options, batch_size, pag_index):
     labels = transformer_options.get("anima_safe_pag_cond_or_uncond", None)
     if labels is None:
         labels = transformer_options.get("cond_or_uncond", None)
-    if not isinstance(labels, (list, tuple)) or len(labels) == 0:
+    if not isinstance(labels, (list, tuple)) or not labels or batch_size % len(labels):
         return None
 
-    if len(labels) == batch_size:
-        expanded = list(labels)
-    elif batch_size % len(labels) == 0:
-        repeat = batch_size // len(labels)
-        expanded = []
-        for label in labels:
-            expanded.extend([label] * repeat)
-    else:
+    # The sampler already supplies host labels. A contiguous PAG group only
+    # needs a view, without copying a mask to the GPU and synchronizing it.
+    groups = [i for i, label in enumerate(labels) if label == pag_index]
+    if not groups:
         return None
-
-    return torch.tensor(expanded, device=device)
+    if len(groups) == len(labels):
+        return slice(None)
+    repeat = batch_size // len(labels)
+    if groups[-1] - groups[0] + 1 == len(groups):
+        return slice(groups[0] * repeat, (groups[-1] + 1) * repeat)
+    return [group * repeat + i for group in groups for i in range(repeat)]
 
 
 def _project_attention(attn_module, attn):
@@ -179,23 +179,19 @@ def _make_pag_compute_attention(
         if transformer_options.get("easyuse_anima_safe_pag_token") is not token:
             return original_compute(q, k, v, transformer_options=transformer_options)
         q_tensor = _peek_tensor(q)
-        labels = _expand_cond_labels(transformer_options, q_tensor.shape[0], q_tensor.device)
-        if labels is None:
-            return original_compute(q, k, v, transformer_options=transformer_options)
-
-        pag_mask = labels == pag_index
-        if not bool(pag_mask.any()):
+        rows = _pag_rows(transformer_options, q_tensor.shape[0], pag_index)
+        if rows is None:
             return original_compute(q, k, v, transformer_options=transformer_options)
 
         perturbed = _soft_pag_attention(
-            self, q_tensor, _peek_tensor(k), _peek_tensor(v), perturbation_strength, head_indices
+            self, q_tensor[rows], _peek_tensor(k)[rows], _peek_tensor(v)[rows], perturbation_strength, head_indices
         )
-        if bool(pag_mask.all()):
+        if rows == slice(None):
             return perturbed
 
         normal = original_compute(q, k, v, transformer_options=transformer_options)
         normal = normal.clone()
-        normal[pag_mask] = perturbed[pag_mask]
+        normal[rows] = perturbed
         return normal
 
     return MethodType(compute_attention, attn_module)

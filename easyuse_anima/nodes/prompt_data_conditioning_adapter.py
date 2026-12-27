@@ -18,6 +18,7 @@ from ..prompt.artist_mix import (
 from ..prompt.conditioning import (
     ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA,
     ANIMA_MOD_GUIDANCE_PROFILE_OFF,
+    _conditioning_negative_prompt,
     _normalize_anima_mod_guidance_profile,
     _resolve_anima_mod_guidance_enabled,
 )
@@ -59,8 +60,12 @@ def _apply_prompt_data_conditioning(
         _metadata_negative_prompt,
         width,
         height,
-    ) = _advanced_outputs_from_prompt_data(prompt_data_value)
+    ) = _advanced_outputs_from_prompt_data(prompt_data)
 
+    mode = str(mod_guidance_mode or ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA)
+    negative_prompt = _conditioning_negative_prompt(
+        prompt_data, negative_prompt, quality_neg, use_anima_mod_guidance, use_negative_anima_mod_guidance, mode,
+    )
     positive = encode_prompt_data_positive_conditioning(
         clip,
         prompt_data,
@@ -78,10 +83,7 @@ def _apply_prompt_data_conditioning(
     negative = encode_with_comfy_clip(clip, negative_prompt)
     latent_image = generate_empty_latent_with_comfy(width, height)
     profile = _normalize_anima_mod_guidance_profile(mod_w_profile)
-    use_mod_guidance = _resolve_anima_mod_guidance_enabled(
-        use_anima_mod_guidance,
-        str(mod_guidance_mode or ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA),
-    )
+    use_mod_guidance = _resolve_anima_mod_guidance_enabled(use_anima_mod_guidance, mode)
 
     patched_model = model
     if use_mod_guidance and profile != ANIMA_MOD_GUIDANCE_PROFILE_OFF:

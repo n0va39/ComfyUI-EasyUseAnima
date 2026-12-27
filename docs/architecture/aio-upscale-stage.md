@@ -1,5 +1,9 @@
 # AiO Upscale stage connection
 
+Since 1.9.5 the pipeline can defer the encode described below when Fit
+follows upscale without postprocess hooks. In that case the stage hands off
+the image with an empty latent and postprocessing encodes the final image.
+
 - Owner issue: [#169](https://github.com/n0va39/ComfyUI-EasyUseAnima/issues/169)
 - Roadmap unit: A169-05
 - PR type: Behavior

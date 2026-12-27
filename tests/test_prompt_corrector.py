@@ -1108,6 +1108,37 @@ class PromptBuilderTests(unittest.TestCase):
         warning_mock.assert_called_once()
         self.assertIn("old patch() signature", warning_mock.call_args.args[0])
 
+    def test_prompt_data_negative_quality_alone_uses_regular_conditioning(self):
+        data = {
+            "positive_prompt": "tree",
+            "negative_prompt": "road",
+            "metadata_negative_prompt": "filtered",
+            "mod_guidance": {"enabled": False, "negative_enabled": True, "negative_prompt": "lowres"},
+        }
+        model = object()
+        with (
+            patch_comfy_helper(prompt_data_nodes, "_encode_with_comfy_clip", lambda clip, text: text),
+            patch.object(prompt_data_nodes, "_generate_empty_latent_with_comfy", return_value={}),
+            patch.object(prompt_conditioning, "_find_spectrum_anima_mod_guidance_class") as provider,
+        ):
+            fields = [
+                {"pane": "negative", "type": "general", "text": "road"},
+                {"pane": "negative", "type": "quality", "text": "lowres"},
+            ]
+            for mode, source, expected in (
+                ("prompt_data", data, "road, lowres"),
+                ("prompt_data", {**data, "fields": fields}, "lowres, road"),
+                ("prompt_data", {**data, "fields": fields, "negative_prompt": "snow"}, "snow, lowres"),
+                ("disabled", data, "road"),
+            ):
+                actual_model, positive, negative, _ = EasyUseAnimaPromptDataConditioning().apply(
+                    model, clip=object(), EASYUSE_ANIMA_PROMPT_DATA=source, mod_guidance_mode=mode,
+                )
+                self.assertIs(actual_model, model)
+                self.assertEqual((positive, negative), ("tree", expected))
+        provider.assert_not_called()
+        self.assertEqual(data["negative_prompt"], "road")
+
     def test_prompt_data_conditioning_supports_future_mod_guidance_quality_neg(self):
         calls = []
 

@@ -40,6 +40,11 @@ To introduce a reference only at higher resolution, select **Highres** alone
 and enable Highres in AiO. If the reference composition repeats inside a crop
 or tile, try clearing just Detailer or USDU.
 
+If SnapRef and built-in Safe PAG target the same stage, AiO runs SnapRef
+there and logs the skipped Safe PAG stage. To use both, try SnapRef on the
+first pass and Safe PAG on Highres. Disabling SnapRef restores the saved
+Safe PAG selection.
+
 ## Choose the panel
 
 | Panel | Reference inputs | When to use it |

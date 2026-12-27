@@ -41,6 +41,11 @@ Highres에서만 참조하려면 **1차**를 끄고 **Highres**만 선택한 뒤
 Highres를 켜세요. Detailer나 USDU에서 원본의 구도가 작은 영역에 반복되면
 그 단계만 해제해 보세요.
 
+SnapRef와 내장 Safe PAG를 같은 단계에 지정하면 AiO는 해당 단계에서 SnapRef를
+우선하고 Safe PAG를 건너뛴 사실을 로그에 남깁니다. 둘 다 쓰려면 1차는 SnapRef,
+Highres는 Safe PAG로 나눌 수 있습니다. SnapRef를 끄면 저장된 Safe PAG 설정이
+다시 적용됩니다.
+
 ## 패널 선택
 
 | 패널 | 참조 입력 | 용도 |

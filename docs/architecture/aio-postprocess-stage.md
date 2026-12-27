@@ -1,5 +1,9 @@
 # AiO Postprocess stage connection
 
+Since 1.9.5 an empty latent after upscale signals a deferred encode.
+Postprocessing then encodes the final image even if Fit keeps the same
+dimensions. Postprocess hooks retain the original encode order described below.
+
 - Owner issue: [#169](https://github.com/n0va39/ComfyUI-EasyUseAnima/issues/169)
 - Roadmap unit: A169-06
 - PR type: Behavior
