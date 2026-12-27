@@ -26,7 +26,6 @@ from easyuse_anima.aio import (
     sampling as aio_sampling,
     usdu as aio_usdu,
 )
-from easyuse_anima.aio import model_preparation as aio_model_preparation
 from easyuse_anima.common import serialization as common_serialization
 from easyuse_anima.common import values as common_values
 from easyuse_anima.image import detailer as image_detailer
@@ -36,6 +35,7 @@ from easyuse_anima.image import upscale as image_upscale
 from easyuse_anima.infrastructure.comfy import invocation as comfy_invocation
 from easyuse_anima.lora import metadata as lora_metadata
 from easyuse_anima.lora import preset as lora_preset
+from easyuse_anima.lora import prompt_syntax
 from easyuse_anima.nodes import (
     aio_nodes,
     image_nodes,
@@ -633,24 +633,19 @@ class CommonHelperMoveContractTests(unittest.TestCase):
 class AioLoraSignatureTests(unittest.TestCase):
     EXPECTED_SIGNATURE = [
         {
-            "name": "styles/test.safetensors",
+            "name": str(Path("styles") / "test.safetensors"),
             "strength_model": 0.8,
             "strength_clip": 0.6,
         }
     ]
 
-    def test_lora_signature_uses_current_normalizer(self):
-        normalized = [("styles/test.safetensors", 0.8, 0.6)]
-        with patch.object(
-            aio_model_preparation,
-            "_normalize_aio_lora_stack",
-            return_value=normalized,
-        ) as normalize:
-            self.assertEqual(
-                aio_model_preparation._aio_lora_stack_signature("raw"),
-                self.EXPECTED_SIGNATURE,
-            )
-        normalize.assert_called_once_with("raw")
+    def test_lora_signature_keeps_disabled_entries_only_for_cache_identity(self):
+        stack = [("styles/test.safetensors", 0.8, 0.6), ("other.safetensors", 0, 0)]
+        self.assertEqual(prompt_syntax._lora_stack_signature(stack, active_only=True), self.EXPECTED_SIGNATURE)
+        self.assertEqual(prompt_syntax._lora_stack_signature(stack), [
+            *self.EXPECTED_SIGNATURE,
+            {"name": "other.safetensors", "strength_model": 0.0, "strength_clip": 0.0},
+        ])
 
 
 class AioSpectrumNormalizationTests(unittest.TestCase):

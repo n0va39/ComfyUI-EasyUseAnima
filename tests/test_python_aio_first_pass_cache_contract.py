@@ -538,7 +538,7 @@ class PythonAIOFirstPassCacheContractTests(unittest.TestCase):
                     set(),
                 )
 
-    def test_canonical_first_pass_adapter_uses_injected_cache_callables(self):
+    def test_first_pass_stage_receives_cache_result_and_writer(self):
         adapter = self.fixture["adapter_boundary"]
         runtime = adapter["runtime_record"]
         runtime_fields = {
@@ -559,6 +559,7 @@ class PythonAIOFirstPassCacheContractTests(unittest.TestCase):
             stage["method"],
         )
         self.assertEqual(set(stage["calls"]) - _called(stage_method), set())
+        self.assertEqual(set(stage["fields"]) - _self_attributes(stage_method), set())
 
         composition = adapter["composition"]
         composition_function = _top_level_function(

@@ -14,17 +14,19 @@
     "runtime_record": {
       "class": "FirstPassRuntime",
       "fields": [
-        "get_cache",
         "put_cache"
       ],
       "module": "easyuse_anima/aio/generation_first_pass.py"
     },
     "stage": {
       "calls": [
-        "get_cache",
         "put_cache"
       ],
       "class": "AIOFirstPassStage",
+      "fields": [
+        "cache_key",
+        "cached"
+      ],
       "method": "run",
       "module": "easyuse_anima/aio/generation_first_pass.py"
     }

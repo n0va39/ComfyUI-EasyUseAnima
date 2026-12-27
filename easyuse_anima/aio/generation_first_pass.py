@@ -12,10 +12,6 @@ from .generation_pipeline import (
     GenerationState,
 )
 
-FirstPassCacheGetter: TypeAlias = Callable[
-    [str],
-    tuple[object, object] | None,
-]
 FirstPassCacheSetter: TypeAlias = Callable[[str, object, object], None]
 FirstPassEmptyLatent: TypeAlias = Callable[[int, int], object]
 FirstPassSampler: TypeAlias = Callable[
@@ -46,7 +42,6 @@ logger = logging.getLogger("ComfyUI-EasyUseAnima")
 
 @dataclass(frozen=True, slots=True)
 class FirstPassRuntime:
-    get_cache: FirstPassCacheGetter
     put_cache: FirstPassCacheSetter
     generate_empty_latent: FirstPassEmptyLatent
     sample_latent: FirstPassSampler
@@ -60,6 +55,7 @@ class AIOFirstPassStage:
     runtime: FirstPassRuntime
     cache_key: str | None
     use_mod_guidance: bool
+    cached: tuple[object, object] | None = None
     add_preview: FirstPassPreview | None = None
 
     name: ClassVar[str] = "first_pass"
@@ -94,14 +90,9 @@ class AIOFirstPassStage:
             else ""
         )
 
-        cached_first_pass = (
-            self.runtime.get_cache(self.cache_key)
-            if self.cache_key is not None
-            else None
-        )
-        cache_hit = cached_first_pass is not None
-        if cached_first_pass is not None:
-            latent, image = cached_first_pass
+        cache_hit = self.cached is not None
+        if self.cached is not None:
+            latent, image = self.cached
         else:
             latent_image = self.runtime.generate_empty_latent(
                 state.width,

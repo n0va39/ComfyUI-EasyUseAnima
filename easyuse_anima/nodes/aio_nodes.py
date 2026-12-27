@@ -26,7 +26,6 @@ from ..aio.input_defaults import (
     EASY_USE_ANIMA_INPUT_SETTINGS_VERSION,
 )
 from ..aio.legacy_generation import _run_aio_generation_pipeline
-from ..aio.model_preparation import _aio_lora_stack_signature
 from ..aio.model_profiles import aio_execution_settings, aio_model_defaults
 from ..aio.resources import (
     _comfy_clip_loader_types,
@@ -39,6 +38,7 @@ from ..aio.resources import (
 )
 from ..aio.sampling import _resolve_aio_runtime_seed
 from ..common.serialization import _stable_change_key
+from ..lora.prompt_syntax import _lora_stack_signature
 from ..prompt.data import (
     PROMPT_DATA_TYPE,
     _copy_prompt_data_for_update,
@@ -286,7 +286,7 @@ class EasyUseAnimaAIOGenerator:
         payload = {
             "mode": "easy_use_anima_generator",
             "input": _easy_use_anima_input_signature(easy_use_anima_input),
-            "lora_stack": _aio_lora_stack_signature(lora_stack),
+            "lora_stack": _lora_stack_signature(lora_stack),
             "generation_settings": aio_execution_settings(settings),
         }
         if aio_hook is not None:

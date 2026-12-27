@@ -451,7 +451,7 @@ class AIONodeContractTests(unittest.TestCase):
                 aio_nodes,
                 AIO_SPECIAL_SEEDS=special_seeds,
                 _normalize_aio_generation_settings=normalize,
-                _aio_lora_stack_signature=lora_signature,
+                _lora_stack_signature=lora_signature,
                 aio_hook_change_token=hook_change_token,
                 _stable_change_key=stable_key,
             ),
@@ -3042,23 +3042,14 @@ class AIOGeneratorRuntimeTests(unittest.TestCase):
         self.assertEqual(save_calls[0]["negative_prompt"], "metadata negative with quality")
 
     def test_generator_reuses_first_pass_cache_when_only_later_stages_change(self):
-        context = {
-            "prompt_data": {},
-            "resource_info": {
-                "unet_name": "anima_model.safetensors",
-                "vae_name": "anima_vae.safetensors",
-                "clip_name": "anima_clip.safetensors",
-                "clip_type": "qwen_image",
-            },
-            "input_settings": {},
-        }
+        context = self._context()
 
         with (
-            patch.object(legacy_generation, "_load_aio_resources_from_input_context", return_value=("base_model", "base_clip", "vae")),
+            patch.object(legacy_generation, "_load_aio_resources_from_input_context", return_value=("base_model", "base_clip", "vae")) as load,
             patch.object(legacy_generation, "_apply_aio_lora_stack", return_value=("lora_model", "lora_clip", [])),
             patch.object(legacy_generation, "_apply_aio_stage_model_patch_plan", return_value="patched_model"),
             patch.object(legacy_generation, "_advanced_outputs_from_prompt_data", return_value=("p", "n", "q", "qn", False, False, "", "", 512, 768)),
-            patch.object(legacy_generation, "_encode_prompt_data_positive_conditioning", return_value="positive"),
+            patch.object(legacy_generation, "_encode_prompt_data_positive_conditioning", return_value="positive") as encode,
             patch_comfy_helper(aio_nodes, "_encode_with_comfy_clip", return_value="negative"),
             patch.object(legacy_generation, "_generate_empty_latent_with_comfy", return_value="latent_image") as empty_latent,
             patch.object(legacy_generation, "_sample_latent_with_aio_backend", return_value="latent") as sample,
@@ -3090,6 +3081,59 @@ class AIOGeneratorRuntimeTests(unittest.TestCase):
         self.assertEqual(sample.call_count, 1)
         self.assertEqual(decode.call_count, 1)
         self.assertEqual(highres.call_count, 2)
+        self.assertEqual(load.call_count, 2)
+        self.assertEqual(encode.call_count, 2)
+
+    def test_cached_image_only_run_preserves_metadata_without_loading_sampling_resources(self):
+        context = self._context()
+        lora = {"name": "a.safetensors", "strength_model": 0.8, "strength_clip": 0.5}
+        stack = [lora, ("inactive.safetensors", 0.0, 0.0)]
+        generator = aio_nodes.EasyUseAnimaAIOGenerator()
+        settings = {"sampler": {"seed": 123}, "save": {"enabled": True}}
+        with (
+            patch.object(legacy_generation, "_load_aio_resources_from_input_context", return_value=("model", "clip", "vae")) as load,
+            patch.object(legacy_generation, "_apply_aio_lora_stack", return_value=("patched", "clip", [lora])) as apply,
+            patch.object(legacy_generation, "_apply_aio_stage_model_patch_plan", return_value="sample_model") as prepare,
+            patch.object(legacy_generation, "_load_vae_with_comfy", return_value="fit_vae") as load_vae,
+            patch.object(legacy_generation, "_encode_image_with_comfy_vae", return_value="fit_latent") as encode_image,
+            patch.object(legacy_generation, "_encode_prompt_data_positive_conditioning", return_value="positive") as encode,
+            patch_comfy_helper(aio_nodes, "_encode_with_comfy_clip", return_value="negative"),
+            patch.object(legacy_generation, "_generate_empty_latent_with_comfy", return_value="empty"),
+            patch.object(legacy_generation, "_sample_latent_with_aio_backend", return_value="latent") as sample,
+            patch.object(legacy_generation, "_decode_latent_with_comfy", return_value="image"),
+            patch.object(legacy_generation, "_save_image_with_image_saver", return_value={}) as save,
+            patch.object(legacy_generation, "_cleanup_aio_ephemeral_model"),
+        ):
+            def run():
+                return generator.generate(context, generation_settings=json.dumps(settings), lora_stack=stack, unique_id=88)["result"]
+
+            first = run()
+            settings["save"]["filename_prefix"] = "changed"
+            second = run()
+            self.assertEqual(first[:2], second[:2])
+            before, after = (json.loads(result[2]) for result in (first, second))
+            self.assertFalse(before["stages"]["first_pass"]["cache_hit"])
+            self.assertTrue(after["stages"]["first_pass"]["cache_hit"])
+            self.assertEqual(after["stages"]["model_patches_by_stage"], before["stages"]["model_patches_by_stage"])
+            self.assertEqual(after["lora_stack"], [lora])
+            self.assertEqual(save.call_count, 2)
+            self.assertEqual(save.call_args.kwargs["applied_loras"], [lora])
+            load_vae.assert_not_called()
+            settings["postprocess"] = {"enabled": True, "fit": {"enabled": True, "max_long_edge": 512}}
+            with patch.object(legacy_generation, "_run_aio_postprocess_stage", return_value=(
+                "fit_image", {"enabled": True, "fit": {"applied": True}},
+            )):
+                fitted = run()
+            self.assertEqual(fitted[:2], ("fit_image", "fit_latent"))
+            load_vae.assert_called_once_with("anima_vae.safetensors")
+            encode_image.assert_called_once_with("fit_vae", "fit_image")
+            del settings["postprocess"]
+            for operation in (load, apply, prepare, encode, sample):
+                operation.assert_called_once()
+            settings["sampler"]["seed"] = 124
+            run()
+            self.assertEqual(load.call_count, 2)
+            self.assertEqual(sample.call_count, 2)
 
     def test_generator_preview_avoids_duplicate_highres_and_final_images(self):
         context = {
