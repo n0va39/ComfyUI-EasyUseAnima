@@ -3,6 +3,7 @@
 /**
  * @typedef {object} LoraPresetPreviewDependencies
  * @property {Document} document
+ * @property {(path: string) => string} apiURL
  * @property {(value: string) => string} encodeURIComponent
  * @property {number} previewSize
  */
@@ -40,6 +41,7 @@ export function loraPreviewPosition(event, bodyBounds, previewSize) {
 export function createLoraPresetPreviewLifecycle(dependencies) {
   const {
     document,
+    apiURL,
     encodeURIComponent,
     previewSize,
   } = dependencies;
@@ -116,12 +118,11 @@ export function createLoraPresetPreviewLifecycle(dependencies) {
     }
     preview.setAttribute("data-visible", "1");
     positionPreview(preview, event);
-    const src = `/easyuse_anima/lora_preview?name=${encodeURIComponent(name)}`;
     if (preview.getAttribute("data-name") !== name) {
       preview.setAttribute("data-name", name);
       preview.removeAttribute("data-loaded");
       preview.style.display = "none";
-      preview.src = src;
+      preview.src = apiURL(`/easyuse_anima/lora_preview?name=${encodeURIComponent(name)}`);
       return;
     }
     if (preview.getAttribute("data-loaded") === "1" && preview.naturalWidth > 0) {
