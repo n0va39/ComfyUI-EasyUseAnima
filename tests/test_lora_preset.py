@@ -31,8 +31,8 @@ class LoraPresetTests(unittest.TestCase):
             {"name": "disabled.safetensors", "on": False},
         ]
         with (
-            patch.object(lora_nodes, "_get_lora_info", side_effect=lambda name: (name, [name + "_word"])),
-            patch.object(lora_nodes, "_lora_model_exists", return_value=True),
+            patch.object(lora_nodes, "_lora_trigger_words", side_effect=lambda name, path=None: [name + "_word"]),
+            patch.object(lora_nodes, "_lora_model_path", side_effect=lambda name: name),
         ):
             result = unwrap_result(EasyUseAnimaLoraPreset().build(
                 style_prompt="style", profile_index=1, profile_count=1,
@@ -45,8 +45,8 @@ class LoraPresetTests(unittest.TestCase):
 
     def test_all_triggers_off_keeps_lora_and_outputs_empty_string(self):
         with (
-            patch.object(lora_nodes, "_get_lora_info", return_value=("foo.safetensors", ["word"])),
-            patch.object(lora_nodes, "_lora_model_exists", return_value=True),
+            patch.object(lora_nodes, "_lora_trigger_words", return_value=["word"]) as lookup,
+            patch.object(lora_nodes, "_lora_model_path", return_value="foo.safetensors"),
         ):
             result = unwrap_result(EasyUseAnimaLoraPreset().build(
                 style_prompt="", profile_index=1,
@@ -56,6 +56,7 @@ class LoraPresetTests(unittest.TestCase):
             ))
         self.assertEqual(result[1], [("foo.safetensors", 1.0, 1.0)])
         self.assertEqual(result[2], "")
+        lookup.assert_not_called()
 
     def test_lora_combo_values_always_include_none_first(self):
         folder_paths = SimpleNamespace(
@@ -88,7 +89,7 @@ class LoraPresetTests(unittest.TestCase):
         }
 
         with (
-            patch.object(lora_nodes, "_get_lora_info", lambda name: (f"/loras/{name}", [f"{name}_trigger"])),
+            patch.object(lora_nodes, "_lora_trigger_words", lambda name, path: [f"{name}_trigger"]),
             patch.object(lora_nodes, "_apply_lora_syntax_format", lambda name: name.replace(".safetensors", "")),
         ):
             response = EasyUseAnimaLoraPreset().build(
@@ -114,7 +115,7 @@ class LoraPresetTests(unittest.TestCase):
         ]
 
         with (
-            patch.object(lora_nodes, "_get_lora_info", lambda name: (name, [])),
+            patch.object(lora_nodes, "_lora_trigger_words", return_value=[]),
             patch.object(lora_nodes, "_apply_lora_syntax_format", lambda name: "foo"),
         ):
             response = EasyUseAnimaLoraPreset().build(
@@ -141,8 +142,8 @@ class LoraPresetTests(unittest.TestCase):
         }
 
         with (
-            patch.object(lora_nodes, "_get_lora_info", return_value=("foo.safetensors", [])),
-            patch.object(lora_nodes, "_lora_model_exists", return_value=True),
+            patch.object(lora_nodes, "_lora_trigger_words", return_value=[]),
+            patch.object(lora_nodes, "_lora_model_path", return_value="foo.safetensors"),
         ):
             response = EasyUseAnimaLoraPreset().build(
                 style_prompt="fallback",
@@ -162,14 +163,14 @@ class LoraPresetTests(unittest.TestCase):
             {"name": "new.safetensors", "on": True, "strength": 0.5},
         ]
 
-        def lora_info(name):
+        def triggers(name, path=None):
             if name == "folder/existing.safetensors":
-                return name, ["@existing"]
-            return name, ["@new"]
+                return ["@existing"]
+            return ["@new"]
 
         with (
-            patch.object(lora_nodes, "_get_lora_info", side_effect=lora_info),
-            patch.object(lora_nodes, "_lora_model_exists", return_value=True),
+            patch.object(lora_nodes, "_lora_trigger_words", side_effect=triggers),
+            patch.object(lora_nodes, "_lora_model_path", return_value="new.safetensors"),
         ):
             response = EasyUseAnimaLoraPreset().build(
                 style_prompt="style",
@@ -209,7 +210,10 @@ class LoraPresetTests(unittest.TestCase):
                 with open(metadata_path, "w", encoding="utf-8") as handle:
                     json.dump({"trainedWords": [trigger]}, handle)
 
+            resolved = []
+
             def get_full_path(_category, name):
+                resolved.append(name.replace("\\", "/"))
                 path = os.path.join(temp_dir, name.replace("\\", os.sep).replace("/", os.sep))
                 return path if os.path.isfile(path) else None
 
@@ -229,6 +233,11 @@ class LoraPresetTests(unittest.TestCase):
                     ]),
                 ))
                 self.assertEqual(direct[2], "@style, @other")
+                self.assertEqual(resolved, ["style/foo.safetensors", "other/foo.safetensors"])
+                short_name = unwrap_result(EasyUseAnimaLoraPreset().build(
+                    style_prompt="", profile_index=1, lora_stack=[("style/foo", 0.8, 0.7)],
+                ))
+                self.assertEqual(short_name[2], "@style")
                 for root_collision in (False, True):
                     with self.subTest(root_collision=root_collision):
                         if root_collision:
@@ -272,7 +281,7 @@ class LoraPresetTests(unittest.TestCase):
         ]
 
         with (
-            patch.object(lora_nodes, "_get_lora_info", lambda name: (name, [])),
+            patch.object(lora_nodes, "_lora_trigger_words", return_value=[]),
             patch.object(lora_nodes, "_apply_lora_syntax_format", lambda name: "foo"),
         ):
             response = EasyUseAnimaLoraPreset().build(
@@ -319,7 +328,7 @@ class LoraPresetTests(unittest.TestCase):
 
     def test_build_reports_missing_profile_lora_names(self):
         loras = [
-            {"name": "style/missing_lora.safetensors", "on": True, "strength": 1.0},
+            {"name": "style/missing_lora.safetensors", "on": True, "strength": 1.0, "use_trigger_words": False},
             {"name": "style/disabled_missing.safetensors", "on": False, "strength": 1.0},
             {
                 "name": "D:/ComfyUI/ComfyUI_main/models/loras/style/missing_abs.safetensors",
@@ -328,7 +337,7 @@ class LoraPresetTests(unittest.TestCase):
             },
         ]
 
-        with patch.object(lora_nodes, "_lora_model_exists", lambda _name: False):
+        with patch.object(lora_nodes, "_lora_model_path", return_value=None):
             with self.assertLogs("ComfyUI-EasyUseAnima", level="ERROR") as logs:
                 with self.assertRaises(RuntimeError) as raised:
                     EasyUseAnimaLoraPreset().build(
@@ -371,7 +380,7 @@ class LoraPresetTests(unittest.TestCase):
 
             loras = [{"name": "style/foo.safetensors", "on": True, "strength": 1.0}]
             with (
-                patch.object(lora_metadata, "_fallback_lora_path", lambda _name: lora_path),
+                patch.object(lora_nodes, "_lora_model_path", return_value=lora_path),
                 patch.object(lora_nodes, "_apply_lora_syntax_format", lambda name: "foo"),
             ):
                 response = EasyUseAnimaLoraPreset().build(

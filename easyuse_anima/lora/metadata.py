@@ -40,21 +40,21 @@ def _apply_lora_syntax_format(name: str) -> str:
         return os.path.splitext(base_name)[0]
 
 
-def _fallback_lora_path(lora_name: str) -> str:
+def _lora_model_path(stack_name: str) -> str | None:
+    """Look up the same ComfyUI-relative name that the stack loader will use."""
     try:
         import folder_paths  # type: ignore
+    except ImportError:
+        return stack_name
+    return folder_paths.get_full_path("loras", stack_name)
 
-        for candidate in (
-            lora_name,
-            f"{lora_name}.safetensors",
-            f"{lora_name}.pt",
-            f"{lora_name}.ckpt",
-        ):
-            path = folder_paths.get_full_path("loras", candidate)
-            if path:
-                return path
-    except Exception:
-        pass
+
+def _fallback_lora_path(lora_name: str) -> str:
+    """Input stacks may supply a name without a model extension."""
+    for suffix in ("", ".safetensors", ".pt", ".ckpt"):
+        path = _lora_model_path(lora_name + suffix)
+        if path:
+            return path
     return lora_name
 
 
@@ -163,11 +163,10 @@ def _get_lora_manager_trigger_words(lora_path: str) -> list[str]:
     return _lora_manager_trigger_words_from_metadata(metadata)
 
 
-def _get_lora_info(lora_name: str) -> tuple[str, list[str]]:
-    fallback_path = _fallback_lora_path(lora_name)
-    trigger_words = _get_lora_manager_trigger_words(fallback_path)
+def _lora_trigger_words(lora_name: str, model_path: str | None = None) -> list[str]:
+    trigger_words = _get_lora_manager_trigger_words(model_path or _fallback_lora_path(lora_name))
     if trigger_words:
-        return fallback_path, trigger_words
+        return trigger_words
 
     try:
         from py.utils.utils import get_lora_info  # type: ignore
@@ -176,12 +175,9 @@ def _get_lora_info(lora_name: str) -> tuple[str, list[str]]:
         if not isinstance(trigger_words, list):
             trigger_words = []
         trigger_words = _dedupe_text_values(trigger_words)
-        if trigger_words:
-            return str(path), trigger_words
-        json_trigger_words = _get_lora_manager_trigger_words(str(path))
-        return str(path), json_trigger_words
+        return trigger_words or _get_lora_manager_trigger_words(str(path))
     except Exception:
-        return fallback_path, []
+        return []
 
 
 def _lora_combo_values() -> list[str]:
@@ -203,27 +199,6 @@ def _lora_combo_values() -> list[str]:
         seen.add(key)
         values.append(text)
     return values
-
-
-def _lora_model_exists(lora_name: str) -> bool | None:
-    name = str(lora_name or "").strip()
-    if not name or name == "None":
-        return True
-
-    try:
-        import folder_paths  # type: ignore
-    except Exception:
-        return None
-
-    candidates = _dedupe_text_values((
-        name,
-        name.replace("\\", "/"),
-        name.replace("/", os.sep),
-    ))
-    for candidate in candidates:
-        if folder_paths.get_full_path("loras", candidate):
-            return True
-    return False
 
 
 def _missing_lora_display_name(input_name: str, stack_name: str) -> str:
