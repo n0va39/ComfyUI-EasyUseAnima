@@ -1,5 +1,28 @@
 # Release Notes
 
+## 1.9.5
+
+### Fixed
+
+- AiO gives SnapRef priority when it shares a sampling stage with built-in
+  Safe PAG. The two predictions used for PAG can receive different reference
+  conditions. AiO logs each skipped stage and preserves the saved settings.
+  To use both, select SnapRef for the first pass and Safe PAG for Highres.
+- AiO and Prompt Data conditioning keep negative quality tags in the negative
+  prompt when only negative Mod Guidance is selected in prompt data mode.
+  Both fixes can change fixed-seed results for the affected settings.
+
+### Performance
+
+- Safe PAG computes perturbed attention only for the affected batch rows.
+- AiO skips cache key construction when a first-pass hook prevents reuse.
+  With upscale followed by Fit, AiO encodes the final image once when no
+  postprocess hook needs the intermediate image.
+
+### Update
+
+Restart ComfyUI after updating. Saved workflows need no migration.
+
 ## 1.9.4
 
 ### Fixed

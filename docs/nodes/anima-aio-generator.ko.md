@@ -51,6 +51,10 @@ MOSS와 Krea2 모두 Anima Mod Guidance·DAVE·Safe PAG·DiT 보정과 Advanced/
 저장을 한 노드에서 실행합니다. Prompt Studio에서 만든 prompt data는 upstream에서
 처리되므로 이 노드 UI에는 프롬프트 편집 항목이 없습니다.
 
+Mod Guidance가 프롬프트 데이터 설정을 따를 때 네거티브만 켜면 네거티브 품질
+태그를 일반 네거티브 프롬프트에 포함합니다. 품질 차이를 모델에 적용하려면
+포지티브 Mod Guidance도 켭니다.
+
 ## 기본 연결
 
 1. `Anima 프롬프트 스튜디오 고급 v2`의 prompt data를 `Easy Use Anima Input`에 연결합니다.

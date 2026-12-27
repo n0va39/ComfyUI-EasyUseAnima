@@ -1,0 +1,9 @@
+EasyUse Anima 1.9.5 improves AiO sampling and avoids repeated work.
+
+Changes:
+1. AiO prioritizes SnapRef over built-in Safe PAG only where both are active. Other stages keep their own settings.
+2. Prompt Data conditioning retains negative quality tags when only negative Mod Guidance is selected in prompt data mode.
+3. Safe PAG computes perturbations only for the affected batch rows. AiO skips unused first-pass cache keys and avoids a redundant VAE encode when resizing after upscale.
+
+Action required:
+Restart ComfyUI. Existing workflows need no migration. To use both effects, select separate stages for SnapRef and Safe PAG. Fixed seeds can give different results for overlapping stages or previously omitted negative tags.

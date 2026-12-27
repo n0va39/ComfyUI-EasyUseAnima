@@ -119,9 +119,8 @@ class AIOFirstPassStageTests(unittest.TestCase):
 
         AIOFirstPassStage(
             runtime=runtime,
-            cache_key="must-not-be-used",
+            cache_key=None,
             use_mod_guidance=False,
-            use_cache=False,
         ).run(_request(), state)
 
         self.assertEqual(

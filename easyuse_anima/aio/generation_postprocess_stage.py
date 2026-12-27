@@ -75,7 +75,7 @@ class AIOPostprocessStage:
                 fit_metadata.get("applied"),
                 False,
             )
-            if changed:
+            if changed or latent is None:
                 latent = self.runtime.encode_image(
                     request.resources.vae,
                     image,

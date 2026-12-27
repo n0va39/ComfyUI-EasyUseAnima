@@ -2881,7 +2881,7 @@ class AIOGeneratorRuntimeTests(unittest.TestCase):
             patch.object(legacy_generation, "_run_aio_detailer_stage", side_effect=fake_detailer),
             patch.object(legacy_generation, "_run_aio_upscale_stage", side_effect=fake_upscale) as upscale,
             patch.object(legacy_generation, "_run_aio_postprocess_stage", side_effect=fake_postprocess) as postprocess,
-            patch.object(legacy_generation, "_encode_image_with_comfy_vae", side_effect=["upscaled_latent", "postprocess_latent"]) as encode,
+            patch.object(legacy_generation, "_encode_image_with_comfy_vae", return_value="postprocess_latent") as encode,
             patch.object(legacy_generation, "_save_image_with_image_saver", side_effect=fake_save) as save,
             patch.object(legacy_generation, "_cleanup_aio_ephemeral_model"),
         ):
@@ -2913,7 +2913,8 @@ class AIOGeneratorRuntimeTests(unittest.TestCase):
         self.assertEqual(result["result"][1], "postprocess_latent")
         self.assertEqual(upscale.call_args.args[5], "detail_image")
         self.assertIs(postprocess.call_args.args[0], upscaled_image)
-        self.assertEqual(encode.call_count, 2)
+        encode.assert_called_once_with("vae", result["result"][0])
+        self.assertIsNot(result["result"][0], upscaled_image)
         self.assertEqual(save.call_args.kwargs["width"], 900)
         self.assertEqual(save.call_args.kwargs["height"], 1350)
 

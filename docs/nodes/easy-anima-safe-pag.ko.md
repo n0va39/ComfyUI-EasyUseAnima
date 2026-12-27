@@ -3,6 +3,11 @@
 Anima/Cosmos/Predict2 계열 MODEL에 적용하는 패치입니다. 추가 모델 파일이나 외부
 Safe PAG 노드팩 없이 `MODEL → Easy Anima Safe PAG → KSampler`로 연결합니다.
 
+AiO 내장 Safe PAG는 SnapRef가 활성화된 단계에서만 건너뜁니다. SnapRef가
+정상 예측과 변형 예측에 서로 다른 참조 조건을 줄 수 있기 때문입니다.
+1차에 SnapRef, Highres에 Safe PAG를 지정하면 두 기능을 나눠 쓸 수 있습니다.
+별도 MODEL 노드로 미리 적용한 패치는 AiO가 해제하지 않습니다.
+
 선택한 self-attention 블록을 변형해 얻은 예측과 정상 예측의 차이로 생성 결과를
 보정합니다. `scale`은 보정 강도이며 0이면 입력 MODEL을 그대로 반환합니다.
 `block_indices`에는 `18` 또는 `18-20` 같은 블록 번호·범위를 지정합니다.

@@ -16,7 +16,9 @@ from easyuse_anima.aio import (
     legacy_upscale,
 )
 from easyuse_anima.aio.generation_lifecycle import StageModelPatchPlan
-from easyuse_anima.extensions.aio import AioHookExecutionError
+from easyuse_anima.extensions.aio import (
+    AioHookDescriptor, AioHookExecutionError, AioHookPoint, AioHookSessionBase, AioStage, AioStagePhase,
+)
 from easyuse_anima.nodes import aio_nodes
 from easyuse_anima.nodes.snapref_nodes import EasyAnimaSnapRefHook
 from tests.comfy_host_fakes import patch_comfy_helper
@@ -2064,6 +2066,41 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
             },
         )
 
+    def test_upscale_and_fit_only_encode_the_final_image_unless_hooks_need_the_intermediate(self):
+        for resized in (True, False):
+            result = self._execute_case(
+                upscale_enabled=True, intermediate_preview=False, unique_id="fit", fit=resized,
+            )
+            final = "fit" if resized else "upscaled"
+            self.assertEqual(result["result"]["image"], final + "-image")
+            self.assertEqual(result["result"]["latent"], final + "-latent")
+            self.assertEqual(
+                [item for item in result["trace"] if item in ("encode_upscaled_image", "encode_fit_image")],
+                [f"encode_{final}_image"],
+            )
+        hook = SimpleNamespace(
+            describe=lambda: AioHookDescriptor(
+                hook_id="test.post", hook_version="1",
+                points=frozenset({AioHookPoint(AioStage.POSTPROCESS, AioStagePhase.BEFORE)}),
+            ),
+            create_session=lambda context: AioHookSessionBase(),
+        )
+        result = self._execute_case(
+            upscale_enabled=True, intermediate_preview=False, unique_id="fit-hook", fit=True, aio_hook=hook,
+        )
+        trace = result["trace"]
+        self.assertLess(trace.index("encode_upscaled_image"), trace.index("run_postprocess"))
+        self.assertLess(trace.index("run_postprocess"), trace.index("encode_fit_image"))
+        self.assertEqual(result["result"]["latent"], "fit-latent")
+
+    def test_negative_only_quality_stays_in_conditioning_without_enabling_positive_mod(self):
+        result = self._execute_case(
+            upscale_enabled=False, intermediate_preview=False, unique_id="negative-only",
+            negative_only=True,
+        )
+        self.assertIn(("negative", "negative, quality-neg"), result["execution_prompts"])
+        self.assertIn(("positive", "positive"), result["execution_prompts"])
+
     def test_snapref_tracks_the_active_sampling_model_per_stage(self):
         hook, = EasyAnimaSnapRefHook().build(
             '{"stage_scope":{"detailer":true,"upscale":true}}', image_1=object(),
@@ -2087,6 +2124,8 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
             ("sample", "clip", "vae"), ("model:clean", "clip", "vae"),
             ("model:detailer", "clip", "vae"),
         ])
+        self.assertNotIn("cache_key:ref", execution["trace"])
+        self.assertNotIn("get_cache", execution["trace"])
         self.assertIn("run_highres:ref:model:clean", execution["trace"])
         self.assertIn("run_detailer:ref:model:detailer", execution["trace"])
         self.assertIn("run_upscale:ref:model:clean", execution["trace"])
@@ -2117,6 +2156,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                     },
                 )
                 apply.assert_not_called()
+                self.assertIn(f"cache_key:node-{backend}", execution["trace"])
                 self.assertIn("get_cache", execution["trace"])
                 self.assertNotIn("run_upscale:model:must-not-resolve", execution["trace"])
                 self.assertEqual(execution["trace"].count("apply_model_patches"), 1)
@@ -2136,6 +2176,8 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
         stage_signatures: dict[str, str] | None = None,
         negpip_mode: str | None = None,
         aio_hook=None,
+        negative_only: bool = False,
+        fit: bool | None = None,
     ) -> dict:
         trace = trace_sink if trace_sink is not None else []
         execution_prompts: list[tuple[str, str]] = []
@@ -2166,14 +2208,14 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 "dominant_isolation": False,
                 "dominant_threshold": 0.0,
             },
-            "mod_guidance": {"profile": "off", "mode": "auto"},
+            "mod_guidance": {"profile": "step_i14", "mode": "prompt_data"} if negative_only else {"profile": "off", "mode": "auto"},
             "highres": {"enabled": highres_enabled},
             "detailer": {"face": {"enabled": detailer_enabled}},
             "upscale": {
                 "enabled": upscale_enabled,
                 "backend": upscale_backend,
             },
-            "postprocess": {"enabled": False},
+            "postprocess": {"enabled": fit is not None},
             "preview": {"intermediate_images": intermediate_preview},
             "save": {
                 "enabled": True,
@@ -2346,7 +2388,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 "quality",
                 "quality-neg",
                 False,
-                False,
+                negative_only,
                 "metadata-positive",
                 "metadata-negative",
                 64,
@@ -2426,14 +2468,21 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
 
         def run_postprocess(image, postprocess):
             trace.append("run_postprocess")
+            if fit is not None:
+                return ("fit-image" if fit else image), {"enabled": True, "fit": {"applied": fit}}
             return image, {"enabled": False}
 
         def image_size(image, fallback_width, fallback_height):
             trace.append("image_size")
+            if image == "fit-image":
+                return 64, 96
             self.assertEqual(image, "upscaled-image")
             return 128, 192
 
         def encode_image(source_vae, image):
+            if image == "fit-image":
+                trace.append("encode_fit_image")
+                return "fit-latent"
             trace.append("encode_upscaled_image")
             self.assertIs(source_vae, vae)
             return "upscaled-latent"
@@ -2493,7 +2542,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 _load_aio_resources_from_input_context=load_resources,
                 _apply_aio_lora_stack=apply_lora,
                 apply_aio_negpip=apply_negpip,
-                _aio_stage_model_patch_plan=build_stage_plan,
+                _stage_model_planner=lambda _hooks: build_stage_plan,
                 _apply_aio_stage_model_patch_plan=apply_model_patches,
                 _normalize_prompt_data=phase(
                     "normalize_prompt",
@@ -2572,7 +2621,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 "ui": output["ui"],
             },
         }
-        if negpip_mode == "turbo":
+        if negpip_mode == "turbo" or negative_only:
             execution["execution_prompts"] = execution_prompts
         return execution
 

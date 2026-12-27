@@ -3,6 +3,11 @@
 Anima/Cosmos/Predict2 model patch. No extra checkpoint or external Safe PAG node
 pack is needed. Connect `MODEL → Easy Anima Safe PAG → KSampler`.
 
+AiO skips built-in Safe PAG in stages where SnapRef is active because
+the normal and perturbed predictions can receive different reference
+conditions. Try SnapRef on the first pass and Safe PAG on Highres.
+AiO leaves patches applied by standalone MODEL nodes in place.
+
 The node perturbs selected self-attention blocks to produce a weaker prediction
 and uses its difference from the normal prediction as additional guidance.
 
