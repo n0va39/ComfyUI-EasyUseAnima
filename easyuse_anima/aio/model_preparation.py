@@ -406,19 +406,6 @@ def _apply_aio_model_patches(model, settings: dict[str, Any]):
     return _apply_aio_stage_model_patch_plan(model, plan)
 
 
-def _aio_lora_stack_signature(lora_stack) -> list[dict[str, Any]]:
-    return [
-        {
-            "name": name,
-            "strength_model": model_strength,
-            "strength_clip": clip_strength,
-        }
-        for name, model_strength, clip_strength in _normalize_aio_lora_stack(
-            lora_stack
-        )
-    ]
-
-
 def _apply_aio_lora_stack(model, clip, lora_stack):
     entries = _normalize_aio_lora_stack(lora_stack)
     if not entries:

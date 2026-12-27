@@ -2133,6 +2133,23 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
         self.assertEqual(metadata["highres"], "applied")
         self.assertEqual(metadata["upscale"], "reused")
 
+    def test_cached_first_pass_loads_models_only_for_diffusion_stages(self):
+        for backend, detailer in (("resshift", False), ("rtx_vsr", False), ("usdu", False), ("rtx_vsr", True)):
+            with self.subTest(backend=backend, detailer=detailer):
+                execution = self._execute_case(
+                    upscale_enabled=True, upscale_backend=backend, detailer_enabled=detailer,
+                    intermediate_preview=False, unique_id="cached", cache_hit=True,
+                )
+                trace = execution["trace"]
+                self.assertEqual(trace.count("get_cache"), 1)
+                self.assertNotIn("sample", trace)
+                self.assertNotIn("put_cache", trace)
+                self.assertIn("encode_upscaled_image", trace)
+                needs_model = backend == "usdu" or detailer
+                self.assertEqual("load_resources" in trace, needs_model)
+                self.assertEqual("encode_positive" in trace, needs_model)
+                self.assertEqual("load_vae" in trace, not needs_model)
+
     def test_disabled_stages_and_image_only_upscalers_skip_sampling_model_and_snapref(self):
         hook, = EasyAnimaSnapRefHook().build(
             '{"stage_scope":{"first_pass":false,"detailer":true,"upscale":true}}', image_1=object(),
@@ -2148,6 +2165,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                     unique_id=f"node-{backend}",
                     upscale_backend=backend,
                     aio_hook=hook,
+                    cache_hit=True,
                     stage_signatures={
                         "first_pass": "first",
                         "highres": "unused-highres",
@@ -2178,6 +2196,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
         aio_hook=None,
         negative_only: bool = False,
         fit: bool | None = None,
+        cache_hit: bool = False,
     ) -> dict:
         trace = trace_sink if trace_sink is not None else []
         execution_prompts: list[tuple[str, str]] = []
@@ -2194,6 +2213,8 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
             "resource_info": {"unet_name": "model.safetensors"},
             "input_settings": {"schema": "input-settings"},
         }
+        if cache_hit:
+            context["resource_info"]["vae_name"] = "vae.safetensors"
         settings = {
             "mode": "txt2img",
             "sampler": {"seed": -1, "backend": "comfy_ksampler"},
@@ -2504,7 +2525,10 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
 
         def save_comfy(image, prefix, **kwargs):
             trace.append("save_comfy")
-            self.assertTrue(all(item.startswith("cleanup:") for item in trace[-5:-2]))
+            if "load_resources" in trace:
+                self.assertTrue(all(item.startswith("cleanup:") for item in trace[-5:-2]))
+            else:
+                self.assertFalse(any(item.startswith("cleanup:") for item in trace))
             return {
                 "ui": {
                     "images": [
@@ -2540,6 +2564,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 _resolve_aio_runtime_seed=resolve_seed,
                 _aio_generation_config_from_dict=typed_config,
                 _load_aio_resources_from_input_context=load_resources,
+                _load_vae_with_comfy=phase("load_vae", vae),
                 _apply_aio_lora_stack=apply_lora,
                 apply_aio_negpip=apply_negpip,
                 _stage_model_planner=lambda _hooks: build_stage_plan,
@@ -2566,7 +2591,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 _single_value=lambda value: value,
                 random=_Random,
                 _aio_first_pass_cache_key=cache_key,
-                _get_aio_first_pass_cache=phase("get_cache", None),
+                _get_aio_first_pass_cache=phase("get_cache", ("sampled-latent", "decoded-image") if cache_hit else None),
                 _generate_empty_latent_with_comfy=phase("empty_latent", "empty-latent"),
                 _sample_latent_with_aio_backend=phase("sample", "sampled-latent"),
                 _decode_latent_with_comfy=phase("decode", "decoded-image"),

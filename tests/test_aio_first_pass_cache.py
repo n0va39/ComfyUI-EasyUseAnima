@@ -796,7 +796,7 @@ class AIOFirstPassCacheMoveTests(unittest.TestCase):
             patch.object(first_pass_cache, "_prompt_data_json_safe", json_safe),
             patch.object(
                 first_pass_cache,
-                "_aio_lora_stack_signature",
+                "_lora_stack_signature",
                 lora_signature,
             ),
             patch.object(

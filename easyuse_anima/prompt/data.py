@@ -232,6 +232,12 @@ def _apply_prompt_data_overrides(
     overrides: Mapping[str, object],
 ) -> dict[str, object]:
     data = _copy_prompt_data_for_update(value)
+    mix = data.get("artist_mix")
+    if "positive_prompt" in overrides and isinstance(mix, dict):
+        positive = str(overrides["positive_prompt"] or "")
+        if positive != _prompt_data_output(data, "positive_prompt", ""):
+            # Keep the Studio fields for editing, but mix against the new text.
+            data["artist_mix"] = {**mix, "base_source": "positive_prompt", "base_prompt": positive}
     for name in PROMPT_DATA_COMPAT_RETURN_NAMES:
         if name not in overrides:
             continue

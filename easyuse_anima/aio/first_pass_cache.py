@@ -9,13 +9,13 @@ from typing import Any
 
 from ..common.serialization import _stable_change_key
 from ..infrastructure.comfy.resources import _comfy_resource_file_revision
+from ..lora.prompt_syntax import _lora_stack_signature
 from ..prompt.data import _prompt_data_json_safe
 from .generation_migrations import (
     AIO_MODEL_PATCH_ORDER_REVISION,
     AIO_MODEL_PATCH_PRECEDENCE,
 )
 from .model_preparation import (
-    _aio_lora_stack_signature,
     _aio_safe_pag_in_stage,
     _aio_sage_attention_in_stage,
     _aio_sage_attention_mode,
@@ -522,7 +522,7 @@ def _aio_first_pass_cache_key(
     height: int,
 ) -> str:
     resource_info = context.get("resource_info", {})
-    lora_signature = _aio_lora_stack_signature(lora_stack)
+    lora_signature = _lora_stack_signature(lora_stack)
     payload = {
         "schema": "easyuse_anima_aio_first_pass_cache",
         "version": 3,

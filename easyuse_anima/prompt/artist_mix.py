@@ -149,6 +149,9 @@ from .artist_mix_config import (
     _artist_mix_prompt_tags as _artist_mix_prompt_tags,
 )
 from .artist_mix_config import (
+    _artist_prompt_with_position as _artist_prompt_with_position,
+)
+from .artist_mix_config import (
     _artist_tags_from_prompt as _artist_tags_from_prompt,
 )
 from .artist_mix_config import (
@@ -258,40 +261,6 @@ from .artist_mix_planning import (
 )
 from .contracts import PromptDataRead
 from .data import _normalize_prompt_data as _normalize_prompt_data
-from .fields import (
-    _correct_builder_prompt as _correct_builder_prompt,
-)
-from .fields import (
-    _join_prompt_tokens as _join_prompt_tokens,
-)
-
-
-def _artist_prompt_with_position(
-    base_prompt: str,
-    artist_prompt: str,
-    artist_position: str = ARTIST_TAG_POSITION_CORRECT,
-) -> str:
-    artist_text = _join_prompt_tokens(artist_prompt)
-    base_text = _join_prompt_tokens(base_prompt)
-    if not artist_text:
-        return base_text
-    if not base_text:
-        if (
-            _normalize_artist_tag_position(artist_position)
-            == ARTIST_TAG_POSITION_CORRECT
-        ):
-            return _correct_builder_prompt(artist_text, artist_overrides=artist_text)
-        return artist_text
-
-    position = _normalize_artist_tag_position(artist_position)
-    if position == ARTIST_TAG_POSITION_FRONT:
-        return _join_prompt_tokens(artist_text, base_text)
-    if position == ARTIST_TAG_POSITION_BACK:
-        return _join_prompt_tokens(base_text, artist_text)
-    return _correct_builder_prompt(
-        _join_prompt_tokens(base_text, artist_text),
-        artist_overrides=artist_text,
-    )
 
 
 def _encode_artist_average(

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from easyuse_anima.autocomplete import custom_sources, dataset
-from easyuse_anima.autocomplete.index import _AutocompleteIndexStore
+from easyuse_anima.autocomplete.index import AutocompleteIndexSource, _AutocompleteIndexStore
 from easyuse_anima.autocomplete.service import _AutocompleteService
 from easyuse_anima.api.routes.autocomplete import build_autocomplete_payloads
 
@@ -58,6 +58,18 @@ class CustomAutocompleteCsvTests(unittest.TestCase):
         self.assertEqual(self.service.search("추가한", path=path, category="artist")["results"][0]["tag"], "new_artist")
         path.unlink()
         self.assertEqual(self.service.resolve_source(key)[0], dataset.DEFAULT_AUTOCOMPLETE_SOURCE)
+
+    def test_header_names_use_the_same_case_and_space_rules_as_header_detection(self):
+        path = self.write_csv(text=' Name ,CATEGORY,Post_Count,Description\nsummer_clouds,0,300,Cloud example\n')
+        # Older releases indexed the same file successfully but stored zero entries.
+        stat = path.stat()
+        self.service.index_store.search(
+            source=AutocompleteIndexSource(str(path), f"1:{stat.st_mtime_ns}:{stat.st_size}"),
+            normalized_query="cloud example", categories=set(), limit=20,
+            load_entries=tuple, validate_source=lambda: None,
+        )
+        result = self.service.search("cloud example", path=path)["results"]
+        self.assertEqual([(entry["tag"], entry["count"]) for entry in result], [("summer_clouds", 300)])
 
     def test_client_paths_and_urls_cannot_select_files(self):
         self.write_csv()
