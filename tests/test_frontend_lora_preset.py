@@ -249,7 +249,7 @@ class LoraPresetFrontendTests(unittest.TestCase):
         self.assertEqual(
             dependency_entries,
             {
-                "fetchJson",
+                "fetchJson: easyuseAnimaFetchJson",
                 "encodeURIComponent: encodeRFC3986URIComponent",
             },
         )
@@ -283,9 +283,6 @@ class LoraPresetFrontendTests(unittest.TestCase):
             "loraPresetApi.fixProfile(fullProfilePayload(node))",
             entry_source,
         )
-        self.assertIn("async function fetchJson(url, options = {})", entry_source)
-        self.assertIn("api.fetchApi(requestUrl, requestOptions)", entry_source)
-        self.assertIn("easyuseAnimaFetchJson(url, { ...options, fetcher })", entry_source)
 
         self.assertTrue(LORA_PRESET_API_CLIENT_SMOKE.is_file())
         self.assertIn("web/js/lora_preset/**/*.js", config["include"])
@@ -570,6 +567,7 @@ class LoraPresetFrontendTests(unittest.TestCase):
             dependency_entries,
             {
                 "document",
+                "apiURL: path => api.apiURL(path)",
                 "encodeURIComponent: encodeRFC3986URIComponent",
                 "previewSize: PREVIEW_SIZE",
             },
@@ -1131,9 +1129,8 @@ class LoraPresetFrontendTests(unittest.TestCase):
               HTMLInputElement: class {},
               HTMLTextAreaElement: class {},
               MutationObserver: StubMutationObserver,
-              api: {
-                fetchApi: async () => ({ ok: true, json: async () => ({ loras: [] }) }),
-              },
+              api: { apiURL: path => "/api" + path },
+              easyuseAnimaFetchJson: async () => ({ loras: [] }),
               easyuseAnimaText: (maps, key) => maps.en[key] || key,
               easyuseAnimaWatchLocale: () => {},
               encodeRFC3986URIComponent: (value) => String(value),

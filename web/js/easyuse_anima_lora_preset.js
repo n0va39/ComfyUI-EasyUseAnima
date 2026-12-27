@@ -302,19 +302,13 @@ async function loadLoraPresetSettings() {
   }
 }
 
-async function fetchJson(url, options = {}) {
-  const fetcher = typeof api?.fetchApi === "function"
-    ? (requestUrl, requestOptions) => api.fetchApi(requestUrl, requestOptions)
-    : fetch;
-  return easyuseAnimaFetchJson(url, { ...options, fetcher });
-}
-
 const loraPresetApi = createLoraPresetApiClient({
-  fetchJson,
+  fetchJson: easyuseAnimaFetchJson,
   encodeURIComponent: encodeRFC3986URIComponent,
 });
 const loraPreviewLifecycle = createLoraPresetPreviewLifecycle({
   document,
+  apiURL: path => api.apiURL(path),
   encodeURIComponent: encodeRFC3986URIComponent,
   previewSize: PREVIEW_SIZE,
 });

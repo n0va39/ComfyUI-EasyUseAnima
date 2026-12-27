@@ -1,3 +1,6 @@
+// @ts-expect-error ComfyUI provides this host module at runtime.
+import { api } from "../../../scripts/api.js";
+
 const DEFAULT_REQUEST_FAILED = "Request failed";
 
 export function easyuseAnimaEncodeRFC3986URIComponent(value) {
@@ -50,12 +53,11 @@ function easyuseAnimaApiError(response, data, errorMessage) {
 
 export async function easyuseAnimaFetchJson(url, options = {}) {
   const {
-    fetcher = fetch,
     fallbackJson = null,
     errorMessage = DEFAULT_REQUEST_FAILED,
     ...fetchOptions
   } = options;
-  const response = await fetcher(url, fetchOptions);
+  const response = await api.fetchApi(url, fetchOptions);
   const data = await easyuseAnimaReadJsonResponse(response, fallbackJson);
   if (!response.ok) {
     throw easyuseAnimaApiError(response, data, errorMessage);
@@ -78,31 +80,18 @@ export async function easyuseAnimaFetchText(url, options = {}) {
   return text;
 }
 
-export async function easyuseAnimaFetchOptionalJson(url, options = {}) {
-  const {
-    fetcher = fetch,
-    fallback = null,
-    ...fetchOptions
-  } = options;
-  const response = await fetcher(url, fetchOptions);
-  if (!response.ok) {
-    return fallback;
-  }
-  return easyuseAnimaReadJsonResponse(response, fallback);
+async function readSettings() {
+  const response = await api.fetchApi("/easyuse_anima/settings");
+  return response.ok ? easyuseAnimaReadJsonResponse(response) : null;
 }
 
-export async function easyuseAnimaGetSettings(options = {}) {
-  return easyuseAnimaFetchOptionalJson("/easyuse_anima/settings", {
-    fallback: {},
-    ...options,
-  });
-}
+let pendingSettings = null;
 
-export async function easyuseAnimaFetchComfyJson(apiClient, url, options = {}) {
-  const fetcher = apiClient?.fetchApi
-    ? (requestUrl, requestOptions) => apiClient.fetchApi(requestUrl, requestOptions)
-    : fetch;
-  return easyuseAnimaFetchJson(url, { fetcher, ...options });
+export async function easyuseAnimaGetSettings({ fallback = {} } = {}) {
+  // Share only overlapping reads. The settings UI mutates its own copy.
+  pendingSettings ??= readSettings().finally(() => { pendingSettings = null; });
+  const settings = await pendingSettings;
+  return settings == null ? fallback : structuredClone(settings);
 }
 
 export async function easyuseAnimaPostJson(url, body, options = {}) {
