@@ -6,6 +6,7 @@ from dataclasses import replace
 from unittest.mock import patch
 
 from easyuse_anima.aio import snapref_provider as provider
+from easyuse_anima.aio import model_preparation
 from easyuse_anima.aio.generation_pipeline import GenerationState
 from easyuse_anima.aio.hooks import (
     AioHookExecutionError, AioHookRun, aio_hook_change_token, combine_aio_hooks, prepare_aio_hook,
@@ -126,6 +127,32 @@ class SnapRefTests(unittest.TestCase):
         _, args, _ = self.sample(mode="mix", references=rows)
         self.assertEqual((args["reference"], args["reference_2"], args["mix_roles"]),
                          ("0.png", "0.png", "char,style"))
+
+    def test_snapref_takes_priority_only_in_its_own_sampling_stages(self):
+        settings = {"model_patches": {"safe_pag": {"enabled": True}}}
+        first = self.build({"image_1": object()}, stage_scope={"highres": False})
+        detail = self.build({"image_1": object()}, stage_scope={
+            "first_pass": False, "highres": False, "detailer": True,
+        })
+        chain = combine_aio_hooks(first, detail)
+        plan = model_preparation._stage_model_planner(prepare_aio_hook(chain))
+        with self.assertLogs("ComfyUI-EasyUseAnima", "WARNING") as messages:
+            plans = {stage: plan(settings, stage) for stage in ("first_pass", "highres", "detailer", "upscale")}
+        self.assertEqual(len(messages.output), 2)
+        for stage in ("first_pass", "detailer"):
+            self.assertNotIn("safe_pag", plans[stage].patch_ids)
+            self.assertIsNone(plans[stage].payload["safe_pag"])
+            self.assertIn(stage, " ".join(messages.output))
+        for stage in ("highres", "upscale"):
+            self.assertIn("safe_pag", plans[stage].patch_ids)
+        self.assertEqual(plans["first_pass"].signature, plans["detailer"].signature)
+        self.assertNotEqual(plans["first_pass"].signature, plans["highres"].signature)
+        self.assertEqual(settings["model_patches"]["safe_pag"], {"enabled": True})
+        disabled = self.build(enabled=False)
+        ordinary = model_preparation._stage_model_planner(prepare_aio_hook(disabled))
+        self.assertIn("safe_pag", ordinary(settings, "first_pass").patch_ids)
+        with self.assertNoLogs("ComfyUI-EasyUseAnima", "WARNING"):
+            self.assertEqual(plans["first_pass"].signature, plan({}, "first_pass").signature)
 
     def test_stage_defaults_partial_selection_and_all_off(self):
         source = {"image_1": object()}

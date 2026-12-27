@@ -6,6 +6,7 @@ import logging
 
 from ..infrastructure.comfy.invocation import _node_output_tuple
 from ..infrastructure.comfy.wiring import resolve_comfy_host_helper
+from .fields import _join_prompt_tokens
 
 ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA = "prompt_data"
 ANIMA_MOD_GUIDANCE_MODE_ENABLED = "enabled"
@@ -52,6 +53,17 @@ def _find_spectrum_anima_mod_guidance_class():
         "comfyui-spectrum-ksampler's AnimaModGuidance node. "
         "Install/enable comfyui-spectrum-ksampler, then restart ComfyUI."
     )
+
+
+def _conditioning_negative_prompt(
+    prompt: str, quality: str, positive_mod: bool, negative_mod: bool, mode: str,
+) -> str:
+    # Negative quality is the counter-pole of the positive Mod Guidance patch.
+    # With only the negative switch on, there is no patch to consume it.
+    if mode == ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA and negative_mod and not positive_mod and quality:
+        return _join_prompt_tokens(prompt, quality)
+    return prompt
+
 
 def _resolve_anima_mod_guidance_enabled(prompt_data_enabled: bool, mode: str) -> bool:
     mode = str(mode or ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA)

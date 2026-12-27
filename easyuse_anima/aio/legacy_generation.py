@@ -16,6 +16,7 @@ from ..prompt.artist_mix import _encode_prompt_data_positive_conditioning
 from ..prompt.conditioning import (
     ANIMA_MOD_GUIDANCE_PROFILE_OFF,
     _apply_spectrum_anima_mod_guidance,
+    _conditioning_negative_prompt,
     _normalize_anima_mod_guidance_profile,
     _resolve_anima_mod_guidance_enabled,
 )
@@ -75,11 +76,11 @@ from .legacy_detailer import (
     run_aio_detailer_target as _run_aio_detailer_target_impl,
 )
 from .model_preparation import (
-    _aio_stage_model_patch_plan,
     _apply_aio_lora_stack,
     _apply_aio_spectrum_model_patches_for_comfy_sampler,
     _apply_aio_stage_model_patch_plan,
     _cleanup_aio_ephemeral_model,
+    _stage_model_planner,
 )
 from .negpip import (
     _aio_negpip_execution_prompts,
@@ -503,14 +504,12 @@ def _run_aio_generation_pipeline(
             height,
         ) = _advanced_outputs_from_prompt_data(prompt_data)
         validate_aio_model_dimensions(family, width, height)
-        (
-            _positive_execution_prompt,
-            negative_execution_prompt,
-            _derived_negative_contribution,
-        ) = _aio_negpip_execution_prompts(
-            positive_prompt,
-            negative_prompt,
-            negpip_mode,
+        negative_prompt = _conditioning_negative_prompt(
+            negative_prompt, quality_neg, use_anima_mod_guidance,
+            use_negative_anima_mod_guidance, settings["mod_guidance"]["mode"],
+        )
+        _, negative_execution_prompt, _derived_negative_contribution = _aio_negpip_execution_prompts(
+            positive_prompt, negative_prompt, negpip_mode,
         )
         artist_mix = settings["artist_mix"]
         positive = _encode_prompt_data_positive_conditioning(
@@ -568,7 +567,7 @@ def _run_aio_generation_pipeline(
         model_registry.register_model(model_lineage_base)
     stage_models = StageModelVariantResolver(
         runtime=StageModelVariantRuntime(
-            build_plan=_aio_stage_model_patch_plan,
+            build_plan=_stage_model_planner(prepared_aio_hook),
             apply_plan=_apply_aio_stage_model_patch_plan,
         ),
         registry=model_registry,
@@ -652,7 +651,8 @@ def _run_aio_generation_pipeline(
         extra_pnginfo=extra_pnginfo,
     )
     cache_scope = str(unique_id or id(generator))
-    first_pass_cache_key = _aio_first_pass_cache_key(
+    hook_stages = {point.stage for hook in prepared_aio_hook for point in hook.points}
+    first_pass_cache_key = None if AioStage.FIRST_PASS in hook_stages else _aio_first_pass_cache_key(
         cache_scope=cache_scope,
         context=context,
         prompt_data=prompt_data,
@@ -702,7 +702,6 @@ def _run_aio_generation_pipeline(
             cache_scope=cache_scope,
         ),
     )
-    first_pass_hook_enabled = any(point.stage is AioStage.FIRST_PASS for prepared in prepared_aio_hook for point in prepared.points)
     first_pass_stage = AIOFirstPassStage(
         runtime=FirstPassRuntime(
             get_cache=_get_aio_first_pass_cache,
@@ -718,7 +717,6 @@ def _run_aio_generation_pipeline(
         ),
         cache_key=first_pass_cache_key,
         use_mod_guidance=base_use_mod_guidance,
-        use_cache=not first_pass_hook_enabled,
         add_preview=(
             preview_collector.add
             if preview_settings["intermediate_images"]
@@ -785,6 +783,7 @@ def _run_aio_generation_pipeline(
                     image_size=_image_tensor_size,
                     encode_image=_encode_image_with_comfy_vae,
                 ),
+                defer_encode=will_run_postprocess and AioStage.POSTPROCESS not in hook_stages,
                 exclude_positive_quality=can_apply_standalone_mod_guidance,
                 exclude_negative_quality=(
                     can_apply_standalone_mod_guidance

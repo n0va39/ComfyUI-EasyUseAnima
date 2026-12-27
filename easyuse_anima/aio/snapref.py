@@ -9,6 +9,7 @@ from typing import Any
 
 from .generation_migrations import AIO_GENERATION_STAGE_IDS
 
+SNAPREF_HOOK_ID = "easyuse_anima.snapref"
 _SLOTS = MappingProxyType({"basic": 8, "advanced": 3, "mix": 4})
 
 
