@@ -172,6 +172,89 @@ function createSaveScenario(responses, confirmResult, loadResponses = [], prompt
   return { alerts, calls, confirmations, loads, mutations: scenarioMutations, node: scenarioNode };
 }
 
+const savedProfile = {
+  name: "existing profile",
+  profile_id: "11111111-1111-4111-8111-111111111111",
+  revision: 1,
+};
+{
+  const { node, mutations, calls } = createSaveScenario([{ profile: savedProfile }], true);
+  const saving = mutations.saveProfileSet(node);
+  mutations.updateLoraEntry(node, 0, { strength: 0.25 });
+  mutations.switchProfile(node, 2);
+  await saving;
+  const data = mutations.parseProfileData(findWidget(node, "profile_data"));
+  assert.equal(data["1"].saved_snapshot, JSON.stringify(calls[0].payload.profile_data["1"]));
+  assert.equal(data["1"].loras[0].strength, 0.25);
+  assert.equal(mutations.profileSaveStatus(node, 1).state, "changed");
+  assert.equal(mutations.profileSaveStatus(node, 2).state, "unsaved");
+  assert.equal(findWidget(node, "style_prompt").value, "second prompt");
+}
+
+{
+  const { node, mutations } = createSaveScenario([{ profile: savedProfile }], true);
+  const saving = mutations.saveProfileSet(node);
+  mutations.deleteProfile(node, 1);
+  await saving;
+  assert.equal(mutations.profileSaveStatus(node, 1).state, "unsaved");
+  assert.equal(findWidget(node, "style_prompt").value, "second prompt");
+}
+
+{
+  let finish;
+  const first = new Promise(resolve => { finish = resolve; });
+  const { node, mutations } = createSaveScenario([first, { profile: savedProfile }], true);
+  const saving = mutations.saveProfileSet(node);
+  mutations.updateLoraEntry(node, 0, { strength: 0.5 });
+  await mutations.saveProfileSet(node);
+  finish({ profile: { ...savedProfile, name: "older save" } });
+  await saving;
+  assert.equal(mutations.profileSaveStatus(node, 1).savedName, savedProfile.name);
+  assert.equal(mutations.profileSaveStatus(node, 1).state, "saved");
+}
+
+const pathFix = [{ profile: "1", from: "first.safetensors", to: "local/first.safetensors" }];
+{
+  const { node, mutations } = createSaveScenario([{ profile: savedProfile }], true);
+  const saving = mutations.saveProfileSet(node);
+  const fix = mutations.beginLoraFix(node);
+  mutations.invalidateProfileRequests(node);
+  await saving;
+  assert.equal(mutations.profileSaveStatus(node, 1).state, "unsaved");
+  assert.equal(fix.apply(pathFix), 0);
+}
+
+for (const index of [0, null]) {
+  const { node, mutations } = createSaveScenario([{ profile: savedProfile }], true);
+  await mutations.saveProfileSet(node);
+  const fix = mutations.beginLoraFix(node, index);
+  mutations.updateLoraEntry(node, 0, { strength: 0.5, use_trigger_words: false });
+  findWidget(node, "style_prompt").value = "edited during fix";
+  assert.equal(fix.apply(pathFix), 1);
+  const data = mutations.parseProfileData(findWidget(node, "profile_data"));
+  assert.equal(data["1"].saved_profile_id, savedProfile.profile_id);
+  assert.equal(data["1"].style_prompt, "edited during fix");
+  assert.equal(mutations.profileSaveStatus(node, 1).state, "changed");
+  assert.equal(lorasWidgetValue(node)[0].name, pathFix[0].to);
+  assert.equal(lorasWidgetValue(node)[0].strength, 0.5);
+  assert.equal(lorasWidgetValue(node)[0].use_trigger_words, false);
+  assert.deepEqual(lorasWidgetValue(node), data["1"].loras);
+  assert.equal(fix.apply(pathFix), 0);
+
+  mutations.updateLoraEntry(node, 0, { name: pathFix[0].from });
+  const moved = mutations.beginLoraFix(node, index);
+  mutations.addLoraEntry(node, { name: "added.safetensors" });
+  mutations.moveLoraEntry(node, 0, 1);
+  assert.equal(moved.apply(pathFix), 0);
+  assert.deepEqual(lorasWidgetValue(node).map(lora => lora.name), ["added.safetensors", pathFix[0].from]);
+
+  const replaced = mutations.beginLoraFix(node, index === null ? null : 1);
+  mutations.removeLoraEntry(node, 1);
+  mutations.addLoraEntry(node, { name: pathFix[0].from, strength: 0.1 });
+  assert.equal(replaced.apply(pathFix), 0);
+  assert.equal(lorasWidgetValue(node)[1].name, pathFix[0].from);
+}
+
 {
   const scenario = createSaveScenario([
     profileExistsError(),
@@ -444,6 +527,16 @@ const savedProvenanceData = provenanceMutations.parseProfileData(
 assert.equal(savedProvenanceData["1"].saved_profile_id, provenanceProfileId);
 assert.equal("revision" in savedProvenanceData["1"], false);
 
+// A delayed check of an older workflow snapshot must not discard a newer save.
+let finishVerification;
+provenanceLoadResponses.push(new Promise(resolve => { finishVerification = resolve; }));
+const verifying = provenanceMutations.verifyProfileProvenance(provenanceNode);
+provenanceMutations.updateLoraEntry(provenanceNode, 0, { strength: 0.4 });
+await provenanceMutations.saveProfileSet(provenanceNode);
+finishVerification(currentStoreProfile(provenanceProfileId, provenanceContent));
+await verifying;
+assert.equal(provenanceMutations.profileSaveStatus(provenanceNode, 1).state, "saved");
+
 function createWorkflowNode() {
   return {
     id: "workflow-node",
@@ -521,6 +614,7 @@ const workflowRuntime = createLoraPresetNodeRuntime({
   saveProfile: workflowMutations.saveProfile,
   saveCurrentProfile: workflowMutations.saveCurrentProfile,
   loadProfile: workflowMutations.loadProfile,
+  invalidateProfileRequests: workflowMutations.invalidateProfileRequests,
   verifyProfileProvenance: workflowMutations.verifyProfileProvenance,
   scrollProfileBarTo: workflowMutations.scrollProfileBarTo,
   refreshLoraAvailability() {},

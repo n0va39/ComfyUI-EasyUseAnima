@@ -79,7 +79,9 @@ For PRs:
 - Add or update tests for behavior changes.
 - Update user-facing docs when UI, node behavior, workflow templates, or settings
   change.
-- Include before/after behavior in the PR description.
+- For a fix or optimization, describe the affected workflow and compare
+  results or measured work before and after the change. See the
+  [maintenance checklist](docs/development/patch-checklist.ko.md).
 - List the validation commands you ran.
 - Call out anything not tested.
 

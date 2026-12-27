@@ -70,6 +70,7 @@ export function createLongTextEditorButtonFactory(dependencies) {
     status.style.cssText = "min-height: 1.4em; opacity: 0.76;";
 
     const textareas = new Map();
+    let revision = 0;
     for (const field of group.fields) {
       const wrapper = document.createElement("label");
       wrapper.style.cssText = "display: flex; flex-direction: column; gap: 6px;";
@@ -79,6 +80,11 @@ export function createLongTextEditorButtonFactory(dependencies) {
       labelText.style.fontWeight = "600";
 
       const textarea = document.createElement("textarea");
+      textarea.disabled = true;
+      textarea.oninput = () => {
+        revision += 1;
+        setStatus("");
+      };
       textarea.spellcheck = false;
       textarea.rows = field.key === "prompt.metadata_filter_words" ? 8 : 7;
       textarea.style.cssText =
@@ -114,11 +120,14 @@ export function createLongTextEditorButtonFactory(dependencies) {
     cancelButton.onclick = closeLongTextEditor;
 
     const saveButton = document.createElement("button");
+    saveButton.disabled = true;
     saveButton.type = "button";
     saveButton.textContent = text("save");
     saveButton.style.cssText = "padding: 6px 12px; cursor: pointer;";
 
     saveButton.onclick = async () => {
+      if (saveButton.disabled) return;
+      const submitted = ++revision;
       /** @type {Record<string, string>} */
       const values = {};
       for (const [key, textarea] of textareas.entries()) {
@@ -128,9 +137,10 @@ export function createLongTextEditorButtonFactory(dependencies) {
       setStatus("...");
       try {
         await saveSettings(values);
+        if (revision !== submitted) return;
         setStatus(text("saved"), "#16a34a");
         schedule(() => {
-          if (activeLongTextEditor?.overlay === overlay) {
+          if (activeLongTextEditor?.overlay === overlay && revision === submitted) {
             closeLongTextEditor();
           }
         }, 150);
@@ -168,7 +178,9 @@ export function createLongTextEditorButtonFactory(dependencies) {
         }
         for (const [key, textarea] of textareas.entries()) {
           textarea.value = settings[key] || "";
+          textarea.disabled = false;
         }
+        saveButton.disabled = false;
         textareas.values().next().value?.focus();
       })
       .catch((error) => {

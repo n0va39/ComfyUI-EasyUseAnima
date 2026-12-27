@@ -1,7 +1,7 @@
 # EasyUse Anima Development Entry
 
-패치를 시작할 때 [유지보수 체크리스트](patch-checklist.ko.md)에서 변경 영역을
-고르고 [열린 이슈](https://github.com/n0va39/ComfyUI-EasyUseAnima/issues?q=is%3Aissue%20is%3Aopen)와
+먼저 [문제를 찾고 패치를 고르는 순서](patch-checklist.ko.md#문제를-찾고-패치를-고르는-순서)에 따라
+사용자 영향과 수정 근거를 확인합니다. [열린 이슈](https://github.com/n0va39/ComfyUI-EasyUseAnima/issues?q=is%3Aissue%20is%3Aopen)와
 [진행 중 PR](https://github.com/n0va39/ComfyUI-EasyUseAnima/pulls)을 확인합니다.
 작업 전 [브랜치와 작업본](../../MAINTAINING.md#branch-rules)을 확인하고,
 [공통 정책](current-policies.md)과 변경할 코드·테스트를 기준으로 검토합니다.

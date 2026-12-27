@@ -562,6 +562,16 @@ def _encode_artist_scheduled_average(
             )
         )
 
+    # Only the weights change between segments. Keep the embeddings local to
+    # this execution so another CLIP or a changed LoRA cannot reuse them.
+    base_conditioning = encode_with_comfy_clip(clip, base_prompt)
+    artist_encodings: dict[str, list] = {}
+
+    def encode_artist(clip, text: str) -> list:
+        if text not in artist_encodings:
+            artist_encodings[text] = encode_with_comfy_clip(clip, text)
+        return artist_encodings[text]
+
     segments = 4
     span = max(0.0, 1.0 - late_start)
     for index in range(segments):
@@ -570,9 +580,7 @@ def _encode_artist_scheduled_average(
         amount = (index + 1) / segments
         weights = _interpolate_artist_weights(equal_weights, target_weights, amount)
         base = _conditionings_with_range(
-            _conditionings_with_strength(
-                encode_with_comfy_clip(clip, base_prompt), 1.0
-            ),
+            _conditionings_with_strength(base_conditioning, 1.0),
             segment_start,
             segment_end,
         )
@@ -584,7 +592,7 @@ def _encode_artist_scheduled_average(
                     "",
                     artists,
                     weights=weights,
-                    _encode_with_comfy_clip_override=encode_with_comfy_clip,
+                    _encode_with_comfy_clip_override=encode_artist,
                 ),
                 max(0.0, strength_scale) * amount,
             ),

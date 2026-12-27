@@ -6,14 +6,18 @@ from ..common.serialization import _stable_change_key
 from ..common.values import _as_bool
 from ..lora.metadata import (
     _apply_lora_syntax_format,
-    _get_lora_info,
     _lora_combo_values,
-    _lora_model_exists,
+    _lora_model_path,
     _lora_stack_name,
+    _lora_trigger_words,
     _missing_lora_display_name,
     _raise_missing_loras,
 )
-from ..lora.preset import _correct_style_prompt, _format_strength, _select_profile_values
+from ..lora.preset import (
+    _correct_style_prompt,
+    _format_strength,
+    _select_profile_values,
+)
 from .input_types import _ANY_TYPE, _FlexibleOptionalInputType
 
 
@@ -113,8 +117,7 @@ class EasyUseAnimaLoraPreset:
         if lora_stack:
             stack.extend(lora_stack)
             for lora_path, _model_strength, _clip_strength in lora_stack:
-                _path, existing_trigger_words = _get_lora_info(str(lora_path).replace("\\", "/"))
-                trigger_words.extend(existing_trigger_words)
+                trigger_words.extend(_lora_trigger_words(str(lora_path).replace("\\", "/")))
 
         seen: set[tuple[str, float, float]] = set()
         missing_loras: list[str] = []
@@ -126,7 +129,6 @@ class EasyUseAnimaLoraPreset:
             if not raw_name or raw_name == "None":
                 continue
             lora_name = raw_name.replace("\\", "/")
-            active_lora_name = _apply_lora_syntax_format(lora_name)
             try:
                 model_strength = float(lora.get("strength", 1.0))
             except (TypeError, ValueError):
@@ -143,14 +145,15 @@ class EasyUseAnimaLoraPreset:
                 continue
             seen.add(dedupe_key)
 
-            if _lora_model_exists(stack_lora_name) is False:
+            model_path = _lora_model_path(stack_lora_name)
+            if not model_path:
                 missing_loras.append(_missing_lora_display_name(raw_name, stack_lora_name))
                 continue
 
-            _lora_path, lora_trigger_words = _get_lora_info(lora_name)
             stack.append((stack_lora_name, model_strength, clip_strength))
             if _as_bool(lora.get("use_trigger_words", True), True):
-                trigger_words.extend(lora_trigger_words)
+                trigger_words.extend(_lora_trigger_words(lora_name, model_path))
+            active_lora_name = _apply_lora_syntax_format(lora_name)
             active_loras.append((active_lora_name, model_strength, clip_strength))
 
         _raise_missing_loras(selected_index, missing_loras)
