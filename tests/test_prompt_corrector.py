@@ -1121,9 +1121,18 @@ class PromptBuilderTests(unittest.TestCase):
             patch.object(prompt_data_nodes, "_generate_empty_latent_with_comfy", return_value={}),
             patch.object(prompt_conditioning, "_find_spectrum_anima_mod_guidance_class") as provider,
         ):
-            for mode, expected in (("prompt_data", "road, lowres"), ("disabled", "road")):
+            fields = [
+                {"pane": "negative", "type": "general", "text": "road"},
+                {"pane": "negative", "type": "quality", "text": "lowres"},
+            ]
+            for mode, source, expected in (
+                ("prompt_data", data, "road, lowres"),
+                ("prompt_data", {**data, "fields": fields}, "lowres, road"),
+                ("prompt_data", {**data, "fields": fields, "negative_prompt": "snow"}, "snow, lowres"),
+                ("disabled", data, "road"),
+            ):
                 actual_model, positive, negative, _ = EasyUseAnimaPromptDataConditioning().apply(
-                    model, clip=object(), EASYUSE_ANIMA_PROMPT_DATA=data, mod_guidance_mode=mode,
+                    model, clip=object(), EASYUSE_ANIMA_PROMPT_DATA=source, mod_guidance_mode=mode,
                 )
                 self.assertIs(actual_model, model)
                 self.assertEqual((positive, negative), ("tree", expected))

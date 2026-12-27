@@ -6,6 +6,8 @@ import logging
 
 from ..infrastructure.comfy.invocation import _node_output_tuple
 from ..infrastructure.comfy.wiring import resolve_comfy_host_helper
+from .advanced_fields import _advanced_negative_prompts, _normalize_advanced_fields
+from .contracts import PromptDataRead
 from .fields import _join_prompt_tokens
 
 ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA = "prompt_data"
@@ -56,13 +58,19 @@ def _find_spectrum_anima_mod_guidance_class():
 
 
 def _conditioning_negative_prompt(
-    prompt: str, quality: str, positive_mod: bool, negative_mod: bool, mode: str,
+    data: PromptDataRead, prompt: str, quality: str, positive_mod: bool, negative_mod: bool, mode: str,
 ) -> str:
     # Negative quality is the counter-pole of the positive Mod Guidance patch.
     # With only the negative switch on, there is no patch to consume it.
-    if mode == ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA and negative_mod and not positive_mod and quality:
-        return _join_prompt_tokens(prompt, quality)
-    return prompt
+    if mode != ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA or positive_mod or not negative_mod or not quality:
+        return prompt
+    # Restore Studio ordering and pinned triggers only for unedited fields.
+    fields = data.get("fields")
+    if isinstance(fields, list) and fields:
+        regular, separate, original_quality = _advanced_negative_prompts(_normalize_advanced_fields(fields))
+        if (prompt, quality) == (separate, original_quality):
+            return regular
+    return _join_prompt_tokens(prompt, quality)
 
 
 def _resolve_anima_mod_guidance_enabled(prompt_data_enabled: bool, mode: str) -> bool:

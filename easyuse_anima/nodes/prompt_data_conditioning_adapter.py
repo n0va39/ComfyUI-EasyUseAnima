@@ -64,7 +64,7 @@ def _apply_prompt_data_conditioning(
 
     mode = str(mod_guidance_mode or ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA)
     negative_prompt = _conditioning_negative_prompt(
-        negative_prompt, quality_neg, use_anima_mod_guidance, use_negative_anima_mod_guidance, mode,
+        prompt_data, negative_prompt, quality_neg, use_anima_mod_guidance, use_negative_anima_mod_guidance, mode,
     )
     positive = encode_prompt_data_positive_conditioning(
         clip,

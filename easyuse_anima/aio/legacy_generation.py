@@ -505,7 +505,7 @@ def _run_aio_generation_pipeline(
         ) = _advanced_outputs_from_prompt_data(prompt_data)
         validate_aio_model_dimensions(family, width, height)
         negative_prompt = _conditioning_negative_prompt(
-            negative_prompt, quality_neg, use_anima_mod_guidance,
+            prompt_data, negative_prompt, quality_neg, use_anima_mod_guidance,
             use_negative_anima_mod_guidance, settings["mod_guidance"]["mode"],
         )
         _, negative_execution_prompt, _derived_negative_contribution = _aio_negpip_execution_prompts(
