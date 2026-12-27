@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import inspect
 import logging
+from functools import partial
 from typing import Any
 
 from ..anima_29b.lora import _apply_anima_29b_aio_lora_stack
@@ -22,6 +23,7 @@ from .generation_migrations import (
     AIO_MODEL_PATCH_ORDER_REVISION,
 )
 from .model_profiles import aio_model_profile
+from .snapref import SNAPREF_HOOK_ID
 
 logger = logging.getLogger("ComfyUI-EasyUseAnima")
 
@@ -273,9 +275,20 @@ def _apply_aio_kj_model_patches(model, kj_settings: dict[str, Any]):
     return _apply_aio_kj_torch_compile_patch(patched, kj_settings)
 
 
+def _stage_model_planner(prepared_hooks):
+    snapref_stages = frozenset(
+        point.stage.value
+        for hook in prepared_hooks if hook.hook_id == SNAPREF_HOOK_ID
+        for point in hook.points
+    )
+    return partial(_aio_stage_model_patch_plan, snapref_stages=snapref_stages)
+
+
 def _aio_stage_model_patch_plan(
     settings: dict[str, Any],
     stage_id: str,
+    *,
+    snapref_stages: frozenset[str] = frozenset(),
 ) -> StageModelPatchPlan:
     if stage_id not in AIO_GENERATION_STAGE_IDS:
         raise ValueError(f"Unknown AiO sampling stage: {stage_id}")
@@ -308,6 +321,13 @@ def _aio_stage_model_patch_plan(
         and _as_bool(compile_settings.get("enabled"), False)
     )
     safe_pag_in_stage = _aio_safe_pag_in_stage(safe_pag_settings, stage_id)
+    # SnapRef can split out the extra PAG row without its positive reference.
+    # Compare like conditions only. Resolve this before sharing stage variants.
+    if safe_pag_in_stage and stage_id in snapref_stages:
+        safe_pag_in_stage = False
+        logger.warning(
+            "Skipping AiO Safe PAG for %s because SnapRef is active in this stage.", stage_id
+        )
     fp16_enabled = _as_bool(kj_settings.get("fp16_accumulation"), False)
     stage_kj_settings = _aio_stage_kj_settings(kj_settings, stage_id)
     sage_enabled = stage_kj_settings["sage_attention"] != "disabled"

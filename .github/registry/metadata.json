@@ -25,8 +25,13 @@
   ],
   "versions": [
     {
-      "version": "1.9.4",
+      "version": "1.9.5",
       "deprecated": false,
+      "changelog_file": "changelogs/1.9.5.txt"
+    },
+    {
+      "version": "1.9.4",
+      "deprecated": true,
       "changelog_file": "changelogs/1.9.4.txt"
     },
     {

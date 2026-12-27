@@ -291,6 +291,16 @@ def _correct_advanced_field_sequence(
     return _join_prompt_tokens(*chunks)
 
 
+def _advanced_negative_prompts(fields: list[AdvancedField]) -> tuple[str, str, str]:
+    negative = _advanced_pane_parts(fields, "negative")
+    enabled = _advanced_enabled_pane_fields(fields, "negative")
+    artists = _join_prompt_tokens(*negative["artist"])
+    regular = _correct_advanced_field_sequence(enabled, include_quality=True, artist_overrides=artists)
+    quality = _join_prompt_tokens(*negative["quality"])
+    separate = _correct_advanced_field_sequence(enabled, include_quality=False, artist_overrides=artists)
+    return regular, separate, quality
+
+
 def _advanced_artist_field_prompt(fields: Sequence[PromptField], pane: str) -> str:
     # Artist data is sourced only from Advanced artist fields, not from @ tags in other fields.
     return _join_artist_mix_source_prompts(

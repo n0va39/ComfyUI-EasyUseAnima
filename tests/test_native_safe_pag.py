@@ -168,6 +168,25 @@ class NativeSafePAGTests(unittest.TestCase):
                         if wrapped:
                             self.assertEqual([t.takes for t in inputs], [int(consumes)] * 3)
 
+    def test_mixed_batch_only_perturbs_pag_rows(self):
+        module = Attention()
+        token = object()
+        run = safe_pag._make_pag_compute_attention(
+            module, module.compute_attention, 2, 0.75, None, token
+        )
+        q, k, v = tensors(6)
+        regular = module.compute_attention(q, k, v)
+        weak = safe_pag._soft_pag_attention(module, q, k, v, 0.75, None)
+        for labels, rows in (([2, 1, 0], [0, 1]), ([0, 2, 1], [2, 3]), ([2, 1, 2], [0, 1, 4, 5])):
+            with self.subTest(labels=labels), patch.object(
+                safe_pag, "_soft_pag_attention", wraps=safe_pag._soft_pag_attention
+            ) as compute:
+                actual = run(q, k, v, {"easyuse_anima_safe_pag_token": token, "cond_or_uncond": labels})
+                expected = regular.clone()
+                expected[rows] = weak[rows]
+                torch.testing.assert_close(actual, expected)
+                self.assertEqual(compute.call_args.args[1].shape[0], len(rows))
+
     def test_frozen_upstream_attention_and_rescale_parity(self):
         fixture = json.loads(
             (Path(__file__).parent / "fixtures/native_safe_pag_parity.json").read_text()
