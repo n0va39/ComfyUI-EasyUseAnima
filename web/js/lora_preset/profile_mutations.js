@@ -35,6 +35,19 @@ export function createLoraPresetProfileMutations({
   const profileTokens = new Map();
   const verifiedProfileProvenance = new WeakMap();
   const provenanceVerificationRevisions = new WeakMap();
+  // Slot numbers survive a profile switch, but not deletion or workflow reload.
+  const profileRequests = new WeakMap();
+
+  function requestsFor(node) {
+    if (!profileRequests.has(node)) {
+      profileRequests.set(node, { saves: new Map(), rowOrder: new Map() });
+    }
+    return profileRequests.get(node);
+  }
+
+  function invalidateProfileRequests(node) {
+    profileRequests.delete(node);
+  }
 
   function rememberProfileTokens(profiles) {
     if (Array.isArray(profiles)) {
@@ -144,9 +157,10 @@ export function createLoraPresetProfileMutations({
     for (const [key, signature] of [...verified]) {
       if (profileProvenanceSignature(currentData[key]) !== signature) {
         verified.delete(key);
+      } else {
+        verifiedProvenanceFor(node).set(key, signature);
       }
     }
-    verifiedProfileProvenance.set(node, verified);
     renderProfileBar(node);
     node.setDirtyCanvas?.(true, true);
     return verified.size;
@@ -297,6 +311,7 @@ export function createLoraPresetProfileMutations({
     if (count <= 1 || !host.confirm?.(formatText("profile.deleteConfirm", { index }))) {
       return;
     }
+    invalidateProfileRequests(node);
     const data = parseProfileData(findWidget(node, "profile_data"));
     const nextData = {};
     let nextWriteIndex = 1;
@@ -341,7 +356,7 @@ export function createLoraPresetProfileMutations({
     return { state: dirty ? "changed" : "saved", labelKey: dirty ? "profile.changed" : "profile.saved", savedName };
   }
 
-  function markSelectedProfileSaved(node, savedProfile) {
+  function markProfileSaved(node, key, submitted, savedProfile) {
     const savedName = String(savedProfile?.name || "").trim();
     const savedProfileId = String(savedProfile?.profile_id || "").trim().toLowerCase();
     if (!savedName || !savedProfileId) {
@@ -350,17 +365,13 @@ export function createLoraPresetProfileMutations({
     saveCurrentProfile(node);
     const dataWidget = findWidget(node, "profile_data");
     const data = parseProfileData(dataWidget);
-    const key = profileKey(activeProfileIndex(node));
-    const content = profileContent(data[key]);
-    data[key] = {
-      ...content,
+    Object.assign(data[key], {
       saved_name: savedName,
       saved_profile_id: savedProfileId,
-      saved_snapshot: profileSnapshot(content),
-    };
+      saved_snapshot: profileSnapshot(submitted),
+    });
     writeProfileData(dataWidget, data);
     markProfileProvenanceVerified(node, key, data[key]);
-    loadProfile(node, activeProfileIndex(node));
   }
 
   function appendProfilePayload(node, payload, options = {}) {
@@ -437,11 +448,16 @@ export function createLoraPresetProfileMutations({
       return;
     }
     const payload = selectedProfilePayload(node);
+    const key = profileKey(activeProfileIndex(node));
+    const request = {};
+    requestsFor(node).saves.set(key, request);
+    const isCurrent = () => profileRequests.get(node)?.saves.get(key) === request;
     try {
       let data;
       try {
         data = await apiClient.saveProfile(trimmedName, payload, false);
       } catch (error) {
+        if (!isCurrent()) return;
         if (error?.code !== PROFILE_EXISTS_CODE) {
           throw error;
         }
@@ -454,6 +470,7 @@ export function createLoraPresetProfileMutations({
         let overwriteToken = profileToken(trimmedName);
         if (!overwriteToken) {
           const current = await apiClient.loadProfile(trimmedName);
+          if (!isCurrent()) return;
           rememberProfileTokens(current?.profile);
           overwriteToken = profileToken(current?.profile?.name);
         }
@@ -464,8 +481,9 @@ export function createLoraPresetProfileMutations({
           overwriteToken,
         );
       }
+      if (!isCurrent()) return;
       rememberProfileTokens(data?.profile);
-      markSelectedProfileSaved(node, data?.profile);
+      markProfileSaved(node, key, payload.profile_data["1"], data?.profile);
       renderProfileBar(node);
       node.setDirtyCanvas?.(true, true);
     } catch (error) {
@@ -485,13 +503,62 @@ export function createLoraPresetProfileMutations({
     }
   }
 
-  function fullProfilePayload(node) {
+  function beginLoraFix(node, rowIndex = null) {
     saveCurrentProfile(node);
-    return {
+    const requests = requestsFor(node);
+    const rowOrder = new Map(requests.rowOrder);
+    const key = profileKey(activeProfileIndex(node));
+    const widget = findWidget(node, "profile_data");
+    const profiles = parseProfileData(widget);
+    const payload = rowIndex === null ? {
       profile_count: profileCount(node),
       profile_index: activeProfileIndex(node),
-      profile_data: parseProfileData(findWidget(node, "profile_data")),
+      profile_data: profiles,
+    } : {
+      profile_count: 1,
+      profile_index: 1,
+      profile_data: { "1": { style_prompt: "", loras: [profiles[key].loras[rowIndex]] } },
     };
+
+    function apply(fixed) {
+      if (profileRequests.get(node) !== requests || !fixed?.length) {
+        return 0;
+      }
+      saveCurrentProfile(node);
+      const data = parseProfileData(widget);
+      const active = profileKey(activeProfileIndex(node));
+      let changed = 0;
+      let activeChanged = false;
+      // Only rename rows still at their submitted position. The server's
+      // normalized profile copy lacks saved metadata and later local edits.
+      for (const { profile, from, to } of fixed) {
+        const target = rowIndex === null ? profile : key;
+        if (requests.rowOrder.get(target) !== rowOrder.get(target)) {
+          continue;
+        }
+        const rows = data[target]?.loras || [];
+        const submitted = payload.profile_data[profile].loras;
+        const index = rowIndex ?? submitted.findIndex(
+          (entry, i) => entry.name === from && rows[i]?.name === from,
+        );
+        if (rows[index]?.name !== from) {
+          continue;
+        }
+        rows[index].name = to;
+        changed += 1;
+        activeChanged ||= target === active;
+      }
+      if (changed) {
+        writeProfileData(widget, data);
+        if (activeChanged) {
+          setLorasWidgetValue(node, data[active].loras);
+        }
+        node.setDirtyCanvas?.(true, true);
+      }
+      return changed;
+    }
+
+    return { payload, apply };
   }
 
   function mutateLoras(node, mutator, options = {}) {
@@ -532,6 +599,7 @@ export function createLoraPresetProfileMutations({
   }
 
   function removeLoraEntry(node, index) {
+    requestsFor(node).rowOrder.set(profileKey(activeProfileIndex(node)), {});
     mutateLoras(node, (loras) => loras.splice(index, 1));
   }
 
@@ -542,6 +610,7 @@ export function createLoraPresetProfileMutations({
       if (!Number.isInteger(from) || !Number.isInteger(to) || !loras[from] || to < 0 || to >= loras.length) {
         return;
       }
+      requestsFor(node).rowOrder.set(profileKey(activeProfileIndex(node)), {});
       const [entry] = loras.splice(from, 1);
       loras.splice(to, 0, entry);
     });
@@ -565,12 +634,13 @@ export function createLoraPresetProfileMutations({
     deleteProfile,
     selectedProfilePayload,
     profileSaveStatus,
+    invalidateProfileRequests,
     verifyProfileProvenance,
     rememberProfileTokens,
     appendProfilePayload,
     saveProfileSet,
     loadProfileSet,
-    fullProfilePayload,
+    beginLoraFix,
     mutateLoras,
     addLoraEntry,
     updateLoraEntry,

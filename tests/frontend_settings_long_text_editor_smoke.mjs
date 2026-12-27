@@ -203,6 +203,10 @@ currentPanel = findOne(
 const naiaTextareas = findAll(currentPanel, (element) => element.tagName === "TEXTAREA");
 assert.equal(naiaTextareas.length, 3);
 assert.deepEqual(naiaTextareas.map((textarea) => textarea.rows), [7, 7, 7]);
+assert.ok(naiaTextareas.every(textarea => textarea.disabled));
+assert.equal(button(currentPanel, "Save").disabled, true);
+await button(currentPanel, "Save").onclick();
+assert.equal(saveCalls.length, 0);
 loadCalls[3].resolve({
   "naia.pre_prompt": "pre\n한글",
   "naia.post_prompt": "post 初音",
@@ -214,6 +218,8 @@ assert.deepEqual(
   ["pre\n한글", "post 初音", "hide\nvalue"],
 );
 assert.equal(naiaTextareas[0].focused, true);
+assert.ok(naiaTextareas.every(textarea => !textarea.disabled));
+assert.equal(button(currentPanel, "Save").disabled, false);
 button(currentPanel, "Cancel").onclick();
 
 button(promptButtonRow, "Open editor").onclick();
@@ -303,6 +309,49 @@ assert.ok(
 );
 assert.equal(scheduled.length, 2, "failed saves must not schedule a close");
 button(currentPanel, "Cancel").onclick();
+
+button(naiaButtonRow, "Open editor").onclick();
+currentOverlay = overlay(document);
+loadCalls.at(-1).reject(new Error("load unavailable"));
+await flushPromises();
+assert.equal(button(currentOverlay, "Save").disabled, true);
+assert.ok(findAll(currentOverlay, el => el.tagName === "TEXTAREA").every(el => el.disabled));
+assert.ok(descendants(currentOverlay).some(el => el.textContent.includes("load unavailable")));
+button(currentOverlay, "Cancel").onclick();
+
+button(naiaButtonRow, "Open editor").onclick();
+currentOverlay = overlay(document);
+loadCalls.at(-1).resolve({ "naia.post_prompt": "keep", "naia.auto_hide": "also keep" });
+await flushPromises();
+const draft = findAll(currentOverlay, el => el.tagName === "TEXTAREA")[0];
+const retry = button(currentOverlay, "Save");
+draft.value = "first draft";
+const saving = retry.onclick();
+draft.value = "edited while saving";
+draft.oninput();
+saveCalls.at(-1).task.resolve({});
+await saving;
+assert.equal(scheduled.length, 2, "an older save cannot close a newer draft");
+assert.equal(currentOverlay.removed, false);
+assert.equal(retry.disabled, false);
+assert.equal(draft.value, "edited while saving");
+assert.ok(!descendants(currentOverlay).some(el => el.textContent === "Saved"));
+
+const resaving = retry.onclick();
+assert.deepEqual(saveCalls.at(-1).values, {
+  "naia.pre_prompt": "edited while saving",
+  "naia.post_prompt": "keep",
+  "naia.auto_hide": "also keep",
+});
+saveCalls.at(-1).task.resolve({});
+await resaving;
+assert.equal(scheduled.length, 3);
+draft.value = "edited before close";
+draft.oninput();
+scheduled.at(-1).callback();
+assert.equal(currentOverlay.removed, false);
+assert.equal(draft.value, "edited before close");
+button(currentOverlay, "Cancel").onclick();
 
 assert.equal(document.body.children.length, 0);
 assert.equal(document.listenerCount("keydown"), 0);

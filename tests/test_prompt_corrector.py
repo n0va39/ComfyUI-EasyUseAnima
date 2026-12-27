@@ -46,6 +46,7 @@ from easyuse_anima.nodes.prompt_nodes import (
 )
 from easyuse_anima.prompt import advanced as prompt_advanced
 from easyuse_anima.prompt import artist_mix as prompt_artist_mix
+from easyuse_anima.prompt import artist_mix_conditioning, artist_mix_planning
 from easyuse_anima.prompt import conditioning as prompt_conditioning
 from easyuse_anima.prompt import contracts as prompt_contracts
 from easyuse_anima.prompt import correction as prompt_correction
@@ -406,6 +407,14 @@ class PromptCorrectorTests(unittest.TestCase):
 
         self.assertEqual(prompt, "girl with red hair")
         self.assertEqual(metadata_prompt, "girl with red hair")
+
+    def test_builder_skips_commented_translation_and_preserves_inline_hash(self):
+        with patch("easyuse_anima.prompt.correction.translate_prompt_markers", return_value="wrong") as translate:
+            result = EasyUseAnimaPromptBuilder().build(
+                False, False, "", "", "", "cat #1\n  # %{unused}", "",
+            )
+        translate.assert_not_called()
+        self.assertIn("cat #1", result[0])
 
     def test_preserves_prompt_weight_syntax_and_escapes_literal_parentheses(self):
         corrected, report = EasyUseAnimaPromptCorrector().correct(
@@ -1745,6 +1754,41 @@ class PromptBuilderTests(unittest.TestCase):
         ui_payload = result["ui"]["prompt_studio_advanced"][0]
         self.assertEqual(ui_payload["artist_mix_mode"], "average")
 
+        for mode in ("off", "prompt"):
+            with self.subTest(mode=mode), patch.object(
+                artist_mix_conditioning, "_encode_with_comfy_clip", return_value=[]
+            ) as encode:
+                prompt_artist_mix._encode_prompt_data_positive_conditioning(
+                    object(), prompt_data, prompt_data["positive_prompt"], artist_mix_mode=mode,
+                )
+                encoded_prompt = encode.call_args.args[1]
+                self.assertIn("1girl", encoded_prompt)
+                self.assertEqual(encoded_prompt.count("artist_a"), 1)
+                self.assertEqual(encoded_prompt.count("artist_b"), 1)
+
+    def test_scheduled_average_reuses_clip_results_only_within_the_schedule(self):
+        artists = [("@a", 1.0), ("@b", 2.0), ("@c", 3.0)]
+        calls = []
+
+        def encode(_clip, text):
+            calls.append(text)
+            return [[text, {}]]
+
+        def blend(_encoded, weights, _composite):
+            return [[tuple(weights), {}]]
+
+        with patch.object(artist_mix_planning, "_blend_conditionings", side_effect=blend):
+            for _ in range(2):
+                calls.clear()
+                result = artist_mix_planning._encode_artist_scheduled_average(
+                    object(), {}, "cat", artists, {"start_percent": 0.2},
+                    _encode_with_comfy_clip_override=encode,
+                )
+                self.assertEqual(len(calls), len(set(calls)))
+                self.assertEqual(len(result), 9)
+                self.assertEqual([entry[0] for entry in result[1::2]], ["cat"] * 4)
+                self.assertEqual(len({entry[0] for entry in result[2::2]}), 4)
+
     def test_prompt_studio_advanced_v2_preserves_artist_mix_group_syntax_only_for_mix(self):
         fields = [
             {
@@ -2138,7 +2182,7 @@ class PromptBuilderTests(unittest.TestCase):
                 "pane": "positive",
                 "type": "general",
                 "label": "General Tags",
-                "text": "bad prompt",
+                "text": "__unused__, {red|green}",
                 "height": 72,
                 "enabled": False,
             },
@@ -2154,6 +2198,8 @@ class PromptBuilderTests(unittest.TestCase):
         self.assertEqual(result["result"][0], "1girl")
         normalized = json.loads(result["ui"]["prompt_studio_advanced"][0]["advanced_fields"])
         self.assertFalse(normalized[1]["enabled"])
+        self.assertEqual(normalized[1]["text"], fields[1]["text"])
+        self.assertEqual(result["ui"]["prompt_studio_advanced"][0]["wildcard_missing_keys"], [])
 
     def test_prompt_studio_advanced_field_socket_overrides_output_without_saving(self):
         fields = [
@@ -3924,9 +3970,12 @@ class SettingsTests(unittest.TestCase):
                     },
                 ),
             ):
+                settings_repository.save_long_text_settings({"prompt.metadata_filter_words": "file filter"})
+                self.assertEqual(settings_service.resolve_naia_settings()["pre_prompt"], "comfy pre")
+                settings_repository.save_long_text_settings({"naia.pre_prompt": ""})
+                self.assertEqual(settings_service.resolve_naia_settings()["pre_prompt"], "")
                 settings_repository.save_long_text_settings(
                     {
-                        "prompt.metadata_filter_words": "file filter",
                         "naia.pre_prompt": "file pre",
                         "naia.post_prompt": "file post",
                         "naia.auto_hide": "file hide",

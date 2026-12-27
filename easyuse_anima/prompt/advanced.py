@@ -10,7 +10,6 @@ from ..naia.resolution import (
     _normalize_resolution_bucket,
 )
 from ..settings.service import resolve_metadata_filter_words
-from ..translation.markers import has_prompt_translation_markers
 from ..wildcard.expansion import has_wildcard_syntax
 from ..wildcard.mode import normalize_prompt_studio_wildcard_mode
 from ..wildcard.seed import normalize_seed as normalize_seed
@@ -135,7 +134,7 @@ from .artist_mix_primitives import (
     _parse_artist_mix_items as _parse_artist_mix_items,
 )
 from .contracts import AdvancedField, PromptField
-from .correction import _translate_prompt_text
+from .correction import _strip_prompt_comments, _translate_prompt_text
 from .fields import (
     DEFAULT_QUALITY_TAGS,
     DEFAULT_TRAILING_QUALITY_TAGS,
@@ -206,7 +205,7 @@ def _translate_prompt_fields(fields: list[_PromptFieldT]) -> list[_PromptFieldT]
     for field in fields:
         item = cast(_PromptFieldT, dict(field))
         text = str(item.get("text") or "")
-        if text and has_prompt_translation_markers(text):
+        if text and item.get("enabled") is not False:
             item["text"] = _translate_prompt_text(text)
         translated.append(item)
     return translated
@@ -331,7 +330,11 @@ def _expand_advanced_wildcard_fields(
     wildcard_fields = []
     wildcard_texts = []
     for field in expanded_fields:
-        text = str(field.get("text") or "")
+        if field.get("enabled") is False:
+            continue
+        # Keep the saved text intact. Only executable lines can consume draws or emit LoRAs.
+        text = _strip_prompt_comments(str(field.get("text") or ""))
+        field["text"] = text
         if has_wildcard_syntax(text):
             wildcard_fields.append(field)
             wildcard_texts.append(text)

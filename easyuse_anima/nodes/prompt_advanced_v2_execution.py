@@ -191,19 +191,21 @@ def _build_prompt_studio_advanced_v2(
         "wildcard_used_keys": list(snapshot.wildcard_used_keys),
         "wildcard_missing_keys": list(snapshot.wildcard_missing_keys),
     })
-    compat_result = cast(
-        PromptDataCompatResult,
-        (
-            *_build_advanced_prompts(
-                effective_fields,
-                base_request.use_anima_mod_guidance,
-                base_request.use_negative_anima_mod_guidance,
-                base_request.pin_trigger_tags_to_front,
+    # The base result already uses this execution's fields unless we removed LoRA tags.
+    if lora_directives:
+        compat_result = cast(
+            PromptDataCompatResult,
+            (
+                *_build_advanced_prompts(
+                    effective_fields,
+                    base_request.use_anima_mod_guidance,
+                    base_request.use_negative_anima_mod_guidance,
+                    base_request.pin_trigger_tags_to_front,
+                ),
+                compat_result[-2],
+                compat_result[-1],
             ),
-            compat_result[-2],
-            compat_result[-1],
-        ),
-    )
+        )
     prompt_data = _build_advanced_prompt_data(
         compat_result,
         effective_fields,

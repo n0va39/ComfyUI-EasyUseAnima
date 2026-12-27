@@ -135,15 +135,13 @@ def build_autocomplete_payloads(
         requested_limit: str | None,
         category_filter: str | None,
     ) -> AutocompletePublicSearchPayload:
-        default_limit = resolve_autocomplete_limit()
-        try:
-            limit = (
-                int(requested_limit)
-                if requested_limit is not None
-                else default_limit
-            )
-        except ValueError:
-            limit = default_limit
+        if requested_limit is None:
+            limit = resolve_autocomplete_limit()
+        else:
+            try:
+                limit = int(requested_limit)
+            except ValueError:
+                limit = resolve_autocomplete_limit()
         _, path = resolve_autocomplete_source_path(resolve_autocomplete_source())
         return cast(
             AutocompletePublicSearchPayload,
