@@ -121,7 +121,7 @@ class AIOFrontendSourceTests(unittest.TestCase):
             self.assertIn(path, api_client_source)
             self.assertNotIn(path, source)
         self.assertIn(
-            "fetchJson: (url, options) => easyuseAnimaFetchComfyJson(api, url, options)",
+            "fetchJson: easyuseAnimaFetchJson",
             source,
         )
         self.assertIn("profileApi: generatorProfileApi", source)
@@ -764,7 +764,7 @@ class AIOFrontendSourceTests(unittest.TestCase):
         self.assertIn("aioQueryOptionalDependencies(", fetch_body)
         self.assertIn("AIO_OPTIONAL_DEPENDENCY_SPECS", fetch_body)
         self.assertIn(
-            "easyuseAnimaFetchComfyJson(api, `/object_info/${encodeURIComponent(spec.nodeId)}`)",
+            "easyuseAnimaFetchJson(`/object_info/${encodeURIComponent(spec.nodeId)}`)",
             fetch_body,
         )
         self.assertIn("return data?.[spec.nodeId] || null", fetch_body)

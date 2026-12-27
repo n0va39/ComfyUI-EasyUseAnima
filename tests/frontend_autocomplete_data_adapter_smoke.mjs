@@ -793,4 +793,51 @@ loraAdapter.clearLoras();
 await loraAdapter.searchLoras("portrait");
 assert.equal(loraCatalogFetches, 2, "clearing the LoRA catalog must allow a fresh inventory read");
 
+let catalogNow = 0;
+const catalogs = [];
+const inventory = dataAdapterModule.createAutocompleteDataAdapter({
+  fetchJson: controlledFetch(catalogs),
+  getLimit: () => 20,
+  normalizeLoraSearchText: textModel.normalizeLoraSearchText,
+  now: () => catalogNow,
+});
+const initialList = inventory.searchLoras("");
+catalogs[0].resolve({ loras: ["old/style"] });
+await initialList;
+catalogNow = 299999;
+assert.equal((await inventory.searchLoras("style"))[0].tag, "old/style");
+catalogNow = 300000;
+const freshList = inventory.searchLoras("style");
+assert.equal(catalogs.length, 2, "a recent query cannot outlive the catalog it searched");
+inventory.clearLoras();
+const replacement = inventory.searchLoras("style");
+assert.equal(catalogs.length, 3, "a cleared catalog must not reuse an in-flight read");
+catalogs[1].resolve({ loras: ["stale/style"] });
+await freshList;
+const concurrent = inventory.searchLoras("new");
+assert.equal(catalogs.length, 3, "an obsolete completion cannot release the newer request");
+catalogs[2].resolve({ loras: ["new/style"] });
+for (const result of [replacement, concurrent, inventory.searchLoras("style")]) {
+  assert.deepEqual((await result).map(item => item.tag), ["new/style"]);
+}
+
+for (const method of ["searchLoras", "searchWildcards"]) {
+  let scanned = 0;
+  const items = ["other", "Style", "Style", "style2"];
+  const normalize = (s) => {
+    scanned++;
+    return s.toLowerCase();
+  };
+  const limited = dataAdapterModule.createAutocompleteDataAdapter({
+    fetchJson: async () => ({ items, loras: items }),
+    normalizeLoraSearchText: normalize,
+    normalizeWildcardSearchText: normalize,
+    getLimit: () => 2,
+  });
+  assert.deepEqual((await limited[method]("style")).map(item => item.tag), ["Style", "Style"]);
+  assert.equal(scanned, 4, "normalize the query and stop after the second match");
+  assert.deepEqual((await limited[method]("")).map(item => item.tag), ["other", "Style"]);
+  assert.equal(scanned, 5, "empty queries do not normalize catalog entries");
+}
+
 console.log("Autocomplete data adapter smoke passed.");

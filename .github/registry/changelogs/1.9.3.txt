@@ -1,0 +1,7 @@
+EasyUse Anima 1.9.3 fixes stale LoRA suggestions and updates requests for ComfyUI 0.50.0.
+
+LoRA autocomplete now drops cached suggestions when the catalog expires. LoRA and wildcard searches stop once they have enough matches. Editors share simultaneous settings requests.
+
+Settings, autocomplete, prompt classification and LoRA previews now use ComfyUI's API paths.
+
+Restart ComfyUI and hard-refresh the browser. Existing workflows need no changes.

@@ -4,7 +4,7 @@
 import { app } from "../../../scripts/app.js";
 // @ts-expect-error ComfyUI provides this host module at runtime.
 import { api } from "../../../scripts/api.js";
-import { easyuseAnimaFetchComfyJson, easyuseAnimaFetchText } from "./easyuse_anima_api.js";
+import { easyuseAnimaFetchJson, easyuseAnimaFetchText } from "./easyuse_anima_api.js";
 import { easyuseAnimaText, easyuseAnimaWatchLocale } from "./easyuse_anima_i18n.js";
 import {
   aioCreateCheckboxInput as checkbox,
@@ -2201,7 +2201,7 @@ const generatorOptionalDependencyState = {
 };
 
 async function fetchGeneratorSamplerOptions() {
-  const data = await easyuseAnimaFetchComfyJson(api, "/object_info/KSampler");
+  const data = await easyuseAnimaFetchJson("/object_info/KSampler");
   const ksamplerInfo = data?.KSampler || data;
   const required = ksamplerInfo?.input?.required || {};
   const samplerNames = aioChoiceSpecValues(required.sampler_name);
@@ -2236,7 +2236,7 @@ async function fetchGeneratorOptionalDependencies() {
   const next = await aioQueryOptionalDependencies(
     { ...AIO_OPTIONAL_DEPENDENCY_SPECS, ...AIO_MODEL_CAPABILITY_SPECS },
     async (spec) => {
-      const data = await easyuseAnimaFetchComfyJson(api, `/object_info/${encodeURIComponent(spec.nodeId)}`);
+      const data = await easyuseAnimaFetchJson(`/object_info/${encodeURIComponent(spec.nodeId)}`);
       return data?.[spec.nodeId] || null;
     },
   );
@@ -3942,12 +3942,12 @@ function ensureButton(node, key, label, callback) {
 }
 
 const generatorProfileApi = createAioProfileApiClient({
-  fetchJson: (url, options) => easyuseAnimaFetchComfyJson(api, url, options),
+  fetchJson: easyuseAnimaFetchJson,
   encodeURIComponent,
 });
 
 const torchCompileRecommendationClient = createAioTorchCompileRecommendationClient({
-  fetchJson: (url, options) => easyuseAnimaFetchComfyJson(api, url, options),
+  fetchJson: easyuseAnimaFetchJson,
 });
 
 const generatorProfileDialogs = aioCreateProfileDialogs({

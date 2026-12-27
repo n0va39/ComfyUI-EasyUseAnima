@@ -47,6 +47,17 @@ function createAbortError() {
   return error;
 }
 
+function catalogMatches(items, query, normalize, limit, kind) {
+  const matches = [];
+  for (const tag of items) {
+    if (matches.length >= limit) break;
+    if (!query || normalize(tag).includes(query)) {
+      matches.push({ tag, category: kind, count: 0, kind });
+    }
+  }
+  return matches;
+}
+
 /**
  * Own autocomplete result caching, wildcard source loading, and source-setting
  * identity without taking ownership of DOM, popup, or extension lifecycle.
@@ -459,20 +470,12 @@ export function createAutocompleteDataAdapter(dependencies) {
     const key = JSON.stringify(["wildcard", limit, normalized]);
     return requestResults(key, async () => {
       const items = await loadWildcardItems();
-      return items
-        .filter((item) => !normalized || normalizeWildcardSearchText(item).includes(normalized))
-        .slice(0, limit)
-        .map((item) => ({
-          tag: item,
-          category: "wildcard",
-          count: 0,
-          kind: "wildcard",
-        }));
+      return catalogMatches(items, normalized, normalizeWildcardSearchText, limit, "wildcard");
     });
   }
 
   function loadLoraItems() {
-    if (Array.isArray(loraItemsCache) && loraItemsExpiresAt > now()) {
+    if (loraItemsCache) {
       return Promise.resolve(loraItemsCache);
     }
     if (loraLoadPromise) {
@@ -491,34 +494,32 @@ export function createAutocompleteDataAdapter(dependencies) {
         return items;
       })
       .finally(() => {
-        loraLoadPromise = null;
+        if (loraSourceEpoch === epoch) {
+          loraLoadPromise = null;
+        }
       });
     return loraLoadPromise;
   }
 
   function searchLoras(query) {
+    // Check the catalog before the query cache. A late query can outlive its source.
+    if (loraItemsCache && loraItemsExpiresAt <= now()) {
+      clearLoras();
+    }
     const normalized = normalizeLoraSearchText(query);
     const limit = getLimit();
-    const key = JSON.stringify(["lora", limit, normalized]);
+    const key = JSON.stringify(["lora", loraSourceEpoch, limit, normalized]);
     return requestResults(key, async () => {
       const items = await loadLoraItems();
-      return items
-        .filter((item) => !normalized || normalizeLoraSearchText(item).includes(normalized))
-        .slice(0, limit)
-        .map((item) => ({
-          tag: item,
-          category: "lora",
-          count: 0,
-          kind: "lora",
-        }));
+      return catalogMatches(items, normalized, normalizeLoraSearchText, limit, "lora");
     });
   }
 
   function clearLoras() {
     loraSourceEpoch += 1;
     loraItemsCache = null;
+    loraLoadPromise = null;
     loraItemsExpiresAt = 0;
-    clearResults();
   }
 
   return {

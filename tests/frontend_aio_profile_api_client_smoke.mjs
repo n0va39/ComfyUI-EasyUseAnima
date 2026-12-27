@@ -1,13 +1,52 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+const hostModule = "data:text/javascript,export const api = {}";
+
 function dataModule(relativePath) {
-  const source = readFileSync(new URL(relativePath, import.meta.url), "utf8");
+  const source = readFileSync(new URL(relativePath, import.meta.url), "utf8")
+    .replace("../../../scripts/api.js", hostModule);
   return `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`;
 }
 
 const apiClientModule = await import(dataModule("../web/js/aio/profile_api_client.js"));
+const hostCalls = [];
+const { api: host } = await import(hostModule);
+host.fetchApi = async function(path, options) {
+  assert.equal(this, host);
+  hostCalls.push({ path, options });
+  return Response.json({ appearance: { enabled: true } });
+};
 const sharedApiModule = await import(dataModule("../web/js/easyuse_anima_api.js"));
+
+const startupSettings = await Promise.all([
+  sharedApiModule.easyuseAnimaGetSettings(),
+  sharedApiModule.easyuseAnimaGetSettings({ fallback: null }),
+]);
+assert.deepEqual(hostCalls.map(call => call.path), ["/easyuse_anima/settings"]);
+startupSettings[0].appearance.enabled = false;
+assert.equal(startupSettings[1].appearance.enabled, true, "consumers must not share mutable settings");
+host.fetchApi = async () => new Response(null, { status: 503 });
+assert.deepEqual(await Promise.all([
+  sharedApiModule.easyuseAnimaGetSettings(),
+  sharedApiModule.easyuseAnimaGetSettings({ fallback: null }),
+]), [{}, null]);
+host.fetchApi = async () => { throw new Error("offline"); };
+await assert.rejects(sharedApiModule.easyuseAnimaGetSettings(), /offline/);
+host.fetchApi = async (path, options) => {
+  hostCalls.push({ path, options });
+  return Response.json({ tokens: ["sky"] });
+};
+assert.deepEqual(await sharedApiModule.easyuseAnimaGetSettings(), { tokens: ["sky"] });
+const controller = new AbortController();
+assert.deepEqual(await sharedApiModule.easyuseAnimaClassifyPrompt("sky", {
+  limit: 5, signal: controller.signal,
+}), ["sky"]);
+const classification = hostCalls.at(-1);
+assert.equal(classification.path, "/easyuse_anima/classify_prompt");
+assert.equal(classification.options.method, "POST");
+assert.equal(classification.options.signal, controller.signal);
+assert.deepEqual(JSON.parse(classification.options.body), { text: "sky", limit: 5 });
 
 assert.deepEqual(
   Object.keys(apiClientModule),
@@ -95,18 +134,17 @@ const errorContracts = [
 ];
 
 for (const { payload, headerRequestId, expected } of errorContracts) {
+  host.fetchApi = async () => ({
+    ok: false,
+    status: 409,
+    statusText: "Conflict",
+    headers: {
+      get: (name) => name.toLowerCase() === "x-request-id" ? headerRequestId : null,
+    },
+    json: async () => payload,
+  });
   await assert.rejects(
-    sharedApiModule.easyuseAnimaFetchJson("/contract", {
-      fetcher: async () => ({
-        ok: false,
-        status: 409,
-        statusText: "Conflict",
-        headers: {
-          get: (name) => name.toLowerCase() === "x-request-id" ? headerRequestId : null,
-        },
-        json: async () => payload,
-      }),
-    }),
+    sharedApiModule.easyuseAnimaFetchJson("/contract"),
     (error) => {
       assert.equal(error.message, expected.message);
       assert.equal(error.status, expected.status);

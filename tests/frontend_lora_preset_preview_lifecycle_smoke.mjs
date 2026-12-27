@@ -50,6 +50,7 @@ document.createElement = (tagName) => {
 const encodedNames = [];
 const lifecycle = previewModule.createLoraPresetPreviewLifecycle({
   document,
+  apiURL: path => "/comfy/api" + path,
   encodeURIComponent(value) {
     encodedNames.push(value);
     return `encoded:${value}`;
@@ -84,7 +85,7 @@ assert.equal(preview.style.left, "38px");
 assert.equal(preview.style.top, "48px");
 assert.equal(
   preview.src,
-  "/easyuse_anima/lora_preview?name=encoded:style/foo.safetensors",
+  "/comfy/api/easyuse_anima/lora_preview?name=encoded:style/foo.safetensors",
 );
 assert.deepEqual(encodedNames, [firstName]);
 
@@ -115,7 +116,7 @@ assert.equal(document.body.children.length, 1);
 assert.equal(preview.getAttribute("data-name"), null);
 assert.deepEqual(
   encodedNames,
-  [firstName, firstName],
+  [firstName],
   "a cached failed name must not request another preview URL",
 );
 
@@ -124,7 +125,7 @@ lifecycle.showPreview(firstName, { clientX: 40, clientY: 50 });
 assert.equal(preview.getAttribute("data-name"), firstName);
 assert.equal(preview.getAttribute("data-visible"), "1");
 assert.equal(preview.style.display, "none");
-assert.deepEqual(encodedNames, [firstName, firstName, firstName]);
+assert.deepEqual(encodedNames, [firstName, firstName]);
 preview.emit("error");
 
 const secondName = "style/bar.safetensors";
@@ -137,8 +138,8 @@ assert.equal(preview.style.left, "58px");
 assert.equal(preview.style.top, "68px");
 assert.equal(
   preview.src,
-  "/easyuse_anima/lora_preview?name=encoded:style/bar.safetensors",
+  "/comfy/api/easyuse_anima/lora_preview?name=encoded:style/bar.safetensors",
 );
-assert.deepEqual(encodedNames, [firstName, firstName, firstName, secondName]);
+assert.deepEqual(encodedNames, [firstName, firstName, secondName]);
 
 console.log("LoRA preset preview lifecycle smoke passed.");

@@ -1,5 +1,26 @@
 # Release Notes
 
+## 1.9.3
+
+### Fixed
+
+- LoRA autocomplete no longer shows files from an expired catalog when you
+  repeat a recent search. Refreshing the list also separates new searches
+  from requests that are still completing.
+- Settings, autocomplete, prompt classification and LoRA previews use
+  ComfyUI's API paths. This removes warnings about deprecated routes in 0.50.0
+  and respects the server's configured base path.
+
+### Performance
+
+- LoRA and wildcard searches stop at the requested number of matches.
+  Editors loading the same settings at the same time share a single request.
+- Hovering over the same LoRA reuses its preview URL.
+
+### Update
+
+- Restart ComfyUI and hard-refresh the browser. Existing workflows need no changes.
+
 ## 1.9.2
 
 ### Fixed
