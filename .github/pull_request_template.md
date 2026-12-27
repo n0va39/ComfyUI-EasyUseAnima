@@ -1,6 +1,6 @@
 ## Summary / 요약
 
-<!-- Briefly describe what this PR changes. 한국어로 작성해도 됩니다. -->
+<!-- For fixes and optimizations, describe the affected workflow, observed impact and evidence for this change. 한국어로 작성해도 됩니다. -->
 
 
 

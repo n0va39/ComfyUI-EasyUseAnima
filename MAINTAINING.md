@@ -1,6 +1,8 @@
 # Maintaining ComfyUI EasyUse Anima
 
 Start a patch with the [maintenance checklist](docs/development/patch-checklist.ko.md).
+Prioritize reported regressions and observed costs in supported workflows.
+Check security advisories against the actual dependency version and usage.
 Use only the rows that match the changed behavior. The [development index](docs/development/README.md)
 links current plans and historical records.
 
