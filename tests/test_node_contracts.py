@@ -2014,8 +2014,8 @@ class LoraPresetMoveContractTests(unittest.TestCase):
         canonical_node = lora_nodes.EasyUseAnimaLoraPreset()
         with (
             patch.object(lora_nodes, "_correct_style_prompt", side_effect=lambda value: f"bound:{value}"),
-            patch.object(lora_nodes, "_get_lora_info", return_value=("foo.safetensors", ["@bound"])),
-            patch.object(lora_nodes, "_lora_model_exists", return_value=True),
+            patch.object(lora_nodes, "_lora_trigger_words", return_value=["@bound"]),
+            patch.object(lora_nodes, "_lora_model_path", return_value="foo.safetensors"),
         ):
             result = canonical_node.build(
                 style_prompt="style",

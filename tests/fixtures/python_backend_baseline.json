@@ -24425,9 +24425,9 @@
           {
             "branch": "body",
             "handles_import_failure": true,
-            "has_import_fallback_handler": false,
+            "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 44
+            "line": 45
           }
         ],
         "classification": "external",
@@ -24435,12 +24435,12 @@
         "conditional": true,
         "imported": "folder_paths",
         "kind": "static_import",
-        "line": 45,
+        "line": 46,
         "name": null,
         "optional": true,
         "requested": "folder_paths",
         "role": "optional_dependency",
-        "scope": "_fallback_lora_path",
+        "scope": "_lora_model_path",
         "source": "easyuse_anima/lora/metadata.py"
       },
       {
@@ -24477,7 +24477,7 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 172
+            "line": 171
           }
         ],
         "classification": "external",
@@ -24485,12 +24485,12 @@
         "conditional": true,
         "imported": "py.utils.utils:get_lora_info",
         "kind": "static_from",
-        "line": 173,
+        "line": 172,
         "name": "get_lora_info",
         "optional": true,
         "requested": "py.utils.utils",
         "role": "optional_dependency",
-        "scope": "_get_lora_info",
+        "scope": "_lora_trigger_words",
         "source": "easyuse_anima/lora/metadata.py"
       },
       {
@@ -24502,7 +24502,7 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 188
+            "line": 184
           }
         ],
         "classification": "external",
@@ -24510,37 +24510,12 @@
         "conditional": true,
         "imported": "folder_paths",
         "kind": "static_import",
-        "line": 189,
+        "line": 185,
         "name": null,
         "optional": true,
         "requested": "folder_paths",
         "role": "optional_dependency",
         "scope": "_lora_combo_values",
-        "source": "easyuse_anima/lora/metadata.py"
-      },
-      {
-        "alias": null,
-        "bound_name": "folder_paths",
-        "branch_context": [
-          {
-            "branch": "body",
-            "handles_import_failure": true,
-            "has_import_fallback_handler": false,
-            "kind": "try",
-            "line": 213
-          }
-        ],
-        "classification": "external",
-        "column": 8,
-        "conditional": true,
-        "imported": "folder_paths",
-        "kind": "static_import",
-        "line": 214,
-        "name": null,
-        "optional": true,
-        "requested": "folder_paths",
-        "role": "optional_dependency",
-        "scope": "_lora_model_exists",
         "source": "easyuse_anima/lora/metadata.py"
       },
       {
@@ -26935,24 +26910,6 @@
       },
       {
         "alias": null,
-        "bound_name": "_get_lora_info",
-        "branch_context": [],
-        "classification": "internal",
-        "column": 0,
-        "conditional": false,
-        "imported": "..lora.metadata:_get_lora_info",
-        "kind": "static_from",
-        "line": 7,
-        "name": "_get_lora_info",
-        "optional": false,
-        "requested": "..lora.metadata",
-        "role": "ordinary",
-        "scope": "<module>",
-        "source": "easyuse_anima/nodes/lora_nodes.py",
-        "target": "easyuse_anima/lora/metadata.py"
-      },
-      {
-        "alias": null,
         "bound_name": "_lora_combo_values",
         "branch_context": [],
         "classification": "internal",
@@ -26971,15 +26928,15 @@
       },
       {
         "alias": null,
-        "bound_name": "_lora_model_exists",
+        "bound_name": "_lora_model_path",
         "branch_context": [],
         "classification": "internal",
         "column": 0,
         "conditional": false,
-        "imported": "..lora.metadata:_lora_model_exists",
+        "imported": "..lora.metadata:_lora_model_path",
         "kind": "static_from",
         "line": 7,
-        "name": "_lora_model_exists",
+        "name": "_lora_model_path",
         "optional": false,
         "requested": "..lora.metadata",
         "role": "ordinary",
@@ -26998,6 +26955,24 @@
         "kind": "static_from",
         "line": 7,
         "name": "_lora_stack_name",
+        "optional": false,
+        "requested": "..lora.metadata",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/lora_nodes.py",
+        "target": "easyuse_anima/lora/metadata.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "_lora_trigger_words",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..lora.metadata:_lora_trigger_words",
+        "kind": "static_from",
+        "line": 7,
+        "name": "_lora_trigger_words",
         "optional": false,
         "requested": "..lora.metadata",
         "role": "ordinary",
@@ -61148,10 +61123,18 @@
           },
           {
             "async": false,
-            "end_line": 58,
+            "end_line": 49,
             "kind": "function",
             "line": 43,
-            "loc": 16,
+            "loc": 7,
+            "qualified_name": "_lora_model_path"
+          },
+          {
+            "async": false,
+            "end_line": 58,
+            "kind": "function",
+            "line": 52,
+            "loc": 7,
             "qualified_name": "_fallback_lora_path"
           },
           {
@@ -61212,49 +61195,41 @@
           },
           {
             "async": false,
-            "end_line": 184,
+            "end_line": 180,
             "kind": "function",
             "line": 166,
-            "loc": 19,
-            "qualified_name": "_get_lora_info"
+            "loc": 15,
+            "qualified_name": "_lora_trigger_words"
           },
           {
             "async": false,
-            "end_line": 205,
+            "end_line": 201,
             "kind": "function",
-            "line": 187,
+            "line": 183,
             "loc": 19,
             "qualified_name": "_lora_combo_values"
           },
           {
             "async": false,
-            "end_line": 226,
+            "end_line": 213,
             "kind": "function",
-            "line": 208,
-            "loc": 19,
-            "qualified_name": "_lora_model_exists"
-          },
-          {
-            "async": false,
-            "end_line": 238,
-            "kind": "function",
-            "line": 229,
+            "line": 204,
             "loc": 10,
             "qualified_name": "_missing_lora_display_name"
           },
           {
             "async": false,
-            "end_line": 252,
+            "end_line": 227,
             "kind": "function",
-            "line": 241,
+            "line": 216,
             "loc": 12,
             "qualified_name": "_raise_missing_loras"
           }
         ],
         "is_package": false,
-        "loc": 255,
+        "loc": 230,
         "module": "easyuse_anima.lora.metadata",
-        "normalized_git_blob_sha1": "1ec058c4a5b87cc88628b60a279058b6b9473728",
+        "normalized_git_blob_sha1": "b1425fdeb65eafdb1e2d45098d9dc032617d9463",
         "path": "easyuse_anima/lora/metadata.py",
         "top_level": {
           "class_count": 1,
@@ -62182,17 +62157,17 @@
           },
           {
             "async": false,
-            "end_line": 180,
+            "end_line": 179,
             "kind": "method",
             "line": 85,
-            "loc": 96,
+            "loc": 95,
             "qualified_name": "EasyUseAnimaLoraPreset.build"
           }
         ],
         "is_package": false,
-        "loc": 183,
+        "loc": 182,
         "module": "easyuse_anima.nodes.lora_nodes",
-        "normalized_git_blob_sha1": "f8286d12bcfa7571de6860f27df2df19d827690a",
+        "normalized_git_blob_sha1": "160fac36c7ed257442e385e4084925aa291c01b0",
         "path": "easyuse_anima/nodes/lora_nodes.py",
         "top_level": {
           "class_count": 1,
@@ -74788,16 +74763,16 @@
           {
             "branch": "body",
             "handles_import_failure": true,
-            "has_import_fallback_handler": false,
+            "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 44
+            "line": 45
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "folder_paths",
         "kind": "static_import",
-        "line": 45,
+        "line": 46,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/lora/metadata.py"
@@ -74828,14 +74803,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 172
+            "line": 171
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "py.utils.utils:get_lora_info",
         "kind": "static_from",
-        "line": 173,
+        "line": 172,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/lora/metadata.py"
@@ -74847,33 +74822,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 188
+            "line": 184
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "folder_paths",
         "kind": "static_import",
-        "line": 189,
-        "optional": true,
-        "role": "optional_dependency",
-        "source": "easyuse_anima/lora/metadata.py"
-      },
-      {
-        "branch_context": [
-          {
-            "branch": "body",
-            "handles_import_failure": true,
-            "has_import_fallback_handler": false,
-            "kind": "try",
-            "line": 213
-          }
-        ],
-        "classification": "external",
-        "conditional": true,
-        "imported": "folder_paths",
-        "kind": "static_import",
-        "line": 214,
+        "line": 185,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/lora/metadata.py"
@@ -79449,16 +79405,16 @@
           {
             "branch": "body",
             "handles_import_failure": true,
-            "has_import_fallback_handler": false,
+            "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 44
+            "line": 45
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "folder_paths",
         "kind": "static_import",
-        "line": 45,
+        "line": 46,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/lora/metadata.py"
@@ -79489,14 +79445,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 172
+            "line": 171
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "py.utils.utils:get_lora_info",
         "kind": "static_from",
-        "line": 173,
+        "line": 172,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/lora/metadata.py"
@@ -79508,33 +79464,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 188
+            "line": 184
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "folder_paths",
         "kind": "static_import",
-        "line": 189,
-        "optional": true,
-        "role": "optional_dependency",
-        "source": "easyuse_anima/lora/metadata.py"
-      },
-      {
-        "branch_context": [
-          {
-            "branch": "body",
-            "handles_import_failure": true,
-            "has_import_fallback_handler": false,
-            "kind": "try",
-            "line": 213
-          }
-        ],
-        "classification": "external",
-        "conditional": true,
-        "imported": "folder_paths",
-        "kind": "static_import",
-        "line": 214,
+        "line": 185,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/lora/metadata.py"
