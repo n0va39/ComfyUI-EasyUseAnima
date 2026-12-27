@@ -27079,7 +27079,7 @@
         "conditional": false,
         "imported": ".input_types:_ANY_TYPE",
         "kind": "static_from",
-        "line": 17,
+        "line": 21,
         "name": "_ANY_TYPE",
         "optional": false,
         "requested": ".input_types",
@@ -27097,7 +27097,7 @@
         "conditional": false,
         "imported": ".input_types:_FlexibleOptionalInputType",
         "kind": "static_from",
-        "line": 17,
+        "line": 21,
         "name": "_FlexibleOptionalInputType",
         "optional": false,
         "requested": ".input_types",
@@ -61278,7 +61278,7 @@
         "is_package": false,
         "loc": 230,
         "module": "easyuse_anima.lora.metadata",
-        "normalized_git_blob_sha1": "b1425fdeb65eafdb1e2d45098d9dc032617d9463",
+        "normalized_git_blob_sha1": "475d4d698ff093afb4cef4b626c411f56adf32b1",
         "path": "easyuse_anima/lora/metadata.py",
         "top_level": {
           "class_count": 1,
@@ -62190,33 +62190,33 @@
         "functions": [
           {
             "async": false,
-            "end_line": 71,
+            "end_line": 75,
             "kind": "method",
-            "line": 35,
+            "line": 39,
             "loc": 37,
             "qualified_name": "EasyUseAnimaLoraPreset.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 83,
+            "end_line": 87,
             "kind": "method",
-            "line": 78,
+            "line": 82,
             "loc": 6,
             "qualified_name": "EasyUseAnimaLoraPreset.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 179,
+            "end_line": 183,
             "kind": "method",
-            "line": 85,
+            "line": 89,
             "loc": 95,
             "qualified_name": "EasyUseAnimaLoraPreset.build"
           }
         ],
         "is_package": false,
-        "loc": 182,
+        "loc": 186,
         "module": "easyuse_anima.nodes.lora_nodes",
-        "normalized_git_blob_sha1": "160fac36c7ed257442e385e4084925aa291c01b0",
+        "normalized_git_blob_sha1": "9cf69035513d746194b2df4c741f9fc3334dd592",
         "path": "easyuse_anima/nodes/lora_nodes.py",
         "top_level": {
           "class_count": 1,
@@ -64546,7 +64546,7 @@
         "is_package": false,
         "loc": 673,
         "module": "easyuse_anima.prompt.artist_mix_conditioning",
-        "normalized_git_blob_sha1": "70d59723fdbc4e6e9c36627a44be3f7d61049af0",
+        "normalized_git_blob_sha1": "e6ac9447200d44f1b06af967036663f5e3331809",
         "path": "easyuse_anima/prompt/artist_mix_conditioning.py",
         "top_level": {
           "class_count": 0,

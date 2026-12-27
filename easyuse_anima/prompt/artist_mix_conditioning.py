@@ -31,11 +31,11 @@ from .artist_mix_config import (
     _bounded_artist_mix_float,
     _bounded_artist_mix_int,
     _coalesce_artist_mix_items,
+    _inline_artist_prompt,
     _join_prompt_tokens,
     _normalize_artist_mix_mode,
     _normalized_artist_weights,
     _parse_artist_mix_items,
-    _inline_artist_prompt,
     _prompt_data_artist_base_prompt,
     _prompt_data_artist_mix_config,
 )

@@ -132,7 +132,7 @@ def _load_lora_manager_metadata(lora_path: str) -> dict:
         if not os.path.isfile(metadata_path):
             continue
         try:
-            with open(metadata_path, "r", encoding="utf-8") as handle:
+            with open(metadata_path, encoding="utf-8") as handle:
                 data = json.load(handle)
         except (OSError, json.JSONDecodeError) as exc:
             logger.warning("[EasyUse Anima] failed to read LoRA metadata JSON %s: %s", metadata_path, exc)

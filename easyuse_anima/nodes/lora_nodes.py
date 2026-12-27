@@ -13,7 +13,11 @@ from ..lora.metadata import (
     _missing_lora_display_name,
     _raise_missing_loras,
 )
-from ..lora.preset import _correct_style_prompt, _format_strength, _select_profile_values
+from ..lora.preset import (
+    _correct_style_prompt,
+    _format_strength,
+    _select_profile_values,
+)
 from .input_types import _ANY_TYPE, _FlexibleOptionalInputType
 
 
