@@ -62,7 +62,7 @@ export function createSnapRefPanel(node, api, save) {
     loading = true;
     error = "";
     try {
-      const fresh = await snapRefCatalog(api);
+      const fresh = await snapRefCatalog();
       if (!disposed) catalog = fresh;
     } catch {
       error = "failed";
@@ -93,7 +93,7 @@ export function createSnapRefPanel(node, api, save) {
     error = "";
     renderReferences();
     try {
-      const name = await uploadReference(api, file);
+      const name = await uploadReference(file);
       if (uploads.get(index) !== ticket) return;
       if (catalog && !catalog.images.includes(name)) catalog.images.unshift(name);
       saveReference(index, { file: name });

@@ -222,7 +222,6 @@ class FrontendModuleStructureTests(unittest.TestCase):
             "easyuseAnimaPostJson",
             "easyuseAnimaClassifyPrompt",
             "easyuseAnimaEncodeRFC3986URIComponent",
-            "easyuseAnimaFetchComfyJson",
             "easyuseAnimaFetchText",
         ):
             self.assertRegex(source, rf"export (?:async )?function {name}\(")
@@ -288,7 +287,7 @@ class FrontendModuleStructureTests(unittest.TestCase):
         )
         self.assertIsNotNone(factory_match)
         self.assertIn(
-            "fetchJson: (url, options) => easyuseAnimaFetchComfyJson(api, url, options)",
+            "fetchJson: easyuseAnimaFetchJson",
             factory_match.group("dependencies"),
         )
         self.assertIn("encodeURIComponent", factory_match.group("dependencies"))
@@ -1597,7 +1596,7 @@ class FrontendModuleStructureTests(unittest.TestCase):
             entry_source,
         )
         self.assertIn(
-            "fetchJson: (url, options) => easyuseAnimaFetchComfyJson(api, url, options),",
+            "fetchJson: easyuseAnimaFetchJson,",
             entry_source,
         )
         self.assertTrue(AIO_TORCH_COMPILE_RECOMMENDATION_SMOKE.is_file())

@@ -3,7 +3,7 @@
 import {
   aioCreateNumberInput, aioCreateSelectInput, aioReconcileSelectInput,
 } from "../aio/dom_controls.js";
-import { easyuseAnimaFetchComfyJson } from "../easyuse_anima_api.js";
+import { easyuseAnimaFetchJson } from "../easyuse_anima_api.js";
 import { inputFile, usesDuoLayout } from "./state.js";
 
 export function element(tag, className = "", text = "") {
@@ -54,9 +54,9 @@ function options(input) {
   return Array.isArray(input?.[0]) ? input[0] : input?.[1]?.options;
 }
 
-export async function snapRefCatalog(api) {
+export async function snapRefCatalog() {
   async function inputs(id) {
-    const data = await easyuseAnimaFetchComfyJson(api, "/object_info/" + id);
+    const data = await easyuseAnimaFetchJson("/object_info/" + id);
     return data?.[id]?.input?.required;
   }
   const [loras, images] = await Promise.all([inputs("LoraLoader"), inputs("LoadImage")]);
@@ -66,12 +66,12 @@ export async function snapRefCatalog(api) {
   };
 }
 
-export async function uploadReference(api, file) {
+export async function uploadReference(file) {
   if (!inputFile(file?.name)) throw new Error("Unsupported image file");
   const body = new FormData();
   body.append("image", file);
   body.append("type", "input");
-  const result = await easyuseAnimaFetchComfyJson(api, "/upload/image", { method: "POST", body });
+  const result = await easyuseAnimaFetchJson("/upload/image", { method: "POST", body });
   if (!inputFile(result?.name) || result.subfolder) throw new Error("Invalid input filename");
   return result.name;
 }
