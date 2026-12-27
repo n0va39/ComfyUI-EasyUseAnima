@@ -1,5 +1,34 @@
 # Release Notes
 
+## 1.9.4
+
+### Fixed
+
+- LoRA Preset applies delayed save and path repair responses to the original
+  profile and keeps edits made while waiting. The long text editor waits for
+  loading and preserves newer edits. Saving one setting no longer masks
+  inherited NAIA prompts.
+- Disabled fields and full-line comments no longer trigger translation,
+  wildcard draws or LoRAs. Switching V2 Artist Mix back to inline prompt
+  conditioning restores the artist text while keeping custom overrides.
+- AiO returns the full final batch in ComfyUI history after a Detailer stage.
+  Disabling Mod Guidance clears both the block and final weights.
+- Safe PAG now handles prepended SnapRef keys and values without a sequence
+  length error. This fix covers attention with extra reference tokens.
+
+### Performance
+
+- Scheduled Artist Mix reuses text encodings within each execution. Prompt
+  Studio V2 skips a duplicate prompt build when no LoRA tags were removed.
+- LoRA Preset skips redundant file lookups and autocomplete avoids loading the
+  default result limit when the client supplies one.
+
+### Update
+
+Restart ComfyUI and hard-refresh the browser. No workflow migration is needed.
+When disabled fields or comment lines previously consumed wildcard draws,
+the same seed can now produce different choices in active fields.
+
 ## 1.9.3
 
 ### Fixed

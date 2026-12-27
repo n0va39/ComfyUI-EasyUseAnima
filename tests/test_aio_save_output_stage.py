@@ -420,10 +420,26 @@ class AIOSaveOutputStageTests(unittest.TestCase):
                     self.assertEqual(captured, expected_snapshots)
                 self.assertEqual(len(captured), len(cases))
 
+    def test_saved_image_remains_in_comfy_history_after_detailer(self):
+        stage = AIOSaveOutputStage(
+            runtime=_runtime(save_comfy=lambda *_args, **_kwargs: {
+                "ui": {"images": [{"filename": "saved.png", "type": "output"}]},
+            }),
+            applied_loras=[],
+            preview_run_id="node-7:run",
+        )
+        state = _state(previews=[{"filename": "face.png", "stage": "detailer_face"}])
+        stage.run(_request(save_enabled=True), state)
+        ui = stage.output["ui"]
+        self.assertEqual([item["filename"] for item in ui["images"]], ["saved.png"])
+        self.assertEqual(ui["easyuse_anima_preview"], ui["images"])
+
     def test_invalid_save_ui_falls_back_and_reconciles_last_detailer_preview(self):
         previews = [
             {"filename": "first.png", "stage": "first_pass"},
-            {"filename": "eye.png", "stage": "detailer_eye"},
+            {"filename": "face.png", "stage": "detailer_face"},
+            {"filename": "eye-a.png", "stage": "detailer_eye"},
+            {"filename": "eye-b.png", "stage": "detailer_eye"},
         ]
         stage = AIOSaveOutputStage(
             runtime=_runtime(
@@ -440,17 +456,15 @@ class AIOSaveOutputStageTests(unittest.TestCase):
         state = _state(previews=previews)
         stage.run(_request(save_enabled=True), state)
 
-        self.assertEqual(state.previews, [
-            {"filename": "first.png", "stage": "first_pass"},
-            {"filename": "final-a.png", "stage": "final"},
-        ])
         self.assertEqual(stage.output["ui"]["images"], [
+            {"filename": "final-a.png", "stage": "final"},
             {"filename": "final-b.png", "stage": "final"},
         ])
         self.assertEqual(
             stage.output["ui"]["easyuse_anima_preview"],
             [
                 {"filename": "first.png", "stage": "first_pass"},
+                {"filename": "face.png", "stage": "detailer_face"},
                 {"filename": "final-a.png", "stage": "final"},
                 {"filename": "final-b.png", "stage": "final"},
             ],

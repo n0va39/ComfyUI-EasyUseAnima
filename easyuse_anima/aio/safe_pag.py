@@ -160,7 +160,9 @@ def _lerp_heads(base, target, strength, heads):
 
 def _soft_pag_attention(attn_module, q, k, v, strength, heads):
     normal = _sdpa_attention(q, k, v)
-    weak = _lerp_heads(normal, v, strength, heads)
+    # SnapRef prepends reference K/V. Only image tokens have matching queries
+    # for the identity branch, while normal attention still uses all tokens.
+    weak = _lerp_heads(normal, v[:, -q.shape[1]:], strength, heads)
     return _project_attention(attn_module, weak)
 
 

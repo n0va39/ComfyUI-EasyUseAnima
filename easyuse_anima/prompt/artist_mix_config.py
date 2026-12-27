@@ -280,6 +280,20 @@ def _prompt_data_artist_base_prompt(data: PromptDataRead, positive_prompt: str) 
     return str(positive_prompt or "")
 
 
+def _inline_artist_prompt(data: PromptDataRead, positive_prompt: str, suffix: str) -> str:
+    """Restore a separated V2 artist when a downstream node requests inline text."""
+    prompt = _join_prompt_tokens(positive_prompt, suffix)
+    artist = _prompt_data_nested(data, "artist")
+    if (
+        artist.get("handling") == "separate"
+        and positive_prompt == artist.get("positive_prompt_without_artist")
+    ):
+        return _artist_variant_prompt_from_prompt_data(
+            data, prompt, str(artist.get("positive_prompt") or ""),
+        )
+    return prompt
+
+
 def _artist_variant_prompt_from_prompt_data(
     data: PromptDataRead,
     base_prompt: str,

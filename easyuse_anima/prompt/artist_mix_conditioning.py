@@ -31,6 +31,7 @@ from .artist_mix_config import (
     _bounded_artist_mix_float,
     _bounded_artist_mix_int,
     _coalesce_artist_mix_items,
+    _inline_artist_prompt,
     _join_prompt_tokens,
     _normalize_artist_mix_mode,
     _normalized_artist_weights,
@@ -436,10 +437,6 @@ def _encode_prompt_data_positive_conditioning(
         _encode_artist_clustered_override or _encode_artist_clustered
     )
     execution_suffix = _join_prompt_tokens(positive_execution_suffix)
-    execution_positive_prompt = _join_prompt_tokens(
-        positive_prompt,
-        execution_suffix,
-    )
     if execution_suffix:
         data = {
             **data,
@@ -464,7 +461,9 @@ def _encode_prompt_data_positive_conditioning(
         not artist_mix.get("enabled")
         or artist_mix.get("mode") == ARTIST_MIX_MODE_PROMPT
     ):
-        return _encode_with_comfy_clip(clip, execution_positive_prompt)
+        return _encode_with_comfy_clip(
+            clip, _inline_artist_prompt(data, positive_prompt, execution_suffix)
+        )
 
     base_prompt = _join_prompt_tokens(
         _prompt_data_artist_base_prompt(data, positive_prompt),
@@ -668,7 +667,7 @@ def _encode_prompt_data_positive_conditioning(
             ),
             ARTIST_MIX_CONTROL_KEY,
         )
-    return _encode_with_comfy_clip(clip, execution_positive_prompt)
+    return _encode_with_comfy_clip(clip, _join_prompt_tokens(positive_prompt, execution_suffix))
 
 
 __all__ = ()

@@ -16,14 +16,9 @@ import { createLoraPresetPreviewLifecycle } from "./lora_preset/preview_lifecycl
 import { createLoraPresetSaveSync } from "./lora_preset/save_sync.js";
 import {
   INTERNAL_WIDGET_DEFAULTS,
-  MAX_PROFILES,
   WIDGET_INDEX,
   normalizeLoraEntry,
-  normalizeProfileDataValue,
   normalizeSerializedWidgets,
-  profileKey,
-  profileSavedName,
-  wrapProfileIndex,
 } from "./lora_preset/profile_data.js";
 import {
   buildLoraLookup,
@@ -342,13 +337,9 @@ const loraProfileMutations = createLoraPresetProfileMutations({
   host: window,
 });
 const {
-  parseProfileData,
-  writeProfileData,
   profileCount,
   selectedProfileIndex,
   activeProfileIndex,
-  setProfileIndex,
-  setProfileCount,
   scrollProfileBarTo,
   saveProfile,
   saveCurrentProfile,
@@ -357,11 +348,12 @@ const {
   addProfile,
   deleteProfile,
   profileSaveStatus,
+  invalidateProfileRequests,
   verifyProfileProvenance,
   rememberProfileTokens,
   saveProfileSet,
   loadProfileSet,
-  fullProfilePayload,
+  beginLoraFix,
   mutateLoras,
   addLoraEntry,
   updateLoraEntry,
@@ -419,6 +411,7 @@ const loraPresetNodeRuntime = createLoraPresetNodeRuntime({
   saveProfile,
   saveCurrentProfile,
   loadProfile,
+  invalidateProfileRequests,
   verifyProfileProvenance,
   scrollProfileBarTo,
   refreshLoraAvailability,
@@ -575,53 +568,14 @@ async function openProfileLoadMenu(node, event, pos) {
   });
 }
 
-function profileHasLoraPathProblems(node) {
-  const data = parseProfileData(findWidget(node, "profile_data"));
-  const count = profileCount(node);
-  for (let index = 1; index <= count; index += 1) {
-    const profile = data[profileKey(index)];
-    const loras = Array.isArray(profile?.loras) ? profile.loras : [];
-    for (const lora of loras) {
-      if (hasLoraPathProblem(loraResolveState(node, lora))) {
-        return true;
-      }
-    }
-  }
-  return false;
+function profileHasLoraPathProblems(node, payload) {
+  return Object.values(payload.profile_data).some((profile) =>
+    profile.loras?.some((lora) => hasLoraPathProblem(loraResolveState(node, lora))),
+  );
 }
 
 async function refreshLoraLookupForFix(node) {
   await fetchLoraNameValues(node);
-}
-
-function applyFixedProfilePayload(node, payload) {
-  const dataWidget = findWidget(node, "profile_data");
-  if (!dataWidget || !payload || typeof payload !== "object") {
-    return;
-  }
-  const previousData = parseProfileData(dataWidget);
-  const nextData = normalizeProfileDataValue(payload.profile_data);
-  for (const [key, profile] of Object.entries(nextData)) {
-    const previous = previousData[key];
-    const savedName = profileSavedName(previous);
-    const savedSnapshot = String(previous?.saved_snapshot || "");
-    if (savedName && savedSnapshot) {
-      profile.saved_name = savedName;
-      profile.saved_snapshot = savedSnapshot;
-    }
-  }
-  const nextCount = Math.max(1, Math.min(MAX_PROFILES, Number.parseInt(payload.profile_count, 10) || profileCount(node)));
-  const nextIndex = wrapProfileIndex(payload.profile_index || activeProfileIndex(node), nextCount);
-  setProfileCount(node, nextCount);
-  writeProfileData(dataWidget, nextData);
-  setProfileIndex(node, nextIndex);
-  node.__easyuseAnimaActiveProfileIndex = nextIndex;
-  loadProfile(node, nextIndex);
-  scrollProfileBarTo(node, nextIndex);
-  loraCanvasWidgets.renderProfileBar(node);
-  loraCanvasWidgets.renderLoraWidgets(node);
-  refreshLoraAvailability(node);
-  node.setDirtyCanvas?.(true, true);
 }
 
 async function fixProfileLoras(node) {
@@ -632,17 +586,18 @@ async function fixProfileLoras(node) {
   loraCanvasWidgets.renderProfileBar(node);
   loraCanvasWidgets.renderLoraWidgets(node);
   try {
+    const request = beginLoraFix(node);
     await refreshLoraLookupForFix(node);
-    saveCurrentProfile(node);
-    if (!profileHasLoraPathProblems(node)) {
+    if (!profileHasLoraPathProblems(node, request.payload)) {
       window.alert(lpText("profile.fixNoIssue"));
       return;
     }
-    const data = await loraPresetApi.fixProfile(fullProfilePayload(node));
+    const data = await loraPresetApi.fixProfile(request.payload);
     const profile = data?.profile || data || {};
-    applyFixedProfilePayload(node, profile);
+    const fixed = request.apply(profile.fixed);
+    if (fixed) refreshLoraAvailability(node);
     window.alert(lpFormat("profile.fixResult", {
-      fixed: Array.isArray(profile.fixed) ? profile.fixed.length : 0,
+      fixed,
       unresolved: Array.isArray(profile.unresolved) ? profile.unresolved.length : 0,
     }));
   } catch (error) {
@@ -660,41 +615,20 @@ async function fixSingleLoraEntry(node, index) {
   }
   loraFixPendingSet(node).add(index);
   loraCanvasWidgets.renderLoraWidgets(node);
-  saveCurrentProfile(node);
-  const loras = lorasWidgetValue(node).map(normalizeLoraEntry);
-  const lora = loras[index];
-  if (!lora?.name) {
-    loraFixPendingSet(node).delete(index);
-    loraCanvasWidgets.renderLoraWidgets(node);
-    return;
-  }
   try {
+    const request = beginLoraFix(node, index);
+    const lora = request.payload.profile_data["1"].loras[0];
+    if (!lora?.name) return;
     await refreshLoraLookupForFix(node);
     if (!hasLoraPathProblem(loraResolveState(node, lora))) {
       window.alert(lpText("lora.fixNoIssue"));
       return;
     }
-    const data = await loraPresetApi.fixProfile({
-      profile_count: 1,
-      profile_index: 1,
-      profile_data: {
-        "1": {
-          style_prompt: "",
-          loras: [lora],
-        },
-      },
-    });
+    const data = await loraPresetApi.fixProfile(request.payload);
     const profile = data?.profile || data || {};
-    const fixedLora = normalizeLoraEntry(profile?.profile_data?.["1"]?.loras?.[0] || {});
-    const fixedCount = Array.isArray(profile.fixed) ? profile.fixed.length : 0;
     const unresolvedCount = Array.isArray(profile.unresolved) ? profile.unresolved.length : 0;
-    if (fixedLora.name && (fixedCount > 0 || fixedLora.name !== lora.name)) {
-      mutateLoras(node, (nextLoras) => {
-        if (nextLoras[index]) {
-          nextLoras[index] = fixedLora;
-        }
-      });
-      refreshLoraAvailability(node);
+    if (profile.fixed?.length) {
+      if (request.apply(profile.fixed)) refreshLoraAvailability(node);
       return;
     }
     if (unresolvedCount > 0 || hasLoraPathProblem(loraResolveState(node, lora))) {

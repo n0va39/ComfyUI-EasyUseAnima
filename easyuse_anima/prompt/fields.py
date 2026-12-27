@@ -6,7 +6,7 @@ import re
 
 from .anima import correct_prompt
 from .anima.parser import parse_prompt
-from .correction import _load_prompt_knowledge_base
+from .correction import _load_prompt_knowledge_base, _strip_prompt_comments
 
 DEFAULT_QUALITY_TAGS = (
     "newest, masterpiece, best quality, score_8, score_7:, highres, absurdres, very aesthetic"
@@ -16,7 +16,6 @@ DEFAULT_TRAILING_QUALITY_TAGS = (
     "high-quality digital art, detailed background, sharp focus on facial expressions.:0.6)"
 )
 
-_HASH_COMMENT_RE = re.compile(r"^[ \t]*#[^\n]*", re.MULTILINE)
 _INLINE_SPACE_RE = re.compile(r"[ \t]+")
 _WEIGHTED_TOKEN_RE = re.compile(r"^\(([^(),]+):[-+]?\d+(?:\.\d+)?\)$")
 
@@ -24,7 +23,7 @@ _WEIGHTED_TOKEN_RE = re.compile(r"^\(([^(),]+):[-+]?\d+(?:\.\d+)?\)$")
 def _prompt_tokens(value: str) -> list[str]:
     if not value:
         return []
-    cleaned_val = _HASH_COMMENT_RE.sub("", value)
+    cleaned_val = _strip_prompt_comments(value)
     normalized = str(cleaned_val).replace("\r\n", "\n").replace("\r", "\n")
     normalized = normalized.replace("，", ",").replace("\n", ",")
     tokens: list[str] = []

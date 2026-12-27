@@ -23,6 +23,7 @@ export function createLoraPresetNodeRuntime({
   saveProfile,
   saveCurrentProfile,
   loadProfile,
+  invalidateProfileRequests,
   verifyProfileProvenance,
   scrollProfileBarTo,
   refreshLoraAvailability,
@@ -211,6 +212,7 @@ export function createLoraPresetNodeRuntime({
 
     const originalOnConfigure = node.onConfigure;
     node.onConfigure = function (...args) {
+      invalidateProfileRequests(this);
       originalOnConfigure?.apply(this, args);
       requestAnimationFrame(() => rehydrateNode(this));
     };

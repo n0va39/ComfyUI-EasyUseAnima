@@ -139,11 +139,8 @@ def save_long_text_settings(values: object) -> _SettingsValues:
         settings = _normalize_long_text_settings(current)
         settings.update(updates)
         saved.update(settings)
-        return _settings_document(
-            {
-                key: settings.get(key, "") for key in sorted(LONG_TEXT_SETTING_KEYS)
-            }
-        )
+        # Omitted keys still inherit ComfyUI settings. An explicit empty string clears a value.
+        return _settings_document(settings)
 
     repository.store(repository.long_text_settings_file).update(
         merge,

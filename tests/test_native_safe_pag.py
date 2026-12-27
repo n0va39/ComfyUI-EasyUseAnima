@@ -103,6 +103,19 @@ def run_post(model, outputs, sigma=0.6):
 
 
 class NativeSafePAGTests(unittest.TestCase):
+    def test_reference_prefix_stays_in_attention_but_not_the_pag_identity(self):
+        q, k, v = tensors(batch=2)
+        key = torch.cat([k[:, :2] + 2, k], dim=1)
+        value = torch.cat([v[:, :2] - 2, v], dim=1)
+        normal = safe_pag._sdpa_attention(q, key, value)
+        for heads in (None, [1]):
+            with self.subTest(heads=heads):
+                actual = safe_pag._soft_pag_attention(Attention(), q, key, value, 0.75, heads)
+                expected = normal.lerp(v, 0.75)
+                if heads is not None:
+                    expected[:, :, 0] = normal[:, :, 0]
+                torch.testing.assert_close(actual, expected.flatten(2))
+
     def test_tensor_container_preserves_consumption_and_mixed_batch_parity(self):
         class Container:
             def __init__(self, value):
