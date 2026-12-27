@@ -3076,7 +3076,7 @@ class ApiAutocompleteRouteTests(unittest.TestCase):
                 self.assertEqual(
                     calls,
                     [
-                        ("limit",),
+                        *([("limit",)] if requested_limit != "19" else []),
                         ("source",),
                         ("path", selected_source),
                         (

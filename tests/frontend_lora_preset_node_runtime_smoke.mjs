@@ -93,6 +93,7 @@ const runtime = createLoraPresetNodeRuntime({
   saveProfile(node, index) { events.push(`save:${node.id}:${index}`); },
   saveCurrentProfile(node) { events.push(`save-current:${node.id}`); },
   loadProfile(node, index, options) { events.push(`load:${node.id}:${index}:${Boolean(options?.initializeFromCurrent)}`); },
+  invalidateProfileRequests(node) { events.push(`invalidate:${node.id}`); },
   verifyProfileProvenance(node) { events.push(`verify:${node.id}`); },
   scrollProfileBarTo(node, index) { events.push(`scroll:${node.id}:${index}`); },
   refreshLoraAvailability(node) { events.push(`availability:${node.id}`); },
@@ -187,6 +188,7 @@ assert.deepEqual(node.widgets.map((widget) => widget.name), [
 assert.deepEqual(node.widgets.slice(2).map((widget) => widget.hidden), [true, true, true, true]);
 assert.ok(events.indexOf("normalize") < events.findIndex((event) => event.startsWith("configure:node-a:true:")));
 node.onConfigure();
+assert.ok(events.includes("invalidate:node-a"));
 assert.equal(animationFrames.length, 1);
 assert.ok(events.includes("node-configure:node-a"));
 animationFrames.shift()();

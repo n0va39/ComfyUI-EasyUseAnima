@@ -174,9 +174,7 @@ def _sample_latent_with_spectrum_mod_guidance_advanced(
             "profile", ANIMA_MOD_GUIDANCE_DEFAULT_PROFILE
         )
     )
-    mod_w = _as_float(advanced_mod.get("mod_w"), 3.0)
-    if not use_mod_guidance or profile == ANIMA_MOD_GUIDANCE_PROFILE_OFF:
-        mod_w = 0.0
+    mod_enabled = use_mod_guidance and profile != ANIMA_MOD_GUIDANCE_PROFILE_OFF
     sampler = sampler_cls()
     sampler_kwargs = {
         "model": model,
@@ -191,13 +189,13 @@ def _sample_latent_with_spectrum_mod_guidance_advanced(
         "latent_image": latent_image,
         "adapter": str(advanced_mod.get("adapter") or "(auto-download default)"),
         "quality_tags": str(quality_tags or advanced_mod.get("quality_tags") or ""),
-        "mod_w": mod_w,
+        "mod_w": _as_float(advanced_mod.get("mod_w"), 3.0) if mod_enabled else 0.0,
         "quality_neg": str(quality_neg or ""),
         "mod_start_layer": _as_int(advanced_mod.get("mod_start_layer"), 8),
         "mod_end_layer": _as_int(advanced_mod.get("mod_end_layer"), 27),
         "mod_taper": _as_int(advanced_mod.get("mod_taper"), 0),
         "mod_taper_scale": _as_float(advanced_mod.get("mod_taper_scale"), 0.25),
-        "mod_final_w": _as_float(advanced_mod.get("mod_final_w"), 0.0),
+        "mod_final_w": _as_float(advanced_mod.get("mod_final_w"), 0.0) if mod_enabled else 0.0,
         "denoise": _as_float(sampler_settings.get("denoise"), 1.0),
         "window_size": _as_float(spectrum.get("window_size"), 2.0),
         "flex_window": _as_float(spectrum.get("flex_window"), 0.25),

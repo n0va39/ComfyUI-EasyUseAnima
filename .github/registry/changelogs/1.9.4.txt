@@ -1,0 +1,10 @@
+EasyUse Anima 1.9.4 fixes lost edits, prompt execution and missing final images.
+
+Changes:
+1. LoRA Preset and long text settings keep edits made during pending requests. Saving one setting preserves other inherited prompts.
+2. Disabled fields and comment lines no longer trigger translation, wildcard draws or LoRAs. Switching Artist Mix back to prompt mode restores the artist text.
+3. AiO keeps the full final Detailer batch in history, clears both weights when Mod Guidance is off and fixes a Safe PAG size error with SnapRef reference tokens.
+4. Scheduled Artist Mix reuses encodings within a run. Prompt Studio, LoRA Preset and autocomplete skip redundant work.
+
+Action required:
+Restart ComfyUI and hard-refresh the browser. Existing workflows need no changes. Fixed seeds may produce different results if disabled fields or comments used to consume wildcard draws.

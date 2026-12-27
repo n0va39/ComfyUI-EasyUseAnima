@@ -148,15 +148,14 @@ class AIOSaveOutputStage:
                     extra_pnginfo=extra_pnginfo if preview_embeds_workflow else None,
                 ),
             )
-        if (
-            final_preview
-            and state.previews
-            and str(state.previews[-1].get("stage") or "").startswith(
-                "detailer_"
-            )
-        ):
-            state.previews[-1] = final_preview[0]
-            final_preview = final_preview[1:]
+        # Only the AiO feed replaces a trailing Detailer batch. ComfyUI history
+        # needs every final image, including the first one.
+        preview_end = len(state.previews)
+        if final_preview and preview_end:
+            last_stage = str(state.previews[-1].get("stage") or "")
+            if last_stage.startswith("detailer_"):
+                while preview_end and state.previews[preview_end - 1].get("stage") == last_stage:
+                    preview_end -= 1
         metadata_json = json.dumps(metadata, ensure_ascii=False, sort_keys=True)
         ui: dict[str, Any] = {
             "status": ["generated"],
@@ -168,7 +167,8 @@ class AIOSaveOutputStage:
             ],
             "easyuse_anima_run_id": [self.preview_run_id],
         }
-        preview_payload = state.previews + final_preview
+        preview_payload = state.previews[:preview_end]
+        preview_payload.extend(final_preview)
         if final_preview:
             ui["images"] = final_preview
         if preview_payload:

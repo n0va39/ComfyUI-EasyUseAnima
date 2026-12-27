@@ -268,7 +268,7 @@ class AIOSamplingMoveTests(unittest.TestCase):
                 settings,
                 {
                     "profile": "off",
-                    "advanced": {"mod_w": 4, "quality_tags": "fallback"},
+                    "advanced": {"mod_w": 4, "mod_final_w": 0.7, "quality_tags": "fallback"},
                 },
                 True,
                 "pos",
@@ -281,6 +281,7 @@ class AIOSamplingMoveTests(unittest.TestCase):
         self.assertEqual(result, "advanced-latent")
         self.assertEqual(captured["seed"], 4242)
         self.assertEqual(captured["mod_w"], 0.0)
+        self.assertEqual(captured["mod_final_w"], 0.0)
         self.assertEqual(captured["quality_tags"], "quality")
         self.assertEqual(captured["smc_cfg_lambda"], 7.0)
         self.assertEqual(captured["custom"], 9)

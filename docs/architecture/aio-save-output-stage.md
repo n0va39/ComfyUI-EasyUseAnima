@@ -71,8 +71,8 @@ The exact Save/output order is:
 
 - `GenerationState` continues to own final image, latent, dimensions, stage
   metadata and request-local preview records.
-- Final Detailer reconciliation mutates only the existing request-local preview
-  list.
+- The AiO preview feed replaces the trailing Detailer batch with the final
+  batch. The request's previews and ComfyUI's full final image list stay intact.
 - The request-local stage instance stores the final returned payload after a
   successful run; no singleton or process-global output slot is introduced.
 - Existing save backends retain their filesystem and optional dependency side
@@ -88,8 +88,7 @@ The new `AIOSaveOutputStage` structurally implements `GenerationStage`:
   fresh mutable dictionaries;
 - `run` preserves backend selection, keyword arguments and original applied
   LoRA list identity;
-- `run` preserves final-preview fallback/reconciliation and state preview
-  mutation order;
+- `run` resolves the final preview fallback before building the two preview lists;
 - `run` builds the same JSON metadata, UI payload and three result sockets; and
 - the legacy caller returns the stage's completed request-local output
   immediately.

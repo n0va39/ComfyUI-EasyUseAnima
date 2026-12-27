@@ -232,6 +232,21 @@ class A1111LoraPromptSyntaxTests(unittest.TestCase):
 
 
 class LoraPromptNodeIntegrationTests(unittest.TestCase):
+    def test_only_active_prompt_lines_can_apply_loras_or_request_translation(self):
+        fields = [
+            _field("hidden", "%{disabled}, <lora:unused:0.3>", enabled=False),
+            _field("subject", "cat\n  # <lora:off:0.7>, %{comment}\n%{active}"),
+        ]
+        with patch("easyuse_anima.prompt.correction.translate_prompt_markers",
+                   side_effect=lambda text, settings: text.replace("%{active}", "dog")) as translate:
+            result = EasyUseAnimaPromptStudioAdvancedV2().build(**_advanced_build_kwargs(fields))
+
+        data = result["result"][0]
+        self.assertEqual([args.args[0].split() for args in translate.call_args_list], [["cat", "%{active}"]])
+        self.assertEqual(data["lora"]["directives"], [])
+        self.assertEqual(data["positive_prompt"], "cat, dog")
+        self.assertEqual([field["text"] for field in data["saved_fields"]], [f["text"] for f in fields])
+
     def test_advanced_v2_writes_clean_prompt_and_structured_lora_data(self):
         fields = [
             _field(

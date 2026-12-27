@@ -80,7 +80,7 @@
     {
       "path": "easyuse_anima/aio/sampling.py",
       "qualified_name": "_sample_latent_with_spectrum_mod_guidance_advanced",
-      "baseline_loc": 129,
+      "baseline_loc": 127,
       "owner_issue": 188,
       "decomposition_boundary": "Split sampling setup only at the existing Spectrum and mod-guidance adapter boundaries."
     },
@@ -136,7 +136,7 @@
     {
       "path": "easyuse_anima/prompt/artist_mix_conditioning.py",
       "qualified_name": "_encode_prompt_data_positive_conditioning",
-      "baseline_loc": 262,
+      "baseline_loc": 260,
       "owner_issue": 188,
       "decomposition_boundary": "Split conditioning branches only with identical cache, warning, and tensor metadata behavior."
     },

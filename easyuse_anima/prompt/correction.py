@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from csv import Error as CsvError
 
@@ -19,6 +20,12 @@ from ..settings.service import (
 from ..translation.markers import has_prompt_translation_markers
 from ..translation.service import translate_prompt_markers
 from .anima import PromptKnowledgeBase, TagInfo
+
+_HASH_COMMENT_RE = re.compile(r"^[ \t]*#[^\n]*", re.MULTILINE)
+
+
+def _strip_prompt_comments(text: str) -> str:
+    return _HASH_COMMENT_RE.sub("", text) if "#" in text else text
 
 
 class _AutocompletePromptKnowledgeBase(PromptKnowledgeBase):
@@ -63,7 +70,7 @@ def _split_tag_text(value: str) -> list[str]:
 
 
 def _translate_prompt_text(value: str) -> str:
-    text = str(value or "")
+    text = _strip_prompt_comments(str(value or ""))
     if not text or not has_prompt_translation_markers(text):
         return text
     return translate_prompt_markers(text, resolve_prompt_translation_settings())

@@ -154,6 +154,7 @@ class LoraPresetFrontendTests(unittest.TestCase):
                 "saveProfile",
                 "saveCurrentProfile",
                 "loadProfile",
+                "invalidateProfileRequests",
                 "verifyProfileProvenance",
                 "scrollProfileBarTo",
                 "refreshLoraAvailability",
@@ -279,10 +280,6 @@ class LoraPresetFrontendTests(unittest.TestCase):
         self.assertEqual(entry_source.count("loraPresetApi.saveProfile("), 0)
         self.assertEqual(entry_source.count("loraPresetApi.fixProfile("), 2)
         self.assertEqual(entry_source.count("loraPresetApi.listLoras()"), 1)
-        self.assertIn(
-            "loraPresetApi.fixProfile(fullProfilePayload(node))",
-            entry_source,
-        )
 
         self.assertTrue(LORA_PRESET_API_CLIENT_SMOKE.is_file())
         self.assertIn("web/js/lora_preset/**/*.js", config["include"])
@@ -889,14 +886,9 @@ class LoraPresetFrontendTests(unittest.TestCase):
             imported_names,
             {
                 "INTERNAL_WIDGET_DEFAULTS",
-                "MAX_PROFILES",
                 "WIDGET_INDEX",
                 "normalizeLoraEntry",
-                "normalizeProfileDataValue",
                 "normalizeSerializedWidgets",
-                "profileKey",
-                "profileSavedName",
-                "wrapProfileIndex",
             },
         )
 
@@ -1082,7 +1074,7 @@ class LoraPresetFrontendTests(unittest.TestCase):
             let source = fs.readFileSync(sourcePath, "utf8");
             source = source.replace(/^import[\s\S]*?;\r?\n/gm, "");
             source = `${profileDataSource}\n${loraStateSource}\n${apiClientSource}\n${previewLifecycleSource}\n${menuLifecycleSource}\n${canvasWidgetsSource}\n${nodeRuntimeSource}\n${profileMutationsSource}\n${hostHookRegistrySource}\n${saveSyncSource}\n${entryLifecycleSource}\n${source}`;
-            source += "\nglobalThis.__loraPresetTest = { loraLiteGraphRuntime, loraCanvasWidgets, LORA_PRESET_SETTINGS, applyLoraPresetSettings, loraPresetApi, loraPreviewLifecycle, loraMenuLifecycle, saveProfileSet };\n";
+            source += "\nglobalThis.__loraPresetTest = { loraLiteGraphRuntime, loraCanvasWidgets, LORA_PRESET_SETTINGS, applyLoraPresetSettings, loraPresetApi, loraPreviewLifecycle, loraMenuLifecycle, saveProfileSet, fixSingleLoraEntry, fixProfileLoras, loraProfileMutations };\n";
 
             const mutationObservers = [];
             class StubMutationObserver {
@@ -1194,6 +1186,9 @@ class LoraPresetFrontendTests(unittest.TestCase):
               loraPreviewLifecycle,
               loraMenuLifecycle,
               saveProfileSet,
+              fixSingleLoraEntry,
+              fixProfileLoras,
+              loraProfileMutations,
             } = context.__loraPresetTest;
             assert.strictEqual(loraLiteGraphRuntime().WIDGET_TEXT_COLOR, "#ddd");
             const { LoraRowWidget } = loraCanvasWidgets;
@@ -1403,6 +1398,39 @@ class LoraPresetFrontendTests(unittest.TestCase):
                 payload.profile_data["1"].loras[0].name,
                 "style/foo.safetensors",
               );
+
+              const fixed = [{ profile: "1", from: "style/foo.safetensors", to: "new/foo.safetensors" }];
+              loraPresetApi.listLoras = async () => ({ loras: ["new/foo.safetensors"] });
+              let finishFix;
+              let submitted;
+              loraPresetApi.fixProfile = (payload) => new Promise(resolve => {
+                submitted = payload;
+                finishFix = () => resolve({ profile: { fixed, unresolved: [] } });
+              });
+              const profileData = () => JSON.parse(node.widgets.find(w => w.name === "profile_data").value);
+              const single = fixSingleLoraEntry(node, 0);
+              await new Promise(resolve => setImmediate(resolve));
+              assert.strictEqual(submitted.profile_count, 1);
+              assert.strictEqual(submitted.profile_data["1"].loras[0].name, fixed[0].from);
+              loraProfileMutations.addProfile(node);
+              loraProfileMutations.addLoraEntry(node, { name: "second.safetensors" });
+              finishFix();
+              await single;
+              assert.strictEqual(profileData()["1"].loras[0].name, fixed[0].to);
+              assert.strictEqual(loras(node)[0].name, "second.safetensors");
+
+              loraProfileMutations.switchProfile(node, 1);
+              loraProfileMutations.updateLoraEntry(node, 0, { name: fixed[0].from });
+              const all = fixProfileLoras(node);
+              await new Promise(resolve => setImmediate(resolve));
+              assert.strictEqual(submitted.profile_count, 2);
+              loraProfileMutations.addProfile(node);
+              node.widgets.find(w => w.name === "style_prompt").value = "new work";
+              finishFix();
+              await all;
+              assert.strictEqual(loraProfileMutations.activeProfileIndex(node), 3);
+              assert.strictEqual(profileData()["3"].style_prompt, "new work");
+              assert.strictEqual(profileData()["1"].loras[0].name, fixed[0].to);
             })().catch((error) => {
               console.error(error);
               process.exitCode = 1;
