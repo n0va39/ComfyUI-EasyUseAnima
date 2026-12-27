@@ -793,6 +793,16 @@ loraAdapter.clearLoras();
 await loraAdapter.searchLoras("portrait");
 assert.equal(loraCatalogFetches, 2, "clearing the LoRA catalog must allow a fresh inventory read");
 
+const unicodeWildcards = dataAdapterModule.createAutocompleteDataAdapter({
+  fetchJson: async () => ({ items: ["풍경/푸른_하늘", "풍경/밤"] }),
+  normalizeWildcardSearchText: textModel.normalizeWildcardSearchText,
+  getLimit: () => 10,
+});
+assert.deepEqual(
+  (await unicodeWildcards.searchWildcards("풍경\\푸른 하늘")).map(item => item.tag),
+  ["풍경/푸른_하늘"],
+);
+
 let catalogNow = 0;
 const catalogs = [];
 const inventory = dataAdapterModule.createAutocompleteDataAdapter({
