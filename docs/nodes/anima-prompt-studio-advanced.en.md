@@ -1,8 +1,17 @@
-# Anima Prompt Studio Advanced
+# Anima Prompt Studio Advanced / Advanced v2
 
-Category: `EasyUse Anima/Prompt`
+`EasyUse Anima/Prompt`
 
-Outputs:
+**For AiO, choose Anima Prompt Studio Advanced v2.** It sends your prompts and image size through one `EASYUSE_ANIMA_PROMPT_DATA` output. Connect it to **Easy Use Anima Input**.
+
+[Anima first image example](../example_workflows/EasyUse_Anima_First_Image_release_en.json) · [AiO wiring and settings](anima-aio-generator.en.md#anima)
+
+![Advanced v2 with separate Quality and Scene fields](../assets/images/guide/anima-en.jpg)
+
+Use **Anima Prompt Studio Advanced** if your workflow needs separate positive, negative and size outputs.
+
+<details>
+<summary>The ten individual outputs on Advanced</summary>
 
 - `positive_prompt`
 - `negative_prompt`
@@ -15,7 +24,7 @@ Outputs:
 - `width`
 - `height`
 
-This is the flexible Prompt Studio variant for larger workflows.
+</details>
 
 ![Anima Prompt Studio Advanced](../images/nodes/anima-prompt-studio-advanced.png)
 
@@ -51,7 +60,7 @@ body only shows the current wildcard mode, seed, and seed control summary.
 - Saved-image workflows store expanded text in `재현` mode.
 - When NAIA fill is also enabled, NAIA text is applied before wildcard expansion.
 - When a wildcard in an Advanced v2 positive field emits a `<lora:...>` tag,
-  the tag becomes structured LoRA data. A connected `Anima AiO Generator`
+  the tag becomes structured LoRA data. A connected `AiO Generator (Anima)`
   applies it after the existing LoRA stack.
 
 See the [Wildcard Guide](../wildcards.en.md) for syntax.

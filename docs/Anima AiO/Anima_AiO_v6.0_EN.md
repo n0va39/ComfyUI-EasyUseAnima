@@ -1,5 +1,7 @@
 # Anima AiO v6.0 English Guide
 
+> This guide covers the multi-stage Anima AiO v6.0 workflow. To try the built-in KSampler first, open the [Anima first image example](../../README.en.md#anima).
+
 Anima AiO v6.0 is an ANIMA-based ComfyUI workflow. It includes T2I, I2I, HighRes, Inpainting, Face/Eye Detailer, Upscale, and Image Save paths in one workflow file.
 
 ## Workflow File

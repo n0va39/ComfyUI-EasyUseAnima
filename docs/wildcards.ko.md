@@ -117,13 +117,14 @@ __style/anime__
 `N::candidate`는 가중치 후보입니다. 일반 채우기에서는 가중치 기반 선택에
 사용되고, 순차 모드에서는 후보 1개로 계산한 뒤 `N::` prefix만 제거됩니다.
 
+### LoRA
+
 와일드카드 확장기는 `<lora:name:weight>` 또는
 `<lora:name:model_weight:clip_weight>` 형식을 텍스트로 보존합니다. 확장된 태그의
 처리는 연결한 노드에 따라 달라집니다.
 
 - `Anima Prompt Studio Advanced v2`의 양성 필드에서 나온 LoRA 태그는
-  `EASYUSE_ANIMA_PROMPT_DATA`의 구조화된 LoRA 정보로 변환되며, `Anima AiO
-  Generator`가 기존 LoRA stack 뒤에 적용합니다.
+  `EASYUSE_ANIMA_PROMPT_DATA`의 구조화된 LoRA 정보로 변환되며, `AiO Generator (Anima)`가 기존 LoRA stack 뒤에 적용합니다.
 - `Anima Prompt Studio Advanced LoRA`와 `Anima Wildcard LoRA`는 입력 LoRA stack
   뒤에 확장 결과를 추가해 출력합니다.
 - 일반 `Anima Wildcard` 노드는 문자열만 출력하므로 MODEL/CLIP에 LoRA를 직접

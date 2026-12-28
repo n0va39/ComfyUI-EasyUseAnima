@@ -1,5 +1,9 @@
 # Anima LoRA Preset
 
+자주 쓰는 LoRA와 강도를 한 프로필에 저장하세요. `LORA_STACK`을 AiO의 `lora_stack`에 연결한 다음 프로필을 바꾸면 됩니다. 트리거만 빼고 싶을 때는 해당 행의 트리거 버튼으로 끄세요.
+
+[프로필이 연결된 v1 예제](../Anima%20AiO/ANIMA_Easy_Use_workflow_v1_KO.md)
+
 카테고리: `EasyUse Anima/LoRA`
 
 출력:
@@ -9,8 +13,6 @@
 - `trigger_words`
 - `active_loras`
 - `profile_index`
-
-ANIMA workflow에서 재사용할 LoRA/style profile을 저장하는 노드입니다.
 
 ![Anima LoRA Preset](../images/nodes/anima-lora-preset.png)
 
@@ -44,3 +46,7 @@ LoRA Manager 방식 metadata JSON sidecar가 있으면 trigger word를 읽고, �
   켜거나 끕니다. 우클릭 메뉴의 `트리거워드 사용`으로도 설정할 수 있습니다.
 - 트리거만 꺼도 LoRA와 강도는 유지됩니다. LoRA 자체를 끄면 트리거도 제외됩니다.
 - 이 설정은 프로필과 워크플로우에 저장됩니다. 기존 프로필은 기본적으로 사용합니다.
+
+## Anima 2.9B
+
+일반 28블록 Anima용 LoRA를 2.9B 모델에 시험하려면 **Anima 2.9B LoRA 스택 로더**의 `model`에 40블록 2.9B 모델을, `clip`에 함께 쓸 CLIP을, `lora_stack`에 프리셋 출력을 연결하세요. 출력된 MODEL과 CLIP을 다음 노드에 연결합니다. 기존 모델과 결과가 다를 수 있는 실험 기능입니다.

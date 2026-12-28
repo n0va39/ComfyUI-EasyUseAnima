@@ -1,40 +1,66 @@
-# EasyUse Anima 노드 문서
+# 어떤 노드를 쓰면 될까요?
 
-이 문서는 사용자용 노드 상세 설명의 진입점입니다. 전체 설치와 공통 설정은
-상위 [README](../../README.ko.md)를 먼저 참고하세요.
+[처음 시작하기](../../README.ko.md) · [예제 모음](../example_workflows/README.md) · [English](README.en.md)
 
-## 빠른 찾기
+ComfyUI 한국어 화면에 표시되는 이름입니다. 노드 이름을 누르면 사용법이나 예제가 열립니다.
 
-| 노드 | 용도 | 상세 문서 |
-| --- | --- | --- |
-| Anima NAIA Random Prompt | NAIA remote API에서 prompt, negative prompt, 해상도를 받음 | [문서](anima-naia-random-prompt.ko.md) |
-| MOSS Prompt Studio | 생성 해상도에 맞춰 사물·인물·글자의 위치와 설명 지정 | [문서](moss-prompt-studio.ko.md) |
-| MOSS Prompt Studio Advanced | 이름 붙인 프롬프트 칸마다 전체 장면과 여러 BBox 선택 | [문서](moss-prompt-studio.ko.md#moss-prompt-studio-advanced) |
-| Krea2 Prompt Studio | Krea2 장면을 여러 칸으로 나누고 칸별로 PE 선택 | [문서](prompt-enhancer.ko.md) |
-| Prompt Enhancer Settings (PE) | 선택한 칸의 지시문·시드·출력 길이 설정 | [문서](prompt-enhancer.ko.md) |
-| Anima Prompt Corrector | 모델별 태그 순서와 작가 표기 교정 | [문서](anima-prompt-corrector.ko.md) |
-| Anima Prompt Corrector Simple | 프롬프트 하나를 받아 교정된 프롬프트 하나만 출력 | [문서](anima-prompt-corrector.ko.md) |
-| Anima Prompt Builder | 여러 프롬프트 필드를 하나로 조합 | [문서](anima-prompt-builder.ko.md) |
-| Anima Prompt Studio | Prompt Builder에 UI 편집, 자동완성, 하이라이트를 추가 | [문서](anima-prompt-studio.ko.md) |
-| Anima Prompt Studio Advanced | positive/negative field, NAIA, 해상도, 와일드카드 제어를 포함한 확장형 편집 노드 | [문서](anima-prompt-studio-advanced.ko.md) |
-| Anima Prompt Studio Advanced v2 | `EASYUSE_ANIMA_PROMPT_DATA` dict를 출력하는 v2 편집 노드 | [문서](anima-prompt-studio-advanced.ko.md) |
-| EASYUSE_ANIMA_PROMPT_DATA | prompt data pass-through, override, 기존 호환 출력 펼치기 | [문서](anima-prompt-studio-advanced.ko.md) |
-| Anima Prompt Data Conditioning | prompt data에서 conditioning, 모델 패치, latent image 생성 | [문서](anima-prompt-studio-advanced.ko.md) |
-| Anima Artist Mix Conditioning | 일반 prompt와 별도 artist_tags 입력으로 artist mix positive CONDITIONING을 출력 | [문서](anima-artist-mix-conditioning.ko.md) |
-| Anima Wildcard | Prompt Studio 없이 와일드카드 문자열만 확장 | [문서](anima-wildcard.ko.md) |
-| Anima LoRA Preset | LoRA profile, style prompt, trigger word를 저장 및 출력 | [문서](anima-lora-preset.ko.md) |
-| Easy Use Anima Input | ANIMA diffusion model, VAE, CLIP과 prompt data를 AiO 전용 context로 묶음 | [문서](anima-aio-generator.ko.md) |
-| Anima AiO Generator | prompt data context를 받아 샘플링, Highres, Detailer, 저장을 한 노드에서 실행 | [문서](anima-aio-generator.ko.md) |
-| Easy Anima Safe PAG | 외부 Safe PAG 팩 없이 MODEL에 적용하는 내장 보정 노드 | [문서](easy-anima-safe-pag.ko.md) |
-| Easy Anima IP-Adapter Hook | 외부 IP-Adapter로 AiO 첫 패스에 선택적으로 참조 이미지 적용 | [문서](anima-ipadapter-hook.ko.md) |
-| Easy Anima SnapRef | Anima 1차 생성·Highres·Detailer·USDU에 단계별로 인물과 화풍 참조 적용 | [문서](easy-anima-snapref.ko.md) |
-| Anima AiO Hook Combine | 여러 AiO extension hook을 middleware 순서로 조합 | [개발 가이드](../extensions/aio-hooks.ko.md) |
-| Anima Image Scale By Multiple | 원본 비율을 유지하며 지정 배수에 맞는 유효 크기로 이미지 확대 | [문서](anima-image-scale-by-multiple.ko.md) |
-| Anima Detailer Align Hook | Impact detailer crop sampling 크기 정렬 hook | [문서](anima-detailer-align-hook.ko.md) |
+## 이미지 만들기
 
-## 관련 가이드
+| 하고 싶은 일 | 노드 |
+| --- | --- |
+| 품질·장면·제외 태그를 나눠 쓰고 Anima AiO로 보내기 | [Anima 프롬프트 스튜디오 고급 v2](anima-prompt-studio-advanced.ko.md) |
+| 사물·인물·글자의 위치 그리기 | [MOSS 프롬프트 스튜디오](moss-prompt-studio.ko.md) |
+| 여러 박스에 같은 설명 적용하기 | [MOSS 프롬프트 스튜디오 고급](moss-prompt-studio.ko.md#moss-prompt-studio-advanced) |
+| 장면·피사체·화풍을 문장으로 나눠 쓰기 | [Krea2 프롬프트 스튜디오](prompt-enhancer.ko.md) |
+| MOSS·Krea2에서 PE를 체크한 칸의 지시문 바꾸기 | [프롬프트 강화 설정 (PE)](prompt-enhancer.ko.md) |
+| 세 모델의 파일과 CLIP 유형 고르기 | [Easy Use Anima Input](anima-aio-generator.ko.md) |
+| Anima로 생성하고 확대·보정·저장 설정하기 | [AiO Generator (Anima)](anima-aio-generator.ko.md#anima) |
+| MOSS로 생성하고 L32나 문구 가중치 써 보기 | [AiO Generator (MOSS)](anima-aio-generator.ko.md#moss) |
+| Turbo 기본 설정으로 Krea2 이미지 만들기 | [AiO Generator (Krea2)](anima-aio-generator.ko.md#krea2) |
 
-- 와일드카드 문법: [와일드카드 가이드](../wildcards.ko.md)
-- 자동완성 CSV: [자동완성 CSV 가이드](../autocomplete-csv.ko.md)
-- AiO 확장 개발: [AiO Hook API v1](../extensions/aio-hooks.ko.md)
-- 릴리즈 변경사항: [RELEASE.md](../../RELEASE.md)
+## 프롬프트 작성과 재사용
+
+| 하고 싶은 일 | 노드 |
+| --- | --- |
+| 여러 입력을 하나로 합치기 | [Anima 프롬프트 빌더](anima-prompt-builder.ko.md) |
+| 태그를 자동완성과 색상 표시로 편집하기 | [Anima 프롬프트 스튜디오](anima-prompt-studio.ko.md) |
+| 긍정·부정 문장과 크기를 따로 출력하기 | [Anima 프롬프트 스튜디오 고급](anima-prompt-studio-advanced.ko.md) |
+| 모델별로 태그 순서와 작가 표기 정리하기 | [Anima 프롬프트 교정기](anima-prompt-corrector.ko.md) |
+| 문장 한 줄만 교정하기 | [Anima 프롬프트 교정기 Simple](anima-prompt-corrector.ko.md) |
+| NAIA에서 프롬프트와 해상도 가져오기 | [Anima NAIA 랜덤 프롬프트](anima-naia-random-prompt.ko.md) |
+| Studio 밖에서 와일드카드 펼치기 | [Anima 와일드카드](anima-wildcard.ko.md) |
+| LoRA 강도와 트리거, 화풍 문구 저장하기 | [Anima LoRA 프리셋](anima-lora-preset.ko.md) |
+| Studio 문장의 LoRA 태그를 스택으로 꺼내기 | [Anima 프롬프트 스튜디오 고급 LoRA](../wildcards.ko.md#lora) |
+| 와일드카드를 펼친 뒤 LoRA 스택 꺼내기 | [Anima 와일드카드 LoRA](../wildcards.ko.md#lora) |
+| 28블록 LoRA 스택을 Anima 2.9B에 적용해 보기 (실험 기능) | [Anima 2.9B LoRA 스택 로더](anima-lora-preset.ko.md#anima-29b) |
+
+## 구도와 화풍 조절
+
+| 하고 싶은 일 | 노드 |
+| --- | --- |
+| Anima 생성 단계별로 인물·화풍 참조하기 | [Anima SnapRef 참조](easy-anima-snapref.ko.md) |
+| Anima 첫 생성에 IP-Adapter 이미지 적용하기 | [Easy Anima IP-Adapter 훅](anima-ipadapter-hook.ko.md) |
+| 모델에 내장 Safe PAG 적용하기 | [Easy Anima Safe PAG](easy-anima-safe-pag.ko.md) |
+| 일반 문장과 작가 태그를 분리해서 혼합하기 | [Anima Artist Mix Conditioning](anima-artist-mix-conditioning.ko.md) |
+| 번호가 붙은 마스크에 프롬프트 배정하기 | [Anima 프롬프트 스튜디오 Regional](../example_workflows/EasyUse_Anima_regional_prompt_release_ko.json) |
+| 마스크별 설명을 KSampler용 컨디셔닝으로 바꾸기 | [Anima Regional Conditioning](../example_workflows/EasyUse_Anima_regional_prompt_release_ko.json) |
+
+## 크기 조절과 저장
+
+| 하고 싶은 일 | 노드 |
+| --- | --- |
+| 비율을 유지하면서 지정한 배수에 맞춰 확대하기 | [Anima 이미지 유효 배율 확대](anima-image-scale-by-multiple.ko.md) |
+| Impact 디테일러의 처리 영역 크기 맞추기 | [Anima 디테일러 정렬 Hook](anima-detailer-align-hook.ko.md) |
+| AiO 밖에서 PNG·JPEG·WebP로 저장하기 | [Easy 이미지 저장](easy-image-output.ko.md) |
+| 저장할 이미지에 A1111 생성 정보 넣기 | [Easy 이미지 메타데이터](easy-image-output.ko.md) |
+| 해시나 AIR로 Civitai 모델 정보 조회하기 | [Easy Civitai 조회](easy-image-output.ko.md) |
+
+## 다른 워크플로우에 연결
+
+| 하고 싶은 일 | 노드 |
+| --- | --- |
+| 묶인 프롬프트 데이터를 개별 출력으로 나누기 | [EASYUSE_ANIMA_PROMPT_DATA](anima-prompt-studio-advanced.ko.md) |
+| 샘플러에 보낼 컨디셔닝·모델·잠재 이미지 만들기 | [Anima Prompt Data Conditioning](anima-prompt-studio-advanced.ko.md) |
+| 여러 AiO 훅을 순서대로 연결하기 | [Anima AiO Hook Combine](../extensions/aio-hooks.ko.md) |
+
+[와일드카드 문법](../wildcards.ko.md) · [자동완성 CSV](../autocomplete-csv.ko.md) · [AiO Hook API](../extensions/aio-hooks.ko.md) · [변경 내역](../../RELEASE.md)

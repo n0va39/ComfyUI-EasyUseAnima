@@ -1,5 +1,9 @@
 # Anima LoRA Preset
 
+Keep a set of LoRAs and strengths in a profile. Connect `LORA_STACK` to `lora_stack` on AiO and switch profiles to change the set. Use the trigger toggle on a row to keep the LoRA without its trigger words.
+
+[See a preset wired into the v1 workflow](../Anima%20AiO/ANIMA_Easy_Use_workflow_v1_EN.md)
+
 Category: `EasyUse Anima/LoRA`
 
 Outputs:
@@ -9,8 +13,6 @@ Outputs:
 - `trigger_words`
 - `active_loras`
 - `profile_index`
-
-This node stores reusable LoRA/style profiles for ANIMA workflows.
 
 ![Anima LoRA Preset](../images/nodes/anima-lora-preset.png)
 
@@ -44,3 +46,7 @@ read, deduplicated, and output as a comma-separated string.
 - Disabling triggers preserves LoRA weights and strengths. Disabling the LoRA
   excludes its triggers too. The setting is saved with profiles and workflows;
   older profiles default to enabled.
+
+## Anima 2.9B
+
+To try a regular 28-block Anima LoRA on a 40-block Anima 2.9B model, connect the 2.9B model, its CLIP and the preset stack to **Anima 2.9B LoRA Stack Loader**. Use the resulting MODEL and CLIP downstream. This remapping is experimental and can give different results from the original model.

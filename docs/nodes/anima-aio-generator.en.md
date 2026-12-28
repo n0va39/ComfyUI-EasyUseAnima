@@ -1,13 +1,42 @@
 # AiO Generator (Anima / MOSS / Krea2)
 
-For per-field enhancement in MOSS and Krea2, connect [Prompt Enhancer Settings (PE)](prompt-enhancer.en.md) between Studio and Input.
+Connect **Studio → Easy Use Anima Input → AiO Generator**. Use Studio's first output, `EASYUSE_ANIMA_PROMPT_DATA`. All three models use the same Input node. Match the generator to your model.
 
-Use separate `AiO Generator (Anima)`, `AiO Generator (MOSS)` and
-`AiO Generator (Krea2)` nodes. Each fixes its model family and owns its settings,
-while generation, seed and saving code remain shared. The existing Anima node ID
-and workflows are preserved. For the earlier MOSS development workflow, replace
-the generator with the MOSS node and transfer its `generation_settings` unchanged.
-Profiles from another model family cannot be applied.
+| Studio | Input `clip_type` | Generator | Example |
+| --- | --- | --- | --- |
+| [Anima Prompt Studio Advanced v2](anima-prompt-studio-advanced.en.md) | `qwen_image` | [AiO Generator (Anima)](#anima) | [Anima JSON](../example_workflows/EasyUse_Anima_First_Image_release_en.json) |
+| [MOSS Prompt Studio or Advanced](moss-prompt-studio.en.md) | `moss_image` | [AiO Generator (MOSS)](#moss) | [MOSS JSON](../example_workflows/EasyUse_Anima_MOSS_PE_release_en.json) |
+| [Krea2 Prompt Studio](prompt-enhancer.en.md) | `krea2` | [AiO Generator (Krea2)](#krea2) | [Krea2 JSON](../example_workflows/EasyUse_Anima_Krea2_PE_release_en.json) |
+
+In MOSS and Krea2, checking **PE** applies the default instruction to that field. To write your own, add [Prompt Enhancer Settings (PE)](prompt-enhancer.en.md) between Studio and Input.
+
+[Model files](../../README.en.md#installation) · [Sampling](#sampler-modes) · [Saving](#saving-and-reproducibility) · [Optional packs](#required-node-packs)
+
+## Anima
+
+Select the Anima model, Qwen Image VAE and Qwen3 0.6B Base in Input.
+
+### Basic Wiring
+
+1. Connect prompt data from `Anima Prompt Studio Advanced v2` to `Easy Use Anima Input`.
+2. In `Easy Use Anima Input`, select the ANIMA diffusion model, VAE, and CLIP separately.
+3. Connect `Easy Use Anima Input` to the generator's `easy use anima input` socket.
+4. Optionally connect `LORA_STACK` from `Anima LoRA Preset` to `lora_stack`.
+5. To use an AiO extension, connect its `EASYUSE_ANIMA_AIO_HOOK`
+   output to `aio_hook`. Compose multiple hooks with `Anima AiO Hook Combine`.
+
+![AiO Generator (Anima)](../images/aio-generator-node.png)
+
+`AiO Generator (Anima)` consumes the dedicated context from `Easy Use Anima Input`
+and runs prompt encoding, first-pass sampling, optional Highres, optional
+Detailer, and image saving in one output node. Prompt editing stays upstream in
+Prompt Studio, so the generator UI does not expose prompt fields.
+
+When Mod Guidance follows the prompt data and only the negative switch is
+on, AiO includes negative quality tags in the regular negative prompt.
+Enable positive Mod Guidance as well to apply the quality difference to the model.
+
+## MOSS
 
 MOSS requires a core MOSS-capable ComfyUI build (validation target v0.50.0).
 Select a MOSS diffusion model, Qwen3.5 9B text encoder, CLIP type `moss_image`,
@@ -39,13 +68,49 @@ Turn off NegPip when using L32 or weights. For weights, set Artist Mix to
 the conditioning. When USDU excludes general text, the new positive prompt
 is encoded with the same settings.
 
-### Krea2
+### MOSS model features
+
+MOSS Studio owns its layout and PE selections. Whole-caption enhancement and pasted layout JSON apply to plain inputs only. SLG is independent of the prompt source.
+
+Advanced Options contains a separate **MOSS settings** section. SLG defaults
+to off and prompt mode to Original, so opening existing workflows does not enhance their text.
+
+- **SLG**: Uncond changes the negative branch; Standard adds a prediction pass.
+  Select layers (default 22), start/end and first-pass/Highres/Detailer/USDU scopes.
+  Uncond needs a negative branch, normally skipped at CFG 1. Standard's official range is 0.01–1.
+- **Prompt enhancement**: run ComfyUI `TextGenerateV2` with the selected MOSS encoder.
+  This costs additional inference time. Set seed, output length and sampling controls;
+  execution metadata records both input and the caption actually used.
+- **Layout JSON**: paste the official `summary`/`items` object, or leave the editor
+  empty to use the input prompt's JSON. The core `MOSSImageLayoutPrompt` string output
+  can feed the existing prompt path. Coordinates are pixels relative to the canvas centre;
+  match the layout's dimensions to the first-pass resolution. Original mode also preserves
+  directly supplied layouts. Layout requires NegPip off; Layout and enhancement require
+  Artist Mix off. Conflicts produce an explanation without changing saved settings.
+
+MOSS captions retain their newlines and quoted text, and layouts are not rewritten as tag lists.
+The model's advertised 4K-token context is separate from the text-generation output limit.
+Future reference-image generation and GIF features are not advertised as currently supported.
+[Official MOSS feature and Layout guide](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md).
+
+## Krea2
 
 Krea2 uses a Krea2 diffusion model, Qwen3-VL 4B encoder, CLIP type `krea2` and
 `qwen_image_vae.safetensors`. Turbo defaults are 8 steps, CFG 1, Euler/simple
 and shift 1.15, with dimensions divisible by 16. Shift uses Krea2's FLUX mu
 contract. RAW needs its own steps, CFG and shift settings.
 [Official Krea2 guide](https://docs.comfy.org/tutorials/image/krea/krea-2).
+
+## Optional features for MOSS and Krea2
+
+Start with the built-in KSampler. Check [optional packs and model files](#required-node-packs) before adding Highres, SAM3 Detailer, USDU or ResShift.
+
+- **Reference images** through the SnapRef and IP-Adapter hooks are specific to Anima.
+- **Spectrum acceleration** requires a matching model patch in your Spectrum installation. Krea2 acceleration is experimental. Both models can run without it.
+- **MOSS Studio** uses per-field PE and skips full-prompt expansion and Layout JSON in [MOSS model features](#moss-model-features).
+
+<details>
+<summary>Patch compatibility, compilation and Spectrum test coverage</summary>
 
 MOSS/Krea2 support txt2img, core LoRA loading, Artist Mix, Highres, SAM3 Detailer,
 USDU/ResShift Upscale, KJ SageAttention/FP16 accumulation, generic
@@ -98,52 +163,9 @@ Advanced/SPD sampler backends remain unavailable for MOSS/Krea2 as applicable.
 Forecast support does not enable those independent features. Existing Anima
 Spectrum support is preserved.
 
-## MOSS model features
+</details>
 
-MOSS Studio owns its layout and PE selections. Whole-caption enhancement and pasted layout JSON apply to plain inputs only. SLG is independent of the prompt source.
-
-Advanced Options contains a separate **MOSS settings** section. SLG defaults
-to off and prompt mode to Original, so opening existing workflows does not enhance their text.
-
-- **SLG**: Uncond changes the negative branch; Standard adds a prediction pass.
-  Select layers (default 22), start/end and first-pass/Highres/Detailer/USDU scopes.
-  Uncond needs a negative branch, normally skipped at CFG 1. Standard's official range is 0.01–1.
-- **Prompt enhancement**: run ComfyUI `TextGenerateV2` with the selected MOSS encoder.
-  This costs additional inference time. Set seed, output length and sampling controls;
-  execution metadata records both input and the caption actually used.
-- **Layout JSON**: paste the official `summary`/`items` object, or leave the editor
-  empty to use the input prompt's JSON. The core `MOSSImageLayoutPrompt` string output
-  can feed the existing prompt path. Coordinates are pixels relative to the canvas centre;
-  match the layout's dimensions to the first-pass resolution. Original mode also preserves
-  directly supplied layouts. Layout requires NegPip off; Layout and enhancement require
-  Artist Mix off. Conflicts produce an explanation without changing saved settings.
-
-MOSS captions retain their newlines and quoted text, and layouts are not rewritten as tag lists.
-The model's advertised 4K-token context is separate from the text-generation output limit.
-Future reference-image generation and GIF features are not advertised as currently supported.
-[Official MOSS feature and Layout guide](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md).
-
-Category: `EasyUse Anima/AiO`
-
-![AiO Generator (Anima)](../images/aio-generator-node.png)
-
-`AiO Generator (Anima)` consumes the dedicated context from `Easy Use Anima Input`
-and runs prompt encoding, first-pass sampling, optional Highres, optional
-Detailer, and image saving in one output node. Prompt editing stays upstream in
-Prompt Studio, so the generator UI does not expose prompt fields.
-
-When Mod Guidance follows the prompt data and only the negative switch is
-on, AiO includes negative quality tags in the regular negative prompt.
-Enable positive Mod Guidance as well to apply the quality difference to the model.
-
-## Basic Wiring
-
-1. Connect prompt data from `Anima Prompt Studio Advanced v2` to `Easy Use Anima Input`.
-2. In `Easy Use Anima Input`, select the ANIMA diffusion model, VAE, and CLIP separately.
-3. Connect `Easy Use Anima Input` to the generator's `easy use anima input` socket.
-4. Optionally connect `LORA_STACK` from `Anima LoRA Preset` to `lora_stack`.
-5. To use an AiO extension, connect its `EASYUSE_ANIMA_AIO_HOOK`
-   output to `aio_hook`. Compose multiple hooks with `Anima AiO Hook Combine`.
+Profiles stay with their model family. For an early MOSS development workflow, switch the generator to **AiO Generator (MOSS)** and transfer `generation_settings` unchanged.
 
 ## Extension hooks
 

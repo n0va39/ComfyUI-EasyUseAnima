@@ -1,7 +1,7 @@
 # AiO Hook API v1 developer guide
 
 AiO Hook is a server-side Python contract for connecting features from another
-custom node pack to the explicit `aio_hook` socket on `Anima AiO Generator`.
+custom node pack to the explicit `aio_hook` socket on `AiO Generator (Anima)`.
 Version 1 supports stage-specific sampling MODEL patches, selected first-pass
 sampler settings, final image adjustment, extension metadata and optional
 previews. Conditioning, latent mutation, saving and sampling backend replacement
