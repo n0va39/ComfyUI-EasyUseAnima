@@ -10,7 +10,7 @@
 
 Download the [MOSS example](../example_workflows/EasyUse_Anima_MOSS_PE_release_en.json) or the [Krea2 example](../example_workflows/EasyUse_Anima_Krea2_PE_release_en.json) and drop it into ComfyUI. Select your local model, text encoder and VAE in Input if your filenames or folders differ.
 
-Both examples enhance only the rainy platform description and show a preview with saving and Spectrum turned off. The MOSS example also enables L32 and phrase weights.
+Both examples enhance only the train interior description and show a preview with saving and Spectrum turned off. The MOSS example also enables L32 and phrase weights.
 
 ![Krea2 Studio with only Scene checked](../assets/images/guide/krea-en.jpg)
 
@@ -31,7 +31,7 @@ The same instruction runs separately on each selected field. By default it asks 
 - **MOSS** offers separate scene, negative and per-box description switches. In Advanced, select PE beside the field name. Shared fields run once across targets. Tag correction precedes PE. Coordinates, palettes and exact box lettering stay outside PE. Weights and L32 follow it.
 - **Krea2** combines named fields in order, separated by newlines on each side. Add fields with **+ Prompt**. Keep exact syntax or names in separate unchecked fields.
 
-Edit the system instruction to describe how each field should be rewritten. For instance, try `Keep the original medium. Describe the reflections on wet pavement in one English sentence.` A blank instruction restores the default. The PE seed is independent of the image seed. The token limit applies per field. A temperature of zero selects greedy decoding.
+Edit the system instruction to describe how each field should be rewritten. For instance, try `Keep the original medium. Describe the sunlit flowers in one English sentence.` A blank instruction restores the default. The PE seed is independent of the image seed. The token limit applies per field. A temperature of zero selects greedy decoding.
 
 The same AiO instance reuses the previous run's field results while the input, field role, instruction, PE settings and encoder stay unchanged. Later Highres, Detailer and USDU stages do not repeat enhancement.
 

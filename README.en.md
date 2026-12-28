@@ -2,13 +2,13 @@
 
 [한국어](README.ko.md) · [Find a node](docs/nodes/README.en.md) · [All workflows](docs/example_workflows/README.md) · [Release notes](RELEASE.md)
 
-A little robot waits for a train in the rain. Pick the example for your model and try one change.
+Hatsune Miku sits by a train window, a bouquet in her lap. Pick the example for your model and try one change.
 
 | Try this | Guide | Workflow |
 | --- | --- | --- |
-| Give the robot a red umbrella with tags | [Anima](#anima) | [Anima JSON](docs/example_workflows/EasyUse_Anima_First_Image_release_en.json) |
-| Place the robot and a station sign | [MOSS](#moss) | [MOSS JSON](docs/example_workflows/EasyUse_Anima_MOSS_PE_release_en.json) |
-| Expand just the description of the platform | [Krea2](#krea2) | [Krea2 JSON](docs/example_workflows/EasyUse_Anima_Krea2_PE_release_en.json) |
+| Change the flower color with tags | [Anima](#anima) | [Anima JSON](docs/example_workflows/EasyUse_Anima_First_Image_release_en.json) |
+| Place Miku and the destination sign | [MOSS](#moss) | [MOSS JSON](docs/example_workflows/EasyUse_Anima_MOSS_PE_release_en.json) |
+| Enhance just the train interior | [Krea2](#krea2) | [Krea2 JSON](docs/example_workflows/EasyUse_Anima_Krea2_PE_release_en.json) |
 
 ## Installation
 
@@ -39,9 +39,9 @@ Under `ComfyUI/models/`, use `diffusion_models/` for `unet_name`, `vae/` for `va
 
 [Open Anima example](docs/example_workflows/EasyUse_Anima_First_Image_release_en.json) · [Prompt Studio Advanced v2](docs/nodes/anima-prompt-studio-advanced.en.md)
 
-![Anima Studio with red umbrella in Scene, next to the robot on a sunlit platform](docs/assets/images/guide/anima-en.jpg)
+![Anima Studio with flower tags beside Miku on a sunlit train](docs/assets/images/guide/anima-en.jpg)
 
-Change `red umbrella` to `yellow umbrella` in **Scene**, then run it again. Keep the **Quality** field for your next picture.
+Change `pink flower` to `yellow flower` in **Scene**, then run it again. Keep the **Quality** field for your next picture.
 
 Building your own graph? Connect the `EASYUSE_ANIMA_PROMPT_DATA` output of **Anima Prompt Studio Advanced v2** to **Easy Use Anima Input**, then connect Input to **AiO Generator (Anima)**.
 
@@ -49,19 +49,19 @@ Building your own graph? Connect the `EASYUSE_ANIMA_PROMPT_DATA` output of **Ani
 
 [Open MOSS example](docs/example_workflows/EasyUse_Anima_MOSS_PE_release_en.json) · [Draw and assign boxes](docs/nodes/moss-prompt-studio.en.md)
 
-![MOSS Studio with the robot in blue box 1 and the NOVA 07 sign in orange box 2](docs/assets/images/guide/moss-en.jpg)
+![MOSS Studio with Miku in blue box 1 and the HANA sign in orange box 2](docs/assets/images/guide/moss-en.jpg)
 
-Drag blue box **1** in **MOSS Prompt Studio Advanced** to move the robot. Select orange box **2** to edit `NOVA 07` below the canvas. That's where the lettering goes.
+Drag blue box **1** in **MOSS Prompt Studio Advanced** to move Miku. Select orange box **2** to edit `HANA` below the canvas. That's where the lettering goes.
 
-This example turns on [L32 and phrase weights](docs/nodes/anima-aio-generator.en.md#moss-layer-selection-and-phrase-weights) in **AiO Generator (MOSS) → ⋯ → Advanced Options → Conditioning**. Try `(red umbrella:1.35)` to emphasize the umbrella. Both switches start off in a fresh node.
+This example turns on [L32 and phrase weights](docs/nodes/anima-aio-generator.en.md#moss-layer-selection-and-phrase-weights) in **AiO Generator (MOSS) → ⋯ → Advanced Options → Conditioning**. Try `(pink bouquet:1.25)` to emphasize the flowers. Both switches start off in a fresh node.
 
 ## Krea2
 
 [Open Krea2 example](docs/example_workflows/EasyUse_Anima_Krea2_PE_release_en.json) · [Krea2 Prompt Studio](docs/nodes/krea2-prompt-studio.en.md) · [Enhance individual fields](docs/nodes/prompt-enhancer.en.md)
 
-![Krea2 Studio with PE checked only for Scene, beside a robot waiting for a train at dusk](docs/assets/images/guide/krea-en.jpg)
+![Krea2 Studio with PE checked only for Scene, beside Miku by a train window](docs/assets/images/guide/krea-en.jpg)
 
-**Krea2 Prompt Studio** joins your fields in order. There are no boxes to draw. Only **Scene** has PE checked here. **Robot and umbrella** and **Art style** keep your exact wording.
+**Krea2 Prompt Studio** joins your fields in order. There are no boxes to draw. Only **Scene** has PE checked here. **Miku and the bouquet** and **Art style** keep your exact wording.
 
 ## PE
 
@@ -69,7 +69,7 @@ This example turns on [L32 and phrase weights](docs/nodes/anima-aio-generator.en
 
 ![The enabled switch and editable instruction in PE Settings, next to the file selectors in Easy Use Anima Input](docs/assets/images/guide/settings-en.jpg)
 
-- **To change the instruction**, place **Prompt Enhancer Settings (PE)** between Studio and Input. Both examples include it. Try `Describe the reflections on the wet platform in one sentence.`
+- **To change the instruction**, place **Prompt Enhancer Settings (PE)** between Studio and Input. Both examples include it. Try `Describe how sunlight falls on the flowers in one sentence.`
 - **To compare with your original**, turn off **enabled** and run again with the same seed. Removing the settings node restores the default instruction for checked fields.
 
 [See what PE wrote](docs/nodes/prompt-enhancer.en.md#see-the-result) · [Browse more examples](docs/example_workflows/README.md)
@@ -228,4 +228,4 @@ See [the connection policy](docs/naia-network-policy.md) for additional examples
 
 ---
 
-[Home](README.md) · [GPL-3.0-or-later](LICENSE) · [NOTICE](NOTICE) · [LICENSE-MIT](LICENSE-MIT)
+[Illustration credits](docs/assets/images/guide/README.md) · [Home](README.md) · [GPL-3.0-or-later](LICENSE) · [NOTICE](NOTICE) · [LICENSE-MIT](LICENSE-MIT)

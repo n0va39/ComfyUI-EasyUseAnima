@@ -2,12 +2,12 @@
 
 [English](README.en.md) · [노드 찾기](docs/nodes/README.ko.md) · [전체 예제](docs/example_workflows/README.md) · [변경 내역](RELEASE.md)
 
-비 오는 승강장에 로봇 한 대를 그려 볼게요. 모델에 맞는 예제 하나만 열면 됩니다.
+꽃이 핀 전동차에 앉아 있는 미쿠를 그려 볼게요. 모델에 맞는 예제 하나만 열면 됩니다.
 
 | 해 볼 일 | 사용법 | 워크플로우 |
 | --- | --- | --- |
-| 태그로 빨간 우산 그리기 | [Anima](#anima) | [Anima JSON](docs/example_workflows/EasyUse_Anima_First_Image_release_ko.json) |
-| 로봇과 역 표지판의 위치 정하기 | [MOSS](#moss) | [MOSS JSON](docs/example_workflows/EasyUse_Anima_MOSS_PE_release_ko.json) |
+| 태그로 꽃 색 바꾸기 | [Anima](#anima) | [Anima JSON](docs/example_workflows/EasyUse_Anima_First_Image_release_ko.json) |
+| 미쿠와 표지판의 위치 정하기 | [MOSS](#moss) | [MOSS JSON](docs/example_workflows/EasyUse_Anima_MOSS_PE_release_ko.json) |
 | 배경 문장만 자세히 쓰기 | [Krea2](#krea2) | [Krea2 JSON](docs/example_workflows/EasyUse_Anima_Krea2_PE_release_ko.json) |
 
 ## 설치
@@ -39,9 +39,9 @@
 
 [Anima 예제 열기](docs/example_workflows/EasyUse_Anima_First_Image_release_ko.json) · [프롬프트 스튜디오 고급 v2](docs/nodes/anima-prompt-studio-advanced.ko.md)
 
-![Anima 스튜디오의 장면 칸에 red umbrella를 쓴 화면과 노을 진 승강장의 로봇](docs/assets/images/guide/anima-ko.jpg)
+![Anima의 장면 태그와 꽃이 핀 전동차에 앉은 미쿠](docs/assets/images/guide/anima-ko.jpg)
 
-**장면** 칸에서 `red umbrella`를 `yellow umbrella`로 바꾸고 다시 실행해 보세요. 위쪽 **품질** 칸은 다음 그림에도 그대로 쓸 수 있습니다.
+**장면** 칸에서 `pink flower`를 `yellow flower`로 바꾸고 다시 실행해 보세요. 위쪽 **품질** 칸은 다음 그림에도 그대로 쓸 수 있습니다.
 
 직접 연결할 때는 **Anima 프롬프트 스튜디오 고급 v2**의 `EASYUSE_ANIMA_PROMPT_DATA` 출력을 **Easy Use Anima Input**에 꽂고, 그 출력을 **AiO Generator (Anima)**에 연결하세요.
 
@@ -49,19 +49,19 @@
 
 [MOSS 예제 열기](docs/example_workflows/EasyUse_Anima_MOSS_PE_release_ko.json) · [박스 그리기와 연결](docs/nodes/moss-prompt-studio.ko.md)
 
-![MOSS 스튜디오의 파란 1번 박스에는 로봇, 주황 2번 박스에는 NOVA 07 표지판이 들어간 결과](docs/assets/images/guide/moss-ko.jpg)
+![MOSS 스튜디오의 파란 1번 박스에 미쿠, 주황 2번 박스에 HANA 표지판을 배치한 결과](docs/assets/images/guide/moss-ko.jpg)
 
-**MOSS 프롬프트 스튜디오 고급**에서 파란 1번 박스를 끌어 로봇 위치를 바꿔 보세요. 주황 2번 박스를 선택하면 아래에 `NOVA 07`이 보입니다. 표지판에 넣을 문구는 이 칸에 적으세요.
+**MOSS 프롬프트 스튜디오 고급**에서 파란 1번 박스를 끌어 미쿠의 위치를 바꿔 보세요. 주황 2번 박스를 선택하면 아래에 `HANA`가 보입니다. 표지판에 넣을 문구는 이 칸에 적으세요.
 
-이 예제에서는 **AiO Generator (MOSS) → ⋯ → 고급 옵션 → Conditioning**에서 [L32와 문구 가중치](docs/nodes/anima-aio-generator.ko.md#moss의-l32와-문구-가중치)를 켜 두었습니다. `(red umbrella:1.35)`처럼 가중치를 주면 우산을 강조할 수 있습니다. 두 옵션은 새 노드에서 기본으로 꺼져 있습니다.
+이 예제에서는 **AiO Generator (MOSS) → ⋯ → 고급 옵션 → Conditioning**에서 [L32와 문구 가중치](docs/nodes/anima-aio-generator.ko.md#moss의-l32와-문구-가중치)를 켜 두었습니다. `(pink bouquet:1.25)`처럼 가중치를 주면 분홍 꽃다발을 강조할 수 있습니다. 두 옵션은 새 노드에서 기본으로 꺼져 있습니다.
 
 ## Krea2
 
 [Krea2 예제 열기](docs/example_workflows/EasyUse_Anima_Krea2_PE_release_ko.json) · [Krea2 프롬프트 스튜디오](docs/nodes/krea2-prompt-studio.ko.md) · [칸별 프롬프트 강화](docs/nodes/prompt-enhancer.ko.md)
 
-![Krea2 스튜디오에서 전체 장면에만 PE를 켠 화면과 푸른 저녁 승강장의 로봇](docs/assets/images/guide/krea-ko.jpg)
+![Krea2 스튜디오에서 전체 장면에만 PE를 켠 화면과 꽃이 핀 전동차 창가의 미쿠](docs/assets/images/guide/krea-ko.jpg)
 
-**Krea2 프롬프트 스튜디오**에서는 박스 없이 문장을 순서대로 이어 씁니다. 예제는 **전체 장면**에만 PE를 켰습니다. **로봇과 우산**, **화풍과 색감**에 쓴 문장은 그대로 들어갑니다.
+**Krea2 프롬프트 스튜디오**에서는 박스 없이 문장을 순서대로 이어 씁니다. 예제는 **전체 장면**에만 PE를 켰습니다. **미쿠와 꽃다발**, **화풍과 색감**에 쓴 문장은 그대로 들어갑니다.
 
 ## PE
 
@@ -69,7 +69,7 @@
 
 ![프롬프트 강화 설정의 PE 사용 스위치와 지시문, Easy Use Anima Input의 모델 선택 칸](docs/assets/images/guide/settings-ko.jpg)
 
-- **지시문을 바꾸려면** Studio와 Input 사이에 **프롬프트 강화 설정 (PE)**을 연결하세요. 두 예제에는 이미 연결되어 있습니다. 예를 들어 `Describe the reflections on the wet platform in one sentence.`라고 적어 보세요.
+- **지시문을 바꾸려면** Studio와 Input 사이에 **프롬프트 강화 설정 (PE)**을 연결하세요. 두 예제에는 이미 연결되어 있습니다. 예를 들어 `Describe how sunlight falls on the flowers in one sentence.`라고 적어 보세요.
 - **원문과 비교하려면** 같은 시드에서 **PE 사용**을 끄고 다시 실행하세요. 설정 노드를 빼면 체크한 칸에 기본 지시문이 적용됩니다.
 
 [강화된 문장 확인하기](docs/nodes/prompt-enhancer.ko.md#결과-확인) · [다른 예제 보기](docs/example_workflows/README.md)
@@ -226,4 +226,4 @@ NAIA는 환경 변수 프록시와 `.netrc` 인증 정보를 자동 사용하지
 
 ---
 
-[Home](README.md) · [GPL-3.0-or-later](LICENSE) · [NOTICE](NOTICE) · [LICENSE-MIT](LICENSE-MIT)
+[예제 그림 안내](docs/assets/images/guide/README.md) · [Home](README.md) · [GPL-3.0-or-later](LICENSE) · [NOTICE](NOTICE) · [LICENSE-MIT](LICENSE-MIT)

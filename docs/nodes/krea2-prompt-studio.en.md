@@ -2,15 +2,15 @@
 
 [Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](krea2-prompt-studio.ko.md)
 
-To put the robot somewhere else, change **Scene**. You can reuse the descriptions in **Robot and umbrella** and **Art style**.
+To change the time of day, change **Scene**. You can reuse the descriptions in **Miku and the bouquet** and **Art style**.
 
 [Example JSON](../example_workflows/EasyUse_Anima_Krea2_PE_release_en.json) · [Choose Krea2 files](anima-aio-generator.en.md#krea2)
 
-![The platform example with PE checked only for Scene](../assets/images/guide/krea-en.jpg)
+![The train example with PE checked only for Scene](../assets/images/guide/krea-en.jpg)
 
-## Change the location
+## Change the time of day
 
-1. Open the example and replace **Scene** with `A quiet seaside bus stop after the rain.`
+1. Open the example, clear PE for **Scene** and replace its text with `Golden sunset light fills a subway car draped in wisteria.`
 2. Leave the other two fields alone and run the workflow. To try another look, edit **Art style** next.
 3. Add a field with **+ Prompt** and move it with the arrows. Studio joins the enabled captions from top to bottom, one per line. The field names stay in the editor.
 

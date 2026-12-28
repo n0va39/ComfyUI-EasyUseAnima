@@ -2,7 +2,7 @@
 
 [Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-wildcard.ko.md)
 
-Save `red umbrella` and `yellow umbrella` on separate lines in `umbrella.txt` in the default folder. Enter `__umbrella__` in the node and connect `text` to a prompt input to use one of the two options.
+Save `pink flower` and `yellow flower` on separate lines in `flowers.txt` in the default folder. Enter `__flowers__` in the node and connect `text` to a prompt input to use one of the two options.
 
 `EasyUse Anima/Prompt`
 

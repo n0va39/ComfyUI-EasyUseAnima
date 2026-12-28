@@ -6,9 +6,9 @@ Use **MOSS Prompt Studio** for a scene with a description on each box. Choose **
 
 [Open example](../example_workflows/EasyUse_Anima_MOSS_PE_release_en.json) · [Choose model files](anima-aio-generator.en.md#moss) · [Per-field PE](prompt-enhancer.en.md)
 
-![Robot in box 1 on the left and a NOVA 07 sign in box 2 on the right](../assets/images/guide/moss-en.jpg)
+![Miku in box 1 on the left and a HANA sign in box 2 on the right](../assets/images/guide/moss-en.jpg)
 
-Select box 2 and edit `NOVA 07` below the canvas. Describe the color and shape in the **Station sign** prompt field.
+Select box 2 and edit `HANA` below the canvas. Describe the color and shape in the **Destination sign** prompt field.
 
 ## MOSS Prompt Studio Advanced
 

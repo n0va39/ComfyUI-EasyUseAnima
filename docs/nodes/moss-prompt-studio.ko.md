@@ -6,9 +6,9 @@
 
 [예제 열기](../example_workflows/EasyUse_Anima_MOSS_PE_release_ko.json) · [모델 파일 선택](anima-aio-generator.ko.md#moss) · [칸별 PE 설정](prompt-enhancer.ko.md)
 
-![왼쪽 1번에 로봇, 오른쪽 2번에 NOVA 07 표지판을 배치한 예제](../assets/images/guide/moss-ko.jpg)
+![왼쪽 1번에 미쿠, 오른쪽 2번에 HANA 표지판을 배치한 예제](../assets/images/guide/moss-ko.jpg)
 
-예제에서는 2번 박스를 선택한 뒤 아래쪽 **글자** 입력칸에서 `NOVA 07`을 고쳐 보세요. 표지판의 색이나 모양은 **오른쪽 표지판** 칸에 적습니다.
+예제에서는 2번 박스를 선택한 뒤 아래쪽 **글자** 입력칸에서 `HANA`를 고쳐 보세요. 표지판의 색이나 모양은 **행선지 표지판** 칸에 적습니다.
 
 ## MOSS Prompt Studio Advanced
 

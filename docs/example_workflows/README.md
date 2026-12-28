@@ -6,7 +6,7 @@ JSON을 열고 **Download raw file**로 저장한 뒤 ComfyUI에 끌어 놓으�
 
 Open a JSON link, choose **Download raw file** and drop the file into ComfyUI. Reselect your local files in **Easy Use Anima Input**.
 
-![A robot with a red umbrella on a rainy platform, generated with Anima, MOSS and Krea2](../assets/images/guide/cover.jpg)
+![Hatsune Miku on a train filled with flowers, generated with Anima, MOSS and Krea2](../assets/images/guide/cover.jpg)
 
 | Model | 한국어 | English |
 | --- | --- | --- |
@@ -17,6 +17,8 @@ Open a JSON link, choose **Download raw file** and drop the file into ComfyUI. R
 세 예제 모두 미리보기로 끝납니다. MOSS와 Krea2는 장면 칸에만 PE가 켜져 있습니다.
 
 All three examples show a preview with saving off. Only the scene field uses PE in MOSS and Krea2.
+
+[예제 그림 안내 / Illustration credits](../assets/images/guide/README.md)
 
 ## More workflows / 다른 예제
 

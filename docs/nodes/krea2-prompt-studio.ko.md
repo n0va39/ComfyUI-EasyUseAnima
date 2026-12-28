@@ -2,15 +2,15 @@
 
 [노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](krea2-prompt-studio.en.md)
 
-같은 로봇을 다른 장소에 세워 보고 싶다면 **전체 장면** 칸만 바꿔 보세요. **로봇과 우산**, **화풍과 색감**에 적은 문장은 다시 쓸 수 있습니다.
+같은 미쿠를 다른 시간대에 그리고 싶다면 **전체 장면** 칸만 바꿔 보세요. **미쿠와 꽃다발**, **화풍과 색감**에 적은 문장은 다시 쓸 수 있습니다.
 
 [예제 JSON](../example_workflows/EasyUse_Anima_Krea2_PE_release_ko.json) · [Krea2 모델 선택](anima-aio-generator.ko.md#krea2)
 
-![전체 장면에만 PE를 켠 스튜디오와 비 오는 승강장](../assets/images/guide/krea-ko.jpg)
+![전체 장면에만 PE를 켠 스튜디오와 햇살이 드는 전동차](../assets/images/guide/krea-ko.jpg)
 
-## 장소 바꾸기
+## 시간대 바꾸기
 
-1. 예제를 열고 **전체 장면**에 `A quiet seaside bus stop after the rain.`을 적으세요.
+1. 예제를 열고 **전체 장면**에서 PE를 잠시 끄고 `Golden sunset light fills a subway car draped in wisteria.`을 적으세요.
 2. 나머지 두 칸은 그대로 두고 실행하세요. 화풍을 바꿔 보고 싶을 때는 **화풍과 색감** 칸을 고치면 됩니다.
 3. **+ 프롬프트**로 칸을 추가하고 화살표로 순서를 정합니다. 켜 둔 문장이 위에서부터 한 줄씩 이어집니다. 칸 이름은 그림에 사용할 문장에 들어가지 않습니다.
 
