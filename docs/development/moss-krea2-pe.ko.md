@@ -4,9 +4,11 @@
 
 여러 박스에서 공유하는 칸은 한 번 강화하며, 대화 상태와 추론 내용은 버립니다. 현재 AiO 인스턴스에 직전 실행의 문장만 보관합니다. 이미지 시드나 후처리 옵션은 PE 캐시에 포함하지 않습니다. 실제 사용한 텍스트와 설정을 1차 생성 캐시와 메타데이터에 반영합니다.
 
-## 다른 패치와의 관계
+## MOSS 입력 방식과 PE 우선순위
 
-[Draft #809](https://github.com/n0va39/ComfyUI-EasyUseAnima/pull/809)의 MOSS 전용 시안은 LoRA 이후에 전체 문장을 재작성합니다. 두 경로가 함께 실행되어 중복 강화되지 않도록 통합 시 이 부분을 확인합니다.
+[#809](https://github.com/n0va39/ComfyUI-EasyUseAnima/pull/809)의 전체 문장 확장은 일반 텍스트 입력에만 적용합니다. `prepare_moss_input`이 문장 하나를 PE 대상으로 지정하고 공통 `enhance_prompt_data`가 처리합니다. 일반 입력에서 Layout을 선택하면 JSON을 검증한 뒤 그대로 인코딩합니다.
+
+MOSS Studio 기본형과 Advanced에서는 Studio가 영역과 대상 칸을 결정합니다. 모든 칸의 PE를 끄거나 설정 노드에서 PE를 꺼도 AiO의 전체 문장 확장이나 Layout으로 넘어가지 않습니다. 따라서 지시문이 두 번 적용되거나 저장해 둔 Layout이 편집 중인 박스를 덮어쓰지 않습니다.
 
 ## 모델별 선택
 

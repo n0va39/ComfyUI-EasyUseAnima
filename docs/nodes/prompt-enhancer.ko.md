@@ -2,6 +2,12 @@
 
 **체크한 칸만 AiO에서 이미지 생성 직전에 다시 씁니다.** Studio의 원문과 문자열 출력은 그대로 남습니다. 처리에는 Input에서 선택한 로컬 텍스트 인코더와 ComfyUI의 [Generate Text](https://github.com/Comfy-Org/ComfyUI/blob/v0.50.0/comfy_extras/nodes_textgen.py)를 사용합니다.
 
+## 바로 실행해 보기
+
+[MOSS 예제](../example_workflows/EasyUse_Anima_MOSS_PE_release_ko.json)와 [Krea2 예제](../example_workflows/EasyUse_Anima_Krea2_PE_release_ko.json)를 내려받아 ComfyUI에 끌어 놓으세요. Input에서 설치한 모델·텍스트 인코더·VAE를 선택하세요. 파일명이 같아도 설치한 하위 폴더가 다르면 다시 선택해야 합니다.
+
+예제는 비 오는 승강장 설명만 강화합니다. MOSS 예제에는 L32와 문구 가중치도 켜 두었습니다. 두 예제 모두 결과를 미리보기로 표시하며 자동 저장과 Spectrum은 꺼져 있습니다.
+
 ## 연결하기
 
 1. `EasyUse Anima/Prompt`에서 MOSS Prompt Studio, MOSS Prompt Studio Advanced 또는 Krea2 Prompt Studio를 추가합니다.

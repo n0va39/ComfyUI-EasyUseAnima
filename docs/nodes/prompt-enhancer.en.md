@@ -2,6 +2,14 @@
 
 **AiO rewrites only the fields marked PE, just before image generation.** Studio keeps the original text and string outputs. PE uses the local text encoder selected in Input and ComfyUI's [Generate Text](https://github.com/Comfy-Org/ComfyUI/blob/v0.50.0/comfy_extras/nodes_textgen.py).
 
+## Try a workflow
+
+Download the [MOSS example](../example_workflows/EasyUse_Anima_MOSS_PE_release_ko.json) or the [Krea2 example](../example_workflows/EasyUse_Anima_Krea2_PE_release_ko.json) and drop it into ComfyUI. Select your local model, text encoder and VAE in Input if your filenames or folders differ.
+
+Both examples enhance only the rainy platform description and show a preview with saving and Spectrum turned off. The MOSS example also enables L32 and phrase weights.
+
+## Connect the nodes
+
 1. Add MOSS Prompt Studio, MOSS Prompt Studio Advanced or Krea2 Prompt Studio from `EasyUse Anima/Prompt`.
 2. Connect the first output, `EASYUSE_ANIMA_PROMPT_DATA`, through **Prompt Enhancer Settings (PE) → Easy Use Anima Input → AiO Generator**. Choose the [matching model files and CLIP type](anima-aio-generator.en.md).
 3. Select **PE** on a field. A direct Studio → Input connection uses the default instruction. Turn **enabled** off on the settings node to compare with the originals. Bypassing the settings node restores the defaults.
