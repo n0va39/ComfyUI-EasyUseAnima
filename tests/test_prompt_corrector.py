@@ -121,6 +121,24 @@ from tests.comfy_host_fakes import patch_comfy_helper
 
 
 class PromptCorrectorTests(unittest.TestCase):
+    def test_model_profiles_use_selected_tag_order_and_artist_syntax(self):
+        prompt = "blue_hair, high_score, (@ink_pen:1.1), safe, newest, 1girl, highres, masterpiece, blue hair"
+        orders = {
+            "Anima": "high score, masterpiece, highres, newest, safe, 1girl, (@ink pen:1.1), blue hair",
+            "MOSS-Image (tags)": "masterpiece, high score, highres, newest, (@ink pen:1.1), blue hair, safe, 1girl",
+            "NoobAI-XL 1.0": "high score, masterpiece, newest, highres, safe, 1girl, (ink pen:1.1), blue hair",
+            "Animagine XL 4.0": "1girl, safe, blue hair, (ink pen:1.1), newest, high score, masterpiece, highres",
+            "Kohaku XL Epsilon": "1girl, (ink pen:1.1), blue hair, high score, masterpiece, newest, highres, safe",
+        }
+        self.assertEqual(EasyUseAnimaPromptCorrector.INPUT_TYPES()["optional"]["model"][0], list(orders))
+        with patch.object(prompt_nodes, "_load_prompt_knowledge_base", return_value=None):
+            for model, expected in orders.items():
+                with self.subTest(model=model):
+                    full, report = EasyUseAnimaPromptCorrector().correct(prompt, "", "", model)
+                    self.assertEqual(full, expected)
+                    self.assertEqual(json.loads(report)["duplicate_tags"], ["blue hair"])
+                    self.assertEqual(EasyUseAnimaPromptCorrectorSimple().correct(prompt, model), (expected,))
+
     def test_simple_node_has_single_prompt_input_and_output(self):
         input_types = EasyUseAnimaPromptCorrectorSimple.INPUT_TYPES()
 

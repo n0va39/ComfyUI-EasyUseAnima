@@ -257,11 +257,15 @@ def snapshot_aio_execution_metadata(
     if workflow is not None:
         graph, node, editable = _workflow_metadata_target(extra_pnginfo, node_id)
         if isinstance(node, dict) and node.get("type") in _AIO_NODE_TYPES and graph is not None and editable:
+            encoded = _settings_json(settings)
             values = node.get("widgets_values", [])
             if isinstance(values, list):
-                node["widgets_values"] = [_settings_json(settings), *values[1:]]
+                node["widgets_values"] = [encoded, *values[1:]]
             elif isinstance(values, dict):
-                node["widgets_values"] = {**values, "generation_settings": _settings_json(settings)}
+                node["widgets_values"] = {**values, "generation_settings": encoded}
+            named = node.get("widgets_values_named")
+            if isinstance(named, dict):
+                node["widgets_values_named"] = {**named, "generation_settings": encoded}
             _freeze_connected_settings(graph, node)
         extra = workflow.get("extra")
         if not isinstance(extra, dict):

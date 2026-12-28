@@ -37,7 +37,7 @@ from ..seed.compatibility import _scrub_reserved_wildcard_next_seed
 from ..settings.service import resolve_metadata_filter_words
 from ..wildcard.seed import next_seed
 from ..wildcard.service import wildcard_sources_signature
-from ..workflow import _get_workflow_node
+from ..workflow import _get_workflow_node, _update_workflow_widgets
 from .input_types import _FlexibleOptionalInputType
 from .regional_conditioning_adapter import _encode_regional_conditioning
 from .seed_adapters import (
@@ -262,15 +262,7 @@ class EasyUseAnimaPromptStudioRegional:
         properties[REGIONAL_FIELDS_WORKFLOW_PROPERTY] = regional_fields
         properties[REGIONAL_CONFIG_WORKFLOW_PROPERTY] = regional_config
 
-        input_names = cls._widget_input_names()
-        widgets_values = workflow_node.setdefault("widgets_values", [])
-        for name, value in updates.items():
-            if name not in input_names:
-                continue
-            index = input_names.index(name)
-            while len(widgets_values) <= index:
-                widgets_values.append(None)
-            widgets_values[index] = value
+        _update_workflow_widgets(workflow_node, cls._widget_input_names(), updates)
 
     @staticmethod
     def _ui(

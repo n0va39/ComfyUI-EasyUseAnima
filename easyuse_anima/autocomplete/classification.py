@@ -241,10 +241,6 @@ def _classification_tokens_from_chunk(text: str) -> list[tuple[str, bool, bool]]
             break
         if kind == "artist_group":
             result.extend(_classification_tokens_from_artist_group(value[start:end]))
-        elif kind == "translation":
-            token = value[start:end].strip(" ,\n\t")
-            if token:
-                result.append((token, False, False))
         else:
             token = value[start:end].strip(" ,\n\t")
             if token:

@@ -94,10 +94,12 @@ assert.equal(reproduceNode.widgets[2].value, "재현");
 assert.equal(reproduceNode.widgets[1].inputEl.disabled, false);
 const reproduceSerialized = {
   widgets_values: reproduceNode.widgets.map((widget) => widget.value),
+  widgets_values_named: { mode: "일반", control_after_generate: "increment", seed: 7 },
 };
 assert.equal(values.syncWildcardSerialization(reproduceNode, reproduceSerialized), true);
 assert.equal(reproduceSerialized.widgets_values[2], "재현");
 assert.equal(reproduceSerialized.widgets_values[4], "fixed");
+assert.deepEqual(reproduceSerialized.widgets_values_named, { mode: "재현", control_after_generate: "fixed", seed: 7 });
 
 values.applyWildcardExecutedInputs(reproduceNode, {
   wildcard: [{

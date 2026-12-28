@@ -8,7 +8,11 @@
 | 노드 | 용도 | 상세 문서 |
 | --- | --- | --- |
 | Anima NAIA Random Prompt | NAIA remote API에서 prompt, negative prompt, 해상도를 받음 | [문서](anima-naia-random-prompt.ko.md) |
-| Anima Prompt Corrector | 쉼표 프롬프트를 ANIMA 순서로 정규화 | [문서](anima-prompt-corrector.ko.md) |
+| MOSS Prompt Studio | 생성 해상도에 맞춰 사물·인물·글자의 위치와 설명 지정 | [문서](moss-prompt-studio.ko.md) |
+| MOSS Prompt Studio Advanced | 이름 붙인 프롬프트 칸마다 전체 장면과 여러 BBox 선택 | [문서](moss-prompt-studio.ko.md#moss-prompt-studio-advanced) |
+| Krea2 Prompt Studio | Krea2 장면을 여러 칸으로 나누고 칸별로 PE 선택 | [문서](prompt-enhancer.ko.md) |
+| Prompt Enhancer Settings (PE) | 선택한 칸의 지시문·시드·출력 길이 설정 | [문서](prompt-enhancer.ko.md) |
+| Anima Prompt Corrector | 모델별 태그 순서와 작가 표기 교정 | [문서](anima-prompt-corrector.ko.md) |
 | Anima Prompt Corrector Simple | 프롬프트 하나를 받아 교정된 프롬프트 하나만 출력 | [문서](anima-prompt-corrector.ko.md) |
 | Anima Prompt Builder | 여러 프롬프트 필드를 하나로 조합 | [문서](anima-prompt-builder.ko.md) |
 | Anima Prompt Studio | Prompt Builder에 UI 편집, 자동완성, 하이라이트를 추가 | [문서](anima-prompt-studio.ko.md) |

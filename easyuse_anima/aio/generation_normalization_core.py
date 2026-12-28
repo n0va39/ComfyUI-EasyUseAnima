@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -306,6 +307,13 @@ def normalize_sampler_settings(
         negpip = {}
         settings["negpip"] = negpip
     negpip["mode"] = choice(negpip.get("mode"), ("off", "on", "turbo"), "off")
+    moss = settings.get("moss_encoding")
+    if not isinstance(moss, dict):
+        moss = settings["moss_encoding"] = {}
+    moss["layer"] = choice(moss.get("layer"), ("off", "l32", "l32_1_23"), "off")
+    moss["prompt_weight"] = as_bool(moss.get("prompt_weight"), False)
+    strength = as_float(moss.get("strength"), 1.0)
+    moss["strength"] = min(4.0, max(0.0, strength)) if math.isfinite(strength) else 1.0
 
 
 def normalize_prompt_settings(

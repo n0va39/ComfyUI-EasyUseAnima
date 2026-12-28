@@ -15,7 +15,7 @@ HANGUL_RE = re.compile(r"[가-힣]")
 
 
 def exposed_node_ids() -> set[str]:
-    return {node_id for node_id in NODE_CLASS_MAPPINGS if node_id.startswith("EasyUse")}
+    return set(NODE_CLASS_MAPPINGS)
 
 
 class LocaleTests(unittest.TestCase):

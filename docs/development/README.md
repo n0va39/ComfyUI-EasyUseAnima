@@ -9,6 +9,7 @@
 - [검증 절차](../../MAINTAINING.md#checks)와 [두 캔버스 검증표](browser-smoke-matrix.md)
 - [배포 절차](../../MAINTAINING.md#github-release)와 Registry 검사표 [`docs/development/registry-scanner-safety.md`](registry-scanner-safety.md)
 - [Anima용 SnapRef 노드](../nodes/easy-anima-snapref.ko.md), [SnapRef 적용 범위](snapref-plan.ko.md), [MOSS 지원 개선 계획](moss-plan.ko.md)
+- [MOSS·Krea2 로컬 프롬프트 강화 설계와 실측](moss-krea2-pe.ko.md)
 - [Python 설계와 담당 모듈](../architecture/README.md), [예제 워크플로우 관리](../Anima%20AiO/Workflow_Management.md)
 
 ## Historical references
