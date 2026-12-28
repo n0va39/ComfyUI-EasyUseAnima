@@ -132,11 +132,11 @@ export function aioCreateStageSettingsDialogs(dependencies) {
     let profile = modelProfile(family);
     let spectrumCapability = profile.feature("spectrum", stage);
     let correctionCapability = profile.feature("dit_corrections", stage);
-    const nativeMoss = family === "moss_image";
-    const spectrumKey = nativeMoss ? "spectrumNativeMoss" : "spectrumPatch";
+    const modelPatchOnly = family !== "anima";
+    const spectrumKey = profile.spectrumDependencyKey || "spectrumPatch";
     const spectrumAvailable = () => spectrumCapability.supported && optionalDependencyAvailable(spectrumKey);
-    const spectrumLocked = () => !spectrumCapability.supported || (nativeMoss && !spectrumAvailable());
-    let awaitingProvider = nativeMoss;
+    const spectrumLocked = () => !spectrumCapability.supported || (modelPatchOnly && !spectrumAvailable());
+    let awaitingProvider = modelPatchOnly;
     const section = document.createElement("section");
     section.className = "easyuse-anima-aio-section";
     section.append(Object.assign(document.createElement("h3"), { textContent: aioStaticText(title) }));
@@ -194,7 +194,7 @@ export function aioCreateStageSettingsDialogs(dependencies) {
         : status === "incompatible" ? "text.modelSpectrumIncompatible"
           : spectrumCapability.reason_code === "stage_not_supported" ? "text.modelSpectrumStageUnsupported"
             : "text.modelSpectrumUnsupported";
-      const spectrumMessage = !spectrumCapability.supported || nativeMoss
+      const spectrumMessage = !spectrumCapability.supported || modelPatchOnly
         ? aioFormat(spectrumReason, { model: profile.label })
         : aioFormat("warning.optionalDependencyMissing", { backend: title, pack: optionalDependencyPack(spectrumKey) });
       const correctionMessage = !correctionCapability.supported
@@ -217,7 +217,7 @@ export function aioCreateStageSettingsDialogs(dependencies) {
         control.title = correctionsLocked || correctionMissing ? correctionMessage : "";
       }
       // Retain Anima's existing missing-dependency behavior.
-      if (!nativeMoss && spectrumCapability.supported && spectrumMissing) spectrumEnabled.checked = false;
+      if (!modelPatchOnly && spectrumCapability.supported && spectrumMissing) spectrumEnabled.checked = false;
       if (correctionCapability.supported && correctionMissing) correctionsEnabled.checked = false;
       dcwWarmup.refresh();
       const messages = [];

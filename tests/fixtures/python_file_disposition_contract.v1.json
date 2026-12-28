@@ -4,7 +4,7 @@
   "inventory_owner": {
     "path": "tests/fixtures/python_backend_baseline.json",
     "expected_baseline_files": 195,
-    "expected_target_files": 221
+    "expected_target_files": 223
   },
   "linked_contracts": {
     "compatibility_registry": "docs/architecture/python-compatibility-shims.md",
@@ -303,17 +303,23 @@
           "path": "easyuse_anima/aio/moss_encoding.py",
           "role": "aio-feature-module",
           "owner_group": "aio"
-          },
-          {
-            "path": "easyuse_anima/aio/prompt_enhancement.py",
-            "role": "aio-feature-module",
-            "owner_group": "aio"
+        },
+        {
+          "path": "easyuse_anima/aio/moss_features.py",
+          "role": "aio-feature-module",
+          "owner_group": "aio"
+        },
+        {
+          "path": "easyuse_anima/aio/prompt_enhancement.py",
+          "role": "aio-feature-module",
+          "owner_group": "aio"
         }
       ],
       "direct_contracts": [
         "tests/test_aio_conditioning.py",
-          "tests/test_aio_legacy_generation.py",
-          "tests/test_moss_prompt_studio.py"
+        "tests/test_aio_legacy_generation.py",
+        "tests/test_aio_moss_features.py",
+        "tests/test_moss_prompt_studio.py"
       ],
       "compatibility_registry_key": null,
         "task_id": "MOSS-L32-PE",
@@ -912,6 +918,11 @@
           "owner_group": "aio"
         },
         {
+          "path": "easyuse_anima/aio/optimization.py",
+          "role": "aio-feature-module",
+          "owner_group": "aio"
+        },
+        {
           "path": "easyuse_anima/aio/prompt_lora.py",
           "role": "aio-prompt-lora-adapter",
           "owner_group": "aio"
@@ -923,6 +934,7 @@
         }
       ],
       "direct_contracts": [
+        "tests/test_aio_optimization.py",
         "tests/test_lora_prompt_syntax.py",
         "tests/test_native_safe_pag.py"
       ],

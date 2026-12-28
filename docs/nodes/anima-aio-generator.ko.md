@@ -8,7 +8,7 @@ MOSS와 Krea2에서 칸별로 문장을 강화하려면 [프롬프트 강화 설
 이전 MOSS 개발판 워크플로우는 생성 노드를 MOSS 노드로 교체하고 기존
 `generation_settings`를 그대로 옮기세요. 계열이 다른 프로필은 적용할 수 없습니다.
 
-MOSS는 ComfyUI 코어 지원 빌드(검증 기준 v0.42.1)가 필요합니다. Input에서 MOSS
+MOSS는 ComfyUI 코어 지원 빌드(검증 기준 v0.50.0)가 필요합니다. Input에서 MOSS
 diffusion model, Qwen3.5 9B text encoder, CLIP type `moss_image`, FLUX.2 VAE를
 선택하세요. 기본값은 25 steps / CFG 2.5 / er_sde / simple / shift 5입니다.
 해상도 가로·세로는 16의 배수여야 하며 모델 선택만으로 파일을 자동 변경하거나 다운로드하지 않습니다.
@@ -48,27 +48,77 @@ FLUX mu로 적용됩니다. RAW 모델은 별도의 steps·CFG·shift 설정이 
 MOSS/Krea2는 txt2img, 코어 LoRA 로딩, Artist Mix, Highres, SAM3 Detailer,
 USDU/ResShift Upscale, KJ SageAttention·FP16 accumulation,
 일반 AiO hook, 미리보기·후처리·저장을 지원합니다. 선택 기능의 외부 노드와
-로컬 모델은 별도로 필요합니다. IP-Adapter와 SnapRef hook은 Anima 전용입니다.
-Torch Compile은 Krea2에서 지원합니다. MOSS는 현재 네이티브 attention 및
-양자화 커널의 컴파일 호환성 문제로 비활성화되어 있습니다.
+로컬 모델은 별도로 필요합니다. Anima IP-Adapter와 SnapRef hook은 Anima 전용입니다.
+Torch Compile은 세 모델에서 KJ 제공자를 선택할 수 있고, Anima에서는
+Anima Block Compile도 선택할 수 있습니다. 컴파일은 기본 off이며 저장된 튜닝은 유지합니다.
+ComfyUI v0.42.1의 MOSS INT8/ConvRot attention·fused-linear 커널은 Spectrum을 꺼도
+Inductor 컴파일에 실패한 사례가 있습니다. 설치 가능 여부와 실제 체크포인트 컴파일 성공은
+별개이며 AiO가 컴파일이나 attention 설정을 자동 변경하지 않습니다.
+최신 ComfyUI-Anima-DAVE의 MOSS 마스크를 사용하면 MOSS DAVE도 연결됩니다.
+새 DAVE 기본값은 auto 마스크·strength 0.3·tau 0.06이며 기존 명시값은 보존합니다.
 MOSS NegPip은 네이티브 MOSS를 지원하는 ComfyUI-ppm이 필요하며, 실제 MODEL·CLIP
 패치가 적용됐는지 확인합니다. Krea2 NegPip은 아직 지원하지 않습니다.
-MOSS Spectrum 예측 가속은 별도 설치된 Spectrum 제공자가 호환되는
-`NativeMossSpectrumPatch` 계약과 해당 단계 지원을 제공할 때 최초 생성,
-Highres, Detailer, USDU 샘플링에서 사용할 수 있습니다. 각 crop·tile은 새 예측
-상태로 시작합니다. 지원되지 않는 단계에 저장된 체크가 있으면 그 단계에서
-Spectrum을 끄거나 호환 제공자를 설치한 뒤 실행하세요. 체크를 해제해도 수치는 유지됩니다.
-별도 로더용 `MossSpectrumKSampler`만으로는 이 계약을 충족하지 않습니다.
-검증한 네이티브 MOSS 어댑터는 별도 개발 패치이며, upstream 배포판에 포함됐다는
-의미는 아닙니다.
+MOSS와 Krea2의 Spectrum 예측 가속은 검토된 공개 모델 패치를 통해
+최초 생성·Highres·Detailer·USDU 샘플링에서 사용할 수 있습니다. AiO는 공개
+입력, MODEL 출력과 명시적인 `patch` 인자를 확인한 뒤 `SpectrumMossModelPatch` /
+`SpectrumKrea2ModelPatch`를 호출합니다. Spectrum의 별도 capability 메타데이터는
+필요하지 않으며 지원 모델·단계는 AiO가 관리합니다. 기존 제공자의 메타데이터가
+있으면 선언한 단계 제한을 유지하고 호환되지 않는 선언은 거부합니다.
+정식 ID가 없을 때는 베타·포크의 기존 `NativeMossSpectrumPatch` /
+`NativeKrea2SpectrumPatch` ID를 사용하며, 이 경우 기존 capability 마커가 필요합니다.
+정식 제공자가 호환되지 않으면 이전 ID로 우회하지 않습니다. 예측 구현은
+Spectrum이 소유하며 AiO에 복제하지 않습니다. 공개 패치는 `steps` 입력을 유지하지만
+실제 샘플러의 시그마 스케줄을 사용합니다.
 
-Krea2는 1차 생성, Highres, 각 Detailer 블록, USDU에서 Spectrum을 적용하지 않고
-ComfyUI KSampler로 실행합니다. 기존 워크플로우나 프로필에 Spectrum이 켜져 있어도
-바로 실행할 수 있습니다. 실행만으로 저장값은 바뀌지 않습니다. 저장된 체크도 지우려면
-해당 단계에서 해제한 뒤 적용하고 다시 저장하세요. 다른 단계와 세부 수치는 유지됩니다.
+두 패치는 ComfyUI 기본 로더용입니다. 별도 로더용 `MossSpectrumKSampler`만으로는
+이 계약을 충족하지 않습니다. 각 crop·tile은 새 예측 상태로 시작하며, 제공자가
+없거나 호환되지 않으면 미지원 설정을 비활성화하고 저장값은 유지합니다.
+MOSS와 공통 기반은 [Spectrum PR #11](https://github.com/sorryhyun/ComfyUI-Spectrum-KSampler/pull/11),
+Krea2는 이에 의존하는 [Spectrum PR #12](https://github.com/sorryhyun/ComfyUI-Spectrum-KSampler/pull/12)에서 확인할 수 있습니다.
+Krea2 패치가 없는 환경에서는 해당 단계의 예측을 건너뛰며 저장값은 유지합니다.
+호환 패치를 설치하면 이전에 켜 둔 단계에서 예측이 적용될 수 있습니다.
 
-MOSS와 Krea2 모두 Anima Mod Guidance·DAVE·Safe PAG·DiT 보정과 Advanced/SPD
-샘플러 백엔드를 지원하지 않습니다. 기존 Anima Spectrum 지원은 유지됩니다.
+Krea2 패치는 RAW와 Turbo가 공유하는 모델 구조를 대상으로 하며, 파일명으로
+종류를 추정하거나 8스텝·CFG 1을 강제하지 않습니다.
+[공식 RAW 예시](https://huggingface.co/krea/Krea-2-Raw)는 52스텝·`--cfg 3.5`를 사용합니다.
+공식 코드의 guidance 정의는 Comfy CFG와 달라 이 값은 Comfy CFG **4.5**에 해당합니다.
+[공식 샘플러 계산식](https://github.com/krea-ai/krea-2/blob/main/sampling.py)을 참고하세요.
+사용하는 체크포인트에 맞게 steps·CFG·flow shift를 설정하면 Spectrum은 실제
+스케줄을 따릅니다. 실체크포인트 검증은 현재 Turbo INT8에 한정되며 RAW 가중치의
+출력 품질과 속도는 검증하지 않았습니다.
+
+Krea2 예측 가속은 실험적입니다. 새 Turbo 설정은 degree 1, history 8,
+warmup 3, tail 2를 사용합니다. 기존 저장값은 유지하므로 warmup 6·tail 3인
+8스텝 워크플로우에는 예측 구간이 없을 수 있습니다. Spectrum을 끈 결과와
+품질을 비교하세요. 참조 이미지·다중 프레임·미지원 출력 헤드 양자화는 전체 계산으로 돌아갑니다.
+두 모델의 Anima Mod Guidance·Safe PAG·DiT 보정, Krea2 DAVE,
+Advanced/SPD 샘플러 백엔드는 아직 지원하지 않습니다. 예측 가속 지원만으로
+이 기능들이 활성화되지는 않습니다. 기존 Anima Spectrum 지원은 유지됩니다.
+
+## MOSS 전용 설정
+
+MOSS Studio를 연결하면 Studio에서 설정한 박스와 칸별 PE를 우선합니다. 이때 아래의 전체 문장 확장과 Layout JSON은 적용하지 않습니다. SLG는 입력 방식과 별개로 설정할 수 있습니다.
+
+Advanced Options의 **MOSS 전용 설정**에서 다음 기능을 선택합니다. 기본값은
+SLG off와 원문 사용이므로 기존 워크플로우의 입력을 자동으로 확장하지 않습니다.
+
+- **SLG**: Uncond는 네거티브 분기를, Standard는 추가 예측을 사용합니다.
+  기본 레이어는 22이며 적용 구간과 최초 생성·Highres·Detailer·USDU를 따로 선택합니다.
+  Uncond에는 네거티브 분기가 필요합니다(CFG 1에서는 보통 생략됩니다).
+  Standard의 공식 권장 구간은 0.01–1입니다.
+- **프롬프트 확장**: 이미 선택한 MOSS 텍스트 인코더로 ComfyUI `TextGenerateV2`를 실행합니다.
+  추가 추론 시간이 들며, 시드·출력 길이·샘플링 설정을 지정할 수 있습니다.
+  입력과 실제 생성에 사용한 문장을 실행 메타데이터에 기록합니다.
+- **Layout JSON**: 공식 `summary`/`items` 구조를 붙여 넣습니다. 빈칸이면 입력 prompt의
+  JSON을 사용합니다. 기존 `MOSSImageLayoutPrompt` 노드의 문자열 출력도 이용할 수 있습니다.
+  박스 좌표는 생성 캔버스 중심 기준 픽셀이므로 작성한 레이아웃과 최초 생성 해상도를 맞추세요.
+  원문 모드에 직접 입력한 Layout JSON도 보존합니다. Layout은 NegPip off,
+  Layout·확장 모드는 Artist Mix off가 필요하며 충돌 시 값 변경 없이 안내합니다.
+
+MOSS 자연어의 개행·인용문과 JSON은 Anima 태그 정리로 재작성하지 않습니다.
+모델의 공식 긴 프롬프트 지원은 최대 4K 토큰이며, 확장 노드의 출력 길이 상한과는 다릅니다.
+참조 이미지 생성·GIF 등 향후 모델 기능은 현재 지원으로 표시하지 않습니다.
+[MOSS 공식 기능·Layout 가이드](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md)
 
 카테고리: `EasyUse Anima/AiO`
 

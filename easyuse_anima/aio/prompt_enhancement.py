@@ -65,6 +65,8 @@ def _generate(clip, family, settings, job):
 
     role = "region" if job["region"] else "scene"
     prompt = f'{job["pane"]} {role} field:\n{job["text"]}'
+    if settings.get("whole_caption"):
+        prompt = job["text"]
     system = settings["system_prompt"].strip() or DEFAULT_INSTRUCTION
     if family == "krea2":
         # Match the Krea2 template's single user turn, while allowing requested text.
@@ -72,8 +74,10 @@ def _generate(clip, family, settings, job):
     temperature = settings["temperature"]
     sampling = dict(
         sampling_mode="on" if temperature > 0 else "off",
-        seed=settings["seed"], temperature=temperature, top_k=64, top_p=0.95,
-        min_p=0.05, repetition_penalty=1.05 if family == "krea2" else 1.0,
+        seed=settings["seed"], temperature=temperature,
+        top_k=settings.get("top_k", 64), top_p=settings.get("top_p", 0.95),
+        min_p=settings.get("min_p", 0.05),
+        repetition_penalty=settings.get("repetition_penalty", 1.05 if family == "krea2" else 1.0),
     )
     response = TextGenerateV2.execute(
         clip=clip, prompt=prompt, system_prompt=system, thinking=False,

@@ -32,6 +32,10 @@ Registry-facing integration defaults:
   built-in SAM3 detector and Impact Pack classes. It does not dynamically load
   user-provided module names.
 
+## MOSS and Krea2 prompt editing
+
+Assign regions in [MOSS Studio](docs/nodes/moss-prompt-studio.en.md) or split a scene and its style into separate Krea2 fields. Connect [Prompt Enhancer Settings](docs/nodes/prompt-enhancer.en.md) between Studio and Input to edit the instruction for selected fields.
+
 ## AiO sampling and final upscale
 
 - Spectrum Advanced uses at least seven warmup steps when corrections and DCW `auto` are both enabled. Existing workflows saved with six steps run without resaving.
@@ -123,11 +127,10 @@ Detailed settings: [AiO Generator (Anima) guide](docs/nodes/anima-aio-generator.
 `AiO Generator (MOSS)` and `AiO Generator (Krea2)` are separate fixed-model nodes
 using the same Input socket and shared settings/seed/save architecture. Their
 compatible extras include Highres, Detailer, Upscale, Artist Mix, generic hooks
-and KJ execution options. Anima-specific patches remain unavailable. MOSS
-Spectrum forecasting requires a separate provider exposing `NativeMossSpectrumPatch`
-and advertising the relevant stages. MOSS NegPip requires a ComfyUI-ppm build
-with native MOSS support. Krea2 defaults to Turbo. It runs without Spectrum
-even when enabled in a saved workflow and leaves the saved settings intact.
+and KJ execution options. Spectrum forecasting requires a compatible
+`Spectrum Model Patch (MOSS)` or `Spectrum Model Patch (Krea2)` provider;
+Anima-specific patches remain unavailable for these models.
+MOSS NegPip requires current ComfyUI-ppm. Krea2 defaults target Turbo.
 See the same guide for required encoders, VAEs and model-specific defaults.
 
 For spatial control, set the image size and draw regions in [MOSS Prompt Studio](docs/nodes/moss-prompt-studio.en.md).

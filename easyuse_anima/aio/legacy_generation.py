@@ -90,6 +90,7 @@ from .model_profiles import (
     validate_aio_model_settings,
 )
 from .moss_encoding import MossPositiveCLIP, active_moss_encoding, moss_weight_model
+from .moss_features import prepare_moss_input
 from .negpip import (
     _aio_negpip_execution_prompts,
     _aio_negpip_metadata,
@@ -483,6 +484,7 @@ def _run_aio_generation_pipeline(
     generation_config, prepared_aio_hook = _aio_generation_config_from_dict(settings), prepare_aio_hook(aio_hook)
     moss = active_moss_encoding(generation_config) if family == "moss_image" else None
     prompt_data, effective_lora_stack = _prepare_aio_prompt_loras(context["prompt_data"], lora_stack, normalize_prompt_data=_normalize_prompt_data)
+    prompt_data, moss_prompt_metadata = prepare_moss_input(prompt_data, settings)
     prompt_data, pe_resources = enhance_prompt_data(
         generator, context, family, prompt_data, _load_aio_resources_from_input_context,
     )
@@ -501,10 +503,7 @@ def _run_aio_generation_pipeline(
     will_run_highres = _as_bool(settings["highres"].get("enabled"), False)
     will_run_detailer = _aio_detailer_has_enabled_targets(settings["detailer"])
     will_run_upscale = _as_bool(settings["upscale"].get("enabled"), False)
-    will_run_usdu = (
-        will_run_upscale
-        and str(settings["upscale"].get("backend") or "usdu") == "usdu"
-    )
+    will_run_usdu = will_run_upscale and str(settings["upscale"].get("backend") or "usdu") == "usdu"
     will_run_postprocess = _as_bool(settings["postprocess"].get("enabled"), False)
     cache_scope = str(unique_id or id(generator))
     hook_stages = {point.stage for hook in prepared_aio_hook for point in hook.points}
@@ -540,18 +539,21 @@ def _run_aio_generation_pipeline(
         model_lineage_base = model_with_lora
         try:
             model_lineage_base, clip = apply_aio_negpip(model_with_lora, clip, negpip_mode)
-            _, negative_execution_prompt, _derived_negative_contribution = _aio_negpip_execution_prompts(
-                positive_prompt, negative_prompt, negpip_mode,
-            )
+            execution_prompts = _aio_negpip_execution_prompts(positive_prompt, negative_prompt, negpip_mode)
+            execution_positive, negative_execution_prompt, _derived_negative_contribution = execution_prompts
             model_lineage_base = moss_weight_model(model_lineage_base, moss)
-            positive = _encode_prompt_data_positive_conditioning(
-                MossPositiveCLIP(clip, moss) if moss else clip, prompt_data, positive_prompt,
-                positive_execution_suffix=_derived_negative_contribution,
-                **{f"artist_mix_{key}": settings["artist_mix"][key] for key in (
-                    "mode", "start_percent", "strength_scale", "style_gain", "rms_scale_cap",
-                    "exact_top_k", "cluster_count", "dominant_isolation", "dominant_threshold",
-                )},
-            )
+            positive_clip = MossPositiveCLIP(clip, moss) if moss else clip
+            if family == "moss_image" and settings["artist_mix"]["mode"] == "off":
+                positive = _encode_with_comfy_clip(positive_clip, execution_positive)
+            else:
+                positive = _encode_prompt_data_positive_conditioning(
+                    positive_clip, prompt_data, positive_prompt,
+                    positive_execution_suffix=_derived_negative_contribution,
+                    **{f"artist_mix_{key}": settings["artist_mix"][key] for key in (
+                        "mode", "start_percent", "strength_scale", "style_gain", "rms_scale_cap",
+                        "exact_top_k", "cluster_count", "dominant_isolation", "dominant_threshold",
+                    )},
+                )
             negative = _encode_with_comfy_clip(clip, negative_execution_prompt)
         except BaseException:
             if model_lineage_base is not model_with_lora:
@@ -598,8 +600,7 @@ def _run_aio_generation_pipeline(
     model_variant_resolvers: dict[int, ModelVariantResolver] = {}
     def variants_for(stage_model: object) -> ModelVariantResolver:
         model_id = id(stage_model)
-        existing = model_variant_resolvers.get(model_id)
-        if existing is not None and existing.model is stage_model:
+        if (existing := model_variant_resolvers.get(model_id)) is not None and existing.model is stage_model:
             return existing
         resolver = ModelVariantResolver(
             runtime=model_variant_runtime,
@@ -632,13 +633,11 @@ def _run_aio_generation_pipeline(
             model_registry.close()
             raise
     generation_state = GenerationState(latent=None, image=None, width=width, height=height)
-    model_patches_by_stage = {
-        "first_pass": list(stage_models.patch_ids("first_pass")),
-        "highres": [],
-        "detailer": [],
-        "upscale": [],
-    }
+    model_patches_by_stage = {stage: [] for stage in ("first_pass", "highres", "detailer", "upscale")}
+    model_patches_by_stage["first_pass"] = list(stage_models.patch_ids("first_pass"))
     generation_state.metadata["model_patches_by_stage"] = model_patches_by_stage
+    if moss_prompt_metadata is not None:
+        generation_state.metadata["moss_prompt"] = dict(moss_prompt_metadata, used_prompt=positive_prompt)
     if moss:
         generation_state.metadata["moss_encoding"] = moss.to_dict()
     negpip_metadata = _aio_negpip_metadata(negpip_mode, negative_prompt=negative_prompt)

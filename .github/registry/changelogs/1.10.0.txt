@@ -1,0 +1,11 @@
+EasyUse Anima 1.10.0 adds prompt studios for MOSS and Krea2.
+
+Draw regions and assign text or colors in MOSS Prompt Studio. In Advanced, send one named field to several regions. Krea2 Prompt Studio combines named caption fields in order.
+
+Select PE on individual fields to enhance them with the local text encoder at generation time. Place Prompt Enhancer Settings between Studio and Input to edit the instruction. MOSS also gains optional MossYume L32, phrase weights, skip-layer guidance and direct layout input.
+
+AiO recognizes compatible model-specific Spectrum patches and optimization providers. Krea2 forecasting is experimental. Check saved Spectrum switches before running a workflow with a newly installed provider.
+
+Artist Mix now respects edited prompts. Repeated AiO runs can reuse first-pass results earlier, and autocomplete handles mixed-case CSV headers.
+
+Restart ComfyUI and hard-refresh your browser. Existing workflows need no migration. The new prompt tools are off by default.
