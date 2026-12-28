@@ -681,6 +681,9 @@ const SECTION_STYLES = {
   syntax: { label: "문법 오류", color: "#f87171", background: "transparent", underline: true, weight: 400 },
   unknown: { label: "미확인", color: "#cbd5e1", background: "transparent", underline: true, weight: 400 },
 };
+const DEFAULT_SECTION_COLORS = Object.fromEntries(
+  Object.entries(SECTION_STYLES).map(([key, { color, background }]) => [key, { color, background }]),
+);
 
 const LEGEND_ITEMS = [
   "quality",
@@ -1009,6 +1012,7 @@ export {
   FIELD_HEIGHTS,
   EXTEND_FIELD_HEIGHTS,
   SECTION_STYLES,
+  DEFAULT_SECTION_COLORS,
   LEGEND_ITEMS,
   LEGEND_TOP_GAP,
   LEGEND_ROW_HEIGHT,

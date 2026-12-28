@@ -1,11 +1,11 @@
 {
   "EasyUseAnimaPromptCorrector": {
     "display_name": "Anima 프롬프트 교정기",
-    "description": "ANIMA 프롬프트 텍스트를 정리하고, 자연어 대소문자를 보존하며, 알려진 ANIMA 섹션 순서로 재배치하고, 미확인 태그와 중복 태그를 보고합니다.",
+    "description": "모델에 맞게 태그를 정렬하고 가중치를 유지하며 미확인·중복 태그를 보고합니다.",
     "inputs": {
       "prompt": {
         "name": "프롬프트",
-        "tooltip": "ANIMA용으로 정규화하고 순서를 교정할 쉼표 구분 프롬프트 텍스트입니다."
+        "tooltip": "교정할 긍정 태그를 쉼표로 구분해 입력합니다."
       },
       "artist_overrides": {
         "name": "작가 취급 태그",
@@ -14,12 +14,16 @@
       "artist_exclusions": {
         "name": "작가 제외 태그",
         "tooltip": "작가로 취급하면 안 되는 트리거를 쉼표 또는 줄바꿈으로 입력합니다."
+      },
+      "model": {
+        "name": "교정 모델",
+        "tooltip": "모델별 태그 순서와 작가 표기를 선택합니다. MOSS 문장과 레이아웃은 MOSS 프롬프트 스튜디오에서 작성하세요."
       }
     },
     "outputs": {
       "0": {
         "name": "교정된 프롬프트",
-        "tooltip": "ANIMA 순서와 문법 정리가 적용된 프롬프트 텍스트입니다."
+        "tooltip": "선택한 모델에 맞게 태그를 정리한 프롬프트를 출력합니다."
       },
       "1": {
         "name": "보고서",
@@ -29,17 +33,21 @@
   },
   "EasyUseAnimaPromptCorrectorSimple": {
     "display_name": "Anima 프롬프트 교정기 Simple",
-    "description": "프롬프트 하나만 받아 ANIMA 순서와 문법을 교정한 프롬프트 문자열만 출력합니다.",
+    "description": "선택한 모델에 맞게 태그를 정리한 프롬프트를 출력합니다.",
     "inputs": {
       "prompt": {
         "name": "프롬프트",
-        "tooltip": "ANIMA용으로 정규화하고 순서를 교정할 쉼표 구분 프롬프트 텍스트입니다."
+        "tooltip": "교정할 긍정 태그를 쉼표로 구분해 입력합니다."
+      },
+      "model": {
+        "name": "교정 모델",
+        "tooltip": "모델별 태그 순서와 작가 표기를 선택합니다. MOSS 문장과 레이아웃은 MOSS 프롬프트 스튜디오에서 작성하세요."
       }
     },
     "outputs": {
       "0": {
         "name": "프롬프트",
-        "tooltip": "ANIMA 순서와 문법 정리가 적용된 프롬프트 텍스트입니다."
+        "tooltip": "선택한 모델에 맞게 태그를 정리한 프롬프트를 출력합니다."
       }
     }
   },
@@ -385,7 +393,7 @@
     "inputs": {
       "EASYUSE_ANIMA_PROMPT_DATA": {
         "name": "EASYUSE_ANIMA_PROMPT_DATA",
-        "tooltip": "Anima Prompt Studio Advanced v2에서 나온 구조화 프롬프트 데이터입니다."
+        "tooltip": "Anima Prompt Studio Advanced v2 또는 MOSS Prompt Studio에서 전달한 프롬프트 데이터입니다."
       }
     },
     "outputs": {
@@ -521,7 +529,7 @@
     "inputs": {
       "EASYUSE_ANIMA_PROMPT_DATA": {
         "name": "EASYUSE_ANIMA_PROMPT_DATA",
-        "tooltip": "Anima Prompt Studio Advanced v2에서 나온 구조화 프롬프트 데이터입니다."
+        "tooltip": "Anima, MOSS, Krea2 스튜디오 출력 또는 PE 설정 노드를 연결합니다."
       },
       "unet_name": {
         "name": "unet_name",
@@ -1378,9 +1386,189 @@
       }
     }
   },
+  "EasyUseMossPromptStudio": {
+    "display_name": "MOSS 프롬프트 스튜디오",
+    "description": "장면과 생성 해상도를 정하고 캔버스에서 영역별 설명, 글자, 색상을 지정합니다. 박스가 없으면 장면 프롬프트만 전달합니다.",
+    "inputs": {
+      "prompt": {
+        "name": "장면 설명",
+        "tooltip": "전체 장면과 화풍을 입력합니다."
+      },
+      "negative_prompt": {
+        "name": "네거티브 프롬프트",
+        "tooltip": "원하는 경우 제외할 내용을 입력합니다."
+      },
+      "prompt_format": {
+        "name": "입력 형식",
+        "tooltip": "caption은 원문을 유지합니다. tags는 장면의 태그만 MOSS 순서로 정리합니다."
+      },
+      "width": {
+        "name": "너비",
+        "tooltip": "캔버스와 생성 이미지의 가로 픽셀 수입니다."
+      },
+      "height": {
+        "name": "높이",
+        "tooltip": "캔버스와 생성 이미지의 세로 픽셀 수입니다."
+      },
+      "regions": {
+        "name": "영역 편집",
+        "tooltip": "드래그로 박스를 그리고 각 영역의 설명, 글자, 색상을 편집합니다."
+      },
+      "pe_prompt": {
+        "name": "장면 PE",
+        "tooltip": "AiO 생성 시 선택한 내용만 강화합니다. 원문은 유지됩니다."
+      },
+      "pe_negative": {
+        "name": "네거티브 PE",
+        "tooltip": "AiO 생성 시 선택한 내용만 강화합니다. 원문은 유지됩니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "Easy Use Anima Input을 거쳐 AiO Generator (MOSS)에 연결합니다."
+      },
+      "1": {
+        "name": "장면 설명",
+        "tooltip": "장면 설명 또는 MOSS 레이아웃 JSON입니다."
+      },
+      "2": {
+        "name": "네거티브 프롬프트",
+        "tooltip": "입력한 네거티브 프롬프트입니다."
+      },
+      "3": {
+        "name": "너비",
+        "tooltip": "캔버스와 생성 이미지의 가로 픽셀 수입니다."
+      },
+      "4": {
+        "name": "높이",
+        "tooltip": "캔버스와 생성 이미지의 세로 픽셀 수입니다."
+      }
+    }
+  },
+  "EasyUseMossPromptStudioAdvanced": {
+    "display_name": "MOSS 프롬프트 스튜디오 고급",
+    "description": "해상도를 고른 뒤 BBox를 그리고 각 프롬프트 칸의 이름과 적용 대상을 정합니다.",
+    "inputs": {
+      "width": {
+        "name": "너비",
+        "tooltip": "캔버스와 생성 이미지의 가로 픽셀 수입니다."
+      },
+      "height": {
+        "name": "높이",
+        "tooltip": "캔버스와 생성 이미지의 세로 픽셀 수입니다."
+      },
+      "regions": {
+        "name": "영역 편집",
+        "tooltip": "영역별 위치, 이름, 유형, 글자와 색상을 지정합니다."
+      },
+      "advanced_fields": {
+        "name": "프롬프트 칸",
+        "tooltip": "긍정·부정 칸의 이름, 내용, 순서와 체크한 적용 대상을 저장합니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "Easy Use Anima Input을 거쳐 AiO Generator (MOSS)에 연결합니다."
+      },
+      "1": {
+        "name": "장면 설명",
+        "tooltip": "장면 설명 또는 MOSS 레이아웃 JSON입니다."
+      },
+      "2": {
+        "name": "네거티브 프롬프트",
+        "tooltip": "입력한 네거티브 프롬프트입니다."
+      },
+      "3": {
+        "name": "너비",
+        "tooltip": "캔버스와 생성 이미지의 가로 픽셀 수입니다."
+      },
+      "4": {
+        "name": "높이",
+        "tooltip": "캔버스와 생성 이미지의 세로 픽셀 수입니다."
+      }
+    }
+  },
+  "EasyUseKrea2PromptStudio": {
+    "display_name": "Krea2 프롬프트 스튜디오",
+    "description": "여러 칸의 문장을 순서대로 합칩니다. PE를 체크한 칸은 Krea2 AiO가 생성 직전에 강화합니다.",
+    "inputs": {
+      "width": {
+        "name": "너비",
+        "tooltip": "캔버스와 생성 이미지의 가로 픽셀 수입니다."
+      },
+      "height": {
+        "name": "높이",
+        "tooltip": "캔버스와 생성 이미지의 세로 픽셀 수입니다."
+      },
+      "advanced_fields": {
+        "name": "프롬프트 칸",
+        "tooltip": "긍정·네거티브 칸의 이름과 내용, 순서, PE 선택을 저장합니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "여러 칸의 문장을 순서대로 합칩니다. PE를 체크한 칸은 Krea2 AiO가 생성 직전에 강화합니다."
+      },
+      "1": {
+        "name": "장면 설명",
+        "tooltip": "강화 전 긍정 문장"
+      },
+      "2": {
+        "name": "네거티브 프롬프트",
+        "tooltip": "강화 전 네거티브 문장"
+      },
+      "3": {
+        "name": "너비",
+        "tooltip": "캔버스와 생성 이미지의 가로 픽셀 수입니다."
+      },
+      "4": {
+        "name": "높이",
+        "tooltip": "캔버스와 생성 이미지의 세로 픽셀 수입니다."
+      }
+    }
+  },
+  "EasyUsePromptEnhancerSettings": {
+    "display_name": "프롬프트 강화 설정 (PE)",
+    "description": "MOSS 또는 Krea2 스튜디오와 Easy Use Anima Input 사이에 연결합니다. 실제 강화는 AiO에서 실행합니다.",
+    "inputs": {
+      "EASYUSE_ANIMA_PROMPT_DATA": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "MOSS 또는 Krea2 스튜디오와 Easy Use Anima Input 사이에 연결합니다. 실제 강화는 AiO에서 실행합니다."
+      },
+      "enabled": {
+        "name": "PE 사용",
+        "tooltip": "끄면 모든 칸에 원문을 사용합니다."
+      },
+      "system_prompt": {
+        "name": "시스템 지시문",
+        "tooltip": "각 칸을 어떻게 다시 쓸지 지정합니다. 비우면 기본 지시문을 사용합니다."
+      },
+      "pe_seed": {
+        "name": "PE 시드",
+        "tooltip": "이미지의 시드와 독립적으로 적용합니다."
+      },
+      "max_tokens": {
+        "name": "최대 토큰",
+        "tooltip": "체크한 각 칸의 출력 길이 상한입니다."
+      },
+      "temperature": {
+        "name": "온도",
+        "tooltip": "0은 가장 가능성이 높은 토큰을 선택합니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "스튜디오의 프롬프트 데이터와 선택한 칸의 PE 설정입니다."
+      }
+    }
+  },
   "EasyUseMossAIOGenerator": {
     "display_name": "AiO Generator (MOSS)",
-    "description": "ComfyUI 기본 KSampler를 사용하는 MOSS 전용 AiO 생성기입니다. Highres, SAM3 Detailer, USDU/ResShift, Artist Mix, 일반 AiO hook과 KJ 최적화를 지원합니다. 모델별 지원 범위는 노드 안내를 확인하세요.",
+    "description": "ComfyUI 기본 KSampler를 사용하는 MOSS 전용 AiO 생성기입니다. Input에서 MOSS-Image, Qwen3.5 9B, CLIP 유형 moss_image, FLUX.2 VAE를 사용합니다. Highres, SAM3 Detailer, USDU/ResShift와 AiO hook을 지원합니다. 고급 옵션 > MOSS 전용 설정에서 SLG·텍스트 프롬프트 확장·Layout JSON을, 최적화에서 attention·컴파일을 설정합니다. DAVE는 MOSS 마스크가 있는 제공 노드가, Spectrum은 호환되는 MOSS 모델 패치 제공 노드가 필요합니다. 컴파일 호환성은 체크포인트와 런타임에 따라 다릅니다. Artist Mix·NegPip 지원은 프롬프트 모드에 따라 다르며 NegPip에는 native-MOSS 지원 ComfyUI-ppm도 필요합니다.",
     "inputs": {
       "easy_use_anima_input": {
         "name": "easy use anima input",
@@ -1416,7 +1604,7 @@
   },
   "EasyUseKrea2AIOGenerator": {
     "display_name": "AiO Generator (Krea2)",
-    "description": "ComfyUI 기본 KSampler를 사용하는 Krea2 전용 AiO 생성기입니다. Highres, SAM3 Detailer, USDU/ResShift, Artist Mix, 일반 AiO hook과 KJ 최적화를 지원합니다. 모델별 지원 범위는 노드 안내를 확인하세요.",
+    "description": "ComfyUI 기본 KSampler를 사용하는 Krea2 전용 AiO 생성기입니다. Input에서 Krea2, Qwen3-VL 4B, CLIP 유형 krea2, Qwen Image VAE를 사용합니다. 기본값은 Turbo 시작 설정인 8 steps, CFG 1, Euler/simple, shift 1.15입니다. RAW·커스텀 체크포인트는 해당 모델의 권장 샘플링 설정을 사용하세요. Highres, SAM3 Detailer, USDU/ResShift, Artist Mix와 AiO hook을 지원합니다. 고급 옵션 > 최적화에서 attention·컴파일을 설정합니다. Spectrum은 호환되는 Krea2 모델 패치 제공 노드가 필요합니다. Krea2에서는 DAVE·Safe PAG·Mod Guidance·NegPip을 지원하지 않습니다.",
     "inputs": {
       "easy_use_anima_input": {
         "name": "easy use anima input",

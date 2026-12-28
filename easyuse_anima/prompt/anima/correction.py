@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from .knowledge import PromptKnowledgeBase
 from .models import CorrectionResult, TagToken
 from .normalize import lookup_key, normalize_tag, render_artist_tag
-from .ordering import classify_tag, section_sort_key
+from .ordering import MOSS_TAGS, classify_tag, order_prompt_tokens
 from .parser import _is_escaped, parse_prompt, render_tags
 
 _WORD_RE = re.compile(r"[A-Za-z]+")
@@ -103,6 +103,7 @@ def _render_prompt_token(
     section_name: str,
     *,
     preserve_override_text: bool = False,
+    artist_marker: bool = True,
 ) -> str:
     preserve_text = preserve_override_text or _is_natural_language_token(syntax.tag_text)
     rendered = _render_token(
@@ -110,6 +111,8 @@ def _render_prompt_token(
         section_name,
         preserve_text=preserve_text,
     )
+    if section_name == "artist" and not artist_marker:
+        rendered = rendered.removeprefix("@")
     return f"{syntax.prefix}{rendered}{syntax.weight_suffix}{syntax.suffix}"
 
 
@@ -142,6 +145,7 @@ def inspect_prompt(
     text: str,
     *,
     profile: str = "prompt",
+    model: str = "Anima",
     knowledge_base: PromptKnowledgeBase | None = None,
     validate_artist_tags: bool = False,
     artist_overrides=(),
@@ -196,6 +200,7 @@ def inspect_prompt(
                     normalized,
                     section.value,
                     preserve_override_text=preserve_override_text,
+                    artist_marker=model in ("Anima", MOSS_TAGS),
                 ),
                 known=info is not None or manual_known,
                 section=section,
@@ -224,37 +229,36 @@ def correct_prompt(
     text: str,
     *,
     profile: str = "prompt",
+    model: str = "Anima",
     knowledge_base: PromptKnowledgeBase | None = None,
     validate_artist_tags: bool = False,
     artist_overrides=(),
     artist_exclusions=(),
 ) -> CorrectionResult:
-    """Normalize, deduplicate, classify, and reorder a prompt for ANIMA."""
+    """Normalize, deduplicate, classify, and reorder a tag prompt."""
 
     kb = knowledge_base or PromptKnowledgeBase.empty()
-    parsed = parse_prompt(text, profile=profile)
     inspected = inspect_prompt(
         text,
         profile=profile,
+        model=model,
         knowledge_base=kb,
         validate_artist_tags=validate_artist_tags,
         artist_overrides=artist_overrides,
         artist_exclusions=artist_exclusions,
     )
 
-    kept: list[tuple[int, TagToken]] = []
+    kept: list[TagToken] = []
     seen: set[str] = set()
-    duplicates: list[str] = []
-    for index, token in enumerate(inspected.tokens):
+    for token in inspected.tokens:
         if token.lookup_key in seen:
-            duplicates.append(token.normalized)
             continue
         seen.add(token.lookup_key)
-        kept.append((index, token))
+        kept.append(token)
 
-    kept.sort(key=lambda item: section_sort_key(item[0], item[1].section))
-    ordered = [token.text for _, token in kept]
-    corrected = render_tags(ordered, parsed.delimiter)
+    order_prompt_tokens(kept, model)
+    corrected = render_tags([token.text for token in kept], str(inspected.report["delimiter"]))
+    duplicates = inspected.duplicate_tags
     warnings: list[str] = []
     if inspected.unknown_tags:
         warnings.append(f"unknown tags: {', '.join(inspected.unknown_tags)}")
@@ -264,15 +268,14 @@ def correct_prompt(
     return CorrectionResult(
         text=corrected,
         original_text=text,
-        tokens=tuple(token for _, token in kept),
+        tokens=tuple(kept),
         unknown_tags=inspected.unknown_tags,
-        duplicate_tags=tuple(duplicates),
+        duplicate_tags=duplicates,
         warnings=tuple(warnings),
         changed=corrected != text,
         report={
-            "profile": parsed.profile,
-            "delimiter": parsed.delimiter,
-            "sections": [token.section.value for _, token in kept],
-            "removed_duplicates": duplicates,
+            **inspected.report,
+            "sections": [token.section.value for token in kept],
+            "removed_duplicates": list(duplicates),
         },
     )

@@ -427,15 +427,12 @@ def _encode_prompt_data_positive_conditioning(
     _encode_artist_delta_rms_override=None,
     _encode_artist_clustered_override=None,
 ) -> list:
-    blend_conditionings = (
-        _blend_conditionings_override or _planning._blend_conditionings
-    )
-    encode_artist_delta_rms = (
-        _encode_artist_delta_rms_override or _encode_artist_delta_rms
-    )
-    encode_artist_clustered = (
-        _encode_artist_clustered_override or _encode_artist_clustered
-    )
+    if data.get("source") in ("EasyUseMossPromptStudio", "EasyUseMossPromptStudioAdvanced", "EasyUseKrea2PromptStudio"):
+        if positive_execution_suffix and data.get("moss_layout"):
+            raise ValueError("[EasyUseAnima] Turn off NegPip Turbo for MOSS layout prompts.")
+        # A comma or newline can be part of the exact text to draw.
+        prompt = ", ".join(filter(None, (positive_prompt, positive_execution_suffix)))
+        return _encode_with_comfy_clip(clip, prompt)
     execution_suffix = _join_prompt_tokens(positive_execution_suffix)
     if execution_suffix:
         data = {
@@ -454,17 +451,17 @@ def _encode_prompt_data_positive_conditioning(
         artist_mix_dominant_isolation,
         artist_mix_dominant_threshold,
     )
-    artists = _coalesce_artist_mix_items(
-        _parse_artist_mix_items(str(artist_mix.get("artist_prompt") or ""))
-    )
-    if (
-        not artist_mix.get("enabled")
-        or artist_mix.get("mode") == ARTIST_MIX_MODE_PROMPT
-    ):
+    if not artist_mix.get("enabled") or artist_mix.get("mode") == ARTIST_MIX_MODE_PROMPT:
         return _encode_with_comfy_clip(
             clip, _inline_artist_prompt(data, positive_prompt, execution_suffix)
         )
 
+    blend_conditionings = _blend_conditionings_override or _planning._blend_conditionings
+    encode_artist_delta_rms = _encode_artist_delta_rms_override or _encode_artist_delta_rms
+    encode_artist_clustered = _encode_artist_clustered_override or _encode_artist_clustered
+    artists = _coalesce_artist_mix_items(
+        _parse_artist_mix_items(str(artist_mix.get("artist_prompt") or ""))
+    )
     base_prompt = _join_prompt_tokens(
         _prompt_data_artist_base_prompt(data, positive_prompt),
         execution_suffix,

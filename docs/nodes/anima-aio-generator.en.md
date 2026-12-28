@@ -1,5 +1,7 @@
 # AiO Generator (Anima / MOSS / Krea2)
 
+For per-field enhancement in MOSS and Krea2, connect [Prompt Enhancer Settings (PE)](prompt-enhancer.en.md) between Studio and Input.
+
 Use separate `AiO Generator (Anima)`, `AiO Generator (MOSS)` and
 `AiO Generator (Krea2)` nodes. Each fixes its model family and owns its settings,
 while generation, seed and saving code remain shared. The existing Anima node ID
@@ -7,11 +9,37 @@ and workflows are preserved. For the earlier MOSS development workflow, replace
 the generator with the MOSS node and transfer its `generation_settings` unchanged.
 Profiles from another model family cannot be applied.
 
-MOSS requires a core MOSS-capable ComfyUI build (validation target v0.42.1).
+MOSS requires a core MOSS-capable ComfyUI build (validation target v0.50.0).
 Select a MOSS diffusion model, Qwen3.5 9B text encoder, CLIP type `moss_image`,
 and FLUX.2 VAE in Input. Defaults: 25 steps, CFG 2.5, er_sde, simple, shift 5.
 Width and height must be multiples of 16. Family selection does not download or
 replace the selected resource files.
+
+### MOSS layer selection and phrase weights
+
+Open **⋯ → Advanced Options → Conditioning** in `AiO Generator (MOSS)`.
+Both features default to off. Negative encoding stays unchanged. They reuse the
+[standard MOSS files](https://huggingface.co/Comfy-Org/MOSS-Image) without
+additional weights or a KJNodes or MossYume installation. Tested on ComfyUI v0.50.0.
+
+| Setting | Behavior |
+| --- | --- |
+| MossYume L32 | Off uses native encoding. L32 normalizes the last block output and closely matches native MOSS. L32 + α = 1.23 scales only the last block's contribution before normalization. Blank text uses native encoding. |
+| MOSS prompt weights | `(red umbrella:1.3)` emphasizes a phrase, `(fog:0.5)` weakens it and `(hat:-1)` reverses the value vector. Removal is not guaranteed. Only marked occurrences are affected. |
+| Weight strength | Defaults to 1, range 0–4. At zero, markup is stripped and bracket offsets still apply. |
+
+With weights enabled, the encoder removes Prompt Studio's escapes on inline
+parentheses. This treats `\(red umbrella:1.3\)` as emphasis. Parentheses without
+a numeric weight stay literal. `a [cat|fox:-1] in snow` encodes two sentences and joins
+them with a −1 attention bias on the second sentence. Multiple groups advance
+together, cycling shorter lists. More alternatives use more tokens and memory.
+
+Turn off NegPip when using L32 or weights. For weights, set Artist Mix to
+`off` or `prompt` to preserve token alignment. Highres, Detailer and USDU reuse
+the conditioning. When USDU excludes general text, the new positive prompt
+is encoded with the same settings.
+
+### Krea2
 
 Krea2 uses a Krea2 diffusion model, Qwen3-VL 4B encoder, CLIP type `krea2` and
 `qwen_image_vae.safetensors`. Turbo defaults are 8 steps, CFG 1, Euler/simple
@@ -23,28 +51,77 @@ MOSS/Krea2 support txt2img, core LoRA loading, Artist Mix, Highres, SAM3 Detaile
 USDU/ResShift Upscale, KJ SageAttention/FP16 accumulation, generic
 AiO hooks, preview, postprocessing and saving. Optional features require their
 external nodes and local weights. The IP-Adapter and SnapRef hooks are specific to Anima.
-Torch Compile is available for Krea2. MOSS Torch Compile is disabled because
-the current native attention and quantized kernels fail compilation.
+KJ Torch Compile can be selected for all three models; Anima also offers
+Anima Block Compile. Compilation defaults to off and explicit saved tuning is preserved.
+MOSS INT8/ConvRot attention and fused-linear kernels on ComfyUI v0.42.1 have
+failed Inductor compilation with Spectrum disabled as well. Provider availability
+does not prove checkpoint kernel compatibility; AiO does not rewrite compile or attention settings.
+Recent ComfyUI-Anima-DAVE versions with the MOSS mask also support MOSS DAVE.
+New DAVE settings use the auto mask, strength 0.3 and tau 0.06; saved values survive.
 MOSS NegPip requires native-MOSS-capable ComfyUI-ppm; both MODEL and CLIP must
 report successful patching. Krea2 NegPip remains unsupported.
-MOSS Spectrum forecasting supports first pass, Highres, Detailer and USDU
-sampling when a separately installed Spectrum provider exposes the compatible
-`NativeMossSpectrumPatch` contract and advertises those stages. Each crop or
-tile starts with fresh forecast state. If a saved stage requests an unavailable
-patch, turn off Spectrum for that stage or install a compatible provider before
-running MOSS. Turning it off preserves the tuning values.
-This requires the native MOSS adapter; the separate-loader
-`MossSpectrumKSampler` does not satisfy the contract. The validated adapter is
-a separate development patch, not a claim of support in an upstream release.
+MOSS and Krea2 Spectrum forecasting supports first pass, Highres, Detailer and
+USDU sampling through the reviewed public Spectrum model patches.
+AiO calls the public `SpectrumMossModelPatch` / `SpectrumKrea2ModelPatch` nodes
+after checking their public inputs, MODEL output and explicit `patch` signature.
+AiO owns the reviewed model/stage mapping. Retired `Native*` IDs and private
+capability markers are no longer supported. Update older Spectrum beta/fork
+installations to a build with the public patches (reviewed MOSS `58848d4`, or
+combined MOSS/Krea2 `9cd1055`; later compatible builds also work). Saved AiO
+sampling settings are retained. No forecasting implementation is copied into AiO. The public
+patch keeps its `steps` input, but uses the sampler's actual sigma schedule.
 
-Krea2 uses ComfyUI KSampler without Spectrum for the first pass, Highres, every
-Detailer block and USDU. You can run an existing workflow or profile with
-Spectrum checked. Running it leaves the saved settings intact. To clear the
-saved switch, uncheck it in that stage, apply and save. Other stages and tuning
-values are preserved.
+These patches target ComfyUI's built-in model loaders; the separate-loader
+`MossSpectrumKSampler` does not satisfy the contract. Each crop or tile starts
+with fresh forecast state. Missing or incompatible providers disable unsupported
+controls while preserving saved values. The MOSS foundation was merged in [Spectrum PR #11](https://github.com/sorryhyun/ComfyUI-Spectrum-KSampler/pull/11);
+Krea2 is proposed separately in [Spectrum PR #12](https://github.com/sorryhyun/ComfyUI-Spectrum-KSampler/pull/12).
+These are development integrations,
+not a claim that an upstream release already includes the patches.
 
-MOSS and Krea2 do not support Anima Mod Guidance, DAVE, Safe PAG, DiT corrections
-or the Advanced/SPD sampler backends. Anima retains its Spectrum support.
+The Krea2 adapter targets the shared model architecture, including RAW and Turbo;
+it does not classify checkpoints by filename or force eight steps / CFG 1.
+The [official RAW example](https://huggingface.co/krea/Krea-2-Raw) uses 52 steps
+and `--cfg 3.5`. Its guidance convention corresponds to Comfy CFG **4.5**;
+see the [official sampler](https://github.com/krea-ai/krea-2/blob/main/sampling.py).
+Set sampler steps, CFG and flow shift for the checkpoint you use;
+Spectrum follows that actual schedule. Real-checkpoint validation currently
+covers Turbo INT8 only; RAW weights, output quality and speed are unverified.
+
+Krea2 forecasting is experimental. New Turbo settings use degree 1, history 8,
+three warmup and two final actual steps. Saved explicit values are preserved;
+older settings with six warmup and three tail steps may leave no forecasting
+window in an eight-step run. Compare quality with Spectrum disabled. Reference
+images, multi-frame inputs and unsupported head quantization use full computation.
+Anima Mod Guidance, Safe PAG, DiT corrections, Krea2 DAVE and the
+Advanced/SPD sampler backends remain unavailable for MOSS/Krea2 as applicable.
+Forecast support does not enable those independent features. Existing Anima
+Spectrum support is preserved.
+
+## MOSS model features
+
+MOSS Studio owns its layout and PE selections. Whole-caption enhancement and pasted layout JSON apply to plain inputs only. SLG is independent of the prompt source.
+
+Advanced Options contains a separate **MOSS settings** section. SLG defaults
+to off and prompt mode to Original, so opening existing workflows does not enhance their text.
+
+- **SLG**: Uncond changes the negative branch; Standard adds a prediction pass.
+  Select layers (default 22), start/end and first-pass/Highres/Detailer/USDU scopes.
+  Uncond needs a negative branch, normally skipped at CFG 1. Standard's official range is 0.01–1.
+- **Prompt enhancement**: run ComfyUI `TextGenerateV2` with the selected MOSS encoder.
+  This costs additional inference time. Set seed, output length and sampling controls;
+  execution metadata records both input and the caption actually used.
+- **Layout JSON**: paste the official `summary`/`items` object, or leave the editor
+  empty to use the input prompt's JSON. The core `MOSSImageLayoutPrompt` string output
+  can feed the existing prompt path. Coordinates are pixels relative to the canvas centre;
+  match the layout's dimensions to the first-pass resolution. Original mode also preserves
+  directly supplied layouts. Layout requires NegPip off; Layout and enhancement require
+  Artist Mix off. Conflicts produce an explanation without changing saved settings.
+
+MOSS captions retain their newlines and quoted text, and layouts are not rewritten as tag lists.
+The model's advertised 4K-token context is separate from the text-generation output limit.
+Future reference-image generation and GIF features are not advertised as currently supported.
+[Official MOSS feature and Layout guide](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md).
 
 Category: `EasyUse Anima/AiO`
 

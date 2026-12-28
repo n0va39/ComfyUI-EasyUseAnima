@@ -7,8 +7,23 @@
 - `corrected_prompt`
 - `report`
 
-쉼표로 구분된 프롬프트를 받아 ANIMA 순서로 정규화된 프롬프트와 JSON report를
-반환합니다.
+쉼표로 구분한 긍정 태그를 선택한 모델 순서로 정리하고 JSON 보고서를 반환합니다.
+두 교정기 모두 마지막 입력인 `model`로 규칙을 선택합니다. 기존 워크플로우의 기본값은 `Anima`입니다.
+
+## 모델별 순서
+
+| 모델 | 입력한 태그를 배치하는 순서 |
+| --- | --- |
+| Anima | 품질 → 메타 → 연도 → 등급 → 인원 → 캐릭터 → 작품 → @작가 → 일반 |
+| [MOSS-Image (tags)](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md) | 품질 → 점수 → 메타 → 연도 → 캐릭터 → 작품 → @작가 → 일반(인원 포함) |
+| [NoobAI-XL 1.0](https://huggingface.co/Laxhar/noobai-XL-1.0) | 권장 접두부(품질 → 연도 → 메타 → 등급) → 인원 → 캐릭터 → 작품 → 작가 → 일반 |
+| [Animagine XL 4.0](https://huggingface.co/cagliostrolab/animagine-xl-4.0) | 인원 → 캐릭터 → 작품 → 등급 → 일반 → 품질 → 메타 |
+| [Kohaku XL Epsilon](https://huggingface.co/KBlueLeaf/Kohaku-XL-Epsilon) | 인원 → 캐릭터 → 작품 → 작가 → 일반 → 품질 → 연도 → 메타 → 등급 |
+
+표는 모델별 권장 예시를 교정기에 적용한 순서입니다. 품질 태그나 작가를 임의로 추가하지 않습니다.
+분류되지 않은 태그는 일반 태그와 함께 입력 순서를 유지합니다. 작가로 분류된 태그의 `@`는
+세 XL 모델에서 제거됩니다. 모델 선택은 교정에만 적용되며 생성 모델을 바꾸지 않습니다.
+MOSS의 문장과 영역은 [MOSS 프롬프트 스튜디오](moss-prompt-studio.ko.md)를 사용하세요.
 
 ![Anima Prompt Corrector](../images/nodes/anima-prompt-corrector.png)
 
@@ -22,6 +37,7 @@
 입력:
 
 - `prompt`
+- `model` (선택)
 
 출력:
 

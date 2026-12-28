@@ -72,6 +72,8 @@ dict keys instead of relying on output slot order when new fields are added.
 - When artist mix is enabled, artist-field text is removed from the base prompt,
   and `Anima Prompt Data Conditioning` creates positive `CONDITIONING` with the
   selected artist mix mode.
+- Editing `positive_prompt` on the `EASYUSE_ANIMA_PROMPT_DATA` node changes the base text used by
+  Artist Mix. The original artists, weights and Studio input fields stay intact.
 - Artist Mix and Mod Guidance settings open in popups instead of expanding the
   node body. Each Artist Mix setting has an `i` help button explaining which
   branch or weight calculation it affects.

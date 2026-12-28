@@ -130,6 +130,8 @@ _DESCRIPTION_PREFIX_RE = re.compile(r"^\[([^\]]+)\]")
 
 
 _AUTOCOMPLETE_CACHE_SCHEMA_VERSION = 1
+# Rebuild user indexes produced before header lookup became case-insensitive.
+_CUSTOM_CSV_CACHE_SCHEMA_VERSION = 2
 
 
 _AUTOCOMPLETE_CACHE_LOAD_ATTEMPTS = 4
@@ -297,7 +299,8 @@ def available_autocomplete_sources(
 
 def _normalize(value: str) -> str:
     value = unicodedata.normalize("NFKC", str(value or ""))
-    value = re.sub(r"\\(.)", r"\1", value)
+    if "\\" in value:
+        value = re.sub(r"\\(.)", r"\1", value)
     value = value.replace("_", " ").casefold()
     value = _INLINE_SPACE_RE.sub(" ", value)
     return value.strip()
@@ -369,10 +372,13 @@ def _entry_from_parts(
         return None
     category = _normalize_category(category, source_kind)
     count_value = _safe_count(count)
-    description = _display_description(description)
-    category = _category_from_description(category, description)
-    search = _normalize(" ".join((tag, description)))
     tag_key = _normalize(tag)
+    description = _display_description(description) if description else ""
+    if description:
+        category = _category_from_description(category, description)
+        search = _normalize(f"{tag} {description}")
+    else:
+        search = tag_key
     return AutocompleteEntry(
         tag=tag,
         tag_key=tag_key,
@@ -384,7 +390,7 @@ def _entry_from_parts(
 
 
 def _looks_like_header(row: list[str]) -> bool:
-    normalized = {str(column or "").strip().casefold() for column in row}
+    normalized = set(row)
     return bool({"name", "tag", "category"} & normalized) and (
         "category" in normalized or "post_count" in normalized
     )
@@ -406,8 +412,8 @@ def _load_entries(path: Path = AUTOCOMPLETE_CSV) -> tuple[AutocompleteEntry, ...
         if first_row is None:
             return ()
 
-        if _looks_like_header(first_row):
-            fieldnames = [str(column or "").strip() for column in first_row]
+        fieldnames = [column.strip().casefold() for column in first_row]
+        if _looks_like_header(fieldnames):
             dict_reader = csv.DictReader(handle, fieldnames=fieldnames)
             for row in dict_reader:
                 entry = _entry_from_parts(
@@ -431,8 +437,9 @@ def _load_entries(path: Path = AUTOCOMPLETE_CSV) -> tuple[AutocompleteEntry, ...
 
 
 def _cache_key_from_resolved_path(path: Path) -> _AutocompleteCacheKey:
+    custom = is_custom_csv(path)
     try:
-        file_stat = validate_custom_csv(path) if is_custom_csv(path) else path.stat()
+        file_stat = validate_custom_csv(path) if custom else path.stat()
     except (FileNotFoundError, NotADirectoryError):
         mtime_ns = _MISSING_FILE_STAT
         size = _MISSING_FILE_STAT
@@ -447,7 +454,7 @@ def _cache_key_from_resolved_path(path: Path) -> _AutocompleteCacheKey:
         resolved_path=str(path),
         mtime_ns=mtime_ns,
         size=size,
-        schema_version=_AUTOCOMPLETE_CACHE_SCHEMA_VERSION,
+        schema_version=_CUSTOM_CSV_CACHE_SCHEMA_VERSION if custom else _AUTOCOMPLETE_CACHE_SCHEMA_VERSION,
     )
 
 

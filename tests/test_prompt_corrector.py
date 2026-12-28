@@ -46,7 +46,7 @@ from easyuse_anima.nodes.prompt_nodes import (
 )
 from easyuse_anima.prompt import advanced as prompt_advanced
 from easyuse_anima.prompt import artist_mix as prompt_artist_mix
-from easyuse_anima.prompt import artist_mix_conditioning, artist_mix_planning
+from easyuse_anima.prompt import artist_mix_conditioning, artist_mix_config, artist_mix_planning
 from easyuse_anima.prompt import conditioning as prompt_conditioning
 from easyuse_anima.prompt import contracts as prompt_contracts
 from easyuse_anima.prompt import correction as prompt_correction
@@ -121,6 +121,24 @@ from tests.comfy_host_fakes import patch_comfy_helper
 
 
 class PromptCorrectorTests(unittest.TestCase):
+    def test_model_profiles_use_selected_tag_order_and_artist_syntax(self):
+        prompt = "blue_hair, high_score, (@ink_pen:1.1), safe, newest, 1girl, highres, masterpiece, blue hair"
+        orders = {
+            "Anima": "high score, masterpiece, highres, newest, safe, 1girl, (@ink pen:1.1), blue hair",
+            "MOSS-Image (tags)": "masterpiece, high score, highres, newest, (@ink pen:1.1), blue hair, safe, 1girl",
+            "NoobAI-XL 1.0": "high score, masterpiece, newest, highres, safe, 1girl, (ink pen:1.1), blue hair",
+            "Animagine XL 4.0": "1girl, safe, blue hair, (ink pen:1.1), newest, high score, masterpiece, highres",
+            "Kohaku XL Epsilon": "1girl, (ink pen:1.1), blue hair, high score, masterpiece, newest, highres, safe",
+        }
+        self.assertEqual(EasyUseAnimaPromptCorrector.INPUT_TYPES()["optional"]["model"][0], list(orders))
+        with patch.object(prompt_nodes, "_load_prompt_knowledge_base", return_value=None):
+            for model, expected in orders.items():
+                with self.subTest(model=model):
+                    full, report = EasyUseAnimaPromptCorrector().correct(prompt, "", "", model)
+                    self.assertEqual(full, expected)
+                    self.assertEqual(json.loads(report)["duplicate_tags"], ["blue hair"])
+                    self.assertEqual(EasyUseAnimaPromptCorrectorSimple().correct(prompt, model), (expected,))
+
     def test_simple_node_has_single_prompt_input_and_output(self):
         input_types = EasyUseAnimaPromptCorrectorSimple.INPUT_TYPES()
 
@@ -882,7 +900,7 @@ class PromptBuilderTests(unittest.TestCase):
 
         with patch_comfy_helper(prompt_data_nodes, "_encode_with_comfy_clip", fake_encode):
             with patch.object(
-                prompt_artist_mix,
+                artist_mix_config,
                 "_correct_builder_prompt",
                 return_value="corrected prompt",
             ) as correct_mock:
@@ -899,7 +917,7 @@ class PromptBuilderTests(unittest.TestCase):
 
         encoded_texts.clear()
         with patch_comfy_helper(prompt_data_nodes, "_encode_with_comfy_clip", fake_encode):
-            with patch.object(prompt_artist_mix, "_correct_builder_prompt") as correct_mock:
+            with patch.object(artist_mix_config, "_correct_builder_prompt") as correct_mock:
                 front_positive = EasyUseAnimaArtistMixConditioning().encode(
                     object(),
                     prompt="1girl",
@@ -1796,6 +1814,35 @@ class PromptBuilderTests(unittest.TestCase):
                 self.assertIn("1girl", encoded_prompt)
                 self.assertEqual(encoded_prompt.count("artist_a"), 1)
                 self.assertEqual(encoded_prompt.count("artist_b"), 1)
+
+    def test_artist_mix_uses_edited_prompt_for_every_branch(self):
+        fields = [
+            {"pane": "positive", "type": "artist", "text": "artist_a, artist_b"},
+            {"pane": "positive", "type": "general", "text": "forest"},
+        ]
+        for mode in ("exact", "off"):
+            original = EasyUseAnimaPromptStudioAdvancedV2().build(
+                False, False, False, False, json.dumps(fields), artist_mix_mode=mode,
+            )["result"][0]
+            before = json.dumps(original)
+            for text in ("ocean", "ocean, artist_a", ""):
+                with self.subTest(mode=mode, text=text), patch.object(
+                    artist_mix_conditioning, "_encode_with_comfy_clip",
+                    side_effect=lambda clip, prompt: [[prompt, {}]],
+                ) as encode:
+                    data, positive, *_ = EasyUseAnimaPromptDataUnpack().unpack(original, positive_prompt=text)
+                    prompt_artist_mix._encode_prompt_data_positive_conditioning(
+                        object(), data, positive, artist_mix_mode="exact",
+                        positive_execution_suffix="(haze:-1)",
+                    )
+                    prompts = [call.args[1] for call in encode.call_args_list]
+                    self.assertEqual(len(prompts), 2)
+                    for prompt, artist in zip(prompts, ("artist_a", "artist_b")):
+                        self.assertNotIn("forest", prompt)
+                        self.assertEqual("ocean" in prompt, bool(text))
+                        self.assertEqual(prompt.count(artist), 1)
+                        self.assertEqual(prompt.count("(haze:-1)"), 1)
+                    self.assertEqual(json.dumps(original), before)
 
     def test_scheduled_average_reuses_clip_results_only_within_the_schedule(self):
         artists = [("@a", 1.0), ("@b", 2.0), ("@c", 3.0)]

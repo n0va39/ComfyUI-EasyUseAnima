@@ -3,6 +3,8 @@
 import {
   easyuseAnimaWatchLocale,
 } from "../easyuse_anima_i18n.js";
+import { mountMossEditor } from "./moss_editor.js";
+import { mountCaptionStudio } from "./moss_advanced.js";
 import {
   FIELD_NAMES,
   EXTEND_FIELD_NAMES,
@@ -706,6 +708,12 @@ function createPromptStudioExtensionRuntime(app, api) {
         }
         refreshAllPromptHighlights(app, promptHighlightHooks(), true);
       });
+    },
+    nodeCreated(node) {
+      if (node.comfyClass === "EasyUseMossPromptStudio") mountMossEditor(node);
+      if (["EasyUseMossPromptStudioAdvanced", "EasyUseKrea2PromptStudio"].includes(node.comfyClass)) {
+        mountCaptionStudio(node);
+      }
     },
     async beforeRegisterNodeDef(nodeType, nodeData) {
       registerPromptStudioNodeHooks(nodeType, nodeData, {

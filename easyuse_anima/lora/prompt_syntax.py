@@ -130,7 +130,7 @@ def _normalize_lora_stack(lora_stack) -> list[tuple[str, float, float]]:
     return entries
 
 
-def _lora_stack_signature(lora_stack) -> list[dict[str, Any]]:
+def _lora_stack_signature(lora_stack, *, active_only: bool = False) -> list[dict[str, Any]]:
     return [
         {
             "name": name,
@@ -138,6 +138,7 @@ def _lora_stack_signature(lora_stack) -> list[dict[str, Any]]:
             "strength_clip": clip_strength,
         }
         for name, model_strength, clip_strength in _normalize_lora_stack(lora_stack)
+        if not active_only or model_strength or clip_strength
     ]
 
 

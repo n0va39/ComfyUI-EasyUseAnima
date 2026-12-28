@@ -1,0 +1,9 @@
+ComfyUI-MossYume-L32
+MossYume L32 Text Encode
+
+This independent extension implements the MossYume L32-C Fine text encoding
+method. The extension code and accompanying tests are distributed under the
+Apache License, Version 2.0. See LICENSE for the full terms.
+
+ComfyUI, Qwen model weights, tokenizers and other extensions are supplied
+separately. Their names identify compatible software and models.

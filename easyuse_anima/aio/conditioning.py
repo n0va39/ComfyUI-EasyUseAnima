@@ -15,6 +15,7 @@ from ..prompt.advanced import (
 from ..prompt.contracts import AdvancedField
 from ..prompt.data import _normalize_prompt_data
 from .generation_defaults import AIO_USDU_PROMPT_FULL, AIO_USDU_PROMPT_NO_GENERAL
+from .moss_encoding import MossPositiveCLIP
 from .negpip import _aio_negpip_execution_prompts
 
 
@@ -87,6 +88,8 @@ def _aio_usdu_conditioning(
     exclude_positive_quality: bool = False,
     exclude_negative_quality: bool = False,
     negpip_mode: str = "off",
+    *,
+    moss_encoding=None,
 ):
     prompt_full = AIO_USDU_PROMPT_FULL
     prompt_no_general = AIO_USDU_PROMPT_NO_GENERAL
@@ -122,7 +125,8 @@ def _aio_usdu_conditioning(
         negative_prompt,
         negpip_mode,
     )
-    positive_conditioning = _encode_with_comfy_clip(clip, prompt)
+    positive_clip = MossPositiveCLIP(clip, moss_encoding) if moss_encoding else clip
+    positive_conditioning = _encode_with_comfy_clip(positive_clip, prompt)
     negative_conditioning = _encode_with_comfy_clip(clip, negative_prompt)
     return positive_conditioning, negative_conditioning
 

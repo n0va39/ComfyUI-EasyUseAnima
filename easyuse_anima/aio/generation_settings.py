@@ -22,13 +22,44 @@ from .generation_migrations import (
 )
 from .generation_output import AIOGenerationPreviewConfig, AIOGenerationSaveConfig
 from .generation_sampling import AIOGenerationSamplerConfig
-from .generation_values import ObjectState, expect_int, expect_str, expect_object, required
+from .generation_values import (
+    ObjectState,
+    expect_bool,
+    expect_int,
+    expect_number,
+    expect_object,
+    expect_str,
+    required,
+)
 from .negpip import AIOGenerationNegPipConfig
 
 AIOGenerationSettingsNormalizer: TypeAlias = Callable[
     [Mapping[str, object]],
     Mapping[str, object],
 ]
+
+
+@dataclass(frozen=True, slots=True)
+class MossEncodingConfig:
+    state: ObjectState
+    layer: str
+    prompt_weight: bool
+    strength: float
+
+    @classmethod
+    def from_value(cls, value: object) -> MossEncodingConfig:
+        data = expect_object(value, "moss_encoding")
+        return cls(
+            ObjectState.from_source(data, ("layer", "prompt_weight", "strength")),
+            expect_str(required(data, "layer"), "moss_encoding.layer"),
+            expect_bool(required(data, "prompt_weight"), "moss_encoding.prompt_weight"),
+            expect_number(required(data, "strength"), "moss_encoding.strength"),
+        )
+
+    def to_dict(self) -> dict[str, object]:
+        return self.state.compose({
+            "layer": self.layer, "prompt_weight": self.prompt_weight, "strength": self.strength,
+        })
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +72,7 @@ class AIOGenerationConfig:
     model_settings: ObjectState
     sampler: AIOGenerationSamplerConfig
     negpip: AIOGenerationNegPipConfig
+    moss_encoding: MossEncodingConfig
     model_patches: AIOGenerationModelPatchesConfig
     mod_guidance: AIOGenerationModGuidanceConfig
     artist_mix: AIOGenerationArtistMixConfig
@@ -55,7 +87,7 @@ class AIOGenerationConfig:
     def from_dict(cls, source: Mapping[str, object]) -> AIOGenerationConfig:
         known = (
             "schema", "version", "mode", "model_family", "model_settings", "sampler", "negpip", "model_patches", "mod_guidance",
-            "artist_mix", "highres", "upscale", "postprocess", "detailer", "save", "preview",
+            "moss_encoding", "artist_mix", "highres", "upscale", "postprocess", "detailer", "save", "preview",
         )
         return cls(
             state=ObjectState.from_source(source, known),
@@ -68,6 +100,7 @@ class AIOGenerationConfig:
             ),
             sampler=AIOGenerationSamplerConfig.from_value(required(source, "sampler")),
             negpip=AIOGenerationNegPipConfig.from_value(required(source, "negpip")),
+            moss_encoding=MossEncodingConfig.from_value(required(source, "moss_encoding")),
             model_patches=AIOGenerationModelPatchesConfig.from_value(required(source, "model_patches")),
             mod_guidance=AIOGenerationModGuidanceConfig.from_value(required(source, "mod_guidance")),
             artist_mix=AIOGenerationArtistMixConfig.from_value(required(source, "artist_mix")),
@@ -86,6 +119,7 @@ class AIOGenerationConfig:
             "model_settings": self.model_settings.compose({}),
             "sampler": self.sampler.to_dict(),
             "negpip": self.negpip.to_dict(),
+            "moss_encoding": self.moss_encoding.to_dict(),
             "model_patches": self.model_patches.to_dict(),
             "mod_guidance": self.mod_guidance.to_dict(),
             "artist_mix": self.artist_mix.to_dict(), "highres": self.highres.to_dict(),

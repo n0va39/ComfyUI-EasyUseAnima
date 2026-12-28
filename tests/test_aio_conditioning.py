@@ -1,14 +1,21 @@
 from __future__ import annotations
 
+import copy
+import sys
 import unittest
+from types import SimpleNamespace
 from typing import get_type_hints
 from unittest.mock import Mock, patch
 
-from easyuse_anima.aio import conditioning
+import torch
+
+from easyuse_anima.aio import conditioning, first_pass_cache, generation_normalization
+from easyuse_anima.aio import moss_encoding as moss
 from easyuse_anima.aio.generation_defaults import (
     AIO_USDU_PROMPT_FULL,
     AIO_USDU_PROMPT_NO_GENERAL,
 )
+from easyuse_anima.aio.generation_settings import AIOGenerationConfig, MossEncodingConfig
 from easyuse_anima.prompt.contracts import AdvancedField
 from tests.comfy_host_fakes import patch_comfy_helper
 
@@ -201,6 +208,204 @@ class AIOConditioningMoveTests(unittest.TestCase):
 
         self.assertEqual(result, ("first:", "replacement:fallback negative"))
         self.assertEqual(calls, [("first", ""), ("replacement", "fallback negative")])
+
+
+def _moss_options(layer="l32_1_23", weight=False, strength=1.0):
+    return MossEncodingConfig.from_value(dict(layer=layer, prompt_weight=weight, strength=strength))
+
+
+class FakeQwen:
+    """One token per character. Deliberately avoid any real model or vocabulary IDs."""
+
+    def __init__(self):
+        self.calls = []
+        self.layers = None
+        self.fail = False
+        self.norm = Mock(side_effect=lambda x: x * 2)
+        self.encoder = SimpleNamespace(num_layers=32, layer_norm_hidden_state=False,
+                                       transformer=SimpleNamespace(model=SimpleNamespace(norm=self.norm)))
+        self.patcher = SimpleNamespace(get_model_object=lambda name: self.encoder)
+        self.cond_stage_model = SimpleNamespace(reset_clip_options=Mock())
+        backend = SimpleNamespace(
+            decode=lambda ids, **_: "".join(map(chr, ids)),
+            encode=lambda text, **_: SimpleNamespace(ids=list(map(ord, text)), offsets=[(i,i+1) for i in range(len(text))]),
+        )
+        self.tokenizer = SimpleNamespace(qwen35_9b=SimpleNamespace(tokenizer=SimpleNamespace(tokenizer=backend)))
+
+    def tokenize(self, text):
+        return {"qwen35_9b": [[(ord(c), 1.) for c in "\n" + text.strip() + "<|im_end|>"]]}
+
+    def clone(self):
+        return copy.copy(self)
+
+    def clip_layer(self, layers):
+        self.layers = layers
+
+    def encode_from_tokens_scheduled(self, tokens):
+        self.calls.append(self.layers)
+        if self.fail:
+            raise RuntimeError("interrupted")
+        n = len(tokens["qwen35_9b"][0])
+        state = torch.ones((1, n, 4096))
+        if self.layers is not None:
+            state = torch.stack([state * i for i in self.layers], dim=1)
+        return [[state, {"clip_start_percent": key, "attention_mask": torch.ones((1, n)),
+                         "pooled_output": None, "context_attention_bias": torch.full((1, n), 0.125)}]
+                for key in (0, 0.6)]
+
+
+def _encode_moss(clip, config, text):
+    adapter = moss.MossPositiveCLIP(clip, config)
+    return adapter.encode_from_tokens_scheduled(adapter.tokenize(text))
+
+
+class MossEncodingTests(unittest.TestCase):
+    def test_l32_reads_once_normalizes_last_delta_and_restores_shared_encoder(self):
+        clip = FakeQwen()
+        for i, (mode, value) in enumerate([("l32", 64.), ("l32_1_23", 64.46)]):
+            frames = _encode_moss(clip, _moss_options(mode), "red")
+            self.assertEqual(len(clip.calls), i + 1)
+            self.assertEqual([m["clip_start_percent"] for _, m in frames], [0, .6])
+            for state, meta in frames:
+                self.assertEqual(state.shape[1], meta["attention_mask"].shape[1])
+                self.assertAlmostEqual(state[0, 0, 1].item(), value, places=4)
+        self.assertIsNone(clip.layers)
+        self.assertEqual(clip.calls, [[32], [31, 32]])
+        clip.fail = True
+        with self.assertRaisesRegex(RuntimeError, "interrupted"):
+            _encode_moss(clip, _moss_options(), "cloud")
+        self.assertEqual(clip.cond_stage_model.reset_clip_options.call_count, 3)
+
+    def test_empty_text_and_invalid_encoder(self):
+        clip = FakeQwen()
+        self.assertEqual(_encode_moss(clip, _moss_options(), "   ")[0][0][0, 0, 0].item(), 1)
+        self.assertEqual(clip.calls, [None])
+        clip.encoder.num_layers = 28
+        with self.assertRaisesRegex(ValueError, "Qwen"):
+            _encode_moss(clip, _moss_options(), "x")
+        clip.tokenize = lambda _: {"qwen35_9b": [[(1, 1), (2, 0.5)]]}
+        with self.assertRaisesRegex(ValueError, "plain"):
+            _encode_moss(clip, _moss_options(), "x")
+
+    def test_weights_target_only_marked_occurrences_and_preserve_masks_and_bias(self):
+        clip = FakeQwen()
+        with patch.dict(sys.modules, {"comfy.conds": SimpleNamespace(CONDRegular=lambda tensor: tensor)}):
+            frames = _encode_moss(clip, _moss_options("off", True), "  비 (비:1.3) (a:0.5)(b:-1) [c|def:-1]")
+        self.assertEqual(clip.calls, [None, None])
+        n = len(clip.tokenize("비 비 ab c")["qwen35_9b"][0])
+        for state, info in frames:
+            bias = info["context_attention_bias"]
+            scales = info["model_conds"][moss._VALUE_SCALE]
+            self.assertEqual(bias.shape, info["attention_mask"].shape)
+            self.assertEqual(scales.shape, state.shape[:2])
+            self.assertAlmostEqual(bias[0, 1].item(), .125)
+            self.assertAlmostEqual(bias[0, 3].item(), .725, places=5)
+            self.assertAlmostEqual(bias[0, n+3].item(), -.275, places=5)
+            self.assertEqual(scales[0, 5:7].tolist(), [.5, -1.])
+            self.assertEqual(scales[0, n+5:n+7].tolist(), [.5, -1.])
+
+    def test_prompt_studio_inline_weights_and_literal_parentheses_match_native_text(self):
+        clip = FakeQwen()
+        adapter = moss.MossPositiveCLIP(clip, _moss_options(layer="off", weight=True))
+        text = r"a \(robot\) carrying a \(red umbrella:1.35\) in [rain|snow], (mist:0.6)"
+        for seq, weather in zip(adapter.tokenize(text), ["rain", "snow"], strict=True):
+            plain = f"a (robot) carrying a red umbrella in {weather}, mist"
+            self.assertEqual(seq.tokens, clip.tokenize(plain))
+            self.assertAlmostEqual(seq.biases[1 + plain.index("red")], .7)
+            self.assertAlmostEqual(seq.scales[1 + plain.index("mist")], .6)
+        composed = adapter.tokenize("cafe\u0301 (cloud:2)")[0]
+        self.assertEqual(composed.tokens, clip.tokenize("café cloud"))
+        self.assertEqual(composed.biases[1 + len("café ")], 2.)
+
+    def test_zero_strength_still_blends_and_alternatives_cycle(self):
+        self.assertEqual(list(moss._alternatives("[a|b] [c|d:-1|e:1]")),
+                         [("a c", 0), ("b d", -1), ("a e", 1)])
+        clip = FakeQwen()
+        state, info = _encode_moss(clip, _moss_options(weight=True, strength=0), "(red:0.2) [a|b:-1]")[0]
+        self.assertNotIn("model_conds", info)
+        self.assertEqual(info["context_attention_bias"][0, -1].item(), -.875)
+        self.assertEqual(state.shape[1], 2 * len(clip.tokenize("red a")["qwen35_9b"][0]))
+        self.assertEqual(clip.calls, [[31, 32], [31, 32]])
+
+    def test_value_patch_leaves_text_encoder_latent_reference_and_unmarked_rows_intact(self):
+        scale = torch.tensor([[.5, -1.], [1., .25]])
+        latent = torch.zeros((2, 8, 2, 3))
+        context = torch.ones((2, 2, 4))
+        upstream = Mock(side_effect=lambda fn, *args, **kwargs: fn(*args, **kwargs))
+
+        def evaluate(x, t, ctx, opts, **kwargs):
+            self.assertNotIn(moss._VALUE_SCALE, kwargs)
+            v = torch.ones((2, 9, 3))
+            callback = opts["optimized_attention_override"]
+            def get_values(q, k, v, heads, **kw):
+                return v
+            self.assertIs(callback(get_values, v, v, v, 1, transformer_options=opts), v)
+            joint = {**opts, "block_type": "single"}
+            out = callback(get_values, v, v, v, 1, transformer_options=joint)
+            self.assertTrue(torch.all(v == 1))
+            self.assertTrue(torch.all(out[:, :6] == 1))
+            self.assertTrue(torch.all(out[:, 8:] == 1))
+            return out[:, 6:8, 0]
+
+        opts = {"optimized_attention_override": upstream}
+        result = moss._scale_moss_values(evaluate, latent, 1, context, opts, **{moss._VALUE_SCALE: scale})
+        torch.testing.assert_close(result, scale)
+        self.assertIs(opts["optimized_attention_override"], upstream)
+        self.assertEqual(upstream.call_count, 2)
+        untouched = Mock()
+        moss._scale_moss_values(untouched, latent, 1, context, opts)
+        untouched.assert_called_once_with(latent, 1, context, opts)
+
+    def test_usdu_reencodes_only_positive_when_general_is_removed(self):
+        clip = FakeQwen()
+        with patch.object(conditioning, "_encode_with_comfy_clip", side_effect=lambda c, _: c):
+            pos, neg = conditioning._aio_usdu_conditioning(
+                clip, "p", "n", {"prompt_mode": "no_general"}, "best", "empty", moss_encoding=_moss_options(),
+            )
+            self.assertIsInstance(pos, moss.MossPositiveCLIP)
+            self.assertIs(neg, clip)
+            self.assertEqual(conditioning._aio_usdu_conditioning(
+                clip, "p", "n", {}, "", "", moss_encoding=_moss_options(),
+            ), ("p", "n"))
+
+    def test_normalization_conflicts_cache_and_other_models(self):
+        settings = generation_normalization._normalize_aio_generation_settings({
+            "model_family": "moss_image", "moss_encoding": {"layer": "unknown", "strength": 9, "extra": 2},
+        })
+        encoding = settings["moss_encoding"]
+        self.assertEqual(encoding, dict(layer="off", prompt_weight=False, strength=4, extra=2))
+        def active():
+            return moss.active_moss_encoding(AIOGenerationConfig.from_dict(settings))
+        def cache_key():
+            return first_pass_cache._aio_first_pass_cache_key(
+                cache_scope="test", context={}, prompt_data={}, lora_stack=None, settings=settings,
+                positive_prompt="test", negative_prompt="", quality_tags="", quality_neg="",
+                use_anima_mod_guidance=False, use_negative_anima_mod_guidance=False, width=512, height=512,
+            )
+        base = cache_key()
+        encoding["strength"] = 0
+        self.assertIsNone(active())
+        self.assertEqual(cache_key(), base)
+        encoding["layer"] = "l32"
+        self.assertNotEqual(cache_key(), base)
+        self.assertEqual(active().layer, "l32")
+        settings["negpip"]["mode"] = "turbo"
+        with self.assertRaisesRegex(ValueError, "NegPip"):
+            active()
+        settings["negpip"]["mode"] = "off"
+        encoding["prompt_weight"] = True
+        weighted = cache_key()
+        encoding["strength"] = 1.0
+        self.assertNotEqual(cache_key(), weighted)
+        settings["artist_mix"]["mode"] = "average"
+        with self.assertRaisesRegex(ValueError, "Artist Mix"):
+            active()
+        for name in ("anima", "krea2"):
+            settings["model_family"] = name
+            self.assertIsNone(active())
+            previous = cache_key()
+            encoding["prompt_weight"] = not encoding["prompt_weight"]
+            self.assertEqual(previous, cache_key())
 
 
 if __name__ == "__main__":

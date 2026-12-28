@@ -2,30 +2,15 @@
 
 from __future__ import annotations
 
-import inspect
 import platform
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from ..infrastructure.comfy.capabilities import _find_loaded_node_class
+from .optimization import TORCH_COMPILE_NODE_ID, inspect_kj_torch_compile_contract
 
 AIO_TORCH_COMPILE_DIAGNOSTICS_SCHEMA_VERSION = 1
 AIO_TORCH_COMPILE_DIAGNOSTICS_POLICY_VERSION = "diagnostics-v1"
-TORCH_COMPILE_NODE_ID = "TorchCompileModelAdvanced"
-
-_EXPECTED_PATCH_PARAMETERS = (
-    "model",
-    "backend",
-    "fullgraph",
-    "mode",
-    "dynamic",
-    "dynamo_cache_size_limit",
-    "compile_transformer_blocks_only",
-    "debug_compile_keys",
-    "disable_dynamic_vram",
-)
-_REQUIRED_NODE_INPUTS = _EXPECTED_PATCH_PARAMETERS[:-1]
-_OPTIONAL_NODE_INPUTS = (_EXPECTED_PATCH_PARAMETERS[-1],)
 _CHOICE_INPUTS = ("backend", "mode", "dynamic")
 _MAX_TEXT_LENGTH = 160
 _MAX_INPUT_NAMES = 64
@@ -44,20 +29,6 @@ def _torch_module():
     import torch  # pyright: ignore[reportMissingImports]
 
     return torch
-
-
-def _input_map(value: object) -> dict[str, object]:
-    if not isinstance(value, Mapping):
-        return {}
-    merged: dict[str, object] = {}
-    for section in ("required", "optional"):
-        inputs = value.get(section)
-        if not isinstance(inputs, Mapping):
-            continue
-        for name, spec in inputs.items():
-            if isinstance(name, str) and len(merged) < _MAX_INPUT_NAMES:
-                merged[name] = spec
-    return merged
 
 
 def _choice_values(spec: object) -> list[str]:
@@ -80,38 +51,6 @@ def _choice_values(spec: object) -> list[str]:
     return values
 
 
-def _patch_signature_compatible(node_class: type) -> bool:
-    patch = getattr(node_class, "patch", None)
-    if not callable(patch):
-        return False
-    try:
-        parameters = list(inspect.signature(patch).parameters.values())
-    except (TypeError, ValueError):
-        return False
-    if parameters and parameters[0].name in {"self", "cls"}:
-        parameters = parameters[1:]
-    positional = [
-        parameter
-        for parameter in parameters
-        if parameter.kind
-        in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
-    ]
-    if tuple(parameter.name for parameter in positional[: len(_EXPECTED_PATCH_PARAMETERS)]) != (
-        _EXPECTED_PATCH_PARAMETERS
-    ):
-        return False
-    return not any(
-        parameter.default is inspect.Parameter.empty
-        and parameter.kind
-        in (
-            inspect.Parameter.POSITIONAL_ONLY,
-            inspect.Parameter.POSITIONAL_OR_KEYWORD,
-            inspect.Parameter.KEYWORD_ONLY,
-        )
-        for parameter in parameters[len(_EXPECTED_PATCH_PARAMETERS) :]
-    )
-
-
 def _kj_contract(
     find_node_class: Callable[[str], Any],
 ) -> dict[str, object]:
@@ -119,60 +58,24 @@ def _kj_contract(
         node_class = find_node_class(TORCH_COMPILE_NODE_ID)
     except Exception:
         node_class = None
-    if node_class is None:
-        return {
-            "available": False,
-            "compatible": False,
-            "supported_inputs": [],
-            "input_options": {},
-            "missing_inputs": list(_REQUIRED_NODE_INPUTS + _OPTIONAL_NODE_INPUTS),
-            "unexpected_required_inputs": [],
-            "signature_compatible": False,
-            "inspection_error": False,
-        }
-
+    contract = inspect_kj_torch_compile_contract(node_class)
+    inputs = contract.pop("inputs")
     try:
-        input_types = node_class.INPUT_TYPES()
-        required = input_types.get("required", {}) if isinstance(input_types, Mapping) else {}
-        if not isinstance(required, Mapping):
-            required = {}
-        inputs = _input_map(input_types)
-        missing_inputs = [
-            name
-            for name in _REQUIRED_NODE_INPUTS + _OPTIONAL_NODE_INPUTS
-            if name not in inputs
-        ]
-        unexpected_required = sorted(
-            str(name)
-            for name in required
-            if isinstance(name, str) and name not in _EXPECTED_PATCH_PARAMETERS
+        supported_inputs = sorted(
+            _bounded_text(name) for name in inputs if isinstance(name, str)
         )[:_MAX_INPUT_NAMES]
-        signature_compatible = _patch_signature_compatible(node_class)
-        return {
-            "available": True,
-            "compatible": not missing_inputs
-            and not unexpected_required
-            and signature_compatible,
-            "supported_inputs": sorted(inputs)[:_MAX_INPUT_NAMES],
-            "input_options": {
-                name: _choice_values(inputs.get(name)) for name in _CHOICE_INPUTS
-            },
-            "missing_inputs": missing_inputs,
-            "unexpected_required_inputs": unexpected_required,
-            "signature_compatible": signature_compatible,
-            "inspection_error": False,
-        }
+        input_options = {
+            name: _choice_values(inputs.get(name)) for name in _CHOICE_INPUTS
+        } if inputs else {}
     except Exception:
-        return {
-            "available": True,
-            "compatible": False,
-            "supported_inputs": [],
-            "input_options": {},
-            "missing_inputs": list(_REQUIRED_NODE_INPUTS + _OPTIONAL_NODE_INPUTS),
-            "unexpected_required_inputs": [],
-            "signature_compatible": False,
-            "inspection_error": True,
-        }
+        contract.update(compatible=False, inspection_error=True)
+        supported_inputs, input_options = [], {}
+    return {
+        **contract,
+        "available": node_class is not None,
+        "supported_inputs": supported_inputs,
+        "input_options": input_options,
+    }
 
 
 def _accelerator_environment(torch: Any) -> tuple[dict[str, object], list[str]]:
@@ -279,7 +182,9 @@ def collect_torch_compile_diagnostics(
     elif kj["inspection_error"]:
         reason_codes.append("kj_input_contract_unreadable")
     else:
-        if kj["missing_inputs"] or kj["unexpected_required_inputs"]:
+        if not kj["node_schema_compatible"]:
+            reason_codes.append("kj_node_contract_drift")
+        if not kj["input_compatible"]:
             reason_codes.append("kj_input_contract_drift")
         if not kj["signature_compatible"]:
             reason_codes.append("kj_patch_signature_drift")

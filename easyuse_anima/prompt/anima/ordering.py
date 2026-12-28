@@ -1,11 +1,11 @@
-"""ANIMA tag classification and ordering rules."""
+"""Shared tag classification and model-specific positive prompt order."""
 
 from __future__ import annotations
 
 import re
 from types import MappingProxyType
 
-from .models import TagInfo, TagSection
+from .models import TagInfo, TagSection, TagToken
 from .normalize import lookup_key
 
 QUALITY_TAGS = frozenset(
@@ -104,17 +104,15 @@ ANIMA_PERSON_COUNT_TAGS = frozenset(
     }
 )
 
-SECTION_ORDER = {
-    TagSection.QUALITY: 0,
-    TagSection.META: 1,
-    TagSection.YEAR: 2,
-    TagSection.SAFETY: 3,
-    TagSection.COUNT: 4,
-    TagSection.CHARACTER: 5,
-    TagSection.COPYRIGHT: 6,
-    TagSection.ARTIST: 7,
-    TagSection.GENERAL: 8,
-    TagSection.UNKNOWN: 8,
+MOSS_TAGS = "MOSS-Image (tags)"
+# Only move sections specified by the model card. Everything else keeps its
+# relative position among general tags, including custom triggers.
+MODEL_TAG_ORDERS = {
+    "Anima": "quality meta year safety count character copyright artist general",
+    MOSS_TAGS: "quality score meta year character copyright artist general",
+    "NoobAI-XL 1.0": "quality year meta safety count character copyright artist general",
+    "Animagine XL 4.0": "count character copyright safety general quality meta",
+    "Kohaku XL Epsilon": "count character copyright artist general quality year meta safety",
 }
 
 BUILTIN_TAG_SECTIONS = {
@@ -178,5 +176,15 @@ def classify_tag(tag: str, info: TagInfo | None = None) -> TagSection:
     return TagSection.GENERAL if info is not None else TagSection.UNKNOWN
 
 
-def section_sort_key(index: int, section: TagSection) -> tuple[int, int]:
-    return (SECTION_ORDER.get(section, SECTION_ORDER[TagSection.UNKNOWN]), index)
+def order_prompt_tokens(tokens: list[TagToken], model: str) -> None:
+    order = {name: index for index, name in enumerate(MODEL_TAG_ORDERS[model].split())}
+
+    def rank(token: TagToken) -> int:
+        section = token.section.value
+        if model == MOSS_TAGS and section == "quality" and (
+            token.lookup_key.endswith(" score") or token.lookup_key.startswith("score_")
+        ):
+            section = "score"
+        return order.get(section, order["general"])
+
+    tokens.sort(key=rank)

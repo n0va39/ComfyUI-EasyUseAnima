@@ -14,6 +14,7 @@ import {
   highlightTokensForText,
 } from "../highlight_revision.js";
 import { PROMPT_STUDIO_VARIANT_FIELD_LABELS } from "./constants.js";
+import { applyPromptStudioColorSettings } from "../utils.js";
 import { registerExternalAutocompleteInput } from "../../autocomplete/entry_lifecycle.js";
 
 /** @typedef {import("../types.js").PromptStudioInputElement} PromptStudioInputElement */
@@ -69,6 +70,9 @@ const PROMPT_STUDIO_COMMON_TEXT = {
     "advanced.wildcardTitle": "Choose the wildcard selection mode, seed, and next-run seed rule.",
     "advanced.wildcardSeed": "Wildcard seed",
     "advanced.wildcardSeedControl": "Seed control",
+    "advanced.wildcardPreviousSeedShort": "Previous",
+    "advanced.wildcardPreviousSeedTitle": "Restore previous execution seed {seed} and its mode, then switch seed control to Fixed.",
+    "advanced.wildcardPreviousSeedUnavailableTitle": "Run an accepted queue before reusing its seed.",
     "advanced.wildcardMode.populateTitle": "General: the same source and seed produce the same result.",
     "advanced.wildcardMode.sequentialTitle": "Sequential: the seed selects each option by position; a fixed seed reproduces the same result.",
     "advanced.wildcardSeedTitle": "The same source, mode, and seed produce the same result.",
@@ -111,6 +115,9 @@ const PROMPT_STUDIO_COMMON_TEXT = {
     "advanced.wildcardTitle": "와일드카드 선택 방식, 시드, 다음 실행 시드 규칙을 설정합니다.",
     "advanced.wildcardSeed": "와일드카드 시드",
     "advanced.wildcardSeedControl": "시드 제어",
+    "advanced.wildcardPreviousSeedShort": "이전",
+    "advanced.wildcardPreviousSeedTitle": "이전 실행의 시드 {seed}와 모드를 복원하고 시드 제어를 고정으로 바꿉니다.",
+    "advanced.wildcardPreviousSeedUnavailableTitle": "정상 수락된 실행이 있어야 이전 시드를 재사용할 수 있습니다.",
     "advanced.wildcardMode.populateTitle": "일반: 같은 원본과 같은 시드는 같은 결과를 만듭니다.",
     "advanced.wildcardMode.sequentialTitle": "순차: 시드값을 항목의 순서 위치로 사용하며, 고정 시드는 같은 결과를 재현합니다.",
     "advanced.wildcardSeedTitle": "같은 원본, 같은 모드, 같은 시드는 같은 결과를 만듭니다.",
@@ -153,6 +160,9 @@ const PROMPT_STUDIO_COMMON_TEXT = {
     "advanced.wildcardTitle": "ワイルドカードの選択方式、シード、次回実行のシード規則を設定します。",
     "advanced.wildcardSeed": "ワイルドカードシード",
     "advanced.wildcardSeedControl": "シード制御",
+    "advanced.wildcardPreviousSeedShort": "前回",
+    "advanced.wildcardPreviousSeedTitle": "前回実行のシード {seed} とモードを復元し、シード制御を固定に切り替えます。",
+    "advanced.wildcardPreviousSeedUnavailableTitle": "受理された実行後に前回シードを再利用できます。",
     "advanced.wildcardMode.populateTitle": "通常: 同じ元テキストとシードは同じ結果になります。",
     "advanced.wildcardMode.sequentialTitle": "順次: シードを項目の順番として使い、固定シードは同じ結果を再現します。",
     "advanced.wildcardSeedTitle": "同じ元テキスト、モード、シードは同じ結果になります。",
@@ -195,6 +205,9 @@ const PROMPT_STUDIO_COMMON_TEXT = {
     "advanced.wildcardTitle": "设置通配符选择模式、种子和下次运行的种子规则。",
     "advanced.wildcardSeed": "通配符种子",
     "advanced.wildcardSeedControl": "种子控制",
+    "advanced.wildcardPreviousSeedShort": "上次",
+    "advanced.wildcardPreviousSeedTitle": "恢复上次执行的种子 {seed} 和模式，并将种子控制切换为固定。",
+    "advanced.wildcardPreviousSeedUnavailableTitle": "队列成功接受后才能复用上次种子。",
     "advanced.wildcardMode.populateTitle": "普通：相同源文本和种子会产生相同结果。",
     "advanced.wildcardMode.sequentialTitle": "顺序：使用种子作为选项位置，固定种子可复现相同结果。",
     "advanced.wildcardSeedTitle": "相同源文本、模式和种子会产生相同结果。",
@@ -230,6 +243,9 @@ const SECTION_STYLES = {
   syntax: { label: "Syntax error", color: "#f87171", background: "transparent", underline: true, weight: 400 },
   unknown: { label: "Unknown", color: "#cbd5e1", background: "transparent", underline: true, weight: 400 },
 };
+const DEFAULT_SECTION_COLORS = Object.fromEntries(
+  Object.entries(SECTION_STYLES).map(([key, { color, background }]) => [key, { color, background }]),
+);
 
 const PROMPT_STUDIO_COMMON_SETTINGS = {
   renderRevision: 0,
@@ -949,29 +965,6 @@ function debounce(fn, delay = 180) {
   };
 }
 
-function isHexColor(value) {
-  return /^#[0-9a-f]{6}$/i.test(String(value || ""));
-}
-
-function hexToRgba(value, alpha) {
-  if (!isHexColor(value)) {
-    return "transparent";
-  }
-  const red = Number.parseInt(value.slice(1, 3), 16);
-  const green = Number.parseInt(value.slice(3, 5), 16);
-  const blue = Number.parseInt(value.slice(5, 7), 16);
-  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
-}
-
-function parseColorSettings(value) {
-  try {
-    const parsed = JSON.parse(value || "{}");
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
-}
-
 function applyPromptStudioCommonSettings(settings) {
   PROMPT_STUDIO_COMMON_SETTINGS.renderRevision += 1;
   PROMPT_STUDIO_COMMON_SETTINGS.weightSyntaxUnderline =
@@ -981,16 +974,7 @@ function applyPromptStudioCommonSettings(settings) {
   if (!PROMPT_STUDIO_COMMON_SETTINGS.trainedTagTooltip) {
     hidePromptStudioTrainedTagTooltip();
   }
-  const colors = parseColorSettings(settings?.["prompt_studio.colors"]);
-  for (const [key, color] of Object.entries(colors)) {
-    if (!SECTION_STYLES[key] || !isHexColor(color)) {
-      continue;
-    }
-    SECTION_STYLES[key].color = color;
-    if (SECTION_STYLES[key].background && SECTION_STYLES[key].background !== "transparent") {
-      SECTION_STYLES[key].background = hexToRgba(color, 0.18);
-    }
-  }
+  applyPromptStudioColorSettings(SECTION_STYLES, DEFAULT_SECTION_COLORS, settings?.["prompt_studio.colors"]);
 }
 
 function refreshPromptStudioCommonHighlightInputs() {

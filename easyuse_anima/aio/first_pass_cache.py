@@ -9,17 +9,18 @@ from typing import Any
 
 from ..common.serialization import _stable_change_key
 from ..infrastructure.comfy.resources import _comfy_resource_file_revision
+from ..lora.prompt_syntax import _lora_stack_signature
 from ..prompt.data import _prompt_data_json_safe
 from .generation_migrations import (
     AIO_MODEL_PATCH_ORDER_REVISION,
     AIO_MODEL_PATCH_PRECEDENCE,
 )
 from .model_preparation import (
-    _aio_lora_stack_signature,
     _aio_safe_pag_in_stage,
     _aio_sage_attention_in_stage,
     _aio_sage_attention_mode,
 )
+from .moss_features import moss_slg_settings
 from .negpip import _aio_negpip_cache_signature
 
 AIO_FIRST_PASS_CACHE_MAX_ENTRIES = 2
@@ -451,6 +452,7 @@ def _aio_first_pass_model_patch_plan(model_patches) -> dict[str, Any]:
             patches["kj.torch_compile"] = {
                 key: torch_compile.get(key)
                 for key in (
+                    "provider",
                     "backend",
                     "fullgraph",
                     "mode",
@@ -522,7 +524,7 @@ def _aio_first_pass_cache_key(
     height: int,
 ) -> str:
     resource_info = context.get("resource_info", {})
-    lora_signature = _aio_lora_stack_signature(lora_stack)
+    lora_signature = _lora_stack_signature(lora_stack)
     payload = {
         "schema": "easyuse_anima_aio_first_pass_cache",
         "version": 3,
@@ -563,8 +565,17 @@ def _aio_first_pass_cache_key(
         settings.get("negpip"),
         negative_prompt=str(negative_prompt or ""),
     )
+    slg = moss_slg_settings(settings, "first_pass")
+    if slg is not None:
+        payload["moss_slg"] = slg
     if settings.get("model_family", "anima") != "anima":
         payload["model_family"] = settings["model_family"]
+    if settings.get("model_family") == "moss_image":
+        moss = settings.get("moss_encoding", {})
+        if moss.get("layer", "off") != "off":
+            payload["moss_layer"] = moss["layer"]
+        if moss.get("prompt_weight"):
+            payload["moss_prompt_weight"] = moss["strength"]
     if negpip_signature is not None:
         payload["negpip"] = negpip_signature
     return _stable_change_key(payload)

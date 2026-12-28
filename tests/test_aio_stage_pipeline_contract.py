@@ -171,12 +171,12 @@ class AIOStagePipelineContractTests(unittest.TestCase):
         fixture = json.loads(TRACE_FIXTURE.read_text(encoding="utf-8"))
         cases = fixture["cases"]
         checkpoints = (
+            "get_cache",
             "load_resources",
             "apply_lora",
             "encode_positive",
             "encode_negative",
             "apply_model_patches",
-            "get_cache",
             "sample",
             "decode",
             "run_highres",

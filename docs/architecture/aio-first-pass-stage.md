@@ -1,5 +1,15 @@
 # AiO first-pass stage move
 
+## Current cache lookup
+
+The pipeline checks the first-pass key before loading sampling resources and
+passes the cached latent and image to the stage. On a hit, saving and image-only
+processing skip model and text preparation. A changed image loads the VAE for
+encoding. Highres, Detailer, USDU and hooks retain their regular preparation.
+The original extraction and its validation are recorded below.
+
+## Original migration
+
 - Owner issue: [#169](https://github.com/n0va39/ComfyUI-EasyUseAnima/issues/169)
 - Roadmap unit: A169-02
 - PR type: Behavior
