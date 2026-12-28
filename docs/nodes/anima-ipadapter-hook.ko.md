@@ -1,7 +1,9 @@
 # Easy Anima IP-Adapter Hook
 
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-ipadapter-hook.en.md)
+
 설치된 [LuciferTC Anima IP-Adapter](https://github.com/LuciferTC9527/ComfyUI-Anima_IP-Adapter)를
-Anima AiO Generator의 첫 생성 단계에 연결합니다. 외부 노드와 모델 가중치는 별도로 필요합니다.
+AiO Generator (Anima)의 첫 생성 단계에 연결합니다. 외부 노드와 모델 가중치는 별도로 필요합니다.
 EasyUse Anima는 외부 코드나 가중치를 포함하거나 자동 설치하지 않습니다.
 
 ## 연결
@@ -9,7 +11,7 @@ EasyUse Anima는 외부 코드나 가중치를 포함하거나 자동 설치하�
 1. 외부 노드팩과 해당 README의 SigLIP2·IP-Adapter 가중치를 설치하고 ComfyUI를 재시작합니다.
 2. `Anima IP-Adapter Loader (SigLIP2)`의 출력을 이 노드의 `ip_adapter`에 연결합니다.
 3. `Load Image`의 IMAGE 출력을 `ref_image`에 연결합니다.
-4. 이 노드의 `aio_hook` 출력을 `Anima AiO Generator`의 `aio_hook`에 연결합니다.
+4. 이 노드의 `aio_hook` 출력을 `AiO Generator (Anima)`의 `aio_hook`에 연결합니다.
 
 외부 `Apply` 노드를 따로 연결하지 않습니다. AiO가 준비한 모델에 샘플링 직전 적용합니다.
 Highres, Detailer, Upscale에는 IP-Adapter를 자동 전파하지 않습니다.

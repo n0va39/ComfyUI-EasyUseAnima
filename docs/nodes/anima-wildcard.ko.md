@@ -1,13 +1,12 @@
 # Anima Wildcard
 
-카테고리: `EasyUse Anima/Prompt`
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-wildcard.en.md)
 
-출력:
+기본 폴더에 `flowers.txt`를 만들고 `pink flower`와 `yellow flower`를 한 줄씩 적으세요. 노드에 `__flowers__`를 입력하고 `text` 출력을 프롬프트 입력에 연결하면 두 후보 중 하나가 들어갑니다.
 
-- `text`
-- `seed`
+`EasyUse Anima/Prompt`
 
-Prompt Studio 없이 와일드카드 문자열만 확장하는 노드입니다.
+출력 `text` · `seed`
 
 ![Anima Wildcard](../images/nodes/anima-wildcard.png)
 

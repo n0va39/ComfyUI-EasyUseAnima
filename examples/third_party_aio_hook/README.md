@@ -8,7 +8,7 @@ Both record their settings in namespaced metadata.
 2. Keep `ComfyUI-EasyUseAnima` installed in the same ComfyUI instance.
 3. Restart ComfyUI.
 4. Add `Example AiO Brightness Hook` or `Example AiO Sampling Settings Hook`.
-5. Connect its `aio_hook` output to `Anima AiO Generator` → `aio_hook`.
+5. Connect its `aio_hook` output to the `aio_hook` input on `AiO Generator (Anima)`.
 
 The example imports only `easyuse_anima.extensions.aio`. That is the supported
 public boundary. The import is intentionally deferred until the node executes,

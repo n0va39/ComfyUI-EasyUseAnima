@@ -1,12 +1,16 @@
 # MOSS Prompt Studio
 
-For per-field enhancement in MOSS and Krea2, connect [Prompt Enhancer Settings (PE)](prompt-enhancer.en.md) between Studio and Input.
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](moss-prompt-studio.ko.md)
 
-Find `MOSS Prompt Studio` under `EasyUse Anima/Prompt`. Write a scene and draw the placement of objects, characters and text in the same node.
+Use **MOSS Prompt Studio** for a scene with a description on each box. Choose **MOSS Prompt Studio Advanced** to share a field across several boxes. Find both under `EasyUse Anima/Prompt`.
+
+[Open example](../example_workflows/EasyUse_Anima_MOSS_PE_release_en.json) · [Choose model files](anima-aio-generator.en.md#moss) · [Per-field PE](prompt-enhancer.en.md)
+
+![Miku in box 1 on the left and a HANA sign in box 2 on the right](../assets/images/guide/moss-en.jpg)
+
+Select box 2 and edit `HANA` below the canvas. Describe the color and shape in the **Destination sign** prompt field.
 
 ## MOSS Prompt Studio Advanced
-
-Add **MOSS Prompt Studio Advanced** from the same category to share prompts across boxes. It has the same outputs and connections as MOSS Prompt Studio. The existing Anima Advanced nodes keep their own inputs.
 
 1. Choose a resolution bucket or use Custom for dimensions in multiples of 16.
 2. Draw two BBoxes directly below the resolution picker. Name them Left and Right. Choose object, character or text and optionally add colors. Enter literal lettering on the text box itself.

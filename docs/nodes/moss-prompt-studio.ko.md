@@ -1,12 +1,16 @@
 # MOSS 프롬프트 스튜디오
 
-MOSS와 Krea2에서 칸별로 문장을 강화하려면 [프롬프트 강화 설정 (PE)](prompt-enhancer.ko.md)을 Studio와 Input 사이에 연결하세요.
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](moss-prompt-studio.en.md)
 
-`EasyUse Anima/Prompt`에서 `MOSS Prompt Studio`를 찾으세요. 전체 장면을 쓰고, 사물·인물·글자의 위치를 같은 노드에서 그립니다. 좌표나 JSON을 직접 입력할 필요가 없습니다.
+**MOSS 프롬프트 스튜디오**는 장면을 적고 박스마다 설명을 붙일 때 씁니다. 한 문장을 여러 박스에 적용하려면 **MOSS 프롬프트 스튜디오 고급**을 고르세요. 두 노드 모두 `EasyUse Anima/Prompt`에 있습니다.
+
+[예제 열기](../example_workflows/EasyUse_Anima_MOSS_PE_release_ko.json) · [모델 파일 선택](anima-aio-generator.ko.md#moss) · [칸별 PE 설정](prompt-enhancer.ko.md)
+
+![왼쪽 1번에 미쿠, 오른쪽 2번에 HANA 표지판을 배치한 예제](../assets/images/guide/moss-ko.jpg)
+
+예제에서는 2번 박스를 선택한 뒤 아래쪽 **글자** 입력칸에서 `HANA`를 고쳐 보세요. 표지판의 색이나 모양은 **행선지 표지판** 칸에 적습니다.
 
 ## MOSS Prompt Studio Advanced
-
-여러 박스가 프롬프트를 공유한다면 같은 카테고리의 **MOSS Prompt Studio Advanced**를 추가하세요. 기존 Anima Advanced와 별도 노드이며 기본 MOSS 스튜디오와 출력 및 연결 방법이 같습니다.
 
 1. **해상도 버킷**에서 크기를 선택합니다. Custom에서는 너비와 높이를 16픽셀 단위로 입력할 수 있습니다.
 2. 바로 아래 BBox 캔버스에서 두 영역을 그립니다. 각 박스를 선택해 이름을 왼쪽과 오른쪽으로 지정하세요. 사물·인물·글자 유형과 색상을 설정할 수 있습니다. 실제로 그릴 글자는 글자 박스에 직접 입력합니다.

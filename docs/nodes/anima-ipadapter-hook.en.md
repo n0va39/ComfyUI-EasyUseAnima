@@ -1,7 +1,9 @@
 # Easy Anima IP-Adapter Hook
 
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-ipadapter-hook.ko.md)
+
 Connect the installed [LuciferTC Anima IP-Adapter](https://github.com/LuciferTC9527/ComfyUI-Anima_IP-Adapter)
-to the first pass of Anima AiO Generator. External code and weights are neither bundled nor automatically installed.
+to the first pass of AiO Generator (Anima). External code and weights are neither bundled nor automatically installed.
 
 ## Wiring
 

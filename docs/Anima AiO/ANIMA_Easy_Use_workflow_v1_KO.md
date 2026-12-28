@@ -1,5 +1,7 @@
 # ANIMA Easy Use workflow v1 사용 가이드
 
+> 이 예제는 LoRA 프리셋과 Spectrum 샘플러를 씁니다. 기본 KSampler로 한 장만 그려 보려면 [Anima 첫 그림 예제](../../README.ko.md#anima)를 여세요.
+
 배포 workflow:
 [ANIMA_Easy_Use_workflow_v1_release_ko.json](../example_workflows/ANIMA_Easy_Use_workflow_v1_release_ko.json)
 
@@ -13,7 +15,7 @@ English guide:
 `Anima Prompt Studio Advanced v2`에서 프롬프트를 만들고,
 `Anima LoRA Preset`에서 LoRA stack과 trigger word를 관리한 뒤,
 `Easy Use Anima Input`에서 ANIMA 모델 세트를 선택하고,
-`Anima AiO Generator`에서 생성, Highres, Detailer, Preview, Save를 실행합니다.
+`AiO Generator (Anima)`에서 생성, Highres, Detailer, Preview, Save를 실행합니다.
 
 ![ANIMA Easy Use workflow v1 guide notes](../assets/images/workflows/anima-easy-use-v1-guide-notes.webp)
 
@@ -78,7 +80,7 @@ workflow에 포함된 LoRA들은 필수 모델이 아니라 샘플 스타일 재
 
 - `프로필 인덱스`로 저장된 LoRA 조합을 선택합니다.
 - row별 toggle과 strength로 적용 여부와 강도를 조절합니다.
-- 출력 `LORA_STACK`은 `Anima AiO Generator`의 `lora_stack`에 연결됩니다.
+- 출력 `LORA_STACK`은 `AiO Generator (Anima)`의 `lora_stack`에 연결됩니다.
 - 출력 `트리거 워드`는 Prompt Studio의 trigger field로 들어갑니다.
 - LoRA 경로가 바뀐 경우 파일명이 같으면 `FIX`로 복구할 수 있습니다.
 - LoRA Manager에서 trigger word와 metadata를 scan/refresh 해두면 관리가 쉽습니다.
@@ -109,10 +111,10 @@ workflow에 포함된 LoRA들은 필수 모델이 아니라 샘플 스타일 재
 
 ## 생성
 
-`Anima AiO Generator`는 실제 생성 실행 노드입니다. 왼쪽에는 sampler, Highres,
+`AiO Generator (Anima)`는 실제 생성 실행 노드입니다. 왼쪽에는 sampler, Highres,
 Detailer 설정이 있고, 가운데에는 현재 이미지와 이전 단계 비교 preview가 표시됩니다.
 
-![Anima AiO Generator](../assets/images/workflows/anima-easy-use-v1-aio-generator.webp)
+![AiO Generator (Anima)](../assets/images/workflows/anima-easy-use-v1-aio-generator.webp)
 
 기본 sampler backend는 `Spectrum Mod Guidance`입니다. 초기값은 아래와 같습니다.
 

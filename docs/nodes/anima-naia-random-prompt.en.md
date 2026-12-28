@@ -1,17 +1,14 @@
 # Anima NAIA Random Prompt
 
-Category: `NAIA Bridge/API`
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-naia-random-prompt.ko.md)
 
-Outputs:
+[Set up NAIA](../../README.en.md#naia-connection-setup) to fetch the positive prompt, negative prompt and image size together. Turn on `freeze_naia_output` to reuse a result.
 
-- `prompt`
-- `negative_prompt`
-- `width`
-- `height`
+`NAIA Bridge/API`
 
-This node requests prompt, negative prompt, width, and height from the NAIA
-remote API. It does not import or override `comfyui-naia-bridge`; it only uses
-the same remote API style.
+Outputs `prompt` · `negative_prompt` · `width` · `height`
+
+You can also install `comfyui-naia-bridge` alongside this pack.
 
 ## Main Behavior
 
