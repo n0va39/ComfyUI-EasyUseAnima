@@ -1,28 +1,18 @@
 # Anima Artist Mix Conditioning
 
-Category: `EasyUse Anima/Prompt`
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-artist-mix-conditioning.ko.md)
+
+Put the scene in `prompt` and the artist names in `artist_tags`. Connect `positive` to your sampler. Try `prompt` and `average` in `artist_mix_mode` with the same seed to compare them.
+
+`EasyUse Anima/Prompt`
+
+Inputs `clip` · `prompt` · `artist_tags` · `artist_position` · `artist_mix_mode`
+
+Outputs `positive`
 
 ![Anima Artist Mix Conditioning](../images/artist-mix-conditioning-node.png)
 
-Inputs:
-
-- `clip`
-- `prompt`
-- `artist_tags`
-- `artist_position`
-- `artist_mix_mode`
-- artist mix tuning inputs
-
-Output:
-
-- `positive`
-
-This standalone artist mix node takes a regular positive prompt plus separate
-artist tags and outputs positive `CONDITIONING`. Use it when a workflow does
-not use Prompt Studio Advanced v2 but still needs the same artist mix methods.
-
-Artist tags here means the text entered in the `artist_tags` input, not tokens
-marked with `@`.
+The mix uses the text in `artist_tags`. An `@` in the scene alone does not populate that field.
 
 ## Artist Group Syntax
 

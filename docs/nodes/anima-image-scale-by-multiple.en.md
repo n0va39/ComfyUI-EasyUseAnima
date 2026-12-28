@@ -1,26 +1,14 @@
 # Anima Image Scale By Multiple
 
-Category: `EasyUse Anima/Image`
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-image-scale-by-multiple.ko.md)
 
-Inputs:
+For dimensions divisible by 32, set `multiple` to `32` and enter your desired zoom in `scale_by`. Check `applied_scale` for the actual ratio after alignment.
 
-- `image`
-- `scale_by`
-- `upscale_method`
-- `multiple`
-- `max_long_edge`
+`EasyUse Anima/Image`
 
-Outputs:
+Inputs `image` · `scale_by` · `upscale_method` · `multiple` · `max_long_edge`
 
-- `image`
-- `width`
-- `height`
-- `applied_scale`
-
-This node scales an image by the nearest valid ratio that preserves the source
-aspect ratio while making the output width and height multiples of the selected
-size. Use it in Highres, optimization, or 16-channel VAE paths that require or
-prefer 32-multiple dimensions.
+Outputs `image` · `width` · `height` · `applied_scale`
 
 ## Main Behavior
 

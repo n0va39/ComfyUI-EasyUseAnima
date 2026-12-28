@@ -1,20 +1,12 @@
 # Anima Detailer Align Hook
 
-Category: `EasyUse Anima/Detailer`
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-detailer-align-hook.ko.md)
 
-Output:
+To round crop sizes up to a multiple of 32, connect this node to `detailer_hook` on Impact Pack’s **DetailerForEach** and set `alignment` to `32`.
 
-- `detailer_hook`
-
-This node creates an Impact Pack compatible `DETAILER_HOOK` that aligns crop
-sampling sizes used by Impact detailers.
+`EasyUse Anima/Detailer`
 
 ![Anima Detailer Align Hook](../images/nodes/anima-detailer-align-hook.png)
-
-## Where To Connect
-
-Connect it to `detailer_hook` on Impact `DetailerForEach` or other
-Impact-compatible SEGS detailers.
 
 ## Main Behavior
 

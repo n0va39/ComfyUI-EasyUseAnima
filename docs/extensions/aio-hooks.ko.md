@@ -1,6 +1,6 @@
 # AiO Hook API v1 개발 가이드
 
-AiO Hook은 다른 커스텀 노드팩이 `Anima AiO Generator`의 명시적인
+AiO Hook은 다른 커스텀 노드팩이 `AiO Generator (Anima)`의 명시적인
 `aio_hook` 소켓에 기능을 연결하는 서버 측 Python 계약입니다. v1은 샘플링
 단계별 MODEL 교체, 1차 샘플러의 일부 설정 변경, 최종 이미지 보정, 확장
 메타데이터와 미리보기를 지원합니다. conditioning, latent, 저장 동작과

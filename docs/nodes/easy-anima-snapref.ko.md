@@ -1,5 +1,7 @@
 # Easy Anima SnapRef
 
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](easy-anima-snapref.en.md)
+
 [AiO Generator (Anima)](anima-aio-generator.ko.md)에서 인물과 화풍을 참조할
 샘플링 단계를 고를 수 있습니다. AiO가 각 단계에 준비한 모델과 CLIP, VAE를
 사용하고 참조 이미지 처리는 원본 SnapRef 노드팩이 담당합니다.

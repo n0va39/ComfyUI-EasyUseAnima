@@ -1,14 +1,14 @@
 # Anima Prompt Corrector
 
-Category: `EasyUse Anima/Prompt`
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-prompt-corrector.ko.md)
 
-Outputs:
+Enter comma-separated tags and choose `model`. Use **Anima Prompt Corrector Simple** for the sorted text alone, or read the standard node’s `report` output to see what changed.
 
-- `corrected_prompt`
-- `report`
+`EasyUse Anima/Prompt`
 
-This node orders comma-separated positive tags and returns the result with a JSON report.
-Both correctors offer a final optional `model` selector. Existing workflows default to `Anima`.
+Outputs `corrected_prompt` · `report`
+
+Existing workflows default to `Anima`.
 
 ## Model profiles
 

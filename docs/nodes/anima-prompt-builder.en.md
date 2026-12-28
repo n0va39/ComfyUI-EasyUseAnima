@@ -1,16 +1,12 @@
 # Anima Prompt Builder
 
-Category: `EasyUse Anima/Prompt`
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-prompt-builder.ko.md)
 
-Outputs:
+Write the scene in `prompt` and keep reusable quality tags in `quality_tags`. Send the combined `prompt` output to your text encoder.
 
-- `prompt`
-- `anima_mod_guidance_quality_tags`
-- `use_anima_mod_guidance`
-- `metadata_prompt`
+`EasyUse Anima/Prompt`
 
-This node assembles a cleaned prompt from separate fields for NAIA and Anima Mod
-Guidance workflows.
+Outputs `prompt` · `anima_mod_guidance_quality_tags` · `use_anima_mod_guidance` · `metadata_prompt`
 
 ![Anima Prompt Builder](../images/nodes/anima-prompt-builder.png)
 

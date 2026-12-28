@@ -1,5 +1,7 @@
 # Easy Anima SnapRef
 
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](easy-anima-snapref.ko.md)
+
 Choose which sampling stages of [AiO Generator (Anima)](anima-aio-generator.en.md)
 use a character reference, an art style or both. The generator supplies each
 stage's model, CLIP and VAE. The external SnapRef pack processes the references.

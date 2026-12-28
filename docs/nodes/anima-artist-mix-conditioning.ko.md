@@ -1,28 +1,18 @@
 # Anima Artist Mix Conditioning
 
-카테고리: `EasyUse Anima/Prompt`
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-artist-mix-conditioning.en.md)
+
+장면은 `prompt`에, 작가 이름은 `artist_tags`에 넣고 `positive` 출력을 샘플러에 연결하세요. 처음에는 `artist_mix_mode`를 `prompt`나 `average`로 두고 같은 시드로 비교해 보세요.
+
+`EasyUse Anima/Prompt`
+
+입력 `clip` · `prompt` · `artist_tags` · `artist_position` · `artist_mix_mode`
+
+출력 `positive`
 
 ![Anima Artist Mix Conditioning](../images/artist-mix-conditioning-node.png)
 
-입력:
-
-- `clip`
-- `prompt`
-- `artist_tags`
-- `artist_position`
-- `artist_mix_mode`
-- artist mix tuning inputs
-
-출력:
-
-- `positive`
-
-일반 positive prompt와 별도 작가 태그 입력을 받아 positive `CONDITIONING`을
-출력하는 단독 artist mix 노드입니다. Prompt Studio Advanced v2를 쓰지 않는
-workflow에서도 같은 artist mix 기법을 사용할 수 있습니다.
-
-여기서 작가 태그는 `@`가 붙은 토큰이 아니라 `artist_tags` 입력칸에 넣은
-작가 태그 문자열을 의미합니다.
+`artist_tags` 칸의 내용이 혼합 대상입니다. 일반 문장의 `@` 표기만으로 이 칸을 대신할 수 없습니다.
 
 ## 작가 그룹 문법
 

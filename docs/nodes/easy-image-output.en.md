@@ -1,5 +1,7 @@
 # Easy Save Image / Easy Image Metadata
 
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](easy-image-output.ko.md)
+
 These two nodes work with any ComfyUI diffusion workflow and use EasyUse's native
 image writer. They do not require ComfyUI-Image-Saver.
 
