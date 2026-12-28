@@ -1,5 +1,7 @@
 # Example workflows / 예제 워크플로우
 
+**[미쿠 예제 6개와 오프라인 가이드 / Download all six Miku workflows and offline guides](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.10.0/EasyUse-Anima-1.10.0-Guides.zip)**
+
 **[한국어 사용법](../../README.ko.md) · [English guide](../../README.en.md)**
 
 JSON을 열고 **Download raw file**로 저장한 뒤 ComfyUI에 끌어 놓으세요. **Easy Use Anima Input**에서 설치한 모델 파일을 다시 골라 주세요.

@@ -1,5 +1,7 @@
 # EasyUse Anima
 
+**[한영 가이드와 예제 ZIP / Download both guides and all six examples](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.10.0/EasyUse-Anima-1.10.0-Guides.zip)**
+
 [한국어로 시작하기](../README.ko.md) · [Start in English](../README.en.md) · [예제 JSON / Example workflows](example_workflows/README.md)
 
 ![Anima, MOSS and Krea2 examples with flowers in a train carriage](assets/images/guide/cover.jpg)

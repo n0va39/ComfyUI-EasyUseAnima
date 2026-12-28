@@ -8,6 +8,8 @@ Edit prompts and generate images in ComfyUI with EasyUse Anima. Choose a model b
 
 ![From left to right, Hatsune Miku on a flower-filled train, generated with Anima, MOSS and Krea2](docs/assets/images/guide/cover.jpg)
 
+**[미쿠 예제 6개와 한영 가이드 받기 / Download the illustrated guides and six workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.10.0/EasyUse-Anima-1.10.0-Guides.zip)** · ZIP · 5.2 MB
+
 | Model | 한국어 | English |
 | --- | --- | --- |
 | **Anima** | [태그로 꽃 색 바꾸기](README.ko.md#anima) | [Change the flower color with tags](README.en.md#anima) |

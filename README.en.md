@@ -4,6 +4,8 @@
 
 Hatsune Miku sits by a train window, a bouquet in her lap. Pick the example for your model and try one change.
 
+**[Download the illustrated guides and workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.10.0/EasyUse-Anima-1.10.0-Guides.zip)** · Extract the ZIP and open `EasyUse-Anima.en.html`. For a single workflow, choose a JSON file below.
+
 | Try this | Guide | Workflow |
 | --- | --- | --- |
 | Change the flower color with tags | [Anima](#anima) | [Anima JSON](docs/example_workflows/EasyUse_Anima_First_Image_release_en.json) |
