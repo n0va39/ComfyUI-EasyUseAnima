@@ -34,7 +34,6 @@ from .generation_defaults import (
 )
 from .generation_defaults import AIO_SPECIAL_SEEDS as AIO_SPECIAL_SEEDS
 from .generation_migrations import migrate_aio_generation_settings
-from .model_profiles import aio_model_defaults
 from .generation_normalization_core import (
     merge_versioned_settings as _core_merge_versioned_settings,
 )
@@ -83,14 +82,14 @@ from .generation_normalization_stages import (
 from .generation_settings import (
     round_trip_aio_generation_settings as _round_trip_aio_generation_settings,
 )
+from .model_profiles import aio_model_defaults
 from .output_settings import (
     _normalize_aio_civitai_hash_fetchers,
     _normalize_aio_hash_bundles,
 )
 
-# Exact legacy backend clamp retained locally until the shared seed constants
-# receive their own Contract lane. Importing wildcard_engine here would also
-# import NumPy during side-effect-free package discovery.
+# Preserve the backend's unsigned 64-bit clamp and this module's MAX_SEED name.
+# Seed-limit consolidation is separate from settings normalization cleanup.
 MAX_SEED = 0xFFFFFFFFFFFFFFFF
 SEED_CONTROL_MODES = (
     SEED_CONTROL_FIXED,

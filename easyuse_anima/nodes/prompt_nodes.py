@@ -1,4 +1,4 @@
-"""ComfyUI adapters for ANIMA prompt correction."""
+"""ComfyUI adapters for prompt correction and ANIMA prompt building."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 from ..common.serialization import _stable_change_key
 from ..common.values import _as_bool
 from ..prompt.anima import correct_prompt
+from ..prompt.anima.ordering import MODEL_TAG_ORDERS
 from ..prompt.correction import (
     _load_prompt_knowledge_base,
     _prompt_translation_change_key,
@@ -23,10 +24,18 @@ from ..prompt.fields import (
 from ..settings.service import resolve_metadata_filter_words
 
 
+def _model_input():
+    return (list(MODEL_TAG_ORDERS), {
+        "default": "Anima",
+        "tooltip": "Tag order and artist syntax. For MOSS captions and layouts use MOSS Prompt Studio.",
+    })
+
+
 def _correct_prompt_with_report(
     prompt: str,
     artist_overrides: str,
     artist_exclusions: str,
+    model: str = "Anima",
 ) -> tuple[str, str]:
     prompt = _translate_prompt_text(prompt)
     try:
@@ -34,6 +43,7 @@ def _correct_prompt_with_report(
         result = correct_prompt(
             str(prompt or ""),
             profile="prompt",
+            model=model,
             knowledge_base=kb,
             validate_artist_tags=False,
             artist_overrides=_split_tag_text(artist_overrides),
@@ -56,14 +66,13 @@ def _correct_prompt_with_report(
 
 
 class EasyUseAnimaPromptCorrector:
-    """ANIMA prompt order correction node."""
+    """Model-specific prompt order correction node."""
 
     DESCRIPTION = (
-        "Normalizes ANIMA prompt text, keeps natural-language casing, reorders known "
-        "ANIMA sections, and reports unknown or duplicate tags."
+        "Orders tags for the selected model, keeps weights and reports unknown or duplicate tags."
     )
     OUTPUT_TOOLTIPS = (
-        "Prompt text after ANIMA ordering and syntax cleanup.",
+        "Corrected tags for the selected model.",
         "JSON report containing changed state, unknown tags, duplicate tags, warnings, and sections.",
     )
 
@@ -74,7 +83,7 @@ class EasyUseAnimaPromptCorrector:
                 "prompt": ("STRING", {
                     "multiline": True,
                     "default": "",
-                    "tooltip": "Comma-separated prompt text to normalize and reorder for ANIMA.",
+                    "tooltip": "Comma-separated positive tags to normalize and reorder.",
                 }),
                 "artist_overrides": ("STRING", {
                     "multiline": True,
@@ -86,7 +95,8 @@ class EasyUseAnimaPromptCorrector:
                     "default": "",
                     "tooltip": "Comma- or newline-separated triggers that must not be treated as artists.",
                 }),
-            }
+            },
+            "optional": {"model": _model_input()},
         }
 
     RETURN_TYPES = ("STRING", "STRING")
@@ -107,19 +117,17 @@ class EasyUseAnimaPromptCorrector:
         prompt: str,
         artist_overrides: str,
         artist_exclusions: str,
+        model: str = "Anima",
     ):
-        return _correct_prompt_with_report(prompt, artist_overrides, artist_exclusions)
+        return _correct_prompt_with_report(prompt, artist_overrides, artist_exclusions, model)
 
 
 class EasyUseAnimaPromptCorrectorSimple:
     """Single-input ANIMA prompt correction node."""
 
-    DESCRIPTION = (
-        "Simplified ANIMA prompt correction node. It accepts one multiline prompt "
-        "and returns only the corrected prompt string."
-    )
+    DESCRIPTION = "Orders one tag prompt for the selected model and returns the corrected text."
     OUTPUT_TOOLTIPS = (
-        "Prompt text after ANIMA ordering and syntax cleanup.",
+        "Corrected tags for the selected model.",
     )
 
     @classmethod
@@ -129,9 +137,10 @@ class EasyUseAnimaPromptCorrectorSimple:
                 "prompt": ("STRING", {
                     "multiline": True,
                     "default": "",
-                    "tooltip": "Comma-separated prompt text to normalize and reorder for ANIMA.",
+                    "tooltip": "Comma-separated positive tags to normalize and reorder.",
                 }),
-            }
+            },
+            "optional": {"model": _model_input()},
         }
 
     RETURN_TYPES = ("STRING",)
@@ -147,8 +156,8 @@ class EasyUseAnimaPromptCorrectorSimple:
             **{key: str(value) for key, value in sorted(kwargs.items())},
         })
 
-    def correct(self, prompt: str):
-        corrected, _report = _correct_prompt_with_report(prompt, "", "")
+    def correct(self, prompt: str, model: str = "Anima"):
+        corrected, _report = _correct_prompt_with_report(prompt, "", "", model)
         return (corrected,)
 
 

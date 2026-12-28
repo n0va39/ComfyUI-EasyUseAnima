@@ -1,8 +1,12 @@
 // @ts-check
 
 export const AIO_OPTIONAL_DEPENDENCY_SPECS = {
-  spectrumNativeMoss: {
-    nodeId: "NativeMossSpectrumPatch",
+  spectrumMossModelPatch: {
+    nodeId: "SpectrumMossModelPatch",
+    pack: "ComfyUI-Spectrum-KSampler",
+  },
+  spectrumKrea2ModelPatch: {
+    nodeId: "SpectrumKrea2ModelPatch",
     pack: "ComfyUI-Spectrum-KSampler",
   },
   spectrumAdvanced: {
@@ -78,6 +82,10 @@ export const AIO_OPTIONAL_DEPENDENCY_SPECS = {
   kjTorchCompile: {
     nodeId: "TorchCompileModelAdvanced",
     pack: "ComfyUI-KJNodes",
+  },
+  animaBlockCompile: {
+    nodeId: "AnimaBlockCompile",
+    pack: "ComfyUI-Anima-BlockCompile",
   },
   impactDetailer: {
     nodeId: "DetailerForEach",

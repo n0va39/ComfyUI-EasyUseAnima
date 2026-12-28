@@ -20,9 +20,12 @@ from ..prompt.conditioning import (
 from ..seed.reservation import SEED_CONTROL_FIXED
 from .generation_migrations import (
     AIO_GENERATION_SETTINGS_CURRENT_VERSION as AIO_GENERATION_SETTINGS_VERSION,
+)
+from .generation_migrations import (
     AIO_GENERATION_SETTINGS_SCHEMA,
     AIO_GENERATION_STAGE_IDS,
 )
+from .optimization import TORCH_COMPILE_DEFAULTS
 
 AIO_SPECIAL_SEED_RANDOM = -1
 AIO_SPECIAL_SEED_INCREMENT = -2
@@ -100,15 +103,20 @@ AIO_GENERATION_DEFAULT_SETTINGS = {
     "negpip": {
         "mode": "off",
     },
+    "moss_encoding": {
+        "layer": "off",
+        "prompt_weight": False,
+        "strength": 1.0,
+    },
     "model_patches": {
         "aura_flow": {
             "shift": 3.0,
         },
         "dave": {
             "enabled": False,
-            "mask": "dave_alpha.npz",
+            "mask": "auto",
             "strength": 0.30,
-            "tau": 0.10,
+            "tau": 0.06,
             "stage_scope": {
                 stage_id: stage_id == "first_pass"
                 for stage_id in AIO_GENERATION_STAGE_IDS
@@ -137,17 +145,7 @@ AIO_GENERATION_DEFAULT_SETTINGS = {
                 stage_id: stage_id == "first_pass"
                 for stage_id in AIO_GENERATION_STAGE_IDS
             },
-            "torch_compile": {
-                "enabled": False,
-                "backend": "inductor",
-                "fullgraph": False,
-                "mode": "max-autotune-no-cudagraphs",
-                "dynamic": "false",
-                "compile_transformer_blocks_only": True,
-                "dynamo_cache_size_limit": 64,
-                "debug_compile_keys": False,
-                "disable_dynamic_vram": True,
-            },
+            "torch_compile": dict(TORCH_COMPILE_DEFAULTS),
         },
     },
     "mod_guidance": {

@@ -22,7 +22,7 @@ from ..naia.random_prompt import (
     _ui,
 )
 from ..settings.service import resolve_naia_settings
-from ..workflow import _get_workflow_node
+from ..workflow import _get_workflow_node, _update_workflow_widgets
 
 
 class EasyUseAnimaNAIARandomPrompt:
@@ -312,15 +312,7 @@ class EasyUseAnimaNAIARandomPrompt:
         if workflow_node is None:
             return
 
-        input_names = cls._widget_input_names()
-        widgets_values = workflow_node.setdefault("widgets_values", [])
-        for name, value in updates.items():
-            if name not in input_names:
-                continue
-            index = input_names.index(name)
-            while len(widgets_values) <= index:
-                widgets_values.append(None)
-            widgets_values[index] = value
+        _update_workflow_widgets(workflow_node, cls._widget_input_names(), updates)
 
     def request(
         self,

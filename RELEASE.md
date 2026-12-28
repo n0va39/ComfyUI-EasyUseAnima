@@ -1,5 +1,42 @@
 # Release Notes
 
+## 1.10.0
+
+### Prompt studios and local enhancement
+
+- Compose a MOSS scene with object, character and text boxes. In Advanced,
+  assign a named field to several boxes or the whole scene. Krea2 Prompt
+  Studio combines named positive and negative fields without a layout canvas.
+- Select PE beside any field to enhance it locally when AiO generates an image.
+  Connect Prompt Enhancer Settings between Studio and Input to edit the
+  instruction and sampling settings. Original Studio text stays editable.
+- MOSS adds optional MossYume L32 and phrase weighting. They reuse the selected
+  model files. Advanced Options also offers stage-specific skip-layer guidance
+  and, for plain inputs, whole-caption enhancement and layout JSON.
+
+### Sampling and optimization
+
+- AiO recognizes model-specific Spectrum providers for MOSS and Krea2.
+  Krea2 forecasting is experimental and needs a compatible external patch.
+  Check previously saved Spectrum switches when installing a new provider.
+- Choose compatible compile providers by model. MOSS DAVE requires a matching
+  external mask. The availability of a compile node does not guarantee that
+  every checkpoint or GPU kernel can be compiled.
+
+### Fixed
+
+- Artist Mix respects edits to the combined prompt while keeping source fields.
+- AiO can reuse cached first-pass images before loading diffusion resources.
+  Autocomplete recognizes mixed-case CSV headers and skips repeated work.
+
+### Update
+
+Restart ComfyUI and hard-refresh the browser. Existing workflows need no
+migration. Field enhancement, L32, weights and SLG are opt-in.
+If your Spectrum installation only offers NativeMossSpectrumPatch or
+NativeKrea2SpectrumPatch, update to a build providing SpectrumMossModelPatch
+or SpectrumKrea2ModelPatch before using forecasting.
+
 ## 1.9.5
 
 ### Fixed

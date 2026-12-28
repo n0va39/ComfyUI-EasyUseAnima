@@ -84,7 +84,6 @@ class AIOFirstPassStageTests(unittest.TestCase):
         request = replace(request, config=_aio_generation_config_from_dict(normalized))
         observed = []
         runtime = FirstPassRuntime(
-            get_cache=lambda _key: None,
             put_cache=lambda *_args: None,
             generate_empty_latent=lambda *_args: "latent",
             sample_latent=lambda *_args: observed.append(_args[5]) or "sampled",
@@ -101,7 +100,6 @@ class AIOFirstPassStageTests(unittest.TestCase):
     def test_hook_affected_first_pass_can_bypass_shared_cache(self):
         calls = []
         runtime = FirstPassRuntime(
-            get_cache=_unexpected,
             put_cache=_unexpected,
             generate_empty_latent=lambda width, height: (
                 calls.append(("empty", width, height)) or "empty-latent"
@@ -140,7 +138,6 @@ class AIOFirstPassStageTests(unittest.TestCase):
         saved_cfg = request.config.sampler.to_dict()["cfg"]
         saved_mod_guidance = request.config.mod_guidance.to_dict()
         runtime = FirstPassRuntime(
-            get_cache=lambda _key: None,
             put_cache=lambda *_args: None,
             generate_empty_latent=lambda *_args: "empty-latent",
             sample_latent=lambda *_args: (
@@ -198,7 +195,6 @@ class AIOFirstPassStageTests(unittest.TestCase):
             return "sampled-latent"
 
         runtime = FirstPassRuntime(
-            get_cache=lambda key: trace.append(f"get:{key}") or None,
             put_cache=lambda key, latent, image: trace.append(
                 f"put:{key}:{latent}:{image}"
             ),
@@ -238,7 +234,6 @@ class AIOFirstPassStageTests(unittest.TestCase):
         self.assertEqual(
             trace,
             [
-                "get:cache-key",
                 "empty:64x96",
                 "sample",
                 "decode:vae:sampled-latent",
@@ -258,10 +253,6 @@ class AIOFirstPassStageTests(unittest.TestCase):
     def test_cache_hit_is_no_sampling_path_and_does_not_republish(self):
         trace: list[str] = []
         runtime = FirstPassRuntime(
-            get_cache=lambda key: (
-                trace.append(f"get:{key}")
-                or ("cached-latent", "cached-image")
-            ),
             put_cache=_unexpected,
             generate_empty_latent=_unexpected,
             sample_latent=_unexpected,
@@ -282,13 +273,13 @@ class AIOFirstPassStageTests(unittest.TestCase):
         AIOFirstPassStage(
             runtime=runtime,
             cache_key="cache-key",
+            cached=("cached-latent", "cached-image"),
             use_mod_guidance=False,
         ).run(_request(), state)
 
         self.assertEqual(
             trace,
             [
-                "get:cache-key",
                 "resize:cached-image:64x96:bicubic",
             ],
         )
@@ -306,10 +297,6 @@ class AIOFirstPassStageTests(unittest.TestCase):
             raise OSError("cache unavailable")
 
         runtime = FirstPassRuntime(
-            get_cache=lambda key: (
-                trace.append(f"get:{key}")
-                or ("cached-latent", "cached-image")
-            ),
             put_cache=fail_put,
             generate_empty_latent=_unexpected,
             sample_latent=_unexpected,
@@ -332,13 +319,13 @@ class AIOFirstPassStageTests(unittest.TestCase):
         AIOFirstPassStage(
             runtime=runtime,
             cache_key="cache-key",
+            cached=("cached-latent", "cached-image"),
             use_mod_guidance=False,
         ).run(_request(), state)
 
         self.assertEqual(
             trace,
             [
-                "get:cache-key",
                 "resize:cached-image:64x96:bicubic",
                 "encode:vae:resized-image",
                 "put:cache-key:resized-latent:resized-image",
@@ -358,7 +345,6 @@ class AIOFirstPassStageTests(unittest.TestCase):
         )
         stage = AIOFirstPassStage(
             runtime=FirstPassRuntime(
-                get_cache=_unexpected,
                 put_cache=_unexpected,
                 generate_empty_latent=_unexpected,
                 sample_latent=_unexpected,
@@ -379,7 +365,6 @@ class AIOFirstPassStageTests(unittest.TestCase):
 
         stage = AIOFirstPassStage(
             runtime=FirstPassRuntime(
-                get_cache=lambda _key: None,
                 put_cache=_unexpected,
                 generate_empty_latent=lambda _width, _height: "empty-latent",
                 sample_latent=fail_sample,

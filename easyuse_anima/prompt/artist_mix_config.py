@@ -313,11 +313,15 @@ def _artist_variant_prompt_from_prompt_data(
             ),
         )
     )
-    if not base_text:
-        return _artist_prompt_with_position("", artist_text, artist_position)
+    if (
+        not base_text
+        or artist_position != ARTIST_TAG_POSITION_CORRECT
+        or artist_mix.get("base_source") == "positive_prompt"
+    ):
+        return _artist_prompt_with_position(base_text, artist_text, artist_position)
 
     fields = _prompt_data_positive_fields(data)
-    if artist_position == ARTIST_TAG_POSITION_CORRECT and fields:
+    if fields:
         prompt = _advanced_prompt_with_artist_override(
             fields,
             artist_text,

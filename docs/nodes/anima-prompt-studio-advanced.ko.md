@@ -73,6 +73,8 @@ Prompt data에는 기존 호환 출력값을 담은 `outputs`와 v2 노드의 re
 - artist mix를 켜면 base prompt에서는 artist field 텍스트를 분리하고,
   `Anima Prompt Data Conditioning`이 선택한 artist mix mode로 positive
   `CONDITIONING`을 만듭니다.
+- `EASYUSE_ANIMA_PROMPT_DATA` 노드에서 `positive_prompt`를 수정하면 Artist Mix도 수정한 문구를
+  바탕으로 작가 태그를 조합합니다. 원래 작가와 가중치, Studio 입력 필드는 유지됩니다.
 - Artist Mix와 Mod Guidance 조정은 노드 본문을 늘리지 않고 팝업에서 관리합니다.
   Artist Mix 팝업의 각 항목에는 `i` 도움말 버튼이 있어 해당 파라미터가 어떤
   branch나 weight에 영향을 주는지 확인할 수 있습니다.

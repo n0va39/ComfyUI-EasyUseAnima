@@ -1976,6 +1976,8 @@ class WildcardNodeTests(unittest.TestCase):
                 "nodes": [{
                     "id": 7,
                     "widgets_values": ["__style__", "", "일반", 2, "randomize"],
+                    "widgets_values_named": {"text": "__style__", "populated_text": "", "mode": "일반",
+                                             "seed": 2, "control_after_generate": "randomize"},
                 }]
             }
         }
@@ -2006,6 +2008,10 @@ class WildcardNodeTests(unittest.TestCase):
         self.assertEqual(workflow_prompt["7"]["inputs"]["seed"], 2)
         self.assertEqual(extra_pnginfo["workflow"]["nodes"][0]["widgets_values"][3], 2)
         self.assertEqual(extra_pnginfo["workflow"]["nodes"][0]["widgets_values"][4], "fixed")
+        self.assertEqual(extra_pnginfo["workflow"]["nodes"][0]["widgets_values_named"], {
+            "text": "__style__", "populated_text": "expanded style", "mode": "일반",
+            "seed": 2, "control_after_generate": "fixed",
+        })
 
     def test_node_stores_general_populated_metadata_for_saved_workflow(self):
         workflow_prompt = {

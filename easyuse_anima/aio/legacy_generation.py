@@ -1,8 +1,8 @@
 from __future__ import annotations
-from functools import partial
 
 import logging
 import random
+from functools import partial
 from typing import Any, cast
 
 from ..common.values import _as_bool, _as_float, _as_int, _single_value
@@ -12,6 +12,7 @@ from ..image.sam3_detailer import _run_sam3_detailer
 from ..image.upscale import _upscale_image_by_multiple
 from ..infrastructure.comfy.invocation import _node_output_tuple
 from ..infrastructure.comfy.wiring import resolve_comfy_host_helper
+from ..lora.prompt_syntax import _lora_stack_signature
 from ..prompt.artist_mix import _encode_prompt_data_positive_conditioning
 from ..prompt.conditioning import (
     ANIMA_MOD_GUIDANCE_PROFILE_OFF,
@@ -82,6 +83,14 @@ from .model_preparation import (
     _cleanup_aio_ephemeral_model,
     _stage_model_planner,
 )
+from .model_profiles import (
+    aio_execution_settings,
+    validate_aio_model_dimensions,
+    validate_aio_model_resources,
+    validate_aio_model_settings,
+)
+from .moss_encoding import MossPositiveCLIP, active_moss_encoding, moss_weight_model
+from .moss_features import prepare_moss_input
 from .negpip import (
     _aio_negpip_execution_prompts,
     _aio_negpip_metadata,
@@ -102,27 +111,23 @@ from .preview import (
     _send_aio_preview_event,
     _tag_aio_preview_images,
 )
+from .prompt_enhancement import enhance_prompt_data
 from .prompt_lora import _normalize_prompt_data, _prepare_aio_prompt_loras
 from .resources import (
     _load_aio_resources_from_input_context,
     _load_aio_sam3_context,
     _load_upscale_model_with_comfy,
+    _load_vae_with_comfy,
 )
 from .sampling import (
-    _generate_empty_model_latent_with_comfy,
     _aio_highres_effective_backend,
     _aio_stage_sampler_settings,
     _decode_latent_with_comfy,
     _encode_image_with_comfy_vae,
     _generate_empty_latent_with_comfy,
+    _generate_empty_model_latent_with_comfy,
     _resolve_aio_runtime_seed,
     _sample_latent_with_aio_backend,
-)
-from .model_profiles import (
-    aio_execution_settings,
-    validate_aio_model_dimensions,
-    validate_aio_model_resources,
-    validate_aio_model_settings,
 )
 from .usdu import _aio_usdu_tile_plan
 
@@ -309,6 +314,7 @@ def _run_aio_usdu_upscale_stage(
     exclude_positive_quality: bool = False,
     exclude_negative_quality: bool = False,
     negpip_mode: str = "off",
+    *, moss_encoding=None,
 ) -> tuple[Any, dict[str, Any]]:
     return _upscale.run_aio_usdu_upscale_stage(
         model,
@@ -334,7 +340,7 @@ def _run_aio_usdu_upscale_stage(
         as_float=_as_float,
         as_int=_as_int,
         usdu_tile_plan=_aio_usdu_tile_plan,
-        usdu_conditioning=_aio_usdu_conditioning,
+        usdu_conditioning=partial(_aio_usdu_conditioning, moss_encoding=moss_encoding) if moss_encoding else _aio_usdu_conditioning,
         apply_model_patches=_apply_aio_spectrum_model_patches_for_comfy_sampler,
         resolve_runtime_seed=_resolve_aio_runtime_seed,
         cleanup_model=_cleanup_aio_ephemeral_model,
@@ -387,6 +393,7 @@ def _run_aio_upscale_stage(
     exclude_positive_quality: bool = False,
     exclude_negative_quality: bool = False,
     negpip_mode: str = "off",
+    *, moss_encoding=None,
 ) -> tuple[Any, dict[str, Any]]:
     return _upscale.run_aio_upscale_stage(
         model,
@@ -404,7 +411,7 @@ def _run_aio_upscale_stage(
         exclude_negative_quality,
         negpip_mode,
         as_bool=_as_bool,
-        run_usdu_upscale_stage=_run_aio_usdu_upscale_stage,
+        run_usdu_upscale_stage=partial(_run_aio_usdu_upscale_stage, moss_encoding=moss_encoding) if moss_encoding else _run_aio_usdu_upscale_stage,
         run_resshift_upscale_stage=_run_aio_resshift_upscale_stage,
         run_rtx_vsr_upscale_stage=partial(
             _upscale.run_aio_rtx_vsr_upscale_stage,
@@ -475,85 +482,97 @@ def _run_aio_generation_pipeline(
     validate_aio_model_settings(settings, aio_hook=aio_hook)
     validate_aio_model_resources(family, context)
     generation_config, prepared_aio_hook = _aio_generation_config_from_dict(settings), prepare_aio_hook(aio_hook)
+    moss = active_moss_encoding(generation_config) if family == "moss_image" else None
     prompt_data, effective_lora_stack = _prepare_aio_prompt_loras(context["prompt_data"], lora_stack, normalize_prompt_data=_normalize_prompt_data)
-    base_model, base_clip, vae = _load_aio_resources_from_input_context(context)
-    validate_aio_model_resources(family, context, model=base_model)
-    model_with_lora, clip, applied_loras = _apply_aio_lora_stack(
-        base_model,
-        base_clip,
-        effective_lora_stack,
+    prompt_data, moss_prompt_metadata = prepare_moss_input(prompt_data, settings)
+    prompt_data, pe_resources = enhance_prompt_data(
+        generator, context, family, prompt_data, _load_aio_resources_from_input_context,
     )
-    negpip_mode = _aio_negpip_mode(settings.get("negpip"))
-    model_lineage_base = model_with_lora
-    try:
-        model_lineage_base, clip = apply_aio_negpip(
-            model_with_lora,
-            clip,
-            negpip_mode,
-        )
-        (
-            positive_prompt,
-            negative_prompt,
-            quality_tags,
-            quality_neg,
-            use_anima_mod_guidance,
-            use_negative_anima_mod_guidance,
-            metadata_prompt,
-            metadata_negative_prompt,
-            width,
-            height,
-        ) = _advanced_outputs_from_prompt_data(prompt_data)
-        validate_aio_model_dimensions(family, width, height)
-        negative_prompt = _conditioning_negative_prompt(
-            prompt_data, negative_prompt, quality_neg, use_anima_mod_guidance,
-            use_negative_anima_mod_guidance, settings["mod_guidance"]["mode"],
-        )
-        _, negative_execution_prompt, _derived_negative_contribution = _aio_negpip_execution_prompts(
-            positive_prompt, negative_prompt, negpip_mode,
-        )
-        artist_mix = settings["artist_mix"]
-        positive = _encode_prompt_data_positive_conditioning(
-            clip,
-            prompt_data,
-            positive_prompt,
-            positive_execution_suffix=_derived_negative_contribution,
-            artist_mix_mode=artist_mix["mode"],
-            artist_mix_start_percent=artist_mix["start_percent"],
-            artist_mix_strength_scale=artist_mix["strength_scale"],
-            artist_mix_style_gain=artist_mix["style_gain"],
-            artist_mix_rms_scale_cap=artist_mix["rms_scale_cap"],
-            artist_mix_exact_top_k=artist_mix["exact_top_k"],
-            artist_mix_cluster_count=artist_mix["cluster_count"],
-            artist_mix_dominant_isolation=artist_mix["dominant_isolation"],
-            artist_mix_dominant_threshold=artist_mix["dominant_threshold"],
-        )
-        negative = _encode_with_comfy_clip(clip, negative_execution_prompt)
-    except BaseException:
-        if model_lineage_base is not model_with_lora:
-            _cleanup_aio_ephemeral_model(model_lineage_base, base_model)
-        _cleanup_aio_ephemeral_model(model_with_lora, base_model)
-        raise
+    (
+        positive_prompt, negative_prompt, quality_tags, quality_neg,
+        use_anima_mod_guidance, use_negative_anima_mod_guidance,
+        metadata_prompt, metadata_negative_prompt, width, height,
+    ) = _advanced_outputs_from_prompt_data(prompt_data)
+    validate_aio_model_dimensions(family, width, height)
+    negative_prompt = _conditioning_negative_prompt(
+        prompt_data, negative_prompt, quality_neg, use_anima_mod_guidance,
+        use_negative_anima_mod_guidance, settings["mod_guidance"]["mode"],
+    )
     sampler = settings["sampler"]
     mod_guidance = settings["mod_guidance"]
     will_run_highres = _as_bool(settings["highres"].get("enabled"), False)
     will_run_detailer = _aio_detailer_has_enabled_targets(settings["detailer"])
     will_run_upscale = _as_bool(settings["upscale"].get("enabled"), False)
-    will_run_usdu = (
-        will_run_upscale
-        and str(settings["upscale"].get("backend") or "usdu") == "usdu"
-    )
+    will_run_usdu = will_run_upscale and str(settings["upscale"].get("backend") or "usdu") == "usdu"
     will_run_postprocess = _as_bool(settings["postprocess"].get("enabled"), False)
-    profile = _normalize_anima_mod_guidance_profile(
-        mod_guidance["profile"]
+    cache_scope = str(unique_id or id(generator))
+    hook_stages = {point.stage for hook in prepared_aio_hook for point in hook.points}
+    first_pass_cache_key = None if AioStage.FIRST_PASS in hook_stages else _aio_first_pass_cache_key(
+        cache_scope=cache_scope,
+        context=context,
+        prompt_data=prompt_data,
+        lora_stack=effective_lora_stack,
+        settings=settings,
+        positive_prompt=positive_prompt,
+        negative_prompt=negative_prompt,
+        quality_tags=quality_tags,
+        quality_neg=quality_neg,
+        use_anima_mod_guidance=use_anima_mod_guidance,
+        use_negative_anima_mod_guidance=use_negative_anima_mod_guidance,
+        width=width,
+        height=height,
     )
+    cached = _get_aio_first_pass_cache(first_pass_cache_key) if first_pass_cache_key is not None else None
+    image_only = cached is not None and not (
+        prepared_aio_hook or will_run_highres or will_run_detailer or will_run_usdu
+    )
+    negpip_mode = _aio_negpip_mode(settings.get("negpip"))
+    if image_only:
+        # Saving and image-only stages need no diffusion or text models.
+        base_model = model_with_lora = model_lineage_base = None
+        base_clip = clip = vae = positive = negative = None
+        applied_loras = _lora_stack_signature(effective_lora_stack, active_only=True)
+    else:
+        base_model, base_clip, vae = pe_resources or _load_aio_resources_from_input_context(context)
+        validate_aio_model_resources(family, context, model=base_model)
+        model_with_lora, clip, applied_loras = _apply_aio_lora_stack(base_model, base_clip, effective_lora_stack)
+        model_lineage_base = model_with_lora
+        try:
+            model_lineage_base, clip = apply_aio_negpip(model_with_lora, clip, negpip_mode)
+            execution_prompts = _aio_negpip_execution_prompts(positive_prompt, negative_prompt, negpip_mode)
+            execution_positive, negative_execution_prompt, _derived_negative_contribution = execution_prompts
+            model_lineage_base = moss_weight_model(model_lineage_base, moss)
+            positive_clip = MossPositiveCLIP(clip, moss) if moss else clip
+            if family == "moss_image" and settings["artist_mix"]["mode"] == "off":
+                positive = _encode_with_comfy_clip(positive_clip, execution_positive)
+            else:
+                positive = _encode_prompt_data_positive_conditioning(
+                    positive_clip, prompt_data, positive_prompt,
+                    positive_execution_suffix=_derived_negative_contribution,
+                    **{f"artist_mix_{key}": settings["artist_mix"][key] for key in (
+                        "mode", "start_percent", "strength_scale", "style_gain", "rms_scale_cap",
+                        "exact_top_k", "cluster_count", "dominant_isolation", "dominant_threshold",
+                    )},
+                )
+            negative = _encode_with_comfy_clip(clip, negative_execution_prompt)
+        except BaseException:
+            if model_lineage_base is not model_with_lora:
+                _cleanup_aio_ephemeral_model(model_lineage_base, base_model)
+            _cleanup_aio_ephemeral_model(model_with_lora, base_model)
+            raise
+
+    def encode_image(stage_vae, image):
+        if image_only:
+            stage_vae = _load_vae_with_comfy(str(context["resource_info"]["vae_name"]).strip())
+        return _encode_image_with_comfy_vae(stage_vae, image)
+
+    profile = _normalize_anima_mod_guidance_profile(mod_guidance["profile"])
     use_mod_guidance = _resolve_anima_mod_guidance_enabled(
         use_anima_mod_guidance,
         mod_guidance["mode"],
     )
     sampler_backend = str(sampler.get("backend") or "comfy_ksampler")
-    highres_backend = _aio_highres_effective_backend(
-        sampler, settings["highres"]
-    )
+    highres_backend = _aio_highres_effective_backend(sampler, settings["highres"])
     can_apply_standalone_mod_guidance = (
         use_mod_guidance
         and profile != ANIMA_MOD_GUIDANCE_PROFILE_OFF
@@ -576,15 +595,12 @@ def _run_aio_generation_pipeline(
     )
     model_variant_runtime = ModelVariantRuntime(
         apply_standalone_mod_guidance=_apply_spectrum_anima_mod_guidance,
-        apply_comfy_sampler_patches=(
-            _apply_aio_spectrum_model_patches_for_comfy_sampler
-        ),
+        apply_comfy_sampler_patches=_apply_aio_spectrum_model_patches_for_comfy_sampler,
     )
     model_variant_resolvers: dict[int, ModelVariantResolver] = {}
     def variants_for(stage_model: object) -> ModelVariantResolver:
         model_id = id(stage_model)
-        existing = model_variant_resolvers.get(model_id)
-        if existing is not None and existing.model is stage_model:
+        if (existing := model_variant_resolvers.get(model_id)) is not None and existing.model is stage_model:
             return existing
         resolver = ModelVariantResolver(
             runtime=model_variant_runtime,
@@ -594,51 +610,42 @@ def _run_aio_generation_pipeline(
             positive=positive,
             negative=negative,
             quality_tags=quality_tags,
-            quality_negative=(
-                quality_neg if use_negative_anima_mod_guidance else ""
-            ),
+            quality_negative=quality_neg if use_negative_anima_mod_guidance else "",
             profile=profile,
             use_mod_guidance=use_mod_guidance,
-            can_apply_standalone_mod_guidance=(
-                can_apply_standalone_mod_guidance
-            ),
+            can_apply_standalone_mod_guidance=can_apply_standalone_mod_guidance,
         )
         model_variant_resolvers[model_id] = resolver
         return resolver
-    try:
-        first_pass_model = stage_models.resolve("first_pass")
-        first_pass_variants = variants_for(first_pass_model)
-        base_sample_model, base_use_mod_guidance = (
-            first_pass_variants.prepare_first_pass(sampler_backend, sampler)
-        )
-    except BaseException:
-        model_registry.close()
-        raise
-    generation_state = GenerationState(
-        latent=None,
-        image=None,
-        width=width,
-        height=height,
-    )
-    model_patches_by_stage = {
-        "first_pass": list(stage_models.patch_ids("first_pass")),
-        "highres": [],
-        "detailer": [],
-        "upscale": [],
-    }
+
+    if image_only:
+        stage_models.plan("first_pass")
+        first_pass_model = base_sample_model = None
+        base_use_mod_guidance = False
+    else:
+        try:
+            first_pass_model = stage_models.resolve("first_pass")
+            first_pass_variants = variants_for(first_pass_model)
+            base_sample_model, base_use_mod_guidance = (
+                first_pass_variants.prepare_first_pass(sampler_backend, sampler)
+            )
+        except BaseException:
+            model_registry.close()
+            raise
+    generation_state = GenerationState(latent=None, image=None, width=width, height=height)
+    model_patches_by_stage = {stage: [] for stage in ("first_pass", "highres", "detailer", "upscale")}
+    model_patches_by_stage["first_pass"] = list(stage_models.patch_ids("first_pass"))
     generation_state.metadata["model_patches_by_stage"] = model_patches_by_stage
-    negpip_metadata = _aio_negpip_metadata(
-        negpip_mode,
-        negative_prompt=negative_prompt,
-    )
+    if moss_prompt_metadata is not None:
+        generation_state.metadata["moss_prompt"] = dict(moss_prompt_metadata, used_prompt=positive_prompt)
+    if moss:
+        generation_state.metadata["moss_encoding"] = moss.to_dict()
+    negpip_metadata = _aio_negpip_metadata(negpip_mode, negative_prompt=negative_prompt)
     if negpip_metadata is not None:
         generation_state.metadata["negpip"] = negpip_metadata
     preview_settings = settings["preview"]
     preview_node_id = _single_value(unique_id)
-    preview_run_id = (
-        f"{preview_node_id or 'aio'}:"
-        f"{random.getrandbits(64):016x}"
-    )
+    preview_run_id = f"{preview_node_id or 'aio'}:{random.getrandbits(64):016x}"
     preview_collector = PreviewCollector(
         runtime=PreviewRuntime(
             save_temp_preview=_save_aio_temp_preview_image,
@@ -649,23 +656,6 @@ def _run_aio_generation_pipeline(
         run_id=preview_run_id,
         workflow_prompt=workflow_prompt,
         extra_pnginfo=extra_pnginfo,
-    )
-    cache_scope = str(unique_id or id(generator))
-    hook_stages = {point.stage for hook in prepared_aio_hook for point in hook.points}
-    first_pass_cache_key = None if AioStage.FIRST_PASS in hook_stages else _aio_first_pass_cache_key(
-        cache_scope=cache_scope,
-        context=context,
-        prompt_data=prompt_data,
-        lora_stack=effective_lora_stack,
-        settings=settings,
-        positive_prompt=positive_prompt,
-        negative_prompt=negative_prompt,
-        quality_tags=quality_tags,
-        quality_neg=quality_neg,
-        use_anima_mod_guidance=use_anima_mod_guidance,
-        use_negative_anima_mod_guidance=use_negative_anima_mod_guidance,
-        width=width,
-        height=height,
     )
     generation_request = GenerationRequest(
         config=generation_config,
@@ -704,7 +694,6 @@ def _run_aio_generation_pipeline(
     )
     first_pass_stage = AIOFirstPassStage(
         runtime=FirstPassRuntime(
-            get_cache=_get_aio_first_pass_cache,
             put_cache=_put_aio_first_pass_cache,
             generate_empty_latent=(
                 _generate_empty_latent_with_comfy if family == "anima" else
@@ -713,9 +702,10 @@ def _run_aio_generation_pipeline(
             sample_latent=_sample_latent_with_aio_backend,
             decode_latent=_decode_latent_with_comfy,
             resize_image=_resize_image_to_size_if_needed,
-            encode_image=_encode_image_with_comfy_vae,
+            encode_image=encode_image,
         ),
         cache_key=first_pass_cache_key,
+        cached=cached,
         use_mod_guidance=base_use_mod_guidance,
         add_preview=(
             preview_collector.add
@@ -726,6 +716,8 @@ def _run_aio_generation_pipeline(
     try:
         with AioHookRun(prepared_aio_hook, generation_request, generation_state, preview_run_id, preview_collector.add) as hook_run:
             hook_run.run_stage(first_pass_stage, generation_request, generation_state, {"sampler_backend": sampler_backend})
+            # Let later stages replace the checked-out tensors without retaining extra references.
+            del first_pass_stage, cached
             if will_run_highres:
                 highres_stage_model = stage_models.resolve("highres")
                 model_patches_by_stage["highres"] = list(
@@ -779,9 +771,9 @@ def _run_aio_generation_pipeline(
             upscale_request = generation_request.with_model(upscale_model)
             upscale_stage = AIOUpscaleStage(
                 runtime=UpscaleRuntime(
-                    run_upscale=_run_aio_upscale_stage,
+                    run_upscale=partial(_run_aio_upscale_stage, moss_encoding=moss) if moss else _run_aio_upscale_stage,
                     image_size=_image_tensor_size,
-                    encode_image=_encode_image_with_comfy_vae,
+                    encode_image=encode_image,
                 ),
                 defer_encode=will_run_postprocess and AioStage.POSTPROCESS not in hook_stages,
                 exclude_positive_quality=can_apply_standalone_mod_guidance,
@@ -799,7 +791,7 @@ def _run_aio_generation_pipeline(
                     run_postprocess=_run_aio_postprocess_stage,
                     as_bool=_as_bool,
                     image_size=_image_tensor_size,
-                    encode_image=_encode_image_with_comfy_vae,
+                    encode_image=encode_image,
                 ),
                 will_run_postprocess=will_run_postprocess,
                 add_preview=preview_collector.add,

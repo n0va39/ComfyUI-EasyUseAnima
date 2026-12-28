@@ -2,16 +2,15 @@
 
 import { easyuseAnimaGetSettings } from "../easyuse_anima_api.js";
 import {
+  DEFAULT_SECTION_COLORS,
   PROMPT_STUDIO_FONT_FAMILY,
   PROMPT_STUDIO_FONT_SIZE_DEFAULT,
   SECTION_STYLES,
 } from "./constants.js";
 import {
-  hexToRgba,
-  isHexColor,
+  applyPromptStudioColorSettings,
   normalizePromptStudioFontFamily,
   normalizePromptStudioFontSize,
-  parseColorSettings,
 } from "./utils.js";
 
 const PROMPT_STUDIO_SETTINGS = {
@@ -79,16 +78,7 @@ function applyPromptStudioSettings(settings, { hideTrainedTagTooltip = null } = 
   }
   PROMPT_STUDIO_SETTINGS.naiaGeneralAboveAutoToggle =
     settings?.["prompt_studio.naia_general_above_auto_toggle"] === "true";
-  const colors = parseColorSettings(settings?.["prompt_studio.colors"]);
-  for (const [key, color] of Object.entries(colors)) {
-    if (!SECTION_STYLES[key] || !isHexColor(color)) {
-      continue;
-    }
-    SECTION_STYLES[key].color = color;
-    if (SECTION_STYLES[key].background && SECTION_STYLES[key].background !== "transparent") {
-      SECTION_STYLES[key].background = hexToRgba(color, 0.18);
-    }
-  }
+  applyPromptStudioColorSettings(SECTION_STYLES, DEFAULT_SECTION_COLORS, settings?.["prompt_studio.colors"]);
 }
 
 async function loadPromptStudioSettings({ afterApply = null, hideTrainedTagTooltip = null } = {}) {

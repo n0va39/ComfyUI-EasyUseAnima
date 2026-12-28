@@ -2867,7 +2867,6 @@ class FrontendModuleStructureTests(unittest.TestCase):
         self.assertIn("BigInt(decimal)", contract_source)
         self.assertIn("bindWildcardSeedInput", contract_source)
         self.assertIn("normalizeWildcardSeedInput", contract_source)
-        self.assertIn("nextWildcardSeed", contract_source)
         self.assertIn("normalizeWildcardSeedControl", contract_source)
         self.assertIn("globalThis.requestAnimationFrame", contract_source)
         self.assertIn("input.isConnected !== true", contract_source)

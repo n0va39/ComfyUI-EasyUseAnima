@@ -20,7 +20,7 @@ from ..wildcard.mode import (
 )
 from ..wildcard.seed import MAX_SEED, PUBLIC_MAX_SEED, normalize_seed
 from ..wildcard.service import expand_wildcards, wildcard_sources_signature
-from ..workflow import _get_workflow_node
+from ..workflow import _get_workflow_node, _update_workflow_widgets
 from .input_types import _FlexibleOptionalInputType
 
 WILDCARD_SEED_RANGE_NOTE = (
@@ -152,18 +152,11 @@ class EasyUseAnimaWildcard:
         if workflow_node is None:
             return
 
-        input_names = cls._widget_input_names()
-        widgets_values = workflow_node.setdefault("widgets_values", [])
-        for name, value in updates.items():
-            if name not in input_names:
-                continue
-            index = input_names.index(name)
-            while len(widgets_values) <= index:
-                widgets_values.append(None)
-            widgets_values[index] = value
-        native_seed_control_index = len(input_names)
-        if len(widgets_values) > native_seed_control_index:
-            widgets_values[native_seed_control_index] = "fixed"
+        names = cls._widget_input_names()
+        if len(workflow_node.get("widgets_values", [])) > len(names):
+            names = (*names, "control_after_generate")
+            updates["control_after_generate"] = "fixed"
+        _update_workflow_widgets(workflow_node, names, updates)
 
     @staticmethod
     def _ui(

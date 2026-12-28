@@ -26,7 +26,6 @@ from ..aio.input_defaults import (
     EASY_USE_ANIMA_INPUT_SETTINGS_VERSION,
 )
 from ..aio.legacy_generation import _run_aio_generation_pipeline
-from ..aio.model_preparation import _aio_lora_stack_signature
 from ..aio.model_profiles import aio_execution_settings, aio_model_defaults
 from ..aio.resources import (
     _comfy_clip_loader_types,
@@ -39,6 +38,7 @@ from ..aio.resources import (
 )
 from ..aio.sampling import _resolve_aio_runtime_seed
 from ..common.serialization import _stable_change_key
+from ..lora.prompt_syntax import _lora_stack_signature
 from ..prompt.data import (
     PROMPT_DATA_TYPE,
     _copy_prompt_data_for_update,
@@ -93,7 +93,7 @@ class EasyUseAnimaInput:
             "required": {
                 PROMPT_DATA_TYPE: (PROMPT_DATA_TYPE, {
                     "forceInput": True,
-                    "tooltip": "Structured prompt data from Anima Prompt Studio Advanced v2.",
+                    "tooltip": "Prompt data from Anima, MOSS or Krea2 Prompt Studio, optionally via PE Settings.",
                 }),
                 "unet_name": (unet_names, {
                     "default": _preferred_name_default(
@@ -286,7 +286,7 @@ class EasyUseAnimaAIOGenerator:
         payload = {
             "mode": "easy_use_anima_generator",
             "input": _easy_use_anima_input_signature(easy_use_anima_input),
-            "lora_stack": _aio_lora_stack_signature(lora_stack),
+            "lora_stack": _lora_stack_signature(lora_stack),
             "generation_settings": aio_execution_settings(settings),
         }
         if aio_hook is not None:
@@ -350,9 +350,13 @@ class EasyUseMossAIOGenerator(EasyUseAnimaAIOGenerator):
     DESCRIPTION = (
         "MOSS txt2img with core ComfyUI KSampler. Use Easy Use Anima Input with "
         "native MOSS-Image, Qwen3.5 9B, CLIP type moss_image and FLUX.2 VAE. "
-        "Supports Highres, SAM3 Detailer, USDU/ResShift, Artist Mix, generic AiO "
-        "hooks, SageAttention and FP16 accumulation. NegPip requires native-MOSS "
-        "ComfyUI-ppm support. Anima patches, Spectrum and TorchCompile are unavailable."
+        "Supports Highres, SAM3 Detailer, USDU/ResShift and AiO hooks. Advanced "
+        "Options > MOSS settings provides SLG, text prompt enhancement and Layout "
+        "JSON; Optimization provides attention and compile settings. DAVE requires "
+        "a provider with a MOSS mask; Spectrum requires a compatible MOSS model-patch "
+        "provider. Compile compatibility depends on the checkpoint and runtime. "
+        "Artist Mix and NegPip depend on prompt mode; NegPip also requires "
+        "native-MOSS ComfyUI-ppm support."
     )
 
 
@@ -364,9 +368,11 @@ class EasyUseKrea2AIOGenerator(EasyUseAnimaAIOGenerator):
         "Krea2 txt2img with core ComfyUI KSampler. Defaults target Turbo: "
         "8 steps, CFG 1, Euler/simple, native Flux shift 1.15. Use Easy Use Anima "
         "Input with Krea2, Qwen3-VL 4B, CLIP type krea2 and Qwen Image VAE. "
-        "RAW requires its own sampling settings. Supports Highres, SAM3 Detailer, "
-        "USDU/ResShift, Artist Mix, generic AiO hooks and KJ optimizations. "
-        "Anima patches, Spectrum and NegPip are unavailable."
+        "RAW/custom checkpoints require their own recommended sampling settings. "
+        "Supports Highres, SAM3 Detailer, USDU/ResShift, Artist Mix and AiO hooks. "
+        "Advanced Options > Optimization provides attention and compile settings. "
+        "Spectrum requires a compatible Krea2 model-patch provider. DAVE, Safe PAG, "
+        "Mod Guidance and NegPip are unavailable for Krea2."
     )
 
 

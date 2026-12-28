@@ -202,11 +202,15 @@ class StageModelVariantResolver:
         default_factory=_new_stage_patch_map,
     )
 
-    def resolve(self, stage_id: str) -> object:
+    def plan(self, stage_id: str) -> StageModelPatchPlan:
         if self.registry.closed:
             raise RuntimeError("AiO model registry is already closed")
         plan = self.runtime.build_plan(self.settings, stage_id)
         self._patches_by_stage[stage_id] = plan.patch_ids
+        return plan
+
+    def resolve(self, stage_id: str) -> object:
+        plan = self.plan(stage_id)
         existing = self._variants.get(plan.signature)
         if existing is not None:
             return existing

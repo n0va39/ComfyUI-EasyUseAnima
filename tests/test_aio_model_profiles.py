@@ -16,13 +16,19 @@ from easyuse_anima.nodes.aio_nodes import (
 )
 
 
-class NativeMossProvider:
-    SPECTRUM_CAPABILITIES = {
-        **capabilities.NATIVE_MOSS_SPECTRUM_CONTRACT,
-        "stages": list(capabilities.SAMPLING_STAGES),
-    }
+class PublicSpectrumProvider:
     RETURN_TYPES = ("MODEL",)
     FUNCTION = "patch"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "model": ("MODEL",), "steps": ("INT",), "window_size": ("FLOAT",),
+            "flex_window": ("FLOAT",), "warmup_steps": ("INT",), "tail_actual_steps": ("INT",),
+            "blend_w": ("FLOAT",), "cheby_degree": ("INT",), "ridge_lambda": ("FLOAT",),
+            "history_size": ("INT",), "enabled": ("BOOLEAN",), "one_sampler_only": ("BOOLEAN",),
+            "verbose": ("BOOLEAN",), "compat_policy": (["legacy", "conservative", "strict"],),
+        }}
 
     def patch(
         self, model, steps, window_size, flex_window, warmup_steps,
@@ -38,67 +44,130 @@ class AIOCapabilityTests(unittest.TestCase):
             {"model_family": "moss_image", "sampler": {"spectrum": {"enabled": True}}, **overrides}
         )
 
-    def test_missing_provider_and_unknown_contract_do_not_enable_forecasting(self):
-        for cls, status in ((None, "missing_dependency"), (object, "incompatible")):
-            support = capabilities.aio_feature_support(
-                "moss_image", "spectrum", node_lookup=lambda _: cls,
-            )
-            self.assertFalse(support["supported"])
-            self.assertEqual(support["status"], status)
-        marker = dict(NativeMossProvider.SPECTRUM_CAPABILITIES, contract_version=2)
-        with patch.object(NativeMossProvider, "SPECTRUM_CAPABILITIES", marker):
-            self.assertIsNone(capabilities.native_moss_spectrum_provider(lambda _: NativeMossProvider)[0])
-
-    def test_provider_requires_native_loader_forecast_stage_and_explicit_inputs(self):
-        for field, value in (
-            ("loader", "moss-image"), ("model_family", "krea2"),
-            ("features", ["mod_guidance"]), ("stages", ["highres"]),
+    def test_missing_and_incompatible_providers_do_not_enable_forecasting(self):
+        for family, canonical, reason_prefix in (
+            ("moss_image", "SpectrumMossModelPatch", "moss_model_patch"),
+            ("krea2", "SpectrumKrea2ModelPatch", "krea2_model_patch"),
         ):
-            with self.subTest(field=field):
-                marker = dict(NativeMossProvider.SPECTRUM_CAPABILITIES, **{field: value})
-                with patch.object(NativeMossProvider, "SPECTRUM_CAPABILITIES", marker):
-                    self.assertEqual(
-                        capabilities.native_moss_spectrum_provider(lambda _: NativeMossProvider),
-                        (None, "incompatible"),
+            for provider, status, reason in (
+                (None, "missing_dependency", "missing"), (object, "incompatible", "incompatible"),
+            ):
+                with self.subTest(family=family, status=status):
+                    support = capabilities.aio_feature_support(
+                        family, "spectrum", node_lookup={canonical: provider}.get,
                     )
-        with patch.object(NativeMossProvider, "patch", lambda self, **kwargs: None):
-            self.assertEqual(
-                capabilities.native_moss_spectrum_provider(lambda _: NativeMossProvider),
-                (None, "incompatible"),
-            )
-        with patch.object(NativeMossProvider, "RETURN_TYPES", ("IMAGE",)):
-            self.assertEqual(
-                capabilities.native_moss_spectrum_provider(lambda _: NativeMossProvider),
-                (None, "incompatible"),
-            )
+                    self.assertFalse(support["supported"])
+                    self.assertEqual(support["status"], status)
+                    self.assertEqual(support["stages"], [])
+                    self.assertEqual(support["adapter"], canonical)
+                    self.assertEqual(support["reason_code"], f"{reason_prefix}_{reason}")
+
+    def test_canonical_public_contract_enables_four_reviewed_stages(self):
+        for family, canonical in (
+            ("moss_image", "SpectrumMossModelPatch"), ("krea2", "SpectrumKrea2ModelPatch"),
+        ):
+            with self.subTest(family=family):
+                lookup = {canonical: PublicSpectrumProvider}.get
+                self.assertEqual(PublicSpectrumProvider.INPUT_TYPES()["required"]["model"], ("MODEL",))
+                self.assertEqual(capabilities.spectrum_model_patch_provider(family, lookup),
+                                 (canonical, PublicSpectrumProvider, "available"))
+                for stage in capabilities.SAMPLING_STAGES:
+                    support = capabilities.aio_feature_support(family, "spectrum", stage, node_lookup=lookup)
+                    self.assertTrue(support["supported"])
+                    self.assertEqual(support["stages"], list(capabilities.SAMPLING_STAGES))
+                    self.assertEqual(support["adapter"], canonical)
+                    self.assertEqual(support["reason_code"], "")
+                manifest = capabilities.aio_capability_manifest(family, node_lookup=lookup)
+                self.assertEqual(manifest["contract_version"], 1)
+                self.assertFalse(manifest["features"]["mod_guidance"]["supported"])
+                settings = self.settings(model_family=family)
+                original = copy.deepcopy(settings)
+                model_profiles.validate_aio_model_settings(settings, node_lookup=lookup)
+                self.assertEqual(settings, original)
+
+    def test_canonical_requires_reviewed_public_inputs_and_explicit_patch_signature(self):
+        original = PublicSpectrumProvider.INPUT_TYPES()
+        for missing in capabilities.SPECTRUM_PATCH_INPUTS:
+            invalid = copy.deepcopy(original)
+            del invalid["required"][missing]
+            with self.subTest(missing=missing), patch.object(PublicSpectrumProvider, "INPUT_TYPES", return_value=invalid):
+                self.assertEqual(capabilities.spectrum_model_patch_provider(
+                    "moss_image", {"SpectrumMossModelPatch": PublicSpectrumProvider}.get,
+                ), ("SpectrumMossModelPatch", None, "incompatible"))
+        for name, field in (
+            ("model", ("IMAGE",)), ("steps", ("FLOAT",)), ("enabled", ("STRING",)),
+            ("compat_policy", (["conservative"],)), ("model", "MODEL"), ("model", ()),
+        ):
+            invalid = copy.deepcopy(original)
+            invalid["required"][name] = field
+            with self.subTest(name=name, field=field), patch.object(PublicSpectrumProvider, "INPUT_TYPES", return_value=invalid):
+                support = capabilities.aio_feature_support(
+                    "moss_image", "spectrum", node_lookup={"SpectrumMossModelPatch": PublicSpectrumProvider}.get,
+                )
+                self.assertEqual(support["reason_code"], "moss_model_patch_incompatible")
+        for name, value in (
+            ("FUNCTION", "sample"), ("RETURN_TYPES", ("IMAGE",)),
+            ("RETURN_TYPES", ()), ("RETURN_TYPES", ("MODEL", "MODEL")),
+            ("patch", lambda self, **kwargs: None), ("INPUT_TYPES", None),
+        ):
+            with self.subTest(attribute=name), patch.object(PublicSpectrumProvider, name, value):
+                self.assertEqual(capabilities.spectrum_model_patch_provider(
+                    "krea2", {"SpectrumKrea2ModelPatch": PublicSpectrumProvider}.get,
+                ), ("SpectrumKrea2ModelPatch", None, "incompatible"))
+
+    def test_old_only_ids_are_not_selected_or_used_to_bypass_incompatible_canonical(self):
+        for family, canonical, legacy in (
+            ("moss_image", "SpectrumMossModelPatch", "NativeMossSpectrumPatch"),
+            ("krea2", "SpectrumKrea2ModelPatch", "NativeKrea2SpectrumPatch"),
+        ):
+            with self.subTest(family=family):
+                old_only = Mock(side_effect={legacy: PublicSpectrumProvider}.get)
+                self.assertEqual(capabilities.spectrum_model_patch_provider(family, old_only),
+                                 (canonical, None, "missing_dependency"))
+                old_only.assert_called_once_with(canonical)
+                invalid = PublicSpectrumProvider.INPUT_TYPES()
+                invalid["required"]["model"] = ("LATENT",)
+                class BrokenCanonical(PublicSpectrumProvider):
+                    @classmethod
+                    def INPUT_TYPES(cls):
+                        return invalid
+                lookup = Mock(side_effect={canonical: BrokenCanonical, legacy: PublicSpectrumProvider}.get)
+                self.assertEqual(capabilities.spectrum_model_patch_provider(family, lookup),
+                                 (canonical, None, "incompatible"))
+                lookup.assert_called_once_with(canonical)
 
     def test_provider_availability_is_live_and_manifest_is_not_mutable_policy(self):
-        lookup = Mock(side_effect=[NativeMossProvider, None])
-        self.assertTrue(capabilities.aio_feature_support("moss_image", "spectrum", node_lookup=lookup)["supported"])
-        self.assertFalse(capabilities.aio_feature_support("moss_image", "spectrum", node_lookup=lookup)["supported"])
-        manifest = capabilities.aio_capability_manifest("moss_image", node_lookup=lambda _: NativeMossProvider)
+        installed = {"SpectrumMossModelPatch": PublicSpectrumProvider}
+        self.assertTrue(capabilities.aio_feature_support("moss_image", "spectrum", node_lookup=installed.get)["supported"])
+        installed.clear()
+        self.assertFalse(capabilities.aio_feature_support("moss_image", "spectrum", node_lookup=installed.get)["supported"])
+        installed["SpectrumMossModelPatch"] = PublicSpectrumProvider
+        manifest = capabilities.aio_capability_manifest("moss_image", node_lookup=installed.get)
         manifest["features"]["spectrum"]["stages"].clear()
         self.assertEqual(
-            capabilities.aio_feature_support("moss_image", "spectrum", node_lookup=lambda _: NativeMossProvider)["stages"],
+            capabilities.aio_feature_support("moss_image", "spectrum", node_lookup=installed.get)["stages"],
             list(capabilities.SAMPLING_STAGES),
         )
 
-    def test_native_forecast_stages_do_not_unlock_other_features(self):
+    def test_model_patch_does_not_unlock_other_models_or_features(self):
         settings = self.settings()
         original = copy.deepcopy(settings)
-        model_profiles.validate_aio_model_settings(settings, node_lookup=lambda _: NativeMossProvider)
+        lookup = {"SpectrumMossModelPatch": PublicSpectrumProvider}.get
+        model_profiles.validate_aio_model_settings(settings, node_lookup=lookup)
         self.assertEqual(settings, original)
         for family, feature, stage in (
             ("krea2", "spectrum", "sampler"),
             ("moss_image", "mod_guidance", "sampler"), ("moss_image", "dit_corrections", "sampler"),
+            ("moss_image", "safe_pag", "sampler"), ("moss_image", "dave", "sampler"),
+            ("moss_image", "torch_compile", "sampler"),
         ):
             with self.subTest(family=family, feature=feature, stage=stage):
                 self.assertFalse(capabilities.aio_feature_support(
-                    family, feature, stage, node_lookup=lambda _: NativeMossProvider,
+                    family, feature, stage, node_lookup=lookup,
                 )["supported"])
         for stage in capabilities.SAMPLING_STAGES:
             self.assertTrue(capabilities.aio_feature_support(
-                "moss_image", "spectrum", stage, node_lookup=lambda _: NativeMossProvider,
+                "moss_image", "spectrum", stage, node_lookup=lookup,
             )["supported"])
         for stage in ("highres", "upscale"):
             settings[stage]["enabled"] = True
@@ -108,48 +177,34 @@ class AIOCapabilityTests(unittest.TestCase):
         settings["detailer"]["face"]["spectrum"]["enabled"] = True
         settings["detailer"]["custom"] = copy.deepcopy(settings["detailer"]["face"])
         settings["detailer"]["order"].append("custom")
-        model_profiles.validate_aio_model_settings(settings, node_lookup=lambda _: NativeMossProvider)
+        model_profiles.validate_aio_model_settings(settings, node_lookup=lookup)
 
-    def test_provider_stages_are_intersected_with_reviewed_stages(self):
-        marker = dict(
-            NativeMossProvider.SPECTRUM_CAPABILITIES,
-            stages=["sampler", "highres", "future_stage"],
-        )
-        with patch.object(NativeMossProvider, "SPECTRUM_CAPABILITIES", marker):
-            manifest = capabilities.aio_capability_manifest(
-                "moss_image", node_lookup=lambda _: NativeMossProvider,
-            )
-            self.assertEqual(manifest["features"]["spectrum"]["stages"], ["sampler", "highres"])
-            self.assertTrue(capabilities.aio_feature_support(
-                "moss_image", "spectrum", "highres", node_lookup=lambda _: NativeMossProvider,
-            )["supported"])
-            for stage in ("detailer", "upscale", "future_stage"):
+    def test_unknown_stage_is_not_enabled_by_reviewed_model_patch(self):
+        for family, canonical in (
+            ("moss_image", "SpectrumMossModelPatch"), ("krea2", "SpectrumKrea2ModelPatch"),
+        ):
+            with self.subTest(family=family):
                 support = capabilities.aio_feature_support(
-                    "moss_image", "spectrum", stage, node_lookup=lambda _: NativeMossProvider,
+                    family, "spectrum", "future_stage", node_lookup={canonical: PublicSpectrumProvider}.get,
                 )
                 self.assertFalse(support["supported"])
+                self.assertEqual(support["status"], "unsupported")
+                self.assertEqual(support["stages"], list(capabilities.SAMPLING_STAGES))
                 self.assertEqual(support["reason_code"], "stage_not_supported")
 
-    def test_first_pass_only_provider_preserves_old_contract_and_saved_settings(self):
-        settings = self.settings()
+    def test_unavailable_provider_preserves_inactive_stage_settings(self):
+        settings = self.settings(
+            sampler={"spectrum": {"enabled": False}},
+            highres={"enabled": False, "spectrum": {"enabled": True}},
+        )
+        original = copy.deepcopy(settings)
+        model_profiles.validate_aio_model_settings(settings, node_lookup={}.get)
+        self.assertEqual(settings, original)
         settings["highres"]["enabled"] = True
-        settings["highres"]["spectrum"]["enabled"] = True
-        with patch.object(
-            NativeMossProvider, "SPECTRUM_CAPABILITIES",
-            capabilities.NATIVE_MOSS_SPECTRUM_CONTRACT,
-        ):
-            self.assertTrue(capabilities.aio_feature_support(
-                "moss_image", "spectrum", node_lookup=lambda _: NativeMossProvider,
-            )["supported"])
-            with self.assertRaisesRegex(ValueError, "stage_not_supported"):
-                model_profiles.validate_aio_model_settings(settings, node_lookup=lambda _: NativeMossProvider)
-            for stage in ("highres", "detailer", "upscale"):
-                self.assertFalse(capabilities.aio_feature_support(
-                    "moss_image", "spectrum", stage, node_lookup=lambda _: NativeMossProvider,
-                )["supported"])
-        settings["highres"]["enabled"] = False
-        model_profiles.validate_aio_model_settings(settings, node_lookup=lambda _: NativeMossProvider)
-        self.assertTrue(settings["highres"]["spectrum"]["enabled"])
+        original = copy.deepcopy(settings)
+        with self.assertRaisesRegex(ValueError, "moss_model_patch_missing"):
+            model_profiles.validate_aio_model_settings(settings, node_lookup={}.get)
+        self.assertEqual(settings, original)
 
     def test_native_dispatch_uses_only_reviewed_provider_and_preserves_sampling(self):
         model = SimpleNamespace(model=SimpleNamespace(
@@ -157,11 +212,12 @@ class AIOCapabilityTests(unittest.TestCase):
             model_sampling=object(),
         ))
         sampling_before = model.model.model_sampling
-        with patch_comfy_helper(model_preparation, "_find_comfy_node_class", return_value=NativeMossProvider) as find:
+        with patch_comfy_helper(model_preparation, "_find_comfy_node_class",
+                                side_effect={"SpectrumMossModelPatch": PublicSpectrumProvider}.get) as find:
             result = model_preparation._apply_aio_spectrum_forecast_patch_for_comfy_sampler(
                 model, self.settings()["sampler"],
             )
-        find.assert_called_once_with("NativeMossSpectrumPatch")
+        find.assert_called_once_with("SpectrumMossModelPatch")
         self.assertEqual(result, ("native", model, 25, "conservative"))
         self.assertIs(model.model.model_sampling, sampling_before)
         with patch_comfy_helper(model_preparation, "_find_comfy_node_class", return_value=None):
@@ -169,11 +225,121 @@ class AIOCapabilityTests(unittest.TestCase):
                 model_preparation._apply_aio_spectrum_forecast_patch_for_comfy_sampler(model, self.settings()["sampler"])
 
     def test_object_info_manifest_does_not_change_serialized_defaults(self):
-        with patch.object(capabilities, "_find_provider", return_value=NativeMossProvider):
+        with patch.object(capabilities, "_find_provider",
+                          side_effect={"SpectrumMossModelPatch": PublicSpectrumProvider}.get):
             options = EasyUseMossAIOGenerator.INPUT_TYPES()["required"]["generation_settings"][1]
         self.assertTrue(options["aio_capabilities"]["features"]["spectrum"]["supported"])
         self.assertNotIn("aio_capabilities", json.loads(options["default"]))
         self.assertFalse(json.loads(options["default"])["sampler"]["spectrum"]["enabled"])
+
+    def test_unknown_family_does_not_lookup_model_patch(self):
+        lookup = Mock()
+        self.assertEqual(capabilities.spectrum_model_patch_provider("future_model", lookup),
+                         ("", None, "unsupported"))
+        lookup.assert_not_called()
+
+    def test_krea2_model_patch_contract_enables_only_forecasting(self):
+        settings = self.settings(model_family="krea2")
+        lookup = {"SpectrumKrea2ModelPatch": PublicSpectrumProvider}.get
+        model_profiles.validate_aio_model_settings(settings, node_lookup=lookup)
+        for feature in ("mod_guidance", "dit_corrections", "dave", "safe_pag", "torch_compile"):
+            self.assertFalse(capabilities.aio_feature_support(
+                "krea2", feature, node_lookup=lookup,
+            )["supported"])
+
+    def test_both_model_patches_dispatch_stage_settings_without_changing_sampling(self):
+        for family, canonical in (
+            ("moss_image", "SpectrumMossModelPatch"), ("krea2", "SpectrumKrea2ModelPatch"),
+        ):
+            model = SimpleNamespace(model=SimpleNamespace(
+                model_config=SimpleNamespace(unet_config={"image_model": family}),
+                model_sampling=object(),
+            ))
+            sampling_before = model.model.model_sampling
+            settings = self.settings(model_family=family)
+            stages = (settings["sampler"], settings["highres"], settings["detailer"]["face"], settings["upscale"])
+            for index, stage in enumerate(stages):
+                with self.subTest(family=family, stage=index):
+                    stage["spectrum"]["enabled"] = True
+                    stage["steps"] = 8 + index
+                    before = copy.deepcopy(stage)
+                    with patch_comfy_helper(model_preparation, "_find_comfy_node_class",
+                                            side_effect={canonical: PublicSpectrumProvider}.get) as find:
+                        result = model_preparation._apply_aio_spectrum_forecast_patch_for_comfy_sampler(model, stage)
+                    find.assert_called_once_with(canonical)
+                    self.assertEqual(result, ("native", model, 8 + index, "conservative"))
+                    self.assertEqual(stage, before)
+                    self.assertIs(model.model.model_sampling, sampling_before)
+
+    def test_model_patch_output_requires_exactly_one_model(self):
+        for family, canonical in (
+            ("moss_image", "SpectrumMossModelPatch"), ("krea2", "SpectrumKrea2ModelPatch"),
+        ):
+            model = SimpleNamespace(model=SimpleNamespace(
+                model_config=SimpleNamespace(unet_config={"image_model": family}),
+            ))
+            for output, message in (((), "returned no MODEL"), ((model, model), "exactly one MODEL")):
+                with self.subTest(family=family, output_count=len(output)):
+                    with (
+                        patch.object(PublicSpectrumProvider, "patch", autospec=True, return_value=output),
+                        patch_comfy_helper(model_preparation, "_find_comfy_node_class",
+                                           side_effect={canonical: PublicSpectrumProvider}.get),
+                    ):
+                        with self.assertRaisesRegex(RuntimeError, message):
+                            model_preparation._apply_aio_spectrum_forecast_patch_for_comfy_sampler(
+                                model, self.settings(model_family=family)["sampler"],
+                            )
+
+    def test_krea2_forecast_defaults_allow_turbo_window_without_overwriting_saved_values(self):
+        fresh = self.settings(model_family="krea2")
+        for stage in (fresh["sampler"], fresh["highres"], fresh["upscale"],
+                      fresh["detailer"]["face"], fresh["detailer"]["eye"]):
+            self.assertEqual([stage["spectrum"][key] for key in (
+                "warmup_steps", "tail_actual_steps", "cheby_degree", "history_size",
+            )], [3, 2, 1, 8])
+        saved = self.settings(model_family="krea2", sampler={"spectrum": {
+            "enabled": True, "warmup_steps": 6, "tail_actual_steps": 3,
+            "cheby_degree": 3, "history_size": 100,
+        }})
+        self.assertEqual(saved["sampler"]["spectrum"]["warmup_steps"], 6)
+        self.assertEqual(saved["sampler"]["spectrum"]["history_size"], 100)
+
+    def test_krea2_raw_schedule_cfg_and_custom_shift_are_preserved(self):
+        # Official RAW inference uses 52 steps / CFG 3.5. The shift below is a
+        # custom user value, not a claimed RAW recommendation.
+        settings = self.settings(
+            model_family="krea2",
+            sampler={"steps": 52, "cfg": 3.5, "spectrum": {
+                "enabled": True, "warmup_steps": 6, "tail_actual_steps": 3,
+                "cheby_degree": 3, "history_size": 100,
+            }},
+            model_patches={"aura_flow": {"shift": 2.3}},
+        )
+        original = copy.deepcopy(settings)
+        model_profiles.validate_aio_model_settings(settings, node_lookup={"SpectrumKrea2ModelPatch": PublicSpectrumProvider}.get)
+        self.assertEqual(settings, original)
+        self.assertEqual(settings["sampler"]["steps"], 52)
+        self.assertEqual(settings["sampler"]["cfg"], 3.5)
+        self.assertEqual(settings["model_patches"]["aura_flow"]["shift"], 2.3)
+        model = SimpleNamespace(model=SimpleNamespace(
+            model_config=SimpleNamespace(unet_config={"image_model": "krea2"}),
+            model_sampling=object(),
+        ))
+        with patch_comfy_helper(model_preparation, "_find_comfy_node_class",
+                                side_effect={"SpectrumKrea2ModelPatch": PublicSpectrumProvider}.get):
+            result = model_preparation._apply_aio_spectrum_forecast_patch_for_comfy_sampler(model, settings["sampler"])
+        self.assertEqual(result, ("native", model, 52, "conservative"))
+
+    def test_only_stages_requesting_forecast_look_up_the_provider(self):
+        lookup = Mock(return_value=PublicSpectrumProvider)
+        settings = self.settings(
+            sampler={}, highres={"enabled": True}, upscale={"enabled": True, "backend": "usdu"},
+        )
+        model_profiles.validate_aio_model_settings(settings, node_lookup=lookup)
+        lookup.assert_not_called()
+        settings["highres"]["spectrum"]["enabled"] = True
+        model_profiles.validate_aio_model_settings(settings, node_lookup=lookup)
+        lookup.assert_called_once_with("SpectrumMossModelPatch")
 
 
 class AIOModelProfileTests(unittest.TestCase):
@@ -277,6 +443,26 @@ class AIOModelProfileTests(unittest.TestCase):
         self.assertEqual(settings, original)
         self.assertTrue(source["sampler"]["spectrum"]["enabled"])
 
+    def test_krea2_does_not_silently_disable_a_compatible_provider(self):
+        source = self.settings(model_family="krea2", sampler={"spectrum": {"enabled": True}},
+                               highres={"enabled": True, "spectrum": {"enabled": True}})
+        lookup = {"SpectrumKrea2ModelPatch": PublicSpectrumProvider}.get
+        real_support = model_profiles.aio_feature_support
+
+        def stage_support(family, feature, stage="sampler", **kwargs):
+            support = real_support(family, feature, stage, **kwargs)
+            if feature == "spectrum" and stage == "highres":
+                support["supported"] = False
+            return support
+
+        with patch.object(model_profiles, "aio_feature_support", stage_support):
+            result = model_profiles.aio_execution_settings(source, node_lookup=lookup)
+            model_profiles.validate_aio_model_settings(result, node_lookup=lookup)
+        self.assertTrue(result["sampler"]["spectrum"]["enabled"])
+        self.assertFalse(result["highres"]["spectrum"]["enabled"])
+        self.assertTrue(source["highres"]["spectrum"]["enabled"])
+        self.assertIs(model_profiles.aio_execution_settings(source, node_lookup=lookup), source)
+
     def test_krea2_pipeline_uses_effective_settings_before_loading_resources(self):
         settings = self.settings(model_family="krea2", sampler={"spectrum": {"enabled": True}})
         with (
@@ -346,7 +532,9 @@ class AIOModelProfileTests(unittest.TestCase):
         self.assertEqual(settings["model_patches"]["aura_flow"]["shift"], 4.5)
         self.assertEqual(settings["mod_guidance"]["mode"], "disabled")
         self.assertEqual(settings["artist_mix"]["mode"], "off")
-        self.assertEqual(settings["model_settings"], source["model_settings"])
+        self.assertEqual(settings["model_settings"]["anima"], source["model_settings"]["anima"])
+        self.assertEqual(settings["model_settings"]["moss_image"]["slg"]["mode"], "off")
+        self.assertEqual(settings["model_settings"]["moss_image"]["prompt"]["mode"], "original")
         self.assertEqual(generation_defaults.AIO_GENERATION_DEFAULT_SETTINGS, original)
         model_profiles.validate_aio_model_settings(settings)
 
@@ -361,7 +549,7 @@ class AIOModelProfileTests(unittest.TestCase):
     def test_unsupported_spectrum_fails_before_any_resource_or_adapter_load(self):
         settings = self.settings(sampler={"backend": "spectrum_mod_guidance_advanced"})
         with patch.object(legacy_generation, "_load_aio_resources_from_input_context") as load:
-            with self.assertRaisesRegex(ValueError, "ComfyUI KSampler for native MOSS"):
+            with self.assertRaisesRegex(ValueError, "model-specific Spectrum MODEL patch"):
                 legacy_generation._run_aio_generation_pipeline(
                     object(), {"prompt_data": {}}, settings,
                 )
@@ -371,7 +559,6 @@ class AIOModelProfileTests(unittest.TestCase):
         for path in (
             ("model_patches", "dave", "enabled"),
             ("model_patches", "safe_pag", "enabled"),
-            ("model_patches", "kj", "torch_compile", "enabled"),
             ("sampler", "spectrum", "enabled"),
             ("sampler", "dit_corrections", "enabled"),
         ):
@@ -395,7 +582,8 @@ class AIOModelProfileTests(unittest.TestCase):
                     "torch_compile": {"enabled": family == "krea2"},
                 }},
             )
-            model_profiles.validate_aio_model_settings(settings, aio_hook=object())
+            with patch.object(model_profiles, "optimization_provider", return_value=(object, "available")):
+                model_profiles.validate_aio_model_settings(settings, aio_hook=object())
             for stage in (settings["highres"], settings["upscale"], settings["detailer"]["custom_1"]):
                 self.assertEqual(stage["steps"], steps)
                 self.assertEqual(stage["cfg"], cfg)
@@ -499,3 +687,35 @@ class AIOModelProfileTests(unittest.TestCase):
         self.assertEqual(first, first_pass_cache._aio_first_pass_cache_key(**args))
         settings["model_family"] = "anima"
         self.assertNotEqual(first, first_pass_cache._aio_first_pass_cache_key(**args))
+
+    def test_moss_slg_is_scoped_in_stage_plans_and_first_pass_cache(self):
+        settings = self.settings(model_settings={"moss_image": {"slg": {
+            "mode": "uncond", "layers": "22", "stage_scope": {"highres": False},
+        }}})
+        first_plan = model_preparation._aio_stage_model_patch_plan(settings, "first_pass")
+        highres_plan = model_preparation._aio_stage_model_patch_plan(settings, "highres")
+        self.assertIn("moss.slg", first_plan.patch_ids)
+        self.assertNotIn("moss.slg", highres_plan.patch_ids)
+        with (
+            patch.object(model_preparation, "_patch_aio_model_sampling", return_value="sampling"),
+            patch.object(model_preparation, "_apply_aio_kj_model_patches", return_value="optimized"),
+            patch.object(model_preparation, "apply_moss_slg", return_value="slg") as apply_slg,
+        ):
+            self.assertEqual(model_preparation._apply_aio_stage_model_patch_plan("base", first_plan), "slg")
+            self.assertEqual(apply_slg.call_args.args[:2], ("optimized", first_plan.payload["moss_slg"]))
+        args = dict(
+            cache_scope="moss-slg", context={}, prompt_data={}, lora_stack=None,
+            settings=settings, positive_prompt="image", negative_prompt="",
+            quality_tags="", quality_neg="", use_anima_mod_guidance=False,
+            use_negative_anima_mod_guidance=False, width=1024, height=1024,
+        )
+        first = first_pass_cache._aio_first_pass_cache_key(**args)
+        slg = settings["model_settings"]["moss_image"]["slg"]
+        slg["layers"] = "24"
+        self.assertNotEqual(first, first_pass_cache._aio_first_pass_cache_key(**args))
+        slg["stage_scope"]["first_pass"] = False
+        inactive = first_pass_cache._aio_first_pass_cache_key(**args)
+        slg["layers"] = "26"
+        self.assertEqual(inactive, first_pass_cache._aio_first_pass_cache_key(**args))
+        settings["model_family"] = "krea2"
+        self.assertNotIn("moss.slg", model_preparation._aio_stage_model_patch_plan(settings, "first_pass").patch_ids)

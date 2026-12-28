@@ -1,14 +1,29 @@
 {
   "declarative_mutable_globals": [
     {
+      "module": "easyuse_anima/aio/moss_features.py",
+      "reason": "MOSS-specific feature defaults; callers clone before applying saved values.",
+      "symbols": ["MOSS_FEATURE_DEFAULTS"]
+    },
+    {
+      "module": "easyuse_anima/aio/optimization.py",
+      "reason": "Model-specific provider contracts and compile defaults; never mutated at runtime.",
+      "symbols": ["OPTIMIZATION_PROVIDERS", "TORCH_COMPILE_DEFAULTS"]
+    },
+    {
       "module": "easyuse_anima/aio/capabilities.py",
-      "reason": "Reviewed feature policy and native provider ABI tables; never mutated at runtime.",
-      "symbols": ["NATIVE_MOSS_SPECTRUM_CONTRACT", "_MODEL_FEATURES"]
+      "reason": "Reviewed feature policy and public provider ABI tables; never mutated at runtime.",
+      "symbols": ["SPECTRUM_MODEL_PATCHES", "_MODEL_FEATURES", "_SPECTRUM_PATCH_INPUT_TYPES"]
     },
     {
       "module": "easyuse_anima/aio/model_profiles.py",
       "reason": "Reviewed model-family capability table; never mutated at runtime.",
       "symbols": ["AIO_MODEL_PROFILES"]
+    },
+    {
+      "module": "easyuse_anima/aio/prompt_enhancement.py",
+      "reason": "PE widget and execution defaults. AiO builds a fresh settings object for each run.",
+      "symbols": ["PE_DEFAULTS"]
     },
     {
       "module": "easyuse_anima/aio/generation_defaults.py",
@@ -106,8 +121,8 @@
     },
     {
       "module": "easyuse_anima/prompt/anima/ordering.py",
-      "reason": "Static tag-section ordering tables.",
-      "symbols": ["BUILTIN_TAG_SECTIONS", "SECTION_ORDER"]
+      "reason": "Static tag classification and model-specific ordering tables.",
+      "symbols": ["BUILTIN_TAG_SECTIONS", "MODEL_TAG_ORDERS"]
     },
     {
       "module": "easyuse_anima/prompt/artist_mix_config.py",

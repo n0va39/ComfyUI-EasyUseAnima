@@ -1,11 +1,11 @@
 {
   "EasyUseAnimaPromptCorrector": {
     "display_name": "Anima 提示词校正器",
-    "description": "整理 ANIMA 提示词文本，保留自然语言大小写，按已知 ANIMA 分区顺序重新排列，并报告未知标签和重复标签。",
+    "description": "按模型整理标签，保留权重并报告未知和重复的标签。",
     "inputs": {
       "prompt": {
         "name": "提示词",
-        "tooltip": "Comma-separated prompt text to normalize and reorder for ANIMA."
+        "tooltip": "输入用逗号分隔的正面标签。"
       },
       "artist_overrides": {
         "name": "作者处理标签",
@@ -14,12 +14,16 @@
       "artist_exclusions": {
         "name": "作者排除标签",
         "tooltip": "Comma- or newline-separated triggers that must not be treated as artists."
+      },
+      "model": {
+        "name": "校正模型",
+        "tooltip": "选择模型对应的标签顺序和画师格式。MOSS 自然语言和布局请使用 MOSS Prompt Studio。"
       }
     },
     "outputs": {
       "0": {
         "name": "校正后提示词",
-        "tooltip": "Prompt text after ANIMA ordering and syntax cleanup."
+        "tooltip": "按所选模型整理标签并输出提示词。"
       },
       "1": {
         "name": "报告",
@@ -29,17 +33,21 @@
   },
   "EasyUseAnimaPromptCorrectorSimple": {
     "display_name": "Anima Prompt Corrector Simple",
-    "description": "只接收一个提示词输入，并只输出校正后的 ANIMA 提示词字符串。",
+    "description": "按所选模型整理标签并输出提示词。",
     "inputs": {
       "prompt": {
         "name": "提示词",
-        "tooltip": "Comma-separated prompt text to normalize and reorder for ANIMA."
+        "tooltip": "输入用逗号分隔的正面标签。"
+      },
+      "model": {
+        "name": "校正模型",
+        "tooltip": "选择模型对应的标签顺序和画师格式。MOSS 自然语言和布局请使用 MOSS Prompt Studio。"
       }
     },
     "outputs": {
       "0": {
         "name": "提示词",
-        "tooltip": "Prompt text after ANIMA ordering and syntax cleanup."
+        "tooltip": "按所选模型整理标签并输出提示词。"
       }
     }
   },
@@ -385,7 +393,7 @@
     "inputs": {
       "EASYUSE_ANIMA_PROMPT_DATA": {
         "name": "EASYUSE_ANIMA_PROMPT_DATA",
-        "tooltip": "Structured prompt data from Anima Prompt Studio Advanced v2."
+        "tooltip": "来自 Anima Prompt Studio Advanced v2 或 MOSS Prompt Studio 的提示词数据。"
       }
     },
     "outputs": {
@@ -521,7 +529,7 @@
     "inputs": {
       "EASYUSE_ANIMA_PROMPT_DATA": {
         "name": "EASYUSE_ANIMA_PROMPT_DATA",
-        "tooltip": "Structured prompt data from Anima Prompt Studio Advanced v2."
+        "tooltip": "连接 Anima、MOSS、Krea2 工作室或 PE 设置节点。"
       },
       "unet_name": {
         "name": "unet_name",
@@ -1325,9 +1333,227 @@
       }
     }
   },
+  "EasyUseMossPromptStudio": {
+    "display_name": "MOSS 提示词工作室",
+    "description": "设置场景和生成分辨率，在画布上为每个区域指定描述、文字和配色。没有框时仅输出场景提示词。",
+    "inputs": {
+      "prompt": {
+        "name": "场景描述",
+        "tooltip": "输入整个场景和画风。"
+      },
+      "negative_prompt": {
+        "name": "负面提示词",
+        "tooltip": "可选的负面提示词。"
+      },
+      "prompt_format": {
+        "name": "输入格式",
+        "tooltip": "caption 保留原文，tags 仅按 MOSS 顺序整理场景标签。"
+      },
+      "width": {
+        "name": "宽度",
+        "tooltip": "画布和生成图像的像素宽度。"
+      },
+      "height": {
+        "name": "高度",
+        "tooltip": "画布和生成图像的像素高度。"
+      },
+      "regions": {
+        "name": "编辑区域",
+        "tooltip": "拖动绘制区域并编辑描述、文字和配色。"
+      },
+      "pe_prompt": {
+        "name": "场景 PE",
+        "tooltip": "AiO 生成时仅增强所选内容，保留原文。"
+      },
+      "pe_negative": {
+        "name": "负面 PE",
+        "tooltip": "AiO 生成时仅增强所选内容，保留原文。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "通过 Easy Use Anima Input 连接至 AiO Generator (MOSS)。"
+      },
+      "1": {
+        "name": "场景描述",
+        "tooltip": "场景描述或 MOSS 布局 JSON。"
+      },
+      "2": {
+        "name": "负面提示词",
+        "tooltip": "原始负面提示词。"
+      },
+      "3": {
+        "name": "宽度",
+        "tooltip": "画布和生成图像的像素宽度。"
+      },
+      "4": {
+        "name": "高度",
+        "tooltip": "画布和生成图像的像素高度。"
+      }
+    }
+  },
+  "EasyUseMossPromptStudioAdvanced": {
+    "display_name": "MOSS 高级提示词工作室",
+    "description": "选择分辨率，绘制 BBox，并为每个提示词栏命名和选择作用区域。",
+    "inputs": {
+      "width": {
+        "name": "宽度",
+        "tooltip": "画布和生成图像的像素宽度。"
+      },
+      "height": {
+        "name": "高度",
+        "tooltip": "画布和生成图像的像素高度。"
+      },
+      "regions": {
+        "name": "编辑区域",
+        "tooltip": "设置区域的位置、名称、类型、文字和配色。"
+      },
+      "advanced_fields": {
+        "name": "提示词栏",
+        "tooltip": "保存每个提示词栏的名称、内容、顺序和勾选的作用区域。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "通过 Easy Use Anima Input 连接至 AiO Generator (MOSS)。"
+      },
+      "1": {
+        "name": "场景描述",
+        "tooltip": "场景描述或 MOSS 布局 JSON。"
+      },
+      "2": {
+        "name": "负面提示词",
+        "tooltip": "原始负面提示词。"
+      },
+      "3": {
+        "name": "宽度",
+        "tooltip": "画布和生成图像的像素宽度。"
+      },
+      "4": {
+        "name": "高度",
+        "tooltip": "画布和生成图像的像素高度。"
+      }
+    }
+  },
+  "EasyUseKrea2PromptStudio": {
+    "display_name": "Krea2 提示词工作室",
+    "description": "按顺序组合各栏内容。Krea2 AiO 仅在生成时增强勾选 PE 的栏。",
+    "inputs": {
+      "width": {
+        "name": "宽度",
+        "tooltip": "画布和生成图像的像素宽度。"
+      },
+      "height": {
+        "name": "高度",
+        "tooltip": "画布和生成图像的像素高度。"
+      },
+      "advanced_fields": {
+        "name": "提示词栏",
+        "tooltip": "保存名称、内容、顺序和各栏的 PE 选择。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "按顺序组合各栏内容。Krea2 AiO 仅在生成时增强勾选 PE 的栏。"
+      },
+      "1": {
+        "name": "场景描述",
+        "tooltip": "增强前的正面描述"
+      },
+      "2": {
+        "name": "负面提示词",
+        "tooltip": "增强前的负面描述"
+      },
+      "3": {
+        "name": "宽度",
+        "tooltip": "画布和生成图像的像素宽度。"
+      },
+      "4": {
+        "name": "高度",
+        "tooltip": "画布和生成图像的像素高度。"
+      }
+    }
+  },
+  "EasyUsePromptEnhancerSettings": {
+    "display_name": "提示词增强设置 (PE)",
+    "description": "连接在 MOSS 或 Krea2 工作室与 Easy Use Anima Input 之间。增强在 AiO 执行。",
+    "inputs": {
+      "EASYUSE_ANIMA_PROMPT_DATA": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "连接在 MOSS 或 Krea2 工作室与 Easy Use Anima Input 之间。增强在 AiO 执行。"
+      },
+      "enabled": {
+        "name": "启用 PE",
+        "tooltip": "关闭后所有栏均使用原文。"
+      },
+      "system_prompt": {
+        "name": "系统指令",
+        "tooltip": "指定各栏的改写方式。留空时使用默认指令。"
+      },
+      "pe_seed": {
+        "name": "PE 种子",
+        "tooltip": "独立于图像种子。"
+      },
+      "max_tokens": {
+        "name": "最大词元数",
+        "tooltip": "每个选中栏的输出长度上限。"
+      },
+      "temperature": {
+        "name": "温度",
+        "tooltip": "设为 0 时选取概率最高的词元。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "提示词数据和选中栏的增强设置。"
+      }
+    }
+  },
+  "EasyAnimaIPAdapterHook": {
+    "display_name": "Easy Anima IP-Adapter 掛鉤",
+    "description": "將 LuciferTC IP-Adapter Loader 與參考影像連接到 AiO 的首次生成。需要已驗證的外部節點、28 區塊 Anima、預設 CUDA 與標準 CFG。不支援 Compile 和 dynamic VRAM。",
+    "inputs": {
+      "ip_adapter": {
+        "name": "IP-Adapter"
+      },
+      "ref_image": {
+        "name": "參考影像"
+      },
+      "strength": {
+        "name": "強度"
+      },
+      "ref_image_size": {
+        "name": "參考影像尺寸"
+      },
+      "siglip_layer": {
+        "name": "SigLIP 層"
+      },
+      "ip_cfg_scale": {
+        "name": "IP CFG 比例"
+      },
+      "ip_cfg_separate": {
+        "name": "獨立 IP CFG"
+      },
+      "gray_null": {
+        "name": "灰色 null 影像"
+      },
+      "use_lora": {
+        "name": "使用 IP 檢查點的 LoRA"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook"
+      }
+    }
+  },
   "EasyUseMossAIOGenerator": {
     "display_name": "AiO Generator (MOSS)",
-    "description": "使用 ComfyUI 原生 KSampler 的 MOSS 專用 AiO 生成節點。支援 Highres、SAM3 Detailer、USDU/ResShift、Artist Mix、通用 AiO hook 和 KJ 最佳化。各模型的支援範圍請參閱節點提示。",
+    "description": "使用 ComfyUI 原生 KSampler 的 MOSS 專用 AiO 生成節點。Input 使用 MOSS-Image、Qwen3.5 9B、CLIP type moss_image、FLUX.2 VAE。支援 Highres、SAM3 Detailer、USDU/ResShift 與 AiO hook。進階選項 > MOSS 專用設定提供 SLG、文字提示詞擴展與 Layout JSON；最佳化提供 attention 與編譯設定。DAVE 需要包含 MOSS 遮罩的節點，Spectrum 需要相容的 MOSS 模型修補節點。編譯相容性取決於檢查點與執行環境。Artist Mix、NegPip 支援取決於提示詞模式，NegPip 還需要支援 native-MOSS 的 ComfyUI-ppm。",
     "inputs": {
       "easy_use_anima_input": {
         "name": "easy use anima input",
@@ -1363,7 +1589,7 @@
   },
   "EasyUseKrea2AIOGenerator": {
     "display_name": "AiO Generator (Krea2)",
-    "description": "使用 ComfyUI 原生 KSampler 的 Krea2 專用 AiO 生成節點。支援 Highres、SAM3 Detailer、USDU/ResShift、Artist Mix、通用 AiO hook 和 KJ 最佳化。各模型的支援範圍請參閱節點提示。",
+    "description": "使用 ComfyUI 原生 KSampler 的 Krea2 專用 AiO 生成節點。Input 使用 Krea2、Qwen3-VL 4B、CLIP type krea2、Qwen Image VAE。預設值是 Turbo 起始設定：8 steps、CFG 1、Euler/simple、shift 1.15。RAW 或自訂檢查點請使用各模型建議的取樣設定。支援 Highres、SAM3 Detailer、USDU/ResShift、Artist Mix 與 AiO hook。進階選項 > 最佳化提供 attention 與編譯設定。Spectrum 需要相容的 Krea2 模型修補節點。Krea2 不支援 DAVE、Safe PAG、Mod Guidance、NegPip。",
     "inputs": {
       "easy_use_anima_input": {
         "name": "easy use anima input",

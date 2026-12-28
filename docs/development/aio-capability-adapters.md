@@ -1,5 +1,34 @@
 # AiO capability adapters
 
+## Public Spectrum model-patch contract, 2026-10-25
+
+Canonical `SpectrumMossModelPatch` and `SpectrumKrea2ModelPatch` are the supported
+provider IDs. AiO no longer reads custom Spectrum capability metadata.
+AiO validates their public `INPUT_TYPES`, MODEL output, `FUNCTION = patch` and
+explicit callable arguments. Its reviewed mapping enables sampler, Highres,
+Detailer and Upscale. The public `steps` argument remains compatible, while
+Spectrum derives forecast scheduling from each actual sampler invocation.
+
+The old `Native*` IDs, private marker adapters and original MOSS resolver are
+retired. Update older beta/fork installations to a build containing the reviewed
+public patches: MOSS `58848d4`, or combined MOSS/Krea2 `9cd1055` in the Spectrum
+fork. These are tested source references, not runtime commit pins. Later builds
+with the same public contract are accepted. MOSS availability reason codes now
+use `moss_model_patch_*`, matching `krea2_model_patch_*`. Saved sampler settings
+and the AiO-owned capability manifest shape are unchanged. Runtime metadata is
+still excluded from saved settings; no model defaults or sampling math change.
+
+Earlier validation at `889a59c`: the full gate passed on ComfyUI v0.42.1 (1,797 Python tests,
+three conditional skips, 127 JavaScript files and TypeScript 6.0.3).
+Fresh registration exposes both canonical providers and all four AiO stages
+without Spectrum metadata or the removed aliases. Public AiO checkpoint runs
+at 512x512 complete for MOSS SFT INT8 with uncond SLG (16 actual / 8 forecast)
+and Krea2 Turbo INT8 (6 actual / 2 forecast), both with zero fallbacks and finite
+saved latents. The MOSS fixed-seed RGB output matches the pre-review run exactly.
+These focused runs use compilation off; previous compile/secondary-stage
+evidence is reused for unchanged execution paths. No frontend DOM or saved
+settings shape changed, so the earlier two-canvas browser evidence is reused.
+
 ## Completion follow-up, 2026-10-21
 
 The implementation at `18c3f44` remains the model/GPU baseline. This follow-up

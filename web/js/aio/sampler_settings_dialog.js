@@ -285,13 +285,13 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
     let profile = modelProfile(settings.model_family);
     let capabilities = profile.capabilities;
     let spectrumCapability = profile.feature("spectrum", "sampler");
-    const nativeMoss = profile.family === "moss_image";
-    const spectrumPatchKey = nativeMoss ? "spectrumNativeMoss" : "spectrumPatch";
+    const modelPatchOnly = profile.family !== "anima";
+    const spectrumPatchKey = profile.spectrumDependencyKey || "spectrumPatch";
     const spectrumAvailable = () => spectrumCapability.supported
-      && (!nativeMoss || settings.sampler.backend === "comfy_ksampler")
+      && (!modelPatchOnly || settings.sampler.backend === "comfy_ksampler")
       && optionalDependencyAvailable(spectrumPatchKey);
-    const spectrumLocked = () => !spectrumCapability.supported || (nativeMoss && !spectrumAvailable());
-    let awaitingProvider = nativeMoss;
+    const spectrumLocked = () => !spectrumCapability.supported || (modelPatchOnly && !spectrumAvailable());
+    let awaitingProvider = modelPatchOnly;
     const spectrumUnavailableText = () => {
       const status = spectrumCapability.supported && !optionalDependencyAvailable(spectrumPatchKey)
         ? "missing_dependency" : spectrumCapability.status;
@@ -528,7 +528,7 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
       applyNodeInputInfo(spdScale, "spectrumSpd", "spd_scale", "tip.spdScale");
       applyNodeInputInfo(spdSigma, "spectrumSpd", "spd_sigma", "tip.spdSigma");
       applyNodeInputInfo(spdSmc, "spectrumSpd", "adaptive_smc_alpha", "tip.smcAlpha");
-      if (!nativeMoss && capabilities.spectrum && spectrumPatchMissing && (spectrumPatchEnabled.checked || correctionsEnabled.checked)) {
+      if (!modelPatchOnly && capabilities.spectrum && spectrumPatchMissing && (spectrumPatchEnabled.checked || correctionsEnabled.checked)) {
         messages.push(aioFormat("warning.optionalDependencyMissing", {
           backend: "Spectrum Patch",
           pack: optionalDependencyPack("spectrumPatch"),

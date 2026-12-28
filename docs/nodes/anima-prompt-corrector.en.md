@@ -7,8 +7,23 @@ Outputs:
 - `corrected_prompt`
 - `report`
 
-This node accepts a comma-separated prompt and returns an ANIMA-ordered prompt
-plus a JSON report.
+This node orders comma-separated positive tags and returns the result with a JSON report.
+Both correctors offer a final optional `model` selector. Existing workflows default to `Anima`.
+
+## Model profiles
+
+| Model | Tag order used by the corrector |
+| --- | --- |
+| Anima | Quality → metadata → year → rating → count → character → series → @artist → general |
+| [MOSS-Image (tags)](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md) | Quality → score → metadata → year → character → series → @artist → general (including counts) |
+| [NoobAI-XL 1.0](https://huggingface.co/Laxhar/noobai-XL-1.0) | Recommended prefix (quality → year → metadata → rating) → count → character → series → artist → general |
+| [Animagine XL 4.0](https://huggingface.co/cagliostrolab/animagine-xl-4.0) | Count → character → series → rating → general → quality → metadata |
+| [Kohaku XL Epsilon](https://huggingface.co/KBlueLeaf/Kohaku-XL-Epsilon) | Count → character → series → artist → general → quality → year → metadata → rating |
+
+The profiles follow the linked usage examples. They only arrange supplied tags.
+Unclassified tags keep their order alongside general tags. The three XL profiles
+remove the `@` marker from recognized artists. The selector affects correction
+only. Use [MOSS Prompt Studio](moss-prompt-studio.en.md) for captions and layouts.
 
 ![Anima Prompt Corrector](../images/nodes/anima-prompt-corrector.png)
 
@@ -22,6 +37,7 @@ string workflows.
 Input:
 
 - `prompt`
+- `model` (optional)
 
 Output:
 
