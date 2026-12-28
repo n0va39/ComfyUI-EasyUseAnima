@@ -130,15 +130,15 @@
         }
       ],
       "widgets_values": [
+        1152,
         768,
-        512,
-        "[{\"id\":\"positive\",\"pane\":\"positive\",\"type\":\"general\",\"label\":\"전체 장면\",\"text\":\"A quiet train platform at dusk in the rain.\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"height\":58,\"heightMode\":\"auto\",\"pe\":true},{\"id\":\"negative\",\"pane\":\"negative\",\"type\":\"general\",\"label\":\"\",\"text\":\"noise, blurry\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"height\":58,\"heightMode\":\"auto\",\"pe\":false},{\"id\":\"m2\",\"pane\":\"positive\",\"type\":\"general\",\"label\":\"로봇과 우산\",\"text\":\"One small silver delivery robot holding a red umbrella. No people.\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"heightMode\":\"auto\",\"height\":58},{\"id\":\"m3\",\"pane\":\"positive\",\"type\":\"general\",\"label\":\"화풍과 색감\",\"text\":\"Anime illustration. Muted blue tones, warm amber light.\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"height\":58,\"heightMode\":\"auto\"}]",
+        "[{\"id\":\"positive\",\"pane\":\"positive\",\"type\":\"general\",\"label\":\"전체 장면\",\"text\":\"Sunlight pours into an old subway car overgrown with wisteria and pink cosmos.\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"height\":58,\"heightMode\":\"auto\",\"pe\":true},{\"id\":\"negative\",\"pane\":\"negative\",\"type\":\"general\",\"label\":\"\",\"text\":\"low quality, blurry, watermark, extra fingers\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"height\":58,\"heightMode\":\"auto\",\"pe\":false},{\"id\":\"m2\",\"pane\":\"positive\",\"type\":\"general\",\"label\":\"미쿠와 꽃다발\",\"text\":\"Hatsune Miku sits by the window in a white dress. Long aqua twin tails, a gentle smile, a bouquet in her lap.\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"heightMode\":\"auto\",\"height\":58},{\"id\":\"m3\",\"pane\":\"positive\",\"type\":\"general\",\"label\":\"화풍과 색감\",\"text\":\"Detailed anime watercolor, soft rim light, white butterflies, turquoise and lilac.\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"height\":58,\"heightMode\":\"auto\"}]",
         ""
       ],
       "widgets_values_named": {
-        "width": 768,
-        "height": 512,
-        "advanced_fields": "[{\"id\":\"positive\",\"pane\":\"positive\",\"type\":\"general\",\"label\":\"전체 장면\",\"text\":\"A quiet train platform at dusk in the rain.\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"height\":58,\"heightMode\":\"auto\",\"pe\":true},{\"id\":\"negative\",\"pane\":\"negative\",\"type\":\"general\",\"label\":\"\",\"text\":\"noise, blurry\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"height\":58,\"heightMode\":\"auto\",\"pe\":false},{\"id\":\"m2\",\"pane\":\"positive\",\"type\":\"general\",\"label\":\"로봇과 우산\",\"text\":\"One small silver delivery robot holding a red umbrella. No people.\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"heightMode\":\"auto\",\"height\":58},{\"id\":\"m3\",\"pane\":\"positive\",\"type\":\"general\",\"label\":\"화풍과 색감\",\"text\":\"Anime illustration. Muted blue tones, warm amber light.\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"height\":58,\"heightMode\":\"auto\"}]",
+        "width": 1152,
+        "height": 768,
+        "advanced_fields": "[{\"id\":\"positive\",\"pane\":\"positive\",\"type\":\"general\",\"label\":\"전체 장면\",\"text\":\"Sunlight pours into an old subway car overgrown with wisteria and pink cosmos.\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"height\":58,\"heightMode\":\"auto\",\"pe\":true},{\"id\":\"negative\",\"pane\":\"negative\",\"type\":\"general\",\"label\":\"\",\"text\":\"low quality, blurry, watermark, extra fingers\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"height\":58,\"heightMode\":\"auto\",\"pe\":false},{\"id\":\"m2\",\"pane\":\"positive\",\"type\":\"general\",\"label\":\"미쿠와 꽃다발\",\"text\":\"Hatsune Miku sits by the window in a white dress. Long aqua twin tails, a gentle smile, a bouquet in her lap.\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"heightMode\":\"auto\",\"height\":58},{\"id\":\"m3\",\"pane\":\"positive\",\"type\":\"general\",\"label\":\"화풍과 색감\",\"text\":\"Detailed anime watercolor, soft rim light, white butterflies, turquoise and lilac.\",\"format\":\"caption\",\"enabled\":true,\"targets\":[\"scene\"],\"height\":58,\"heightMode\":\"auto\"}]",
         "moss_advanced": ""
       }
     },
@@ -533,14 +533,14 @@
       ],
       "widgets_values": [
         true,
-        "Rewrite this field as one vivid, concise English image caption under 45 words. Preserve the medium, subject, count and style. Emphasize rainy lighting, reflections and color, without adding people. For a region, describe its subject only. Return only the caption.",
+        "Describe only the setting in one short English sentence. Keep the train interior, sunlight and flowers. Add no people or lettering. Return just the sentence.",
         42,
         144,
         0.5
       ],
       "widgets_values_named": {
         "enabled": true,
-        "system_prompt": "Rewrite this field as one vivid, concise English image caption under 45 words. Preserve the medium, subject, count and style. Emphasize rainy lighting, reflections and color, without adding people. For a region, describe its subject only. Return only the caption.",
+        "system_prompt": "Describe only the setting in one short English sentence. Keep the train interior, sunlight and flowers. Add no people or lettering. Return just the sentence.",
         "pe_seed": 42,
         "max_tokens": 144,
         "temperature": 0.5

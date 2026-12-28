@@ -1,8 +1,19 @@
-# Anima Prompt Studio Advanced
+# Anima Prompt Studio Advanced / Advanced v2
 
-카테고리: `EasyUse Anima/Prompt`
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-prompt-studio-advanced.en.md)
 
-출력:
+`EasyUse Anima/Prompt`
+
+**AiO에 연결할 때는 고급 v2**를 선택하세요. 출력 하나에 프롬프트와 크기가 함께 들어갑니다. `EASYUSE_ANIMA_PROMPT_DATA`를 **Easy Use Anima Input**에 연결하세요.
+
+[Anima 첫 그림 예제](../example_workflows/EasyUse_Anima_First_Image_release_ko.json) · [AiO 연결과 설정](anima-aio-generator.ko.md#anima)
+
+![품질과 장면을 나눈 고급 v2 예제](../assets/images/guide/anima-ko.jpg)
+
+긍정·부정 문장과 크기를 각각 연결하는 워크플로우에는 **Anima 프롬프트 스튜디오 고급**을 쓰세요.
+
+<details>
+<summary>고급 노드의 개별 출력 10개</summary>
 
 - `positive_prompt`
 - `negative_prompt`
@@ -15,7 +26,7 @@
 - `width`
 - `height`
 
-큰 workflow를 위한 확장형 Prompt Studio 노드입니다.
+</details>
 
 ![Anima Prompt Studio Advanced](../images/nodes/anima-prompt-studio-advanced.png)
 
@@ -52,7 +63,7 @@
 - NAIA 채우기와 같이 사용할 때는 NAIA 결과를 먼저 받은 뒤 와일드카드를
   확장합니다.
 - Advanced v2의 양성 필드에서 와일드카드가 `<lora:...>` 태그를 반환하면 태그를
-  구조화된 LoRA 정보로 변환합니다. 연결된 `Anima AiO Generator`는 이를 기존 LoRA
+  구조화된 LoRA 정보로 변환합니다. 연결된 `AiO Generator (Anima)`는 이를 기존 LoRA
   stack 뒤에 적용합니다.
 
 문법은 [와일드카드 가이드](../wildcards.ko.md)를 참고하세요.

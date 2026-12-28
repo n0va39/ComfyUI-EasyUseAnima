@@ -1,5 +1,7 @@
 # Easy Anima Safe PAG
 
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](easy-anima-safe-pag.ko.md)
+
 Anima/Cosmos/Predict2 model patch. No extra checkpoint or external Safe PAG node
 pack is needed. Connect `MODEL → Easy Anima Safe PAG → KSampler`.
 

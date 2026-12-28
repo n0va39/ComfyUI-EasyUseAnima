@@ -1,16 +1,14 @@
 # Anima NAIA Random Prompt
 
-카테고리: `NAIA Bridge/API`
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-naia-random-prompt.en.md)
 
-출력:
+[NAIA 연결 설정](../../README.ko.md#naia-연결-설정)을 마치면 긍정·부정 문장과 크기를 한 번에 받을 수 있습니다. 같은 결과를 다시 쓰려면 `freeze_naia_output`을 켜세요.
 
-- `prompt`
-- `negative_prompt`
-- `width`
-- `height`
+`NAIA Bridge/API`
 
-NAIA remote API에서 prompt, negative prompt, width, height를 받아오는 노드입니다.
-`comfyui-naia-bridge`를 import하거나 덮어쓰지 않고, 같은 remote API만 사용합니다.
+출력 `prompt` · `negative_prompt` · `width` · `height`
+
+`comfyui-naia-bridge`와 함께 설치할 수 있습니다.
 
 ## 주요 동작
 

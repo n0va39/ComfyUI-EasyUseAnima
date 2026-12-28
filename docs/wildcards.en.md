@@ -118,13 +118,14 @@ __style/anime__
 selection. Sequential mode counts it as one candidate and strips the `N::`
 prefix.
 
+### LoRA
+
 The wildcard expander preserves `<lora:name:weight>` and
 `<lora:name:model_weight:clip_weight>` as text. How an expanded tag is handled
 depends on the connected node.
 
 - LoRA tags emitted in positive fields of `Anima Prompt Studio Advanced v2`
-  become structured LoRA data in `EASYUSE_ANIMA_PROMPT_DATA`. `Anima AiO
-  Generator` applies them after its existing LoRA stack.
+  become structured LoRA data in `EASYUSE_ANIMA_PROMPT_DATA`. `AiO Generator (Anima)` applies them after its existing LoRA stack.
 - `Anima Prompt Studio Advanced LoRA` and `Anima Wildcard LoRA` append expanded
   tags to their input LoRA stack and return the result.
 - The standard `Anima Wildcard` node returns text only and does not directly

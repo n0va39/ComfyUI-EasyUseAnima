@@ -1,9 +1,10 @@
 # Anima Prompt Studio
 
-카테고리: `EasyUse Anima/Prompt`
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-prompt-studio.en.md)
 
-`Anima Prompt Builder`와 같은 출력 및 프롬프트 조합 동작을 사용하지만, 노드 UI
-안에서 편집하기 위한 기능을 추가한 버전입니다.
+태그를 입력하면서 자동완성과 색상 표시를 쓰려면 **Anima 프롬프트 스튜디오**를 고르세요. [프롬프트 빌더](anima-prompt-builder.ko.md)와 같은 형식으로 문장을 출력합니다. AiO의 Input에 바로 연결하려면 [고급 v2](anima-prompt-studio-advanced.ko.md)를 쓰세요.
+
+`EasyUse Anima/Prompt`
 
 ![Anima Prompt Studio](../images/nodes/anima-prompt-studio.png)
 

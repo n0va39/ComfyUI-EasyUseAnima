@@ -1,12 +1,44 @@
 # AiO Generator (Anima / MOSS / Krea2)
 
-MOSS와 Krea2에서 칸별로 문장을 강화하려면 [프롬프트 강화 설정 (PE)](prompt-enhancer.ko.md)을 Studio와 Input 사이에 연결하세요.
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-aio-generator.en.md)
 
-`AiO Generator (Anima)`, `AiO Generator (MOSS)`, `AiO Generator (Krea2)`는
-각각 고정된 모델용 노드입니다. 내부 생성·seed·저장 구조는 공유하지만 설정은
-노드별로 독립적입니다. 기존 Anima 노드 ID와 워크플로우는 유지됩니다.
-이전 MOSS 개발판 워크플로우는 생성 노드를 MOSS 노드로 교체하고 기존
-`generation_settings`를 그대로 옮기세요. 계열이 다른 프로필은 적용할 수 없습니다.
+**Studio → Easy Use Anima Input → AiO Generator** 순서로 연결하세요. Studio의 첫 출력 `EASYUSE_ANIMA_PROMPT_DATA`를 사용합니다. 세 모델 모두 Input을 함께 쓰고 생성 노드는 모델에 맞춰 고릅니다.
+
+| Studio | Input의 `clip_type` | 생성 노드 | 예제 |
+| --- | --- | --- | --- |
+| [Anima 프롬프트 스튜디오 고급 v2](anima-prompt-studio-advanced.ko.md) | `qwen_image` | [AiO Generator (Anima)](#anima) | [Anima JSON](../example_workflows/EasyUse_Anima_First_Image_release_ko.json) |
+| [MOSS 프롬프트 스튜디오 또는 고급](moss-prompt-studio.ko.md) | `moss_image` | [AiO Generator (MOSS)](#moss) | [MOSS JSON](../example_workflows/EasyUse_Anima_MOSS_PE_release_ko.json) |
+| [Krea2 프롬프트 스튜디오](krea2-prompt-studio.ko.md) | `krea2` | [AiO Generator (Krea2)](#krea2) | [Krea2 JSON](../example_workflows/EasyUse_Anima_Krea2_PE_release_ko.json) |
+
+MOSS와 Krea2에서 **PE**를 체크하면 기본 지시문으로 해당 칸을 다듬습니다. 지시문을 직접 쓰려면 Studio와 Input 사이에 [프롬프트 강화 설정 (PE)](prompt-enhancer.ko.md)을 끼우세요.
+
+[모델 파일](../../README.ko.md#설치) · [샘플러](#샘플러-모드) · [저장](#저장과-재현성) · [추가 노드팩](#필요-노드팩)
+
+## Anima
+
+Input에서 Anima 모델, Qwen Image VAE, Qwen3 0.6B Base를 선택합니다.
+
+### 기본 연결
+
+1. `Anima 프롬프트 스튜디오 고급 v2`의 prompt data를 `Easy Use Anima Input`에 연결합니다.
+2. `Easy Use Anima Input`에서 ANIMA diffusion model, VAE, CLIP을 각각 선택합니다.
+3. `Easy Use Anima Input` 출력을 `AiO Generator (Anima)`의 `easy use anima input`에 연결합니다.
+4. 필요하면 `Anima LoRA Preset`의 `LORA_STACK`을 `lora_stack`에 연결합니다.
+5. AiO 확장을 사용하려면 `EASYUSE_ANIMA_AIO_HOOK` 출력을
+   `aio_hook`에 연결합니다. 여러 hook은 `Anima AiO Hook Combine`으로 합칩니다.
+
+![AiO Generator (Anima)](../images/aio-generator-node.png)
+
+`AiO Generator (Anima)`는 `Easy Use Anima Input`에서 전달받은 전용 context를
+사용해 프롬프트 인코딩, 1차 샘플링, 선택적 Highres, 선택적 Detailer, 이미지
+저장을 한 노드에서 실행합니다. Prompt Studio에서 만든 prompt data는 upstream에서
+처리되므로 이 노드 UI에는 프롬프트 편집 항목이 없습니다.
+
+Mod Guidance가 프롬프트 데이터 설정을 따를 때 네거티브만 켜면 네거티브 품질
+태그를 일반 네거티브 프롬프트에 포함합니다. 품질 차이를 모델에 적용하려면
+포지티브 Mod Guidance도 켭니다.
+
+## MOSS
 
 MOSS는 ComfyUI 코어 지원 빌드(검증 기준 v0.50.0)가 필요합니다. Input에서 MOSS
 diffusion model, Qwen3.5 9B text encoder, CLIP type `moss_image`, FLUX.2 VAE를
@@ -23,11 +55,11 @@ diffusion model, Qwen3.5 9B text encoder, CLIP type `moss_image`, FLUX.2 VAE를
 | 설정 | 동작 |
 | --- | --- |
 | MossYume L32 | 끄면 기본 인코딩을 사용합니다. L32는 마지막 블록 출력을 정규화하므로 MOSS 기본값과 거의 같습니다. L32 + α = 1.23은 마지막 블록의 변화량만 1.23배로 조절한 뒤 정규화합니다. 빈 문장은 기본 인코딩을 유지합니다. |
-| MOSS 문구 가중치 | `(red umbrella:1.3)`은 강조하고 `(fog:0.5)`는 약화합니다. `(hat:-1)`은 값 벡터의 방향을 뒤집습니다. 대상 제거를 보장하지 않습니다. 같은 단어가 반복되면 표시한 위치에만 적용합니다. |
+| MOSS 문구 가중치 | `(pink bouquet:1.25)`은 강조하고 `(fog:0.5)`는 약화합니다. `(hat:-1)`은 값 벡터의 방향을 뒤집습니다. 대상 제거를 보장하지 않습니다. 같은 단어가 반복되면 표시한 위치에만 적용합니다. |
 | 가중치 강도 | 기본 1, 범위 0~4입니다. 0에서도 괄호 표기는 제거되고 대괄호 혼합은 유지됩니다. |
 
 문구 가중치를 켜면 Prompt Studio가 문장 중간의 괄호에 붙인 역슬래시를 먼저 풀기 때문에
-`\(red umbrella:1.3\)`도 강조로 처리합니다. 숫자 가중치가 없는 일반 괄호는 그대로 읽습니다.
+`\(pink bouquet:1.25\)`도 강조로 처리합니다. 숫자 가중치가 없는 일반 괄호는 그대로 읽습니다.
 `a [cat|fox:-1] in snow`를 쓰면 두 문장을 따로 인코딩해 연결하고
 두 번째 문장에는 −1의 어텐션 편향을 더합니다. 여러 묶음은 같은 순번끼리 조합하며
 짧은 묶음은 반복합니다. 선택지가 많을수록 토큰 수와 메모리 사용량이 늘어납니다.
@@ -37,13 +69,49 @@ Artist Mix를 `off` 또는 `prompt`로 설정하세요. 혼합 뒤에는 토큰 
 Highres·Detailer·USDU는 전달된 컨디셔닝을 사용합니다. USDU의 일반 프롬프트 제외
 모드에서 다시 인코딩할 때도 긍정 문장에만 설정을 적용합니다.
 
-### Krea2
+### MOSS 전용 설정
+
+MOSS Studio를 연결하면 Studio에서 설정한 박스와 칸별 PE를 우선합니다. 이때 아래의 전체 문장 확장과 Layout JSON은 적용하지 않습니다. SLG는 입력 방식과 별개로 설정할 수 있습니다.
+
+Advanced Options의 **MOSS 전용 설정**에서 다음 기능을 선택합니다. 기본값은
+SLG off와 원문 사용이므로 기존 워크플로우의 입력을 자동으로 확장하지 않습니다.
+
+- **SLG**: Uncond는 네거티브 분기를, Standard는 추가 예측을 사용합니다.
+  기본 레이어는 22이며 적용 구간과 최초 생성·Highres·Detailer·USDU를 따로 선택합니다.
+  Uncond에는 네거티브 분기가 필요합니다(CFG 1에서는 보통 생략됩니다).
+  Standard의 공식 권장 구간은 0.01–1입니다.
+- **프롬프트 확장**: 이미 선택한 MOSS 텍스트 인코더로 ComfyUI `TextGenerateV2`를 실행합니다.
+  추가 추론 시간이 들며, 시드·출력 길이·샘플링 설정을 지정할 수 있습니다.
+  입력과 실제 생성에 사용한 문장을 실행 메타데이터에 기록합니다.
+- **Layout JSON**: 공식 `summary`/`items` 구조를 붙여 넣습니다. 빈칸이면 입력 prompt의
+  JSON을 사용합니다. 기존 `MOSSImageLayoutPrompt` 노드의 문자열 출력도 이용할 수 있습니다.
+  박스 좌표는 생성 캔버스 중심 기준 픽셀이므로 작성한 레이아웃과 최초 생성 해상도를 맞추세요.
+  원문 모드에 직접 입력한 Layout JSON도 보존합니다. Layout은 NegPip off,
+  Layout·확장 모드는 Artist Mix off가 필요하며 충돌 시 값 변경 없이 안내합니다.
+
+MOSS 자연어의 개행·인용문과 JSON은 Anima 태그 정리로 재작성하지 않습니다.
+모델의 공식 긴 프롬프트 지원은 최대 4K 토큰이며, 확장 노드의 출력 길이 상한과는 다릅니다.
+참조 이미지 생성·GIF 등 향후 모델 기능은 현재 지원으로 표시하지 않습니다.
+[MOSS 공식 기능·Layout 가이드](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md)
+
+## Krea2
 
 Krea2는 Input에서 Krea2 diffusion model, Qwen3-VL 4B encoder, CLIP type `krea2`,
 `qwen_image_vae.safetensors`를 선택하세요. Turbo 기본값은 8 steps / CFG 1 /
 Euler / simple / shift 1.15이며 16배수 해상도를 사용합니다. shift는 Krea2의
 FLUX mu로 적용됩니다. RAW 모델은 별도의 steps·CFG·shift 설정이 필요합니다.
 [공식 Krea2 가이드](https://docs.comfy.org/tutorials/image/krea/krea-2)
+
+## MOSS와 Krea2 선택 기능
+
+첫 실행은 기본 KSampler로 충분합니다. Highres, SAM3 Detailer, USDU와 ResShift를 추가할 때는 [필요한 노드팩과 모델](#필요-노드팩)을 먼저 확인하세요.
+
+- **참조 이미지**를 쓰는 SnapRef와 IP-Adapter 훅은 Anima 전용입니다.
+- **Spectrum 가속**은 설치한 Spectrum에 해당 모델 패치가 있어야 합니다. Krea2 가속은 실험 기능입니다. 두 모델 모두 Spectrum 없이도 생성할 수 있습니다.
+- **MOSS Studio**에서는 칸별 PE가 우선합니다. [MOSS 전용 설정](#moss-전용-설정)의 전체 문장 확장과 Layout JSON은 건너뜁니다.
+
+<details>
+<summary>패치 호환성, 컴파일과 Spectrum 가속 검증 범위</summary>
 
 MOSS/Krea2는 txt2img, 코어 LoRA 로딩, Artist Mix, Highres, SAM3 Detailer,
 USDU/ResShift Upscale, KJ SageAttention·FP16 accumulation,
@@ -95,52 +163,9 @@ warmup 3, tail 2를 사용합니다. 기존 저장값은 유지하므로 warmup 
 Advanced/SPD 샘플러 백엔드는 아직 지원하지 않습니다. 예측 가속 지원만으로
 이 기능들이 활성화되지는 않습니다. 기존 Anima Spectrum 지원은 유지됩니다.
 
-## MOSS 전용 설정
+</details>
 
-MOSS Studio를 연결하면 Studio에서 설정한 박스와 칸별 PE를 우선합니다. 이때 아래의 전체 문장 확장과 Layout JSON은 적용하지 않습니다. SLG는 입력 방식과 별개로 설정할 수 있습니다.
-
-Advanced Options의 **MOSS 전용 설정**에서 다음 기능을 선택합니다. 기본값은
-SLG off와 원문 사용이므로 기존 워크플로우의 입력을 자동으로 확장하지 않습니다.
-
-- **SLG**: Uncond는 네거티브 분기를, Standard는 추가 예측을 사용합니다.
-  기본 레이어는 22이며 적용 구간과 최초 생성·Highres·Detailer·USDU를 따로 선택합니다.
-  Uncond에는 네거티브 분기가 필요합니다(CFG 1에서는 보통 생략됩니다).
-  Standard의 공식 권장 구간은 0.01–1입니다.
-- **프롬프트 확장**: 이미 선택한 MOSS 텍스트 인코더로 ComfyUI `TextGenerateV2`를 실행합니다.
-  추가 추론 시간이 들며, 시드·출력 길이·샘플링 설정을 지정할 수 있습니다.
-  입력과 실제 생성에 사용한 문장을 실행 메타데이터에 기록합니다.
-- **Layout JSON**: 공식 `summary`/`items` 구조를 붙여 넣습니다. 빈칸이면 입력 prompt의
-  JSON을 사용합니다. 기존 `MOSSImageLayoutPrompt` 노드의 문자열 출력도 이용할 수 있습니다.
-  박스 좌표는 생성 캔버스 중심 기준 픽셀이므로 작성한 레이아웃과 최초 생성 해상도를 맞추세요.
-  원문 모드에 직접 입력한 Layout JSON도 보존합니다. Layout은 NegPip off,
-  Layout·확장 모드는 Artist Mix off가 필요하며 충돌 시 값 변경 없이 안내합니다.
-
-MOSS 자연어의 개행·인용문과 JSON은 Anima 태그 정리로 재작성하지 않습니다.
-모델의 공식 긴 프롬프트 지원은 최대 4K 토큰이며, 확장 노드의 출력 길이 상한과는 다릅니다.
-참조 이미지 생성·GIF 등 향후 모델 기능은 현재 지원으로 표시하지 않습니다.
-[MOSS 공식 기능·Layout 가이드](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md)
-
-카테고리: `EasyUse Anima/AiO`
-
-![AiO Generator (Anima)](../images/aio-generator-node.png)
-
-`AiO Generator (Anima)`는 `Easy Use Anima Input`에서 전달받은 전용 context를
-사용해 프롬프트 인코딩, 1차 샘플링, 선택적 Highres, 선택적 Detailer, 이미지
-저장을 한 노드에서 실행합니다. Prompt Studio에서 만든 prompt data는 upstream에서
-처리되므로 이 노드 UI에는 프롬프트 편집 항목이 없습니다.
-
-Mod Guidance가 프롬프트 데이터 설정을 따를 때 네거티브만 켜면 네거티브 품질
-태그를 일반 네거티브 프롬프트에 포함합니다. 품질 차이를 모델에 적용하려면
-포지티브 Mod Guidance도 켭니다.
-
-## 기본 연결
-
-1. `Anima 프롬프트 스튜디오 고급 v2`의 prompt data를 `Easy Use Anima Input`에 연결합니다.
-2. `Easy Use Anima Input`에서 ANIMA diffusion model, VAE, CLIP을 각각 선택합니다.
-3. `Easy Use Anima Input` 출력을 `AiO Generator (Anima)`의 `easy use anima input`에 연결합니다.
-4. 필요하면 `Anima LoRA Preset`의 `LORA_STACK`을 `lora_stack`에 연결합니다.
-5. AiO 확장을 사용하려면 `EASYUSE_ANIMA_AIO_HOOK` 출력을
-   `aio_hook`에 연결합니다. 여러 hook은 `Anima AiO Hook Combine`으로 합칩니다.
+모델별로 프로필이 구분됩니다. 예전 MOSS 개발판 워크플로우에서는 생성 노드를 **AiO Generator (MOSS)**로 바꾸고 `generation_settings`를 그대로 옮기세요.
 
 ## 확장 hook
 

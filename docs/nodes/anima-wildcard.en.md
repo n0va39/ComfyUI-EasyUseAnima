@@ -1,13 +1,12 @@
 # Anima Wildcard
 
-Category: `EasyUse Anima/Prompt`
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-wildcard.ko.md)
 
-Outputs:
+Save `pink flower` and `yellow flower` on separate lines in `flowers.txt` in the default folder. Enter `__flowers__` in the node and connect `text` to a prompt input to use one of the two options.
 
-- `text`
-- `seed`
+`EasyUse Anima/Prompt`
 
-This node expands wildcard text without using Prompt Studio.
+Outputs `text` · `seed`
 
 ![Anima Wildcard](../images/nodes/anima-wildcard.png)
 

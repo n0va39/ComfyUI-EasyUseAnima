@@ -1,5 +1,7 @@
 # Easy Save Image / Easy Image Metadata
 
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](easy-image-output.en.md)
+
 두 노드는 모든 ComfyUI 확산 모델 워크플로우에서 사용할 수 있으며 EasyUse의
 자체 이미지 저장 엔진을 사용합니다. ComfyUI-Image-Saver가 필요하지 않습니다.
 

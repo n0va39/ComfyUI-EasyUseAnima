@@ -1,5 +1,7 @@
 # ANIMA Easy Use workflow v1 User Guide
 
+> This example uses LoRA Preset and the Spectrum sampler. To try the built-in KSampler first, open the [Anima first image example](../../README.en.md#anima).
+
 English workflow:
 [ANIMA_Easy_Use_workflow_v1_release_en.json](../example_workflows/ANIMA_Easy_Use_workflow_v1_release_en.json)
 
@@ -13,7 +15,7 @@ This workflow reduces the ANIMA generation path to four main nodes.
 `Anima Prompt Studio Advanced v2` builds the prompt data,
 `Anima LoRA Preset` manages the LoRA stack and trigger words,
 `Easy Use Anima Input` selects the ANIMA model set, and
-`Anima AiO Generator` runs generation, Highres, Detailer, Preview, and Save.
+`AiO Generator (Anima)` runs generation, Highres, Detailer, Preview, and Save.
 
 ![ANIMA Easy Use workflow v1 guide notes](../assets/images/workflows/anima-easy-use-v1-guide-notes.webp)
 
@@ -79,7 +81,7 @@ Main behavior:
 
 - Select a saved LoRA combination with `Profile Index`.
 - Toggle each row and adjust strength per LoRA.
-- The `LORA_STACK` output connects to `lora_stack` on `Anima AiO Generator`.
+- The `LORA_STACK` output connects to `lora_stack` on `AiO Generator (Anima)`.
 - The `Trigger Words` output connects to the trigger field in Prompt Studio.
 - If LoRA paths changed, `FIX` can recover rows when the filename still matches.
 - Use LoRA Manager scan/refresh to keep trigger words and metadata available.
@@ -110,11 +112,11 @@ Prompt Studio details.
 
 ## Generation
 
-`Anima AiO Generator` is the output node that executes generation. The left side
+`AiO Generator (Anima)` is the output node that executes generation. The left side
 contains sampler, Highres, and Detailer settings. The center area shows the
 current image and optional comparison with previous stages.
 
-![Anima AiO Generator](../assets/images/workflows/anima-easy-use-v1-aio-generator.webp)
+![AiO Generator (Anima)](../assets/images/workflows/anima-easy-use-v1-aio-generator.webp)
 
 The default sampler backend is `Spectrum Mod Guidance`. Initial values:
 

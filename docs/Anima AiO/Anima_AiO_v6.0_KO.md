@@ -1,5 +1,7 @@
 # Anima AiO v6.0 한국어 설명서
 
+> 여러 단계가 그룹으로 묶인 Anima AiO v6.0 전용 안내서입니다. 기본 KSampler로 한 장만 그려 보려면 [Anima 첫 그림 예제](../../README.ko.md#anima)를 여세요.
+
 Anima AiO v6.0은 ANIMA 기반 ComfyUI 워크플로우입니다. T2I, I2I, HighRes, Inpainting, Face/Eye Detailer, Upscale, Image Save 경로를 한 파일에서 사용할 수 있게 구성되어 있습니다.
 
 ## 워크플로우 파일

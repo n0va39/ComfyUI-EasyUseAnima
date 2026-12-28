@@ -1,20 +1,12 @@
 # Anima Detailer Align Hook
 
-카테고리: `EasyUse Anima/Detailer`
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-detailer-align-hook.en.md)
 
-출력:
+Impact Pack의 **DetailerForEach**에서 잘라낸 영역을 32픽셀 단위로 맞추려면 이 노드를 `detailer_hook`에 연결하고 `alignment`를 `32`로 설정하세요.
 
-- `detailer_hook`
-
-Impact Pack과 호환되는 `DETAILER_HOOK`을 만들어 Impact detailer의 crop sampling
-크기를 정렬합니다.
+`EasyUse Anima/Detailer`
 
 ![Anima Detailer Align Hook](../images/nodes/anima-detailer-align-hook.png)
-
-## 사용 위치
-
-Impact `DetailerForEach` 또는 Impact 호환 SEGS detailer의 `detailer_hook` 입력에
-연결합니다.
 
 ## 주요 동작
 
