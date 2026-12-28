@@ -8,7 +8,11 @@ shared settings, start with the top-level [README](../../README.en.md).
 | Node | Purpose | Details |
 | --- | --- | --- |
 | Anima NAIA Random Prompt | Requests prompt, negative prompt, and resolution from the NAIA remote API | [Guide](anima-naia-random-prompt.en.md) |
-| Anima Prompt Corrector | Normalizes comma-separated prompts into ANIMA order | [Guide](anima-prompt-corrector.en.md) |
+| MOSS Prompt Studio | Draw object, character and text regions at the generation resolution | [Guide](moss-prompt-studio.en.md) |
+| MOSS Prompt Studio Advanced | Assign named fields to the scene and multiple BBoxes | [Guide](moss-prompt-studio.en.md#moss-prompt-studio-advanced) |
+| Krea2 Prompt Studio | Combine named captions and select PE per field | [Guide](prompt-enhancer.en.md) |
+| Prompt Enhancer Settings (PE) | Edit the instruction, PE seed and output limit for checked fields | [Guide](prompt-enhancer.en.md) |
+| Anima Prompt Corrector | Applies model-specific tag order and artist syntax | [Guide](anima-prompt-corrector.en.md) |
 | Anima Prompt Corrector Simple | Takes one prompt and outputs only the corrected prompt string | [Guide](anima-prompt-corrector.en.md) |
 | Anima Prompt Builder | Combines multiple prompt fields into one prompt | [Guide](anima-prompt-builder.en.md) |
 | Anima Prompt Studio | Adds UI editing, autocomplete, and highlighting to Prompt Builder | [Guide](anima-prompt-studio.en.md) |

@@ -164,7 +164,7 @@ class AIONodeContractTests(unittest.TestCase):
                 "required": {
                     "PROMPT_DATA_TEST": ("PROMPT_DATA_TEST", {
                         "forceInput": True,
-                        "tooltip": "Structured prompt data from Anima Prompt Studio Advanced v2.",
+                        "tooltip": "Prompt data from Anima, MOSS or Krea2 Prompt Studio, optionally via PE Settings.",
                     }),
                     "unet_name": (unet_names, {
                         "default": "unet-a",

@@ -1,5 +1,7 @@
 # AiO Generator (Anima / MOSS / Krea2)
 
+MOSS와 Krea2에서 칸별로 문장을 강화하려면 [프롬프트 강화 설정 (PE)](prompt-enhancer.ko.md)을 Studio와 Input 사이에 연결하세요.
+
 `AiO Generator (Anima)`, `AiO Generator (MOSS)`, `AiO Generator (Krea2)`는
 각각 고정된 모델용 노드입니다. 내부 생성·seed·저장 구조는 공유하지만 설정은
 노드별로 독립적입니다. 기존 Anima 노드 ID와 워크플로우는 유지됩니다.
@@ -10,6 +12,32 @@ MOSS는 ComfyUI 코어 지원 빌드(검증 기준 v0.42.1)가 필요합니다. 
 diffusion model, Qwen3.5 9B text encoder, CLIP type `moss_image`, FLUX.2 VAE를
 선택하세요. 기본값은 25 steps / CFG 2.5 / er_sde / simple / shift 5입니다.
 해상도 가로·세로는 16의 배수여야 하며 모델 선택만으로 파일을 자동 변경하거나 다운로드하지 않습니다.
+
+### MOSS의 L32와 문구 가중치
+
+`AiO Generator (MOSS)`의 **⋯ → 고급 옵션 → Conditioning**에서 켭니다.
+두 기능은 기본으로 꺼져 있습니다. 기존 워크플로우와 네거티브 인코딩은 그대로 유지됩니다.
+[MOSS-Image 모델 파일](https://huggingface.co/Comfy-Org/MOSS-Image) 외에
+추가 가중치나 KJNodes, MossYume 설치가 필요 없습니다. 검증한 코어는 ComfyUI v0.50.0입니다.
+
+| 설정 | 동작 |
+| --- | --- |
+| MossYume L32 | 끄면 기본 인코딩을 사용합니다. L32는 마지막 블록 출력을 정규화하므로 MOSS 기본값과 거의 같습니다. L32 + α = 1.23은 마지막 블록의 변화량만 1.23배로 조절한 뒤 정규화합니다. 빈 문장은 기본 인코딩을 유지합니다. |
+| MOSS 문구 가중치 | `(red umbrella:1.3)`은 강조하고 `(fog:0.5)`는 약화합니다. `(hat:-1)`은 값 벡터의 방향을 뒤집습니다. 대상 제거를 보장하지 않습니다. 같은 단어가 반복되면 표시한 위치에만 적용합니다. |
+| 가중치 강도 | 기본 1, 범위 0~4입니다. 0에서도 괄호 표기는 제거되고 대괄호 혼합은 유지됩니다. |
+
+문구 가중치를 켜면 Prompt Studio가 문장 중간의 괄호에 붙인 역슬래시를 먼저 풀기 때문에
+`\(red umbrella:1.3\)`도 강조로 처리합니다. 숫자 가중치가 없는 일반 괄호는 그대로 읽습니다.
+`a [cat|fox:-1] in snow`를 쓰면 두 문장을 따로 인코딩해 연결하고
+두 번째 문장에는 −1의 어텐션 편향을 더합니다. 여러 묶음은 같은 순번끼리 조합하며
+짧은 묶음은 반복합니다. 선택지가 많을수록 토큰 수와 메모리 사용량이 늘어납니다.
+
+L32 또는 문구 가중치를 쓸 때는 NegPip을 끄세요. 문구 가중치를 쓸 때는
+Artist Mix를 `off` 또는 `prompt`로 설정하세요. 혼합 뒤에는 토큰 위치가 달라질 수 있습니다.
+Highres·Detailer·USDU는 전달된 컨디셔닝을 사용합니다. USDU의 일반 프롬프트 제외
+모드에서 다시 인코딩할 때도 긍정 문장에만 설정을 적용합니다.
+
+### Krea2
 
 Krea2는 Input에서 Krea2 diffusion model, Qwen3-VL 4B encoder, CLIP type `krea2`,
 `qwen_image_vae.safetensors`를 선택하세요. Turbo 기본값은 8 steps / CFG 1 /

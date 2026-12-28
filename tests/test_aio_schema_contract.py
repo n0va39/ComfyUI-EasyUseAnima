@@ -413,6 +413,7 @@ def _authoritative_static_enum_choices() -> dict[tuple[str, ...], tuple[str, ...
         ("sampler", "seed_after_generate"): tuple(generation_normalization.SEED_CONTROL_MODES),
         ("sampler", "spd", "split_mode"): ("single",),
         ("negpip", "mode"): tuple(NEGPIP_MODES),
+        ("moss_encoding", "layer"): ("off", "l32", "l32_1_23"),
         ("model_patches", "safe_pag", "rescale_mode"): ("full", "partial"),
         ("model_patches", "kj", "sage_attention"): (
             "disabled",

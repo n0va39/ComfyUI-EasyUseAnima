@@ -1,6 +1,6 @@
 # ComfyUI EasyUse Anima
 
-Prompt editing, ANIMA prompt correction, NAIA prompt integration, LoRA presets,
+Prompt editing, model-specific tag correction, NAIA prompt integration, LoRA presets,
 wildcards, model-specific AiO generation for Anima, MOSS and Krea2, and
 ANIMA/Spectrum workflow helpers for ComfyUI.
 
@@ -49,6 +49,13 @@ Separate `AiO Generator (MOSS)` and `AiO Generator (Krea2)` nodes share the Inpu
 seed and saving architecture, including compatible Highres, Detailer, Upscale,
 Artist Mix and KJ options. See the [model-specific guide](docs/nodes/anima-aio-generator.en.md)
 for optional dependencies and unsupported model patches.
+
+[MOSS Prompt Studio](docs/nodes/moss-prompt-studio.en.md) lets you draw objects,
+characters and text at the chosen image size. [MOSS Prompt Studio Advanced](docs/nodes/moss-prompt-studio.en.md#moss-prompt-studio-advanced)
+adds named prompt fields with a checklist of BBoxes per field. The [tag correctors](docs/nodes/anima-prompt-corrector.en.md)
+offer Anima, MOSS-Image, NoobAI-XL, Animagine XL and Kohaku XL ordering.
+
+MOSS and Krea2 Prompt Studio support [per-field prompt enhancement](docs/nodes/prompt-enhancer.en.md). Connect PE Settings between Studio and Input to edit the instructions that AiO runs locally.
 
 AiO final Upscale also supports [RTX Video Super Resolution](docs/nodes/anima-aio-generator.en.md#rtx-video-super-resolution)
 with the optional NVIDIA VFX pack. Spectrum Advanced applies a minimum of

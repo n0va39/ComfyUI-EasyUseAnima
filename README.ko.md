@@ -6,7 +6,7 @@
 제삼자 고지는 [NOTICE](NOTICE)를 참고하세요. 이전 MIT 코드에 부여된 권리는
 유지되며 원문은 [LICENSE-MIT](LICENSE-MIT)에 보존합니다.
 
-프롬프트 편집, ANIMA 프롬프트 보정, NAIA 프롬프트 연동, LoRA 프리셋 관리,
+프롬프트 편집, 모델별 태그 교정, NAIA 프롬프트 연동, LoRA 프리셋 관리,
 와일드카드 확장, Anima·MOSS·Krea2 모델별 AiO 생성, ANIMA/Spectrum workflow 보조 기능을 제공하는
 ComfyUI 커스텀 노드팩입니다.
 
@@ -65,7 +65,7 @@ Registry 기준 외부 연동 기본값:
 | 영역 | 설명 |
 | --- | --- |
 | 자동완성 | 한국어 Danbooru 태그 자동완성, 와일드카드 자동완성, 전용 노드 인라인 미리보기, 적용 범위 설정을 제공합니다. |
-| 프롬프트 교정 | Simple 교정기는 프롬프트 하나를 ANIMA 문법에 맞게 정리하고, Prompt Studio 계열은 field 편집, 하이라이트, prompt data 출력을 함께 제공합니다. |
+| 프롬프트 교정 | 교정기와 Simple에서 Anima, MOSS-Image, NoobAI-XL, Animagine XL, Kohaku XL 중 모델을 골라 태그를 정리합니다. |
 | NAIA 연동 | NAIA에서 prompt, negative prompt, 해상도를 받아 Prompt Studio에 반영하고, 저장된 workflow만으로도 같은 prompt data를 재사용할 수 있게 합니다. |
 | 와일드카드 | Impact Pack 계열 문법과 호환되는 wildcard 확장, 순차 선택, `__wildcard__` 자동완성을 제공합니다. |
 | LoRA 프리셋 | 스타일 프롬프트와 LoRA stack을 프로필로 저장하고, trigger word와 LoRA metadata를 workflow 안에서 관리하기 쉽게 만듭니다. |
@@ -126,6 +126,10 @@ ComfyUI-ppm이 필요합니다. Krea2 기본값은 Turbo용입니다. 기존 설
 켜져 있어도 Krea2는 이를 적용하지 않고 실행하며 저장값을 유지합니다. 필요한 인코더·VAE와 모델별
 기본값은 위 생성 노드 문서에서 확인할 수 있습니다.
 
+MOSS에서 위치를 지정하려면 [MOSS 프롬프트 스튜디오](docs/nodes/moss-prompt-studio.ko.md)에서
+해상도를 정하고 영역을 그립니다. 첫 출력을 `Easy Use Anima Input`에 연결하고
+CLIP 유형을 `moss_image`로 설정한 다음 `AiO Generator (MOSS)`로 보냅니다.
+
 배포용 간단 워크플로우:
 [ANIMA_Easy_Use_workflow_v1_release_ko.json](docs/example_workflows/ANIMA_Easy_Use_workflow_v1_release_ko.json)
 /
@@ -151,7 +155,11 @@ ComfyUI-ppm이 필요합니다. Krea2 기본값은 Turbo용입니다. 기존 설
 | 노드 | 카테고리 | 요약 |
 | --- | --- | --- |
 | [Anima NAIA Random Prompt](docs/nodes/anima-naia-random-prompt.ko.md) | `NAIA Bridge/API` | NAIA remote API에서 prompt, negative prompt, 해상도를 받습니다. |
-| [Anima Prompt Corrector](docs/nodes/anima-prompt-corrector.ko.md) | `EasyUse Anima/Prompt` | 쉼표 프롬프트를 ANIMA 순서로 정규화하고 JSON report를 반환합니다. |
+| [MOSS Prompt Studio](docs/nodes/moss-prompt-studio.ko.md) | `EasyUse Anima/Prompt` | 장면 설명, 해상도, 사물·인물·글자 영역을 한 노드에서 편집합니다. |
+| [MOSS Prompt Studio Advanced](docs/nodes/moss-prompt-studio.ko.md#moss-prompt-studio-advanced) | `EasyUse Anima/Prompt` | 해상도 아래에 BBox를 그린 뒤 프롬프트 칸마다 이름과 적용할 박스를 정합니다. |
+| [Krea2 Prompt Studio](docs/nodes/prompt-enhancer.ko.md) | `EasyUse Anima/Prompt` | Krea2 장면을 여러 칸으로 나누고 칸별로 PE 선택 |
+| [Prompt Enhancer Settings (PE)](docs/nodes/prompt-enhancer.ko.md) | `EasyUse Anima/Prompt` | 선택한 칸의 지시문·시드·출력 길이 설정 |
+| [Anima Prompt Corrector](docs/nodes/anima-prompt-corrector.ko.md) | `EasyUse Anima/Prompt` | 모델별로 태그를 정렬하고 JSON 보고서를 반환합니다. |
 | [Anima Prompt Corrector Simple](docs/nodes/anima-prompt-corrector.ko.md#simple-버전) | `EasyUse Anima/Prompt` | 프롬프트 하나를 받아 교정된 프롬프트 하나만 출력합니다. |
 | [Anima Prompt Builder](docs/nodes/anima-prompt-builder.ko.md) | `EasyUse Anima/Prompt` | 여러 프롬프트 필드를 조합하고 AMG용 quality 출력을 분리합니다. |
 | [Anima Prompt Studio](docs/nodes/anima-prompt-studio.ko.md) | `EasyUse Anima/Prompt` | Prompt Builder에 UI 편집, 자동완성, 하이라이트를 추가합니다. |

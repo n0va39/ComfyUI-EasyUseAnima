@@ -1,11 +1,11 @@
 {
   "EasyUseAnimaPromptCorrector": {
     "display_name": "Anima プロンプト補正",
-    "description": "ANIMA プロンプトを整理し、自然文の大文字小文字を保持し、既知の ANIMA セクション順に並べ替え、不明タグと重複タグを報告します。",
+    "description": "モデル別にタグを並べ、重みを保持して不明なタグと重複を報告します。",
     "inputs": {
       "prompt": {
         "name": "プロンプト",
-        "tooltip": "Comma-separated prompt text to normalize and reorder for ANIMA."
+        "tooltip": "補正するポジティブタグをカンマで区切ります。"
       },
       "artist_overrides": {
         "name": "作者扱いタグ",
@@ -14,12 +14,16 @@
       "artist_exclusions": {
         "name": "作者除外タグ",
         "tooltip": "Comma- or newline-separated triggers that must not be treated as artists."
+      },
+      "model": {
+        "name": "補正モデル",
+        "tooltip": "モデルのタグ順と作者表記を選びます。MOSS の文章とレイアウトには MOSS Prompt Studio を使用します。"
       }
     },
     "outputs": {
       "0": {
         "name": "補正済みプロンプト",
-        "tooltip": "Prompt text after ANIMA ordering and syntax cleanup."
+        "tooltip": "選んだモデルに合わせてタグを補正したプロンプトを出力します。"
       },
       "1": {
         "name": "レポート",
@@ -29,17 +33,21 @@
   },
   "EasyUseAnimaPromptCorrectorSimple": {
     "display_name": "Anima Prompt Corrector Simple",
-    "description": "Takes one prompt input and outputs only the corrected ANIMA prompt string.",
+    "description": "選んだモデルに合わせてタグを補正したプロンプトを出力します。",
     "inputs": {
       "prompt": {
         "name": "プロンプト",
-        "tooltip": "Comma-separated prompt text to normalize and reorder for ANIMA."
+        "tooltip": "補正するポジティブタグをカンマで区切ります。"
+      },
+      "model": {
+        "name": "補正モデル",
+        "tooltip": "モデルのタグ順と作者表記を選びます。MOSS の文章とレイアウトには MOSS Prompt Studio を使用します。"
       }
     },
     "outputs": {
       "0": {
         "name": "プロンプト",
-        "tooltip": "Prompt text after ANIMA ordering and syntax cleanup."
+        "tooltip": "選んだモデルに合わせてタグを補正したプロンプトを出力します。"
       }
     }
   },
@@ -385,7 +393,7 @@
     "inputs": {
       "EASYUSE_ANIMA_PROMPT_DATA": {
         "name": "EASYUSE_ANIMA_PROMPT_DATA",
-        "tooltip": "Structured prompt data from Anima Prompt Studio Advanced v2."
+        "tooltip": "Anima Prompt Studio Advanced v2 または MOSS Prompt Studio のプロンプトデータ。"
       }
     },
     "outputs": {
@@ -521,7 +529,7 @@
     "inputs": {
       "EASYUSE_ANIMA_PROMPT_DATA": {
         "name": "EASYUSE_ANIMA_PROMPT_DATA",
-        "tooltip": "Structured prompt data from Anima Prompt Studio Advanced v2."
+        "tooltip": "Anima、MOSS、Krea2スタジオまたはPE設定を接続します。"
       },
       "unet_name": {
         "name": "unet_name",
@@ -1322,6 +1330,186 @@
       "0": {
         "name": "model",
         "tooltip": "Anima 系 MODEL に Safe PAG を適用します。追加モデルや外部ノードパックは不要で、実行後に attention を復元します。"
+      }
+    }
+  },
+  "EasyUseMossPromptStudio": {
+    "display_name": "MOSS プロンプトスタジオ",
+    "description": "シーンと生成解像度を指定し、領域ごとに説明・文字・配色を設定します。ボックスがない場合はシーンのみを出力します。",
+    "inputs": {
+      "prompt": {
+        "name": "シーン",
+        "tooltip": "シーン全体と画風を入力します。"
+      },
+      "negative_prompt": {
+        "name": "ネガティブプロンプト",
+        "tooltip": "除外したい内容を入力します。"
+      },
+      "prompt_format": {
+        "name": "入力形式",
+        "tooltip": "caption は原文を保持し、tags はシーンのタグだけを MOSS 順に並べます。"
+      },
+      "width": {
+        "name": "幅",
+        "tooltip": "キャンバスと生成画像の幅（ピクセル）。"
+      },
+      "height": {
+        "name": "高さ",
+        "tooltip": "キャンバスと生成画像の高さ（ピクセル）。"
+      },
+      "regions": {
+        "name": "領域の編集",
+        "tooltip": "ドラッグして領域を描き、説明・文字・配色を編集します。"
+      },
+      "pe_prompt": {
+        "name": "シーンのPE",
+        "tooltip": "AiO生成時に選択した内容だけを強化し、原文は保持します。"
+      },
+      "pe_negative": {
+        "name": "ネガティブのPE",
+        "tooltip": "AiO生成時に選択した内容だけを強化し、原文は保持します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "Easy Use Anima Input を介して AiO Generator (MOSS) に接続します。"
+      },
+      "1": {
+        "name": "シーン",
+        "tooltip": "シーンまたは MOSS レイアウト JSON。"
+      },
+      "2": {
+        "name": "ネガティブプロンプト",
+        "tooltip": "入力したネガティブプロンプト。"
+      },
+      "3": {
+        "name": "幅",
+        "tooltip": "キャンバスと生成画像の幅（ピクセル）。"
+      },
+      "4": {
+        "name": "高さ",
+        "tooltip": "キャンバスと生成画像の高さ（ピクセル）。"
+      }
+    }
+  },
+  "EasyUseMossPromptStudioAdvanced": {
+    "display_name": "MOSS プロンプトスタジオ 詳細",
+    "description": "解像度を選択して BBox を描き、各入力欄の名前と適用先を設定します。",
+    "inputs": {
+      "width": {
+        "name": "幅",
+        "tooltip": "キャンバスと生成画像の幅（ピクセル）。"
+      },
+      "height": {
+        "name": "高さ",
+        "tooltip": "キャンバスと生成画像の高さ（ピクセル）。"
+      },
+      "regions": {
+        "name": "領域の編集",
+        "tooltip": "領域の位置、名前、種類、文字と配色を設定します。"
+      },
+      "advanced_fields": {
+        "name": "プロンプト欄",
+        "tooltip": "各欄の名前・内容・順序と選択した適用先を保存します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "Easy Use Anima Input を介して AiO Generator (MOSS) に接続します。"
+      },
+      "1": {
+        "name": "シーン",
+        "tooltip": "シーンまたは MOSS レイアウト JSON。"
+      },
+      "2": {
+        "name": "ネガティブプロンプト",
+        "tooltip": "入力したネガティブプロンプト。"
+      },
+      "3": {
+        "name": "幅",
+        "tooltip": "キャンバスと生成画像の幅（ピクセル）。"
+      },
+      "4": {
+        "name": "高さ",
+        "tooltip": "キャンバスと生成画像の高さ（ピクセル）。"
+      }
+    }
+  },
+  "EasyUseKrea2PromptStudio": {
+    "display_name": "Krea2 プロンプトスタジオ",
+    "description": "各欄の文章を順番に結合します。PEを選んだ欄はKrea2 AiOの生成時に強化します。",
+    "inputs": {
+      "width": {
+        "name": "幅",
+        "tooltip": "キャンバスと生成画像の幅（ピクセル）。"
+      },
+      "height": {
+        "name": "高さ",
+        "tooltip": "キャンバスと生成画像の高さ（ピクセル）。"
+      },
+      "advanced_fields": {
+        "name": "プロンプト欄",
+        "tooltip": "各欄の名前、内容、順序とPEの選択を保存します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "各欄の文章を順番に結合します。PEを選んだ欄はKrea2 AiOの生成時に強化します。"
+      },
+      "1": {
+        "name": "シーン",
+        "tooltip": "強化前のポジティブ文"
+      },
+      "2": {
+        "name": "ネガティブプロンプト",
+        "tooltip": "強化前のネガティブ文"
+      },
+      "3": {
+        "name": "幅",
+        "tooltip": "キャンバスと生成画像の幅（ピクセル）。"
+      },
+      "4": {
+        "name": "高さ",
+        "tooltip": "キャンバスと生成画像の高さ（ピクセル）。"
+      }
+    }
+  },
+  "EasyUsePromptEnhancerSettings": {
+    "display_name": "プロンプト強化設定 (PE)",
+    "description": "MOSSまたはKrea2スタジオとEasy Use Anima Inputの間に接続します。強化はAiOで実行します。",
+    "inputs": {
+      "EASYUSE_ANIMA_PROMPT_DATA": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "MOSSまたはKrea2スタジオとEasy Use Anima Inputの間に接続します。強化はAiOで実行します。"
+      },
+      "enabled": {
+        "name": "PEを有効化",
+        "tooltip": "オフでは全欄の原文を使用します。"
+      },
+      "system_prompt": {
+        "name": "システム指示",
+        "tooltip": "各欄の書き換え方を指定します。空欄で既定の指示に戻ります。"
+      },
+      "pe_seed": {
+        "name": "PEシード",
+        "tooltip": "画像のシードとは独立しています。"
+      },
+      "max_tokens": {
+        "name": "最大トークン数",
+        "tooltip": "選択した各欄の出力の上限です。"
+      },
+      "temperature": {
+        "name": "温度",
+        "tooltip": "0で最も確率の高いトークンを選択します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "EASYUSE_ANIMA_PROMPT_DATA",
+        "tooltip": "プロンプトデータと選択した欄のPE設定です。"
       }
     }
   },

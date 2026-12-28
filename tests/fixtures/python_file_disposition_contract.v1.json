@@ -4,7 +4,7 @@
   "inventory_owner": {
     "path": "tests/fixtures/python_backend_baseline.json",
     "expected_baseline_files": 195,
-    "expected_target_files": 218
+    "expected_target_files": 221
   },
   "linked_contracts": {
     "compatibility_registry": "docs/architecture/python-compatibility-shims.md",
@@ -291,19 +291,33 @@
       "path": "easyuse_anima/aio/conditioning.py",
       "role": "aio-feature-module",
       "owner_group": "aio",
-      "disposition": "cohesive_retain",
+      "disposition": "split",
       "status": "complete",
       "targets": [
         {
           "path": "easyuse_anima/aio/conditioning.py",
           "role": "aio-feature-module",
           "owner_group": "aio"
+        },
+        {
+          "path": "easyuse_anima/aio/moss_encoding.py",
+          "role": "aio-feature-module",
+          "owner_group": "aio"
+          },
+          {
+            "path": "easyuse_anima/aio/prompt_enhancement.py",
+            "role": "aio-feature-module",
+            "owner_group": "aio"
         }
       ],
-      "direct_contracts": [],
+      "direct_contracts": [
+        "tests/test_aio_conditioning.py",
+          "tests/test_aio_legacy_generation.py",
+          "tests/test_moss_prompt_studio.py"
+      ],
       "compatibility_registry_key": null,
-      "task_id": null,
-      "rollback_unit": null,
+        "task_id": "MOSS-L32-PE",
+        "rollback_unit": "Revert the paired Studio field plan and AiO enhancement stage together. Revert MOSS encoding with its separate settings and stage bindings.",
       "replacement_owner": null,
       "size_exception_verdicts": []
     },
@@ -2909,19 +2923,27 @@
       "path": "easyuse_anima/nodes/prompt_nodes.py",
       "role": "comfyui-node-adapter",
       "owner_group": "nodes",
-      "disposition": "cohesive_retain",
+      "disposition": "split",
       "status": "complete",
       "targets": [
         {
           "path": "easyuse_anima/nodes/prompt_nodes.py",
           "role": "comfyui-node-adapter",
           "owner_group": "nodes"
+        },
+        {
+          "path": "easyuse_anima/nodes/moss_prompt_nodes.py",
+          "role": "comfyui-node-adapter",
+          "owner_group": "nodes"
         }
       ],
-      "direct_contracts": [],
+      "direct_contracts": [
+        "tests/test_moss_prompt_studio.py",
+        "tests/test_prompt_corrector.py"
+      ],
       "compatibility_registry_key": null,
-      "task_id": null,
-      "rollback_unit": null,
+      "task_id": "MOSS-STUDIO",
+      "rollback_unit": "Revert the MOSS Prompt Studio node, its registration and layout handoff.",
       "replacement_owner": null,
       "size_exception_verdicts": []
     },

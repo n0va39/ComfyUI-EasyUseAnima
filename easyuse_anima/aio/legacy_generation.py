@@ -89,6 +89,7 @@ from .model_profiles import (
     validate_aio_model_resources,
     validate_aio_model_settings,
 )
+from .moss_encoding import MossPositiveCLIP, active_moss_encoding, moss_weight_model
 from .negpip import (
     _aio_negpip_execution_prompts,
     _aio_negpip_metadata,
@@ -109,6 +110,7 @@ from .preview import (
     _send_aio_preview_event,
     _tag_aio_preview_images,
 )
+from .prompt_enhancement import enhance_prompt_data
 from .prompt_lora import _normalize_prompt_data, _prepare_aio_prompt_loras
 from .resources import (
     _load_aio_resources_from_input_context,
@@ -311,6 +313,7 @@ def _run_aio_usdu_upscale_stage(
     exclude_positive_quality: bool = False,
     exclude_negative_quality: bool = False,
     negpip_mode: str = "off",
+    *, moss_encoding=None,
 ) -> tuple[Any, dict[str, Any]]:
     return _upscale.run_aio_usdu_upscale_stage(
         model,
@@ -336,7 +339,7 @@ def _run_aio_usdu_upscale_stage(
         as_float=_as_float,
         as_int=_as_int,
         usdu_tile_plan=_aio_usdu_tile_plan,
-        usdu_conditioning=_aio_usdu_conditioning,
+        usdu_conditioning=partial(_aio_usdu_conditioning, moss_encoding=moss_encoding) if moss_encoding else _aio_usdu_conditioning,
         apply_model_patches=_apply_aio_spectrum_model_patches_for_comfy_sampler,
         resolve_runtime_seed=_resolve_aio_runtime_seed,
         cleanup_model=_cleanup_aio_ephemeral_model,
@@ -389,6 +392,7 @@ def _run_aio_upscale_stage(
     exclude_positive_quality: bool = False,
     exclude_negative_quality: bool = False,
     negpip_mode: str = "off",
+    *, moss_encoding=None,
 ) -> tuple[Any, dict[str, Any]]:
     return _upscale.run_aio_upscale_stage(
         model,
@@ -406,7 +410,7 @@ def _run_aio_upscale_stage(
         exclude_negative_quality,
         negpip_mode,
         as_bool=_as_bool,
-        run_usdu_upscale_stage=_run_aio_usdu_upscale_stage,
+        run_usdu_upscale_stage=partial(_run_aio_usdu_upscale_stage, moss_encoding=moss_encoding) if moss_encoding else _run_aio_usdu_upscale_stage,
         run_resshift_upscale_stage=_run_aio_resshift_upscale_stage,
         run_rtx_vsr_upscale_stage=partial(
             _upscale.run_aio_rtx_vsr_upscale_stage,
@@ -477,18 +481,15 @@ def _run_aio_generation_pipeline(
     validate_aio_model_settings(settings, aio_hook=aio_hook)
     validate_aio_model_resources(family, context)
     generation_config, prepared_aio_hook = _aio_generation_config_from_dict(settings), prepare_aio_hook(aio_hook)
+    moss = active_moss_encoding(generation_config) if family == "moss_image" else None
     prompt_data, effective_lora_stack = _prepare_aio_prompt_loras(context["prompt_data"], lora_stack, normalize_prompt_data=_normalize_prompt_data)
+    prompt_data, pe_resources = enhance_prompt_data(
+        generator, context, family, prompt_data, _load_aio_resources_from_input_context,
+    )
     (
-        positive_prompt,
-        negative_prompt,
-        quality_tags,
-        quality_neg,
-        use_anima_mod_guidance,
-        use_negative_anima_mod_guidance,
-        metadata_prompt,
-        metadata_negative_prompt,
-        width,
-        height,
+        positive_prompt, negative_prompt, quality_tags, quality_neg,
+        use_anima_mod_guidance, use_negative_anima_mod_guidance,
+        metadata_prompt, metadata_negative_prompt, width, height,
     ) = _advanced_outputs_from_prompt_data(prompt_data)
     validate_aio_model_dimensions(family, width, height)
     negative_prompt = _conditioning_negative_prompt(
@@ -533,7 +534,7 @@ def _run_aio_generation_pipeline(
         base_clip = clip = vae = positive = negative = None
         applied_loras = _lora_stack_signature(effective_lora_stack, active_only=True)
     else:
-        base_model, base_clip, vae = _load_aio_resources_from_input_context(context)
+        base_model, base_clip, vae = pe_resources or _load_aio_resources_from_input_context(context)
         validate_aio_model_resources(family, context, model=base_model)
         model_with_lora, clip, applied_loras = _apply_aio_lora_stack(base_model, base_clip, effective_lora_stack)
         model_lineage_base = model_with_lora
@@ -542,21 +543,14 @@ def _run_aio_generation_pipeline(
             _, negative_execution_prompt, _derived_negative_contribution = _aio_negpip_execution_prompts(
                 positive_prompt, negative_prompt, negpip_mode,
             )
-            artist_mix = settings["artist_mix"]
+            model_lineage_base = moss_weight_model(model_lineage_base, moss)
             positive = _encode_prompt_data_positive_conditioning(
-                clip,
-                prompt_data,
-                positive_prompt,
+                MossPositiveCLIP(clip, moss) if moss else clip, prompt_data, positive_prompt,
                 positive_execution_suffix=_derived_negative_contribution,
-                artist_mix_mode=artist_mix["mode"],
-                artist_mix_start_percent=artist_mix["start_percent"],
-                artist_mix_strength_scale=artist_mix["strength_scale"],
-                artist_mix_style_gain=artist_mix["style_gain"],
-                artist_mix_rms_scale_cap=artist_mix["rms_scale_cap"],
-                artist_mix_exact_top_k=artist_mix["exact_top_k"],
-                artist_mix_cluster_count=artist_mix["cluster_count"],
-                artist_mix_dominant_isolation=artist_mix["dominant_isolation"],
-                artist_mix_dominant_threshold=artist_mix["dominant_threshold"],
+                **{f"artist_mix_{key}": settings["artist_mix"][key] for key in (
+                    "mode", "start_percent", "strength_scale", "style_gain", "rms_scale_cap",
+                    "exact_top_k", "cluster_count", "dominant_isolation", "dominant_threshold",
+                )},
             )
             negative = _encode_with_comfy_clip(clip, negative_execution_prompt)
         except BaseException:
@@ -645,6 +639,8 @@ def _run_aio_generation_pipeline(
         "upscale": [],
     }
     generation_state.metadata["model_patches_by_stage"] = model_patches_by_stage
+    if moss:
+        generation_state.metadata["moss_encoding"] = moss.to_dict()
     negpip_metadata = _aio_negpip_metadata(negpip_mode, negative_prompt=negative_prompt)
     if negpip_metadata is not None:
         generation_state.metadata["negpip"] = negpip_metadata
@@ -776,7 +772,7 @@ def _run_aio_generation_pipeline(
             upscale_request = generation_request.with_model(upscale_model)
             upscale_stage = AIOUpscaleStage(
                 runtime=UpscaleRuntime(
-                    run_upscale=_run_aio_upscale_stage,
+                    run_upscale=partial(_run_aio_upscale_stage, moss_encoding=moss) if moss else _run_aio_upscale_stage,
                     image_size=_image_tensor_size,
                     encode_image=encode_image,
                 ),

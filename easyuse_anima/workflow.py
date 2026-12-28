@@ -1,10 +1,25 @@
-"""Read-only helpers for locating nodes in ComfyUI workflow metadata."""
+"""Locate nodes and keep their saved ComfyUI widget values consistent."""
 
 from __future__ import annotations
 
 from .common.values import _single_value
 
 __all__ = ()
+
+
+def _update_workflow_widgets(node, names, updates):
+    """Current frontends can restore named values before positional ones."""
+    values = node.setdefault("widgets_values", [])
+    named = node.get("widgets_values_named")
+    for index, name in enumerate(names):
+        if name not in updates:
+            continue
+        value = updates[name]
+        if len(values) <= index:
+            values.extend([None] * (index + 1 - len(values)))
+        values[index] = value
+        if isinstance(named, dict):
+            named[name] = value
 
 
 def _get_workflow_node(extra_pnginfo, node_id: str):

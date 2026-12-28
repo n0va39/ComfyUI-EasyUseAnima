@@ -2156,6 +2156,7 @@ class PromptCorrectorMoveContractTests(unittest.TestCase):
         correct.assert_called_once_with(
             "bound prompt",
             profile="prompt",
+            model="Anima",
             knowledge_base="bound kb",
             validate_artist_tags=False,
             artist_overrides=["artist_a", "artist_b"],
@@ -2243,8 +2244,8 @@ class PromptCorrectorMoveContractTests(unittest.TestCase):
         self.assertEqual(
             adapter.call_args_list,
             [
-                call("prompt", "a", "b"),
-                call("prompt", "", ""),
+                call("prompt", "a", "b", "Anima"),
+                call("prompt", "", "", "Anima"),
             ],
         )
 

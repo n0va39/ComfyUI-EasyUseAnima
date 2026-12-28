@@ -68,6 +68,11 @@ export const AIO_DEFAULT_GENERATION_SETTINGS = {
   negpip: {
     mode: "off",
   },
+  moss_encoding: {
+    layer: "off",
+    prompt_weight: false,
+    strength: 1.0,
+  },
   model_patches: {
     aura_flow: {
       shift: 3.0,
@@ -662,9 +667,13 @@ export function aioParseSettingsValue(rawValue, defaults, modelFamily = "anima")
         : defaults,
       incoming,
     );
-    return defaults === AIO_DEFAULT_GENERATION_SETTINGS
-      ? aioMigrateGeneratorPostprocessSettings(parsed)
-      : parsed;
+    if (defaults !== AIO_DEFAULT_GENERATION_SETTINGS) return parsed;
+    const moss = aioMergeDefaults(defaults.moss_encoding, parsed.moss_encoding);
+    if (!["off", "l32", "l32_1_23"].includes(moss.layer)) moss.layer = "off";
+    moss.prompt_weight = aioAsBool(moss.prompt_weight);
+    moss.strength = clampNumber(moss.strength ?? 1, 1, 0, 4);
+    parsed.moss_encoding = moss;
+    return aioMigrateGeneratorPostprocessSettings(parsed);
   } catch {
     return defaults === AIO_DEFAULT_GENERATION_SETTINGS
       ? aioGenerationDefaultsForFamily(modelFamily)

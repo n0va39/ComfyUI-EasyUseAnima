@@ -565,6 +565,12 @@ def _aio_first_pass_cache_key(
     )
     if settings.get("model_family", "anima") != "anima":
         payload["model_family"] = settings["model_family"]
+    if settings.get("model_family") == "moss_image":
+        moss = settings.get("moss_encoding", {})
+        if moss.get("layer", "off") != "off":
+            payload["moss_layer"] = moss["layer"]
+        if moss.get("prompt_weight"):
+            payload["moss_prompt_weight"] = moss["strength"]
     if negpip_signature is not None:
         payload["negpip"] = negpip_signature
     return _stable_change_key(payload)

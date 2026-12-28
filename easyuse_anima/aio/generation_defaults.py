@@ -100,6 +100,11 @@ AIO_GENERATION_DEFAULT_SETTINGS = {
     "negpip": {
         "mode": "off",
     },
+    "moss_encoding": {
+        "layer": "off",
+        "prompt_weight": False,
+        "strength": 1.0,
+    },
     "model_patches": {
         "aura_flow": {
             "shift": 3.0,

@@ -1025,6 +1025,27 @@
           }
         }
       },
+      "moss_encoding": {
+        "type": "object",
+        "unknown_fields": "preserve",
+        "fields": {
+          "layer": {
+            "type": "string",
+            "coercion": "choice",
+            "enum": ["off", "l32", "l32_1_23"]
+          },
+          "prompt_weight": {
+            "type": "boolean",
+            "coercion": "backend_boolean"
+          },
+          "strength": {
+            "type": "number",
+            "coercion": "backend_number",
+            "minimum": 0.0,
+            "maximum": 4.0
+          }
+        }
+      },
       "model_patches": {
         "type": "object",
         "unknown_fields": "preserve",
@@ -2067,6 +2088,11 @@
     },
     "negpip": {
       "mode": "off"
+    },
+    "moss_encoding": {
+      "layer": "off",
+      "prompt_weight": false,
+      "strength": 1.0
     },
     "model_patches": {
       "aura_flow": {

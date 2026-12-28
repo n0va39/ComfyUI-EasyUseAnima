@@ -83,6 +83,17 @@ class AIOCapabilityTests(unittest.TestCase):
             list(capabilities.SAMPLING_STAGES),
         )
 
+    def test_only_stages_requesting_forecast_look_up_the_provider(self):
+        lookup = Mock(return_value=NativeMossProvider)
+        settings = self.settings(
+            sampler={}, highres={"enabled": True}, upscale={"enabled": True, "backend": "usdu"},
+        )
+        model_profiles.validate_aio_model_settings(settings, node_lookup=lookup)
+        lookup.assert_not_called()
+        settings["highres"]["spectrum"]["enabled"] = True
+        model_profiles.validate_aio_model_settings(settings, node_lookup=lookup)
+        lookup.assert_called_once_with("NativeMossSpectrumPatch")
+
     def test_native_forecast_stages_do_not_unlock_other_features(self):
         settings = self.settings()
         original = copy.deepcopy(settings)

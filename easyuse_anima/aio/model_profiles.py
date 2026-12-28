@@ -148,10 +148,12 @@ def validate_aio_model_settings(settings: dict[str, Any], *, aio_hook=None, node
             unsupported.append(name)
     for stage_name, stage in _active_sampling_stages(settings).items():
         for feature, label in (("spectrum", "Spectrum model patch"), ("dit_corrections", "DiT corrections")):
+            if not stage[feature]["enabled"]:
+                continue
             support = aio_feature_support(
                 family, feature, stage_name.split(".")[0], node_lookup=node_lookup,
             )
-            if stage[feature]["enabled"] and not support["supported"]:
+            if not support["supported"]:
                 unsupported.append(f"{stage_name}: {label} ({support['reason_code']})")
     if unsupported:
         raise ValueError(

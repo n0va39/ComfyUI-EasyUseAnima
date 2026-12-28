@@ -93,7 +93,7 @@ class EasyUseAnimaInput:
             "required": {
                 PROMPT_DATA_TYPE: (PROMPT_DATA_TYPE, {
                     "forceInput": True,
-                    "tooltip": "Structured prompt data from Anima Prompt Studio Advanced v2.",
+                    "tooltip": "Prompt data from Anima, MOSS or Krea2 Prompt Studio, optionally via PE Settings.",
                 }),
                 "unet_name": (unet_names, {
                     "default": _preferred_name_default(

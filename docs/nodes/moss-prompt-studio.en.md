@@ -1,0 +1,41 @@
+# MOSS Prompt Studio
+
+For per-field enhancement in MOSS and Krea2, connect [Prompt Enhancer Settings (PE)](prompt-enhancer.en.md) between Studio and Input.
+
+Find `MOSS Prompt Studio` under `EasyUse Anima/Prompt`. Write a scene and draw the placement of objects, characters and text in the same node.
+
+## MOSS Prompt Studio Advanced
+
+Add **MOSS Prompt Studio Advanced** from the same category to share prompts across boxes. It has the same outputs and connections as MOSS Prompt Studio. The existing Anima Advanced nodes keep their own inputs.
+
+1. Choose a resolution bucket or use Custom for dimensions in multiples of 16.
+2. Draw two BBoxes directly below the resolution picker. Name them Left and Right. Choose object, character or text and optionally add colors. Enter literal lettering on the text box itself.
+3. Use the first positive field for the scene. Click **+ Prompt** to add more fields. Each new field targets the selected box, or the scene if there are no boxes. Edit the name and check any combination of targets.
+
+| Name | Checked targets | Example |
+| --- | --- | --- |
+| Composition | Scene | Two lighthouses on a coastline at sunset. |
+| Shared details | BBox 1, BBox 2 | A tall lighthouse with white walls. |
+| Right roof | BBox 2 | Blue roof. |
+
+Fields for the same target are joined in display order with line breaks. Field and BBox names stay in the editor. Disabled fields and fields with no targets are skipped. Deleting a box clears only its selections. The remaining assignments survive renumbering.
+
+Each positive field accepts a literal caption or MOSS tags. Only tag fields are reordered. The default negative field targets the whole scene. Checking a box in a negative field sends a separate layout to the negative encoder with the specified position and description, omitting positive colors and lettering. Layouts guide generation. Actual placement and the effect of negative prompts depend on the model.
+
+## First image with the basic MOSS Prompt Studio
+
+1. Connect `EASYUSE_ANIMA_PROMPT_DATA` to `Easy Use Anima Input`. Select the [MOSS model, encoder and VAE](anima-aio-generator.en.md), set CLIP type to `moss_image` and connect Input to `AiO Generator (MOSS)`.
+2. Choose dimensions divisible by 16, for example 1152×768. In `caption` mode enter `A coastal travel poster with a red lighthouse at sunrise.`
+3. Drag in the lower left to draw an **Object** and describe it as `A red lighthouse on a cliff`. Draw a **Text** box at the top. Enter `Bold blue capitals` as the description and `HARBOR` in the text field. The text field preserves commas, spaces and line breaks.
+4. Choose **Character** for a person. Optionally pick a color and click the adjacent `+` to add it. Click a swatch to remove it. Each box accepts up to five colors.
+
+Drag the inside of a box to move it or its edges and corners to resize it. Click **+ Region** before drawing, or hold Shift and drag, to start inside another box. Use the numbered list to select an obscured box. **Delete** removes only the selected box.
+
+## Prompt handling
+
+- `caption` keeps your scene wording. The [OpenMOSS guide](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md) recommends English and supports other languages too. Leave the negative prompt empty or enter one separately.
+- `tags` applies [MOSS tag ordering](anima-prompt-corrector.en.md) to the scene alone. Descriptions, rendered text and the negative prompt stay literal.
+- An empty canvas produces a plain prompt. Regions are stored relative to the canvas. At execution, [ComfyUI's native converter](https://github.com/Comfy-Org/ComfyUI/blob/v0.50.0/comfy_extras/nodes_moss_image.py) builds layout JSON at the current image size. Layout guides placement. The model can still draw beyond a box.
+- For a separate sampler, connect `positive_prompt` and `negative_prompt` to separate CLIP Text Encode nodes. Use the same `width` and `height` for the latent image. Reordering or appending tags to the JSON breaks the layout. Disable NegPip Turbo when using regions because it appends negative terms to the positive prompt.
+
+Regions require ComfyUI's Create Bounding Boxes and MOSS-Image Layout Prompt modules, tested on ComfyUI 0.50.0. Existing Anima studios and Regional mask workflows keep their saved format.

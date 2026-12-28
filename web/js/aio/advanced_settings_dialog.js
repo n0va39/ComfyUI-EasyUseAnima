@@ -252,6 +252,23 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     negpipWarning.setAttribute("aria-live", "polite");
     negpipWarning.hidden = true;
     conditioning.append(negpipWarning);
+    const moss = profile.family === "moss_image" ? (() => {
+      const saved = mergeDefaults(DEFAULT_GENERATION_SETTINGS.moss_encoding, settings.moss_encoding);
+      const layer = field(conditioning, "MossYume L32", selectInput([
+        { value: "off", label: aioText("option.negpipOff") },
+        { value: "l32", label: "L32" },
+        { value: "l32_1_23", label: "L32 + α = 1.23" },
+      ], saved.layer), "tip.mossLayer");
+      const weight = field(conditioning, "MOSS Prompt Weight", checkbox(saved.prompt_weight), "tip.mossWeight");
+      const strength = field(conditioning, "MOSS Weight Strength", numberInput(saved.strength, "0.05"), "tip.mossStrength");
+      strength.min = "0";
+      strength.max = "4";
+      const warning = document.createElement("div");
+      warning.className = "easyuse-anima-aio-warning";
+      warning.setAttribute("aria-live", "polite");
+      conditioning.append(warning);
+      return { layer, weight, strength, warning };
+    })() : null;
     body.append(conditioning);
 
     const modelPatches = document.createElement("section");
@@ -964,6 +981,20 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     apply.className = "primary";
     apply.textContent = aioText("button.apply");
     actions.append(cancel, apply);
+    if (moss) {
+      const refreshMoss = () => {
+        moss.strength.disabled = !moss.weight.checked;
+        const conflict = (moss.layer.value !== "off" || moss.weight.checked) && negpipMode.value !== "off";
+        const mixConflict = moss.weight.checked && !["off", "prompt"].includes(artistMode.value);
+        apply.disabled = conflict || mixConflict;
+        moss.warning.hidden = !apply.disabled;
+        moss.warning.textContent = apply.disabled ? aioText("info.mossConflict") : "";
+      };
+      for (const control of [moss.layer, moss.weight, negpipMode, artistMode]) {
+        control.addEventListener("change", refreshMoss);
+      }
+      refreshMoss();
+    }
     cancel.addEventListener("click", () => {
       recommendationClosed = true;
       backdrop.remove();
@@ -971,6 +1002,11 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     apply.addEventListener("click", () => {
       recommendationClosed = true;
       const next = mergeDefaults(DEFAULT_GENERATION_SETTINGS, settings);
+      if (moss) {
+        next.moss_encoding.layer = moss.layer.value;
+        next.moss_encoding.prompt_weight = moss.weight.checked;
+        next.moss_encoding.strength = clampGeneratorNumber(moss.strength.value, 1, 0, 4);
+      }
       delete next.sampler.dave;
       next.negpip ||= {};
       next.negpip.mode = ["off", "on", "turbo"].includes(negpipMode.value)

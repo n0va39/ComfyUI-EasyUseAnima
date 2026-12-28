@@ -134,6 +134,9 @@ class AIOExecutionMetadataTests(unittest.TestCase):
 
     def test_execution_settings_replace_only_own_saved_widget_and_api_input(self):
         prompt, extra = _graph(7, 8)
+        extra["workflow"]["nodes"][0]["widgets_values_named"] = {
+            "generation_settings": "old settings", "other": "preserved",
+        }
         original_prompt = copy.deepcopy(prompt)
         original_other = copy.deepcopy(extra["workflow"]["nodes"][1])
         settings = _settings()
@@ -148,6 +151,9 @@ class AIOExecutionMetadataTests(unittest.TestCase):
         self.assertEqual(settings["sampler"]["seed_after_generate"], "randomize")
         node = saved_extra["workflow"]["nodes"][0]
         self.assertEqual(json.loads(node["widgets_values"][0]), saved_settings)
+        self.assertEqual(node["widgets_values_named"], {
+            "generation_settings": node["widgets_values"][0], "other": "preserved",
+        })
         self.assertEqual(node["widgets_values"][1], "preserved trailing widget")
         self.assertEqual(node["properties"], {"user": "preserved"})
         self.assertEqual(node["inputs"], [{"name": "easy_use_anima_input", "link": 123}])

@@ -116,13 +116,16 @@ function syncWildcardSerialization(node, serialized) {
   }
   const modeWidget = findWidget(node, "mode");
   const modeIndex = (node.widgets || []).indexOf(modeWidget);
+  const named = serialized.widgets_values_named;
   if (modeIndex >= 0) {
     serialized.widgets_values[modeIndex] = normalizeWildcardNodeMode(modeWidget?.value);
+    if (named) named.mode = serialized.widgets_values[modeIndex];
   }
   const seedControl = nativeSeedControlWidget(node);
   const seedControlIndex = (node.widgets || []).indexOf(seedControl);
   if (seedControlIndex >= 0) {
     serialized.widgets_values[seedControlIndex] = "fixed";
+    if (named) named[seedControl.name] = "fixed";
   }
   return modeIndex >= 0;
 }

@@ -216,6 +216,11 @@
       "profile": "step_i8_skip27"
     },
     "mode": "txt2img",
+    "moss_encoding": {
+      "layer": "off",
+      "prompt_weight": false,
+      "strength": 1.0
+    },
     "negpip": {
       "mode": "off"
     },

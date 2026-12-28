@@ -524,6 +524,21 @@
     {
       "coverage": {
         "python_default": "canonical-node-default",
+        "python_typed": "generation-settings",
+        "frontend_default": "settings-core",
+        "frontend_sanitization": "default-merge",
+        "ui": "advanced-dialog",
+        "documentation": "architecture-static-fields"
+      },
+      "paths": [
+        "/shape/moss_encoding/layer",
+        "/shape/moss_encoding/prompt_weight",
+        "/shape/moss_encoding/strength"
+      ]
+    },
+    {
+      "coverage": {
+        "python_default": "canonical-node-default",
         "python_typed": "generation-negpip",
         "frontend_default": "settings-core",
         "frontend_sanitization": "default-merge",

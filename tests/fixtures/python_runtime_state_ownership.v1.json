@@ -11,6 +11,11 @@
       "symbols": ["AIO_MODEL_PROFILES"]
     },
     {
+      "module": "easyuse_anima/aio/prompt_enhancement.py",
+      "reason": "PE widget and execution defaults. AiO builds a fresh settings object for each run.",
+      "symbols": ["PE_DEFAULTS"]
+    },
+    {
       "module": "easyuse_anima/aio/generation_defaults.py",
       "reason": "Published generation defaults and special-seed lookup data; production treats both containers as immutable tables.",
       "symbols": ["AIO_GENERATION_DEFAULT_SETTINGS", "AIO_SPECIAL_SEEDS"]
@@ -106,8 +111,8 @@
     },
     {
       "module": "easyuse_anima/prompt/anima/ordering.py",
-      "reason": "Static tag-section ordering tables.",
-      "symbols": ["BUILTIN_TAG_SECTIONS", "SECTION_ORDER"]
+      "reason": "Static tag classification and model-specific ordering tables.",
+      "symbols": ["BUILTIN_TAG_SECTIONS", "MODEL_TAG_ORDERS"]
     },
     {
       "module": "easyuse_anima/prompt/artist_mix_config.py",

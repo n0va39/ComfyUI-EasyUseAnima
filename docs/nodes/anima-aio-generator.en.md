@@ -1,5 +1,7 @@
 # AiO Generator (Anima / MOSS / Krea2)
 
+For per-field enhancement in MOSS and Krea2, connect [Prompt Enhancer Settings (PE)](prompt-enhancer.en.md) between Studio and Input.
+
 Use separate `AiO Generator (Anima)`, `AiO Generator (MOSS)` and
 `AiO Generator (Krea2)` nodes. Each fixes its model family and owns its settings,
 while generation, seed and saving code remain shared. The existing Anima node ID
@@ -12,6 +14,32 @@ Select a MOSS diffusion model, Qwen3.5 9B text encoder, CLIP type `moss_image`,
 and FLUX.2 VAE in Input. Defaults: 25 steps, CFG 2.5, er_sde, simple, shift 5.
 Width and height must be multiples of 16. Family selection does not download or
 replace the selected resource files.
+
+### MOSS layer selection and phrase weights
+
+Open **⋯ → Advanced Options → Conditioning** in `AiO Generator (MOSS)`.
+Both features default to off. Negative encoding stays unchanged. They reuse the
+[standard MOSS files](https://huggingface.co/Comfy-Org/MOSS-Image) without
+additional weights or a KJNodes or MossYume installation. Tested on ComfyUI v0.50.0.
+
+| Setting | Behavior |
+| --- | --- |
+| MossYume L32 | Off uses native encoding. L32 normalizes the last block output and closely matches native MOSS. L32 + α = 1.23 scales only the last block's contribution before normalization. Blank text uses native encoding. |
+| MOSS prompt weights | `(red umbrella:1.3)` emphasizes a phrase, `(fog:0.5)` weakens it and `(hat:-1)` reverses the value vector. Removal is not guaranteed. Only marked occurrences are affected. |
+| Weight strength | Defaults to 1, range 0–4. At zero, markup is stripped and bracket offsets still apply. |
+
+With weights enabled, the encoder removes Prompt Studio's escapes on inline
+parentheses. This treats `\(red umbrella:1.3\)` as emphasis. Parentheses without
+a numeric weight stay literal. `a [cat|fox:-1] in snow` encodes two sentences and joins
+them with a −1 attention bias on the second sentence. Multiple groups advance
+together, cycling shorter lists. More alternatives use more tokens and memory.
+
+Turn off NegPip when using L32 or weights. For weights, set Artist Mix to
+`off` or `prompt` to preserve token alignment. Highres, Detailer and USDU reuse
+the conditioning. When USDU excludes general text, the new positive prompt
+is encoded with the same settings.
+
+### Krea2
 
 Krea2 uses a Krea2 diffusion model, Qwen3-VL 4B encoder, CLIP type `krea2` and
 `qwen_image_vae.safetensors`. Turbo defaults are 8 steps, CFG 1, Euler/simple

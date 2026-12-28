@@ -613,6 +613,24 @@
       },
       {
         "alias": null,
+        "bound_name": "MossPositiveCLIP",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".moss_encoding:MossPositiveCLIP",
+        "kind": "static_from",
+        "line": 18,
+        "name": "MossPositiveCLIP",
+        "optional": false,
+        "requested": ".moss_encoding",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/conditioning.py",
+        "target": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
         "bound_name": "_aio_negpip_execution_prompts",
         "branch_context": [],
         "classification": "internal",
@@ -620,7 +638,7 @@
         "conditional": false,
         "imported": ".negpip:_aio_negpip_execution_prompts",
         "kind": "static_from",
-        "line": 18,
+        "line": 19,
         "name": "_aio_negpip_execution_prompts",
         "optional": false,
         "requested": ".negpip",
@@ -3437,6 +3455,23 @@
       },
       {
         "alias": null,
+        "bound_name": "math",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "math",
+        "kind": "static_import",
+        "line": 3,
+        "name": null,
+        "optional": false,
+        "requested": "math",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/generation_normalization_core.py"
+      },
+      {
+        "alias": null,
         "bound_name": "Callable",
         "branch_context": [],
         "classification": "external",
@@ -3444,7 +3479,7 @@
         "conditional": false,
         "imported": "collections.abc:Callable",
         "kind": "static_from",
-        "line": 3,
+        "line": 4,
         "name": "Callable",
         "optional": false,
         "requested": "collections.abc",
@@ -3461,7 +3496,7 @@
         "conditional": false,
         "imported": "typing:Any",
         "kind": "static_from",
-        "line": 4,
+        "line": 5,
         "name": "Any",
         "optional": false,
         "requested": "typing",
@@ -3478,7 +3513,7 @@
         "conditional": false,
         "imported": "..prompt.artist_mix:ARTIST_MIX_DEFAULT_CLUSTER_COUNT",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "ARTIST_MIX_DEFAULT_CLUSTER_COUNT",
         "optional": false,
         "requested": "..prompt.artist_mix",
@@ -3496,7 +3531,7 @@
         "conditional": false,
         "imported": "..prompt.artist_mix:ARTIST_MIX_DEFAULT_DOMINANT_ISOLATION",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "ARTIST_MIX_DEFAULT_DOMINANT_ISOLATION",
         "optional": false,
         "requested": "..prompt.artist_mix",
@@ -3514,7 +3549,7 @@
         "conditional": false,
         "imported": "..prompt.artist_mix:ARTIST_MIX_DEFAULT_DOMINANT_THRESHOLD",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "ARTIST_MIX_DEFAULT_DOMINANT_THRESHOLD",
         "optional": false,
         "requested": "..prompt.artist_mix",
@@ -3532,7 +3567,7 @@
         "conditional": false,
         "imported": "..prompt.artist_mix:ARTIST_MIX_DEFAULT_EXACT_TOP_K",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "ARTIST_MIX_DEFAULT_EXACT_TOP_K",
         "optional": false,
         "requested": "..prompt.artist_mix",
@@ -3550,7 +3585,7 @@
         "conditional": false,
         "imported": "..prompt.artist_mix:ARTIST_MIX_DEFAULT_RMS_SCALE_CAP",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "ARTIST_MIX_DEFAULT_RMS_SCALE_CAP",
         "optional": false,
         "requested": "..prompt.artist_mix",
@@ -3568,7 +3603,7 @@
         "conditional": false,
         "imported": "..prompt.artist_mix:ARTIST_MIX_DEFAULT_START_PERCENT",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "ARTIST_MIX_DEFAULT_START_PERCENT",
         "optional": false,
         "requested": "..prompt.artist_mix",
@@ -3586,7 +3621,7 @@
         "conditional": false,
         "imported": "..prompt.artist_mix:ARTIST_MIX_DEFAULT_STRENGTH_SCALE",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "ARTIST_MIX_DEFAULT_STRENGTH_SCALE",
         "optional": false,
         "requested": "..prompt.artist_mix",
@@ -3604,7 +3639,7 @@
         "conditional": false,
         "imported": "..prompt.artist_mix:ARTIST_MIX_DEFAULT_STYLE_GAIN",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "ARTIST_MIX_DEFAULT_STYLE_GAIN",
         "optional": false,
         "requested": "..prompt.artist_mix",
@@ -3622,7 +3657,7 @@
         "conditional": false,
         "imported": "..prompt.artist_mix:ARTIST_MIX_INPUT_MODES",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "ARTIST_MIX_INPUT_MODES",
         "optional": false,
         "requested": "..prompt.artist_mix",
@@ -3640,7 +3675,7 @@
         "conditional": false,
         "imported": "..prompt.artist_mix:ARTIST_MIX_MODE_FROM_PROMPT_DATA",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "ARTIST_MIX_MODE_FROM_PROMPT_DATA",
         "optional": false,
         "requested": "..prompt.artist_mix",
@@ -3658,7 +3693,7 @@
         "conditional": false,
         "imported": "..prompt.conditioning:ANIMA_MOD_GUIDANCE_DEFAULT_PROFILE",
         "kind": "static_from",
-        "line": 18,
+        "line": 19,
         "name": "ANIMA_MOD_GUIDANCE_DEFAULT_PROFILE",
         "optional": false,
         "requested": "..prompt.conditioning",
@@ -3676,7 +3711,7 @@
         "conditional": false,
         "imported": "..prompt.conditioning:ANIMA_MOD_GUIDANCE_MODES",
         "kind": "static_from",
-        "line": 18,
+        "line": 19,
         "name": "ANIMA_MOD_GUIDANCE_MODES",
         "optional": false,
         "requested": "..prompt.conditioning",
@@ -3694,7 +3729,7 @@
         "conditional": false,
         "imported": "..prompt.conditioning:ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA",
         "kind": "static_from",
-        "line": 18,
+        "line": 19,
         "name": "ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA",
         "optional": false,
         "requested": "..prompt.conditioning",
@@ -3712,7 +3747,7 @@
         "conditional": false,
         "imported": "..seed.reservation:SEED_CONTROL_FIXED",
         "kind": "static_from",
-        "line": 23,
+        "line": 24,
         "name": "SEED_CONTROL_FIXED",
         "optional": false,
         "requested": "..seed.reservation",
@@ -3730,7 +3765,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_GENERATION_DEFAULT_SETTINGS",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "AIO_GENERATION_DEFAULT_SETTINGS",
         "optional": false,
         "requested": ".generation_defaults",
@@ -3748,7 +3783,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_GENERATION_SETTINGS_SCHEMA",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "AIO_GENERATION_SETTINGS_SCHEMA",
         "optional": false,
         "requested": ".generation_defaults",
@@ -3766,7 +3801,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_GENERATION_SETTINGS_VERSION",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "AIO_GENERATION_SETTINGS_VERSION",
         "optional": false,
         "requested": ".generation_defaults",
@@ -3784,7 +3819,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_SAMPLER_CFG_MAX",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "AIO_SAMPLER_CFG_MAX",
         "optional": false,
         "requested": ".generation_defaults",
@@ -3802,7 +3837,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_SAMPLER_CFG_MIN",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "AIO_SAMPLER_CFG_MIN",
         "optional": false,
         "requested": ".generation_defaults",
@@ -3820,7 +3855,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_SAMPLER_STEPS_MAX",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "AIO_SAMPLER_STEPS_MAX",
         "optional": false,
         "requested": ".generation_defaults",
@@ -3838,7 +3873,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_SAMPLER_STEPS_MIN",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "AIO_SAMPLER_STEPS_MIN",
         "optional": false,
         "requested": ".generation_defaults",
@@ -3856,7 +3891,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_SPECIAL_SEED_RANDOM",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "AIO_SPECIAL_SEED_RANDOM",
         "optional": false,
         "requested": ".generation_defaults",
@@ -5681,6 +5716,24 @@
       },
       {
         "alias": null,
+        "bound_name": "expect_bool",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".generation_values:expect_bool",
+        "kind": "static_from",
+        "line": 25,
+        "name": "expect_bool",
+        "optional": false,
+        "requested": ".generation_values",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/generation_settings.py",
+        "target": "easyuse_anima/aio/generation_values.py"
+      },
+      {
+        "alias": null,
         "bound_name": "expect_int",
         "branch_context": [],
         "classification": "internal",
@@ -5690,6 +5743,24 @@
         "kind": "static_from",
         "line": 25,
         "name": "expect_int",
+        "optional": false,
+        "requested": ".generation_values",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/generation_settings.py",
+        "target": "easyuse_anima/aio/generation_values.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "expect_number",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".generation_values:expect_number",
+        "kind": "static_from",
+        "line": 25,
+        "name": "expect_number",
         "optional": false,
         "requested": ".generation_values",
         "role": "ordinary",
@@ -5760,7 +5831,7 @@
         "conditional": false,
         "imported": ".negpip:AIOGenerationNegPipConfig",
         "kind": "static_from",
-        "line": 26,
+        "line": 34,
         "name": "AIOGenerationNegPipConfig",
         "optional": false,
         "requested": ".negpip",
@@ -8976,6 +9047,60 @@
       },
       {
         "alias": null,
+        "bound_name": "MossPositiveCLIP",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".moss_encoding:MossPositiveCLIP",
+        "kind": "static_from",
+        "line": 92,
+        "name": "MossPositiveCLIP",
+        "optional": false,
+        "requested": ".moss_encoding",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/legacy_generation.py",
+        "target": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "active_moss_encoding",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".moss_encoding:active_moss_encoding",
+        "kind": "static_from",
+        "line": 92,
+        "name": "active_moss_encoding",
+        "optional": false,
+        "requested": ".moss_encoding",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/legacy_generation.py",
+        "target": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "moss_weight_model",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".moss_encoding:moss_weight_model",
+        "kind": "static_from",
+        "line": 92,
+        "name": "moss_weight_model",
+        "optional": false,
+        "requested": ".moss_encoding",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/legacy_generation.py",
+        "target": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
         "bound_name": "_aio_negpip_execution_prompts",
         "branch_context": [],
         "classification": "internal",
@@ -8983,7 +9108,7 @@
         "conditional": false,
         "imported": ".negpip:_aio_negpip_execution_prompts",
         "kind": "static_from",
-        "line": 92,
+        "line": 93,
         "name": "_aio_negpip_execution_prompts",
         "optional": false,
         "requested": ".negpip",
@@ -9001,7 +9126,7 @@
         "conditional": false,
         "imported": ".negpip:_aio_negpip_metadata",
         "kind": "static_from",
-        "line": 92,
+        "line": 93,
         "name": "_aio_negpip_metadata",
         "optional": false,
         "requested": ".negpip",
@@ -9019,7 +9144,7 @@
         "conditional": false,
         "imported": ".negpip:_aio_negpip_mode",
         "kind": "static_from",
-        "line": 92,
+        "line": 93,
         "name": "_aio_negpip_mode",
         "optional": false,
         "requested": ".negpip",
@@ -9037,7 +9162,7 @@
         "conditional": false,
         "imported": ".negpip:apply_aio_negpip",
         "kind": "static_from",
-        "line": 92,
+        "line": 93,
         "name": "apply_aio_negpip",
         "optional": false,
         "requested": ".negpip",
@@ -9055,7 +9180,7 @@
         "conditional": false,
         "imported": ".output:_aio_save_filename_prefix",
         "kind": "static_from",
-        "line": 98,
+        "line": 99,
         "name": "_aio_save_filename_prefix",
         "optional": false,
         "requested": ".output",
@@ -9073,7 +9198,7 @@
         "conditional": false,
         "imported": ".output:_save_image_with_comfy",
         "kind": "static_from",
-        "line": 98,
+        "line": 99,
         "name": "_save_image_with_comfy",
         "optional": false,
         "requested": ".output",
@@ -9091,7 +9216,7 @@
         "conditional": false,
         "imported": ".output:_save_image_with_image_saver",
         "kind": "static_from",
-        "line": 98,
+        "line": 99,
         "name": "_save_image_with_image_saver",
         "optional": false,
         "requested": ".output",
@@ -9109,7 +9234,7 @@
         "conditional": false,
         "imported": ".postprocess:_resize_image_to_size_if_needed",
         "kind": "static_from",
-        "line": 103,
+        "line": 104,
         "name": "_resize_image_to_size_if_needed",
         "optional": false,
         "requested": ".postprocess",
@@ -9127,7 +9252,7 @@
         "conditional": false,
         "imported": ".postprocess:_run_aio_postprocess_stage",
         "kind": "static_from",
-        "line": 103,
+        "line": 104,
         "name": "_run_aio_postprocess_stage",
         "optional": false,
         "requested": ".postprocess",
@@ -9145,7 +9270,7 @@
         "conditional": false,
         "imported": ".preview:_save_aio_temp_preview_image",
         "kind": "static_from",
-        "line": 107,
+        "line": 108,
         "name": "_save_aio_temp_preview_image",
         "optional": false,
         "requested": ".preview",
@@ -9163,7 +9288,7 @@
         "conditional": false,
         "imported": ".preview:_send_aio_preview_event",
         "kind": "static_from",
-        "line": 107,
+        "line": 108,
         "name": "_send_aio_preview_event",
         "optional": false,
         "requested": ".preview",
@@ -9181,7 +9306,7 @@
         "conditional": false,
         "imported": ".preview:_tag_aio_preview_images",
         "kind": "static_from",
-        "line": 107,
+        "line": 108,
         "name": "_tag_aio_preview_images",
         "optional": false,
         "requested": ".preview",
@@ -9192,6 +9317,24 @@
       },
       {
         "alias": null,
+        "bound_name": "enhance_prompt_data",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".prompt_enhancement:enhance_prompt_data",
+        "kind": "static_from",
+        "line": 113,
+        "name": "enhance_prompt_data",
+        "optional": false,
+        "requested": ".prompt_enhancement",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/legacy_generation.py",
+        "target": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "alias": null,
         "bound_name": "_normalize_prompt_data",
         "branch_context": [],
         "classification": "internal",
@@ -9199,7 +9342,7 @@
         "conditional": false,
         "imported": ".prompt_lora:_normalize_prompt_data",
         "kind": "static_from",
-        "line": 112,
+        "line": 114,
         "name": "_normalize_prompt_data",
         "optional": false,
         "requested": ".prompt_lora",
@@ -9217,7 +9360,7 @@
         "conditional": false,
         "imported": ".prompt_lora:_prepare_aio_prompt_loras",
         "kind": "static_from",
-        "line": 112,
+        "line": 114,
         "name": "_prepare_aio_prompt_loras",
         "optional": false,
         "requested": ".prompt_lora",
@@ -9235,7 +9378,7 @@
         "conditional": false,
         "imported": ".resources:_load_aio_resources_from_input_context",
         "kind": "static_from",
-        "line": 113,
+        "line": 115,
         "name": "_load_aio_resources_from_input_context",
         "optional": false,
         "requested": ".resources",
@@ -9253,7 +9396,7 @@
         "conditional": false,
         "imported": ".resources:_load_aio_sam3_context",
         "kind": "static_from",
-        "line": 113,
+        "line": 115,
         "name": "_load_aio_sam3_context",
         "optional": false,
         "requested": ".resources",
@@ -9271,7 +9414,7 @@
         "conditional": false,
         "imported": ".resources:_load_upscale_model_with_comfy",
         "kind": "static_from",
-        "line": 113,
+        "line": 115,
         "name": "_load_upscale_model_with_comfy",
         "optional": false,
         "requested": ".resources",
@@ -9289,7 +9432,7 @@
         "conditional": false,
         "imported": ".resources:_load_vae_with_comfy",
         "kind": "static_from",
-        "line": 113,
+        "line": 115,
         "name": "_load_vae_with_comfy",
         "optional": false,
         "requested": ".resources",
@@ -9307,7 +9450,7 @@
         "conditional": false,
         "imported": ".sampling:_aio_highres_effective_backend",
         "kind": "static_from",
-        "line": 119,
+        "line": 121,
         "name": "_aio_highres_effective_backend",
         "optional": false,
         "requested": ".sampling",
@@ -9325,7 +9468,7 @@
         "conditional": false,
         "imported": ".sampling:_aio_stage_sampler_settings",
         "kind": "static_from",
-        "line": 119,
+        "line": 121,
         "name": "_aio_stage_sampler_settings",
         "optional": false,
         "requested": ".sampling",
@@ -9343,7 +9486,7 @@
         "conditional": false,
         "imported": ".sampling:_decode_latent_with_comfy",
         "kind": "static_from",
-        "line": 119,
+        "line": 121,
         "name": "_decode_latent_with_comfy",
         "optional": false,
         "requested": ".sampling",
@@ -9361,7 +9504,7 @@
         "conditional": false,
         "imported": ".sampling:_encode_image_with_comfy_vae",
         "kind": "static_from",
-        "line": 119,
+        "line": 121,
         "name": "_encode_image_with_comfy_vae",
         "optional": false,
         "requested": ".sampling",
@@ -9379,7 +9522,7 @@
         "conditional": false,
         "imported": ".sampling:_generate_empty_latent_with_comfy",
         "kind": "static_from",
-        "line": 119,
+        "line": 121,
         "name": "_generate_empty_latent_with_comfy",
         "optional": false,
         "requested": ".sampling",
@@ -9397,7 +9540,7 @@
         "conditional": false,
         "imported": ".sampling:_generate_empty_model_latent_with_comfy",
         "kind": "static_from",
-        "line": 119,
+        "line": 121,
         "name": "_generate_empty_model_latent_with_comfy",
         "optional": false,
         "requested": ".sampling",
@@ -9415,7 +9558,7 @@
         "conditional": false,
         "imported": ".sampling:_resolve_aio_runtime_seed",
         "kind": "static_from",
-        "line": 119,
+        "line": 121,
         "name": "_resolve_aio_runtime_seed",
         "optional": false,
         "requested": ".sampling",
@@ -9433,7 +9576,7 @@
         "conditional": false,
         "imported": ".sampling:_sample_latent_with_aio_backend",
         "kind": "static_from",
-        "line": 119,
+        "line": 121,
         "name": "_sample_latent_with_aio_backend",
         "optional": false,
         "requested": ".sampling",
@@ -9451,7 +9594,7 @@
         "conditional": false,
         "imported": ".usdu:_aio_usdu_tile_plan",
         "kind": "static_from",
-        "line": 129,
+        "line": 131,
         "name": "_aio_usdu_tile_plan",
         "optional": false,
         "requested": ".usdu",
@@ -10047,6 +10190,202 @@
         "scope": "<module>",
         "source": "easyuse_anima/aio/model_profiles.py",
         "target": "easyuse_anima/aio/capabilities.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "annotations",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
+        "line": 8,
+        "name": "annotations",
+        "optional": false,
+        "requested": "__future__",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "math",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "math",
+        "kind": "static_import",
+        "line": 10,
+        "name": null,
+        "optional": false,
+        "requested": "math",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "re",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "re",
+        "kind": "static_import",
+        "line": 11,
+        "name": null,
+        "optional": false,
+        "requested": "re",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "unicodedata",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "unicodedata",
+        "kind": "static_import",
+        "line": 12,
+        "name": null,
+        "optional": false,
+        "requested": "unicodedata",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "dataclass",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "dataclasses:dataclass",
+        "kind": "static_from",
+        "line": 13,
+        "name": "dataclass",
+        "optional": false,
+        "requested": "dataclasses",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "Any",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "typing:Any",
+        "kind": "static_from",
+        "line": 14,
+        "name": "Any",
+        "optional": false,
+        "requested": "typing",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AIOGenerationConfig",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".generation_settings:AIOGenerationConfig",
+        "kind": "static_from",
+        "line": 16,
+        "name": "AIOGenerationConfig",
+        "optional": false,
+        "requested": ".generation_settings",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/moss_encoding.py",
+        "target": "easyuse_anima/aio/generation_settings.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "MossEncodingConfig",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".generation_settings:MossEncodingConfig",
+        "kind": "static_from",
+        "line": 16,
+        "name": "MossEncodingConfig",
+        "optional": false,
+        "requested": ".generation_settings",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/moss_encoding.py",
+        "target": "easyuse_anima/aio/generation_settings.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "torch",
+        "branch_context": [],
+        "classification": "external",
+        "column": 4,
+        "conditional": false,
+        "imported": "torch",
+        "kind": "static_import",
+        "line": 133,
+        "name": null,
+        "optional": false,
+        "requested": "torch",
+        "role": "ordinary",
+        "scope": "_combine",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "CONDRegular",
+        "branch_context": [
+          {
+            "branch": "body",
+            "kind": "if",
+            "line": 140,
+            "type_checking": false
+          }
+        ],
+        "classification": "external",
+        "column": 8,
+        "conditional": true,
+        "imported": "comfy.conds:CONDRegular",
+        "kind": "static_from",
+        "line": 141,
+        "name": "CONDRegular",
+        "optional": false,
+        "requested": "comfy.conds",
+        "role": "ordinary",
+        "scope": "_combine",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "WrappersMP",
+        "branch_context": [],
+        "classification": "external",
+        "column": 4,
+        "conditional": false,
+        "imported": "comfy.patcher_extension:WrappersMP",
+        "kind": "static_from",
+        "line": 245,
+        "name": "WrappersMP",
+        "optional": false,
+        "requested": "comfy.patcher_extension",
+        "role": "ordinary",
+        "scope": "moss_weight_model",
+        "source": "easyuse_anima/aio/moss_encoding.py"
       },
       {
         "alias": null,
@@ -14012,6 +14351,188 @@
         "role": "optional_dependency",
         "scope": "_save_aio_temp_preview_image",
         "source": "easyuse_anima/aio/preview.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "annotations",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
+        "line": 3,
+        "name": "annotations",
+        "optional": false,
+        "requested": "__future__",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "json",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "json",
+        "kind": "static_import",
+        "line": 5,
+        "name": null,
+        "optional": false,
+        "requested": "json",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "logging",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "logging",
+        "kind": "static_import",
+        "line": 6,
+        "name": null,
+        "optional": false,
+        "requested": "logging",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "re",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "re",
+        "kind": "static_import",
+        "line": 7,
+        "name": null,
+        "optional": false,
+        "requested": "re",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "Counter",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "collections:Counter",
+        "kind": "static_from",
+        "line": 8,
+        "name": "Counter",
+        "optional": false,
+        "requested": "collections",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "_stable_change_key",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..common.serialization:_stable_change_key",
+        "kind": "static_from",
+        "line": 10,
+        "name": "_stable_change_key",
+        "optional": false,
+        "requested": "..common.serialization",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/prompt_enhancement.py",
+        "target": "easyuse_anima/common/serialization.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "_comfy_resource_file_revision",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..infrastructure.comfy.resources:_comfy_resource_file_revision",
+        "kind": "static_from",
+        "line": 11,
+        "name": "_comfy_resource_file_revision",
+        "optional": false,
+        "requested": "..infrastructure.comfy.resources",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/prompt_enhancement.py",
+        "target": "easyuse_anima/infrastructure/comfy/resources.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "_copy_prompt_data_for_update",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.data:_copy_prompt_data_for_update",
+        "kind": "static_from",
+        "line": 12,
+        "name": "_copy_prompt_data_for_update",
+        "optional": false,
+        "requested": "..prompt.data",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/prompt_enhancement.py",
+        "target": "easyuse_anima/prompt/data.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "_set_prompt_data_output",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.data:_set_prompt_data_output",
+        "kind": "static_from",
+        "line": 12,
+        "name": "_set_prompt_data_output",
+        "optional": false,
+        "requested": "..prompt.data",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/prompt_enhancement.py",
+        "target": "easyuse_anima/prompt/data.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "TextGenerateV2",
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 59
+          }
+        ],
+        "classification": "external",
+        "column": 8,
+        "conditional": true,
+        "imported": "comfy_extras.nodes_textgen:TextGenerateV2",
+        "kind": "static_from",
+        "line": 60,
+        "name": "TextGenerateV2",
+        "optional": true,
+        "requested": "comfy_extras.nodes_textgen",
+        "role": "optional_dependency",
+        "scope": "_generate",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
       },
       {
         "alias": null,
@@ -27204,6 +27725,234 @@
         "conditional": false,
         "imported": "__future__:annotations",
         "kind": "static_from",
+        "line": 2,
+        "name": "annotations",
+        "optional": false,
+        "requested": "__future__",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "json",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "json",
+        "kind": "static_import",
+        "line": 4,
+        "name": null,
+        "optional": false,
+        "requested": "json",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "validate_aio_model_dimensions",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.model_profiles:validate_aio_model_dimensions",
+        "kind": "static_from",
+        "line": 6,
+        "name": "validate_aio_model_dimensions",
+        "optional": false,
+        "requested": "..aio.model_profiles",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "target": "easyuse_anima/aio/model_profiles.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "FieldPlan",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.prompt_enhancement:FieldPlan",
+        "kind": "static_from",
+        "line": 7,
+        "name": "FieldPlan",
+        "optional": false,
+        "requested": "..aio.prompt_enhancement",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "target": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "PE_DEFAULTS",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.prompt_enhancement:PE_DEFAULTS",
+        "kind": "static_from",
+        "line": 7,
+        "name": "PE_DEFAULTS",
+        "optional": false,
+        "requested": "..aio.prompt_enhancement",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "target": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "correct_prompt",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.anima:correct_prompt",
+        "kind": "static_from",
+        "line": 8,
+        "name": "correct_prompt",
+        "optional": false,
+        "requested": "..prompt.anima",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "target": "easyuse_anima/prompt/anima/__init__.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "MOSS_TAGS",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.anima.ordering:MOSS_TAGS",
+        "kind": "static_from",
+        "line": 9,
+        "name": "MOSS_TAGS",
+        "optional": false,
+        "requested": "..prompt.anima.ordering",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "target": "easyuse_anima/prompt/anima/ordering.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "_load_prompt_knowledge_base",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.correction:_load_prompt_knowledge_base",
+        "kind": "static_from",
+        "line": 10,
+        "name": "_load_prompt_knowledge_base",
+        "optional": false,
+        "requested": "..prompt.correction",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "target": "easyuse_anima/prompt/correction.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "PROMPT_DATA_TYPE",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.data:PROMPT_DATA_TYPE",
+        "kind": "static_from",
+        "line": 11,
+        "name": "PROMPT_DATA_TYPE",
+        "optional": false,
+        "requested": "..prompt.data",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "target": "easyuse_anima/prompt/data.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "_set_prompt_data_output",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.data:_set_prompt_data_output",
+        "kind": "static_from",
+        "line": 11,
+        "name": "_set_prompt_data_output",
+        "optional": false,
+        "requested": "..prompt.data",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "target": "easyuse_anima/prompt/data.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "build_elements",
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 17
+          }
+        ],
+        "classification": "external",
+        "column": 8,
+        "conditional": true,
+        "imported": "comfy_extras.nodes_bounding_boxes:build_elements",
+        "kind": "static_from",
+        "line": 18,
+        "name": "build_elements",
+        "optional": true,
+        "requested": "comfy_extras.nodes_bounding_boxes",
+        "role": "optional_dependency",
+        "scope": "_layout_prompt",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "MOSSImageLayoutPrompt",
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 17
+          }
+        ],
+        "classification": "external",
+        "column": 8,
+        "conditional": true,
+        "imported": "comfy_extras.nodes_moss_image:MOSSImageLayoutPrompt",
+        "kind": "static_from",
+        "line": 21,
+        "name": "MOSSImageLayoutPrompt",
+        "optional": true,
+        "requested": "comfy_extras.nodes_moss_image",
+        "role": "optional_dependency",
+        "scope": "_layout_prompt",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "annotations",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
         "line": 3,
         "name": "annotations",
         "optional": false,
@@ -27547,6 +28296,24 @@
         "kind": "static_from",
         "line": 25,
         "name": "_get_workflow_node",
+        "optional": false,
+        "requested": "..workflow",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/naia_nodes.py",
+        "target": "easyuse_anima/workflow.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "_update_workflow_widgets",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..workflow:_update_workflow_widgets",
+        "kind": "static_from",
+        "line": 25,
+        "name": "_update_workflow_widgets",
         "optional": false,
         "requested": "..workflow",
         "role": "ordinary",
@@ -28995,6 +29762,24 @@
         "kind": "static_from",
         "line": 66,
         "name": "_get_workflow_node",
+        "optional": false,
+        "requested": "..workflow",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/prompt_advanced_nodes.py",
+        "target": "easyuse_anima/workflow.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "_update_workflow_widgets",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..workflow:_update_workflow_widgets",
+        "kind": "static_from",
+        "line": 66,
+        "name": "_update_workflow_widgets",
         "optional": false,
         "requested": "..workflow",
         "role": "ordinary",
@@ -30972,6 +31757,24 @@
       },
       {
         "alias": null,
+        "bound_name": "MODEL_TAG_ORDERS",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.anima.ordering:MODEL_TAG_ORDERS",
+        "kind": "static_from",
+        "line": 10,
+        "name": "MODEL_TAG_ORDERS",
+        "optional": false,
+        "requested": "..prompt.anima.ordering",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/prompt_nodes.py",
+        "target": "easyuse_anima/prompt/anima/ordering.py"
+      },
+      {
+        "alias": null,
         "bound_name": "_load_prompt_knowledge_base",
         "branch_context": [],
         "classification": "internal",
@@ -30979,7 +31782,7 @@
         "conditional": false,
         "imported": "..prompt.correction:_load_prompt_knowledge_base",
         "kind": "static_from",
-        "line": 10,
+        "line": 11,
         "name": "_load_prompt_knowledge_base",
         "optional": false,
         "requested": "..prompt.correction",
@@ -30997,7 +31800,7 @@
         "conditional": false,
         "imported": "..prompt.correction:_prompt_translation_change_key",
         "kind": "static_from",
-        "line": 10,
+        "line": 11,
         "name": "_prompt_translation_change_key",
         "optional": false,
         "requested": "..prompt.correction",
@@ -31015,7 +31818,7 @@
         "conditional": false,
         "imported": "..prompt.correction:_split_tag_text",
         "kind": "static_from",
-        "line": 10,
+        "line": 11,
         "name": "_split_tag_text",
         "optional": false,
         "requested": "..prompt.correction",
@@ -31033,7 +31836,7 @@
         "conditional": false,
         "imported": "..prompt.correction:_translate_prompt_text",
         "kind": "static_from",
-        "line": 10,
+        "line": 11,
         "name": "_translate_prompt_text",
         "optional": false,
         "requested": "..prompt.correction",
@@ -31051,7 +31854,7 @@
         "conditional": false,
         "imported": "..prompt.fields:DEFAULT_QUALITY_TAGS",
         "kind": "static_from",
-        "line": 16,
+        "line": 17,
         "name": "DEFAULT_QUALITY_TAGS",
         "optional": false,
         "requested": "..prompt.fields",
@@ -31069,7 +31872,7 @@
         "conditional": false,
         "imported": "..prompt.fields:DEFAULT_TRAILING_QUALITY_TAGS",
         "kind": "static_from",
-        "line": 16,
+        "line": 17,
         "name": "DEFAULT_TRAILING_QUALITY_TAGS",
         "optional": false,
         "requested": "..prompt.fields",
@@ -31087,7 +31890,7 @@
         "conditional": false,
         "imported": "..prompt.fields:_correct_builder_prompt",
         "kind": "static_from",
-        "line": 16,
+        "line": 17,
         "name": "_correct_builder_prompt",
         "optional": false,
         "requested": "..prompt.fields",
@@ -31105,7 +31908,7 @@
         "conditional": false,
         "imported": "..prompt.fields:_filter_metadata_prompt",
         "kind": "static_from",
-        "line": 16,
+        "line": 17,
         "name": "_filter_metadata_prompt",
         "optional": false,
         "requested": "..prompt.fields",
@@ -31123,7 +31926,7 @@
         "conditional": false,
         "imported": "..prompt.fields:_join_prompt_tokens",
         "kind": "static_from",
-        "line": 16,
+        "line": 17,
         "name": "_join_prompt_tokens",
         "optional": false,
         "requested": "..prompt.fields",
@@ -31141,7 +31944,7 @@
         "conditional": false,
         "imported": "..settings.service:resolve_metadata_filter_words",
         "kind": "static_from",
-        "line": 23,
+        "line": 24,
         "name": "resolve_metadata_filter_words",
         "optional": false,
         "requested": "..settings.service",
@@ -31894,6 +32697,24 @@
         "kind": "static_from",
         "line": 40,
         "name": "_get_workflow_node",
+        "optional": false,
+        "requested": "..workflow",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/regional_nodes.py",
+        "target": "easyuse_anima/workflow.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "_update_workflow_widgets",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..workflow:_update_workflow_widgets",
+        "kind": "static_from",
+        "line": 40,
+        "name": "_update_workflow_widgets",
         "optional": false,
         "requested": "..workflow",
         "role": "ordinary",
@@ -33121,6 +33942,24 @@
         "kind": "static_from",
         "line": 23,
         "name": "_get_workflow_node",
+        "optional": false,
+        "requested": "..workflow",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/wildcard_nodes.py",
+        "target": "easyuse_anima/workflow.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "_update_workflow_widgets",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..workflow:_update_workflow_widgets",
+        "kind": "static_from",
+        "line": 23,
+        "name": "_update_workflow_widgets",
         "optional": false,
         "requested": "..workflow",
         "role": "ordinary",
@@ -37093,6 +37932,24 @@
       },
       {
         "alias": null,
+        "bound_name": "MOSS_TAGS",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".ordering:MOSS_TAGS",
+        "kind": "static_from",
+        "line": 11,
+        "name": "MOSS_TAGS",
+        "optional": false,
+        "requested": ".ordering",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/prompt/anima/correction.py",
+        "target": "easyuse_anima/prompt/anima/ordering.py"
+      },
+      {
+        "alias": null,
         "bound_name": "classify_tag",
         "branch_context": [],
         "classification": "internal",
@@ -37111,15 +37968,15 @@
       },
       {
         "alias": null,
-        "bound_name": "section_sort_key",
+        "bound_name": "order_prompt_tokens",
         "branch_context": [],
         "classification": "internal",
         "column": 0,
         "conditional": false,
-        "imported": ".ordering:section_sort_key",
+        "imported": ".ordering:order_prompt_tokens",
         "kind": "static_from",
         "line": 11,
-        "name": "section_sort_key",
+        "name": "order_prompt_tokens",
         "optional": false,
         "requested": ".ordering",
         "role": "ordinary",
@@ -37505,6 +38362,24 @@
         "kind": "static_from",
         "line": 8,
         "name": "TagSection",
+        "optional": false,
+        "requested": ".models",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/prompt/anima/ordering.py",
+        "target": "easyuse_anima/prompt/anima/models.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "TagToken",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".models:TagToken",
+        "kind": "static_from",
+        "line": 8,
+        "name": "TagToken",
         "optional": false,
         "requested": ".models",
         "role": "ordinary",
@@ -42471,6 +43346,78 @@
       },
       {
         "alias": null,
+        "bound_name": "EasyUseKrea2PromptStudio",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".nodes.moss_prompt_nodes:EasyUseKrea2PromptStudio",
+        "kind": "static_from",
+        "line": 19,
+        "name": "EasyUseKrea2PromptStudio",
+        "optional": false,
+        "requested": ".nodes.moss_prompt_nodes",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/registration.py",
+        "target": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "EasyUseMossPromptStudio",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".nodes.moss_prompt_nodes:EasyUseMossPromptStudio",
+        "kind": "static_from",
+        "line": 19,
+        "name": "EasyUseMossPromptStudio",
+        "optional": false,
+        "requested": ".nodes.moss_prompt_nodes",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/registration.py",
+        "target": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "EasyUseMossPromptStudioAdvanced",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".nodes.moss_prompt_nodes:EasyUseMossPromptStudioAdvanced",
+        "kind": "static_from",
+        "line": 19,
+        "name": "EasyUseMossPromptStudioAdvanced",
+        "optional": false,
+        "requested": ".nodes.moss_prompt_nodes",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/registration.py",
+        "target": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "EasyUsePromptEnhancerSettings",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".nodes.moss_prompt_nodes:EasyUsePromptEnhancerSettings",
+        "kind": "static_from",
+        "line": 19,
+        "name": "EasyUsePromptEnhancerSettings",
+        "optional": false,
+        "requested": ".nodes.moss_prompt_nodes",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/registration.py",
+        "target": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "alias": null,
         "bound_name": "EasyUseAnimaNAIARandomPrompt",
         "branch_context": [],
         "classification": "internal",
@@ -42478,7 +43425,7 @@
         "conditional": false,
         "imported": ".nodes.naia_nodes:EasyUseAnimaNAIARandomPrompt",
         "kind": "static_from",
-        "line": 19,
+        "line": 25,
         "name": "EasyUseAnimaNAIARandomPrompt",
         "optional": false,
         "requested": ".nodes.naia_nodes",
@@ -42496,7 +43443,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_advanced_nodes:EasyUseAnimaPromptStudioAdvanced",
         "kind": "static_from",
-        "line": 20,
+        "line": 26,
         "name": "EasyUseAnimaPromptStudioAdvanced",
         "optional": false,
         "requested": ".nodes.prompt_advanced_nodes",
@@ -42514,7 +43461,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_advanced_nodes:EasyUseAnimaPromptStudioAdvancedV2",
         "kind": "static_from",
-        "line": 20,
+        "line": 26,
         "name": "EasyUseAnimaPromptStudioAdvancedV2",
         "optional": false,
         "requested": ".nodes.prompt_advanced_nodes",
@@ -42532,7 +43479,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_data_nodes:EasyUseAnimaArtistMixConditioning",
         "kind": "static_from",
-        "line": 24,
+        "line": 30,
         "name": "EasyUseAnimaArtistMixConditioning",
         "optional": false,
         "requested": ".nodes.prompt_data_nodes",
@@ -42550,7 +43497,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_data_nodes:EasyUseAnimaPromptDataConditioning",
         "kind": "static_from",
-        "line": 24,
+        "line": 30,
         "name": "EasyUseAnimaPromptDataConditioning",
         "optional": false,
         "requested": ".nodes.prompt_data_nodes",
@@ -42568,7 +43515,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_data_nodes:EasyUseAnimaPromptDataUnpack",
         "kind": "static_from",
-        "line": 24,
+        "line": 30,
         "name": "EasyUseAnimaPromptDataUnpack",
         "optional": false,
         "requested": ".nodes.prompt_data_nodes",
@@ -42586,7 +43533,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_lora_nodes:EasyUseAnimaPromptStudioAdvancedLora",
         "kind": "static_from",
-        "line": 29,
+        "line": 35,
         "name": "EasyUseAnimaPromptStudioAdvancedLora",
         "optional": false,
         "requested": ".nodes.prompt_lora_nodes",
@@ -42604,7 +43551,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptBuilder",
         "kind": "static_from",
-        "line": 30,
+        "line": 36,
         "name": "EasyUseAnimaPromptBuilder",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -42622,7 +43569,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptCorrector",
         "kind": "static_from",
-        "line": 30,
+        "line": 36,
         "name": "EasyUseAnimaPromptCorrector",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -42640,7 +43587,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptCorrectorSimple",
         "kind": "static_from",
-        "line": 30,
+        "line": 36,
         "name": "EasyUseAnimaPromptCorrectorSimple",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -42658,7 +43605,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptStudio",
         "kind": "static_from",
-        "line": 30,
+        "line": 36,
         "name": "EasyUseAnimaPromptStudio",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -42676,7 +43623,7 @@
         "conditional": false,
         "imported": ".nodes.regional_nodes:EasyUseAnimaPromptStudioRegional",
         "kind": "static_from",
-        "line": 36,
+        "line": 42,
         "name": "EasyUseAnimaPromptStudioRegional",
         "optional": false,
         "requested": ".nodes.regional_nodes",
@@ -42694,7 +43641,7 @@
         "conditional": false,
         "imported": ".nodes.regional_nodes:EasyUseAnimaRegionalConditioning",
         "kind": "static_from",
-        "line": 36,
+        "line": 42,
         "name": "EasyUseAnimaRegionalConditioning",
         "optional": false,
         "requested": ".nodes.regional_nodes",
@@ -42712,7 +43659,7 @@
         "conditional": false,
         "imported": ".nodes.safe_pag_nodes:EasyAnimaSafePAG",
         "kind": "static_from",
-        "line": 40,
+        "line": 46,
         "name": "EasyAnimaSafePAG",
         "optional": false,
         "requested": ".nodes.safe_pag_nodes",
@@ -42730,7 +43677,7 @@
         "conditional": false,
         "imported": ".nodes.snapref_nodes:EasyAnimaSnapRefHook",
         "kind": "static_from",
-        "line": 41,
+        "line": 47,
         "name": "EasyAnimaSnapRefHook",
         "optional": false,
         "requested": ".nodes.snapref_nodes",
@@ -42748,7 +43695,7 @@
         "conditional": false,
         "imported": ".nodes.wildcard_nodes:EasyUseAnimaWildcard",
         "kind": "static_from",
-        "line": 42,
+        "line": 48,
         "name": "EasyUseAnimaWildcard",
         "optional": false,
         "requested": ".nodes.wildcard_nodes",
@@ -42766,7 +43713,7 @@
         "conditional": false,
         "imported": ".nodes.wildcard_nodes:EasyUseAnimaWildcardLora",
         "kind": "static_from",
-        "line": 42,
+        "line": 48,
         "name": "EasyUseAnimaWildcardLora",
         "optional": false,
         "requested": ".nodes.wildcard_nodes",
@@ -47779,6 +48726,10 @@
       },
       {
         "from": "easyuse_anima/aio/conditioning.py",
+        "to": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "from": "easyuse_anima/aio/conditioning.py",
         "to": "easyuse_anima/aio/negpip.py"
       },
       {
@@ -48155,6 +49106,10 @@
       },
       {
         "from": "easyuse_anima/aio/legacy_generation.py",
+        "to": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "from": "easyuse_anima/aio/legacy_generation.py",
         "to": "easyuse_anima/aio/negpip.py"
       },
       {
@@ -48168,6 +49123,10 @@
       {
         "from": "easyuse_anima/aio/legacy_generation.py",
         "to": "easyuse_anima/aio/preview.py"
+      },
+      {
+        "from": "easyuse_anima/aio/legacy_generation.py",
+        "to": "easyuse_anima/aio/prompt_enhancement.py"
       },
       {
         "from": "easyuse_anima/aio/legacy_generation.py",
@@ -48286,6 +49245,10 @@
         "to": "easyuse_anima/aio/capabilities.py"
       },
       {
+        "from": "easyuse_anima/aio/moss_encoding.py",
+        "to": "easyuse_anima/aio/generation_settings.py"
+      },
+      {
         "from": "easyuse_anima/aio/native_image_output.py",
         "to": "easyuse_anima/aio/execution_metadata.py"
       },
@@ -48395,6 +49358,18 @@
       },
       {
         "from": "easyuse_anima/aio/preview.py",
+        "to": "easyuse_anima/prompt/data.py"
+      },
+      {
+        "from": "easyuse_anima/aio/prompt_enhancement.py",
+        "to": "easyuse_anima/common/serialization.py"
+      },
+      {
+        "from": "easyuse_anima/aio/prompt_enhancement.py",
+        "to": "easyuse_anima/infrastructure/comfy/resources.py"
+      },
+      {
+        "from": "easyuse_anima/aio/prompt_enhancement.py",
         "to": "easyuse_anima/prompt/data.py"
       },
       {
@@ -49138,6 +50113,30 @@
         "to": "easyuse_anima/nodes/input_types.py"
       },
       {
+        "from": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "to": "easyuse_anima/aio/model_profiles.py"
+      },
+      {
+        "from": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "to": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "from": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "to": "easyuse_anima/prompt/anima/__init__.py"
+      },
+      {
+        "from": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "to": "easyuse_anima/prompt/anima/ordering.py"
+      },
+      {
+        "from": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "to": "easyuse_anima/prompt/correction.py"
+      },
+      {
+        "from": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "to": "easyuse_anima/prompt/data.py"
+      },
+      {
         "from": "easyuse_anima/nodes/naia_nodes.py",
         "to": "easyuse_anima/common/serialization.py"
       },
@@ -49364,6 +50363,10 @@
       {
         "from": "easyuse_anima/nodes/prompt_nodes.py",
         "to": "easyuse_anima/prompt/anima/__init__.py"
+      },
+      {
+        "from": "easyuse_anima/nodes/prompt_nodes.py",
+        "to": "easyuse_anima/prompt/anima/ordering.py"
       },
       {
         "from": "easyuse_anima/nodes/prompt_nodes.py",
@@ -49971,6 +50974,10 @@
       },
       {
         "from": "easyuse_anima/registration.py",
+        "to": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "from": "easyuse_anima/registration.py",
         "to": "easyuse_anima/nodes/naia_nodes.py"
       },
       {
@@ -50498,6 +51505,12 @@
       {
         "cyclic": false,
         "modules": [
+          "easyuse_anima/aio/moss_encoding.py"
+        ]
+      },
+      {
+        "cyclic": false,
+        "modules": [
           "easyuse_anima/aio/native_civitai.py"
         ]
       },
@@ -50565,6 +51578,12 @@
         "cyclic": false,
         "modules": [
           "easyuse_anima/aio/preview.py"
+        ]
+      },
+      {
+        "cyclic": false,
+        "modules": [
+          "easyuse_anima/aio/prompt_enhancement.py"
         ]
       },
       {
@@ -51104,6 +52123,12 @@
       {
         "cyclic": false,
         "modules": [
+          "easyuse_anima/nodes/moss_prompt_nodes.py"
+        ]
+      },
+      {
+        "cyclic": false,
+        "modules": [
           "easyuse_anima/nodes/naia_nodes.py"
         ]
       },
@@ -51554,7 +52579,7 @@
     ]
   },
   "inventory": {
-    "module_count": 218,
+    "module_count": 221,
     "modules": [
       {
         "functions": [
@@ -51700,49 +52725,49 @@
         "functions": [
           {
             "async": false,
-            "end_line": 24,
+            "end_line": 25,
             "kind": "function",
-            "line": 21,
+            "line": 22,
             "loc": 4,
             "qualified_name": "_missing_host_helper"
           },
           {
             "async": false,
-            "end_line": 32,
+            "end_line": 33,
             "kind": "function",
-            "line": 27,
+            "line": 28,
             "loc": 6,
             "qualified_name": "_encode_with_comfy_clip"
           },
           {
             "async": false,
-            "end_line": 42,
+            "end_line": 43,
             "kind": "function",
-            "line": 35,
+            "line": 36,
             "loc": 8,
             "qualified_name": "_aio_prompt_data_fields_for_usdu"
           },
           {
             "async": false,
-            "end_line": 76,
+            "end_line": 77,
             "kind": "function",
-            "line": 45,
+            "line": 46,
             "loc": 32,
             "qualified_name": "_aio_usdu_prompt_without_general"
           },
           {
             "async": false,
-            "end_line": 127,
+            "end_line": 131,
             "kind": "function",
-            "line": 79,
-            "loc": 49,
+            "line": 80,
+            "loc": 52,
             "qualified_name": "_aio_usdu_conditioning"
           }
         ],
         "is_package": false,
-        "loc": 130,
+        "loc": 134,
         "module": "easyuse_anima.aio.conditioning",
-        "normalized_git_blob_sha1": "4c322f675a14aec4b024552048bf5d3ab78e38e1",
+        "normalized_git_blob_sha1": "0728f209d14289bed632e4396a325bb7ba74f90d",
         "path": "easyuse_anima/aio/conditioning.py",
         "top_level": {
           "class_count": 0,
@@ -51850,17 +52875,17 @@
           },
           {
             "async": false,
-            "end_line": 281,
+            "end_line": 285,
             "kind": "function",
             "line": 230,
-            "loc": 52,
+            "loc": 56,
             "qualified_name": "snapshot_aio_execution_metadata"
           }
         ],
         "is_package": false,
-        "loc": 284,
+        "loc": 288,
         "module": "easyuse_anima.aio.execution_metadata",
-        "normalized_git_blob_sha1": "4e6d42db8f70fba27877c13a0bb16a20d3851781",
+        "normalized_git_blob_sha1": "992dab5e361f8b1c9e9919552720d2b7cd041a98",
         "path": "easyuse_anima/aio/execution_metadata.py",
         "top_level": {
           "class_count": 0,
@@ -52088,33 +53113,33 @@
           },
           {
             "async": false,
-            "end_line": 570,
+            "end_line": 576,
             "kind": "function",
             "line": 508,
-            "loc": 63,
+            "loc": 69,
             "qualified_name": "_aio_first_pass_cache_key"
           },
           {
             "async": false,
-            "end_line": 578,
+            "end_line": 584,
             "kind": "function",
-            "line": 573,
+            "line": 579,
             "loc": 6,
             "qualified_name": "_get_aio_first_pass_cache"
           },
           {
             "async": false,
-            "end_line": 588,
+            "end_line": 594,
             "kind": "function",
-            "line": 581,
+            "line": 587,
             "loc": 8,
             "qualified_name": "_put_aio_first_pass_cache"
           }
         ],
         "is_package": false,
-        "loc": 591,
+        "loc": 597,
         "module": "easyuse_anima.aio.first_pass_cache",
-        "normalized_git_blob_sha1": "2729bd64bfb3bb69d1e0f193c253df6a2e0eca9d",
+        "normalized_git_blob_sha1": "1acf3bcdfd7f66804dde2abc5f28bb076f491d64",
         "path": "easyuse_anima/aio/first_pass_cache.py",
         "top_level": {
           "class_count": 3,
@@ -52125,9 +53150,9 @@
       {
         "functions": [],
         "is_package": false,
-        "loc": 505,
+        "loc": 510,
         "module": "easyuse_anima.aio.generation_defaults",
-        "normalized_git_blob_sha1": "b80de7cad84e5251dc70c6b97ba3db9006fc91cd",
+        "normalized_git_blob_sha1": "51cfd566b3e6cc59c60b26dc13e14dedb463d1af",
         "path": "easyuse_anima/aio/generation_defaults.py",
         "top_level": {
           "class_count": 0,
@@ -52955,65 +53980,65 @@
         "functions": [
           {
             "async": false,
-            "end_line": 58,
+            "end_line": 59,
             "kind": "function",
-            "line": 38,
+            "line": 39,
             "loc": 21,
             "qualified_name": "merge_versioned_settings"
           },
           {
             "async": false,
-            "end_line": 56,
+            "end_line": 57,
             "kind": "function",
-            "line": 49,
+            "line": 50,
             "loc": 8,
             "qualified_name": "merge_versioned_settings.merge_dict"
           },
           {
             "async": false,
-            "end_line": 79,
+            "end_line": 80,
             "kind": "function",
-            "line": 61,
+            "line": 62,
             "loc": 19,
             "qualified_name": "migrate_supported_aio_generation_settings"
           },
           {
             "async": false,
-            "end_line": 90,
+            "end_line": 91,
             "kind": "function",
-            "line": 82,
+            "line": 83,
             "loc": 9,
             "qualified_name": "normalize_aio_seed"
           },
           {
             "async": false,
-            "end_line": 200,
+            "end_line": 201,
             "kind": "function",
-            "line": 93,
+            "line": 94,
             "loc": 108,
             "qualified_name": "normalize_aio_spectrum_settings"
           },
           {
             "async": false,
-            "end_line": 308,
+            "end_line": 316,
             "kind": "function",
-            "line": 203,
-            "loc": 106,
+            "line": 204,
+            "loc": 113,
             "qualified_name": "normalize_sampler_settings"
           },
           {
             "async": false,
-            "end_line": 391,
+            "end_line": 399,
             "kind": "function",
-            "line": 311,
+            "line": 319,
             "loc": 81,
             "qualified_name": "normalize_prompt_settings"
           }
         ],
         "is_package": false,
-        "loc": 394,
+        "loc": 402,
         "module": "easyuse_anima.aio.generation_normalization_core",
-        "normalized_git_blob_sha1": "04ae1cbc06d81abf11c9d53ec1da677f16f2907b",
+        "normalized_git_blob_sha1": "7db0898939bae557c08695ad7729e6d3e2839048",
         "path": "easyuse_anima/aio/generation_normalization_core.py",
         "top_level": {
           "class_count": 0,
@@ -53491,60 +54516,76 @@
         "functions": [
           {
             "async": false,
-            "end_line": 80,
+            "end_line": 57,
             "kind": "method",
-            "line": 54,
-            "loc": 27,
+            "line": 49,
+            "loc": 9,
+            "qualified_name": "MossEncodingConfig.from_value"
+          },
+          {
+            "async": false,
+            "end_line": 62,
+            "kind": "method",
+            "line": 59,
+            "loc": 4,
+            "qualified_name": "MossEncodingConfig.to_dict"
+          },
+          {
+            "async": false,
+            "end_line": 113,
+            "kind": "method",
+            "line": 86,
+            "loc": 28,
             "qualified_name": "AIOGenerationConfig.from_dict"
           },
           {
             "async": false,
-            "end_line": 95,
+            "end_line": 129,
             "kind": "method",
-            "line": 82,
-            "loc": 14,
+            "line": 115,
+            "loc": 15,
             "qualified_name": "AIOGenerationConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 103,
+            "end_line": 137,
             "kind": "function",
-            "line": 98,
+            "line": 132,
             "loc": 6,
             "qualified_name": "_aio_generation_config_from_dict"
           },
           {
             "async": false,
-            "end_line": 111,
+            "end_line": 145,
             "kind": "function",
-            "line": 106,
+            "line": 140,
             "loc": 6,
             "qualified_name": "_aio_generation_config_to_dict"
           },
           {
             "async": false,
-            "end_line": 117,
+            "end_line": 151,
             "kind": "function",
-            "line": 114,
+            "line": 148,
             "loc": 4,
             "qualified_name": "round_trip_aio_generation_settings"
           },
           {
             "async": false,
-            "end_line": 133,
+            "end_line": 167,
             "kind": "function",
-            "line": 120,
+            "line": 154,
             "loc": 14,
             "qualified_name": "migrate_normalize_and_round_trip_aio_generation_settings"
           }
         ],
         "is_package": false,
-        "loc": 136,
+        "loc": 170,
         "module": "easyuse_anima.aio.generation_settings",
-        "normalized_git_blob_sha1": "e544b6aa2904631ac7bd21026581cb84ee1ab802",
+        "normalized_git_blob_sha1": "d4c5662f3d68ce05513b58a47d273d86dafba1ca",
         "path": "easyuse_anima/aio/generation_settings.py",
         "top_level": {
-          "class_count": 1,
+          "class_count": 2,
           "function_count": 4,
           "global_count": 2
         }
@@ -54275,121 +55316,121 @@
         "functions": [
           {
             "async": false,
-            "end_line": 137,
+            "end_line": 139,
             "kind": "function",
-            "line": 134,
+            "line": 136,
             "loc": 4,
             "qualified_name": "_missing_host_helper"
           },
           {
             "async": false,
-            "end_line": 145,
+            "end_line": 147,
             "kind": "function",
-            "line": 140,
+            "line": 142,
             "loc": 6,
             "qualified_name": "_encode_with_comfy_clip"
           },
           {
             "async": false,
-            "end_line": 157,
+            "end_line": 159,
             "kind": "function",
-            "line": 148,
+            "line": 150,
             "loc": 10,
             "qualified_name": "_require_custom_node_class"
           },
           {
             "async": false,
-            "end_line": 232,
+            "end_line": 234,
             "kind": "function",
-            "line": 160,
+            "line": 162,
             "loc": 73,
             "qualified_name": "_run_aio_highres_stage"
           },
           {
             "async": false,
-            "end_line": 261,
+            "end_line": 263,
             "kind": "function",
-            "line": 235,
+            "line": 237,
             "loc": 27,
             "qualified_name": "_run_aio_detailer_stage"
           },
           {
             "async": false,
-            "end_line": 296,
+            "end_line": 298,
             "kind": "function",
-            "line": 264,
+            "line": 266,
             "loc": 33,
             "qualified_name": "_run_aio_detailer_target"
           },
           {
             "async": false,
-            "end_line": 346,
+            "end_line": 349,
             "kind": "function",
-            "line": 299,
-            "loc": 48,
+            "line": 301,
+            "loc": 49,
             "qualified_name": "_run_aio_usdu_upscale_stage"
           },
           {
             "async": false,
-            "end_line": 374,
+            "end_line": 377,
             "kind": "function",
-            "line": 349,
+            "line": 352,
             "loc": 26,
             "qualified_name": "_run_aio_resshift_upscale_stage"
           },
           {
             "async": false,
-            "end_line": 416,
+            "end_line": 420,
             "kind": "function",
-            "line": 377,
-            "loc": 40,
+            "line": 380,
+            "loc": 41,
             "qualified_name": "_run_aio_upscale_stage"
           },
           {
             "async": false,
-            "end_line": 441,
+            "end_line": 445,
             "kind": "function",
-            "line": 419,
+            "line": 423,
             "loc": 23,
             "qualified_name": "_run_aio_legacy_generation"
           },
           {
             "async": false,
-            "end_line": 461,
+            "end_line": 465,
             "kind": "function",
-            "line": 444,
+            "line": 448,
             "loc": 18,
             "qualified_name": "_run_aio_normalized_legacy_generation"
           },
           {
             "async": false,
-            "end_line": 821,
+            "end_line": 817,
             "kind": "function",
-            "line": 464,
-            "loc": 358,
+            "line": 468,
+            "loc": 350,
             "qualified_name": "_run_aio_generation_pipeline"
           },
           {
             "async": false,
-            "end_line": 571,
+            "end_line": 565,
             "kind": "function",
-            "line": 568,
+            "line": 562,
             "loc": 4,
             "qualified_name": "_run_aio_generation_pipeline.encode_image"
           },
           {
             "async": false,
-            "end_line": 624,
+            "end_line": 618,
             "kind": "function",
-            "line": 605,
+            "line": 599,
             "loc": 20,
             "qualified_name": "_run_aio_generation_pipeline.variants_for"
           }
         ],
         "is_package": false,
-        "loc": 824,
+        "loc": 820,
         "module": "easyuse_anima.aio.legacy_generation",
-        "normalized_git_blob_sha1": "ff7c65afce8369767462f92cc7b94e15d19be14c",
+        "normalized_git_blob_sha1": "909479886e85064feb6710b9d6880c483583ccdd",
         "path": "easyuse_anima/aio/legacy_generation.py",
         "top_level": {
           "class_count": 0,
@@ -54709,38 +55750,140 @@
           },
           {
             "async": false,
-            "end_line": 160,
+            "end_line": 162,
             "kind": "function",
             "line": 115,
-            "loc": 46,
+            "loc": 48,
             "qualified_name": "validate_aio_model_settings"
           },
           {
             "async": false,
-            "end_line": 180,
+            "end_line": 182,
             "kind": "function",
-            "line": 163,
+            "line": 165,
             "loc": 18,
             "qualified_name": "validate_aio_model_resources"
           },
           {
             "async": false,
-            "end_line": 187,
+            "end_line": 189,
             "kind": "function",
-            "line": 183,
+            "line": 185,
             "loc": 5,
             "qualified_name": "validate_aio_model_dimensions"
           }
         ],
         "is_package": false,
-        "loc": 190,
+        "loc": 192,
         "module": "easyuse_anima.aio.model_profiles",
-        "normalized_git_blob_sha1": "315c45dd7b9e0b9895119bbe923c7b3f1613358f",
+        "normalized_git_blob_sha1": "f8df006623daa3bd00a8ee4750d47ca7c1329cd0",
         "path": "easyuse_anima/aio/model_profiles.py",
         "top_level": {
           "class_count": 1,
           "function_count": 7,
           "global_count": 2
+        }
+      },
+      {
+        "functions": [
+          {
+            "async": false,
+            "end_line": 32,
+            "kind": "function",
+            "line": 24,
+            "loc": 9,
+            "qualified_name": "active_moss_encoding"
+          },
+          {
+            "async": false,
+            "end_line": 54,
+            "kind": "function",
+            "line": 35,
+            "loc": 20,
+            "qualified_name": "_alternatives"
+          },
+          {
+            "async": false,
+            "end_line": 71,
+            "kind": "function",
+            "line": 57,
+            "loc": 15,
+            "qualified_name": "_strip_weights"
+          },
+          {
+            "async": false,
+            "end_line": 97,
+            "kind": "function",
+            "line": 74,
+            "loc": 24,
+            "qualified_name": "_token_effects"
+          },
+          {
+            "async": false,
+            "end_line": 121,
+            "kind": "function",
+            "line": 100,
+            "loc": 22,
+            "qualified_name": "_encode_layers"
+          },
+          {
+            "async": false,
+            "end_line": 176,
+            "kind": "function",
+            "line": 132,
+            "loc": 45,
+            "qualified_name": "_combine"
+          },
+          {
+            "async": false,
+            "end_line": 204,
+            "kind": "method",
+            "line": 185,
+            "loc": 20,
+            "qualified_name": "MossPositiveCLIP.tokenize"
+          },
+          {
+            "async": false,
+            "end_line": 211,
+            "kind": "method",
+            "line": 206,
+            "loc": 6,
+            "qualified_name": "MossPositiveCLIP.encode_from_tokens_scheduled"
+          },
+          {
+            "async": false,
+            "end_line": 238,
+            "kind": "function",
+            "line": 214,
+            "loc": 25,
+            "qualified_name": "_scale_moss_values"
+          },
+          {
+            "async": false,
+            "end_line": 235,
+            "kind": "function",
+            "line": 226,
+            "loc": 10,
+            "qualified_name": "_scale_moss_values.attention"
+          },
+          {
+            "async": false,
+            "end_line": 249,
+            "kind": "function",
+            "line": 241,
+            "loc": 9,
+            "qualified_name": "moss_weight_model"
+          }
+        ],
+        "is_package": false,
+        "loc": 249,
+        "module": "easyuse_anima.aio.moss_encoding",
+        "normalized_git_blob_sha1": "4f26bf5edef9e0c7dcb65f52f143e4b3588dd18c",
+        "path": "easyuse_anima/aio/moss_encoding.py",
+        "top_level": {
+          "class_count": 2,
+          "function_count": 8,
+          "global_count": 4
         }
       },
       {
@@ -56493,6 +57636,84 @@
           "class_count": 0,
           "function_count": 8,
           "global_count": 6
+        }
+      },
+      {
+        "functions": [
+          {
+            "async": false,
+            "end_line": 31,
+            "kind": "method",
+            "line": 28,
+            "loc": 4,
+            "qualified_name": "FieldPlan.__init__"
+          },
+          {
+            "async": false,
+            "end_line": 37,
+            "kind": "method",
+            "line": 33,
+            "loc": 5,
+            "qualified_name": "FieldPlan.field"
+          },
+          {
+            "async": false,
+            "end_line": 42,
+            "kind": "method",
+            "line": 39,
+            "loc": 4,
+            "qualified_name": "FieldPlan.caption"
+          },
+          {
+            "async": false,
+            "end_line": 49,
+            "kind": "method",
+            "line": 44,
+            "loc": 6,
+            "qualified_name": "FieldPlan.attach"
+          },
+          {
+            "async": false,
+            "end_line": 82,
+            "kind": "function",
+            "line": 58,
+            "loc": 25,
+            "qualified_name": "_generate"
+          },
+          {
+            "async": false,
+            "end_line": 95,
+            "kind": "function",
+            "line": 85,
+            "loc": 11,
+            "qualified_name": "_rewrite_captions"
+          },
+          {
+            "async": false,
+            "end_line": 128,
+            "kind": "function",
+            "line": 98,
+            "loc": 31,
+            "qualified_name": "_field_results"
+          },
+          {
+            "async": false,
+            "end_line": 156,
+            "kind": "function",
+            "line": 131,
+            "loc": 26,
+            "qualified_name": "enhance_prompt_data"
+          }
+        ],
+        "is_package": false,
+        "loc": 156,
+        "module": "easyuse_anima.aio.prompt_enhancement",
+        "normalized_git_blob_sha1": "a9e99c23c0264193e5afcc578e6ea9e2150d57db",
+        "path": "easyuse_anima/aio/prompt_enhancement.py",
+        "top_level": {
+          "class_count": 1,
+          "function_count": 4,
+          "global_count": 3
         }
       },
       {
@@ -62153,7 +63374,7 @@
         "is_package": false,
         "loc": 376,
         "module": "easyuse_anima.nodes.aio_nodes",
-        "normalized_git_blob_sha1": "fd3ef35f6e62e7c49449283b9b717cadd9e3382f",
+        "normalized_git_blob_sha1": "6a66482cb01f69d3e74da592da51a8e7c2325aeb",
         "path": "easyuse_anima/nodes/aio_nodes.py",
         "top_level": {
           "class_count": 4,
@@ -62461,6 +63682,116 @@
         "functions": [
           {
             "async": false,
+            "end_line": 35,
+            "kind": "function",
+            "line": 14,
+            "loc": 22,
+            "qualified_name": "_layout_prompt"
+          },
+          {
+            "async": false,
+            "end_line": 74,
+            "kind": "method",
+            "line": 53,
+            "loc": 22,
+            "qualified_name": "EasyUseMossPromptStudio.INPUT_TYPES"
+          },
+          {
+            "async": false,
+            "end_line": 93,
+            "kind": "method",
+            "line": 76,
+            "loc": 18,
+            "qualified_name": "EasyUseMossPromptStudio.build"
+          },
+          {
+            "async": false,
+            "end_line": 106,
+            "kind": "method",
+            "line": 95,
+            "loc": 12,
+            "qualified_name": "EasyUseMossPromptStudio._outputs"
+          },
+          {
+            "async": false,
+            "end_line": 128,
+            "kind": "function",
+            "line": 109,
+            "loc": 20,
+            "qualified_name": "_target_prompts"
+          },
+          {
+            "async": false,
+            "end_line": 148,
+            "kind": "function",
+            "line": 131,
+            "loc": 18,
+            "qualified_name": "_compose_pane"
+          },
+          {
+            "async": false,
+            "end_line": 175,
+            "kind": "method",
+            "line": 158,
+            "loc": 18,
+            "qualified_name": "EasyUseMossPromptStudioAdvanced.INPUT_TYPES"
+          },
+          {
+            "async": false,
+            "end_line": 184,
+            "kind": "method",
+            "line": 177,
+            "loc": 8,
+            "qualified_name": "EasyUseMossPromptStudioAdvanced.build"
+          },
+          {
+            "async": false,
+            "end_line": 204,
+            "kind": "method",
+            "line": 199,
+            "loc": 6,
+            "qualified_name": "EasyUseKrea2PromptStudio.INPUT_TYPES"
+          },
+          {
+            "async": false,
+            "end_line": 207,
+            "kind": "method",
+            "line": 206,
+            "loc": 2,
+            "qualified_name": "EasyUseKrea2PromptStudio.build"
+          },
+          {
+            "async": false,
+            "end_line": 237,
+            "kind": "method",
+            "line": 222,
+            "loc": 16,
+            "qualified_name": "EasyUsePromptEnhancerSettings.INPUT_TYPES"
+          },
+          {
+            "async": false,
+            "end_line": 245,
+            "kind": "method",
+            "line": 239,
+            "loc": 7,
+            "qualified_name": "EasyUsePromptEnhancerSettings.configure"
+          }
+        ],
+        "is_package": false,
+        "loc": 245,
+        "module": "easyuse_anima.nodes.moss_prompt_nodes",
+        "normalized_git_blob_sha1": "3c30ad0a4dba2506c0d4d84274617f73bd0da406",
+        "path": "easyuse_anima/nodes/moss_prompt_nodes.py",
+        "top_level": {
+          "class_count": 4,
+          "function_count": 3,
+          "global_count": 0
+        }
+      },
+      {
+        "functions": [
+          {
+            "async": false,
             "end_line": 176,
             "kind": "method",
             "line": 42,
@@ -62493,25 +63824,25 @@
           },
           {
             "async": false,
-            "end_line": 323,
+            "end_line": 315,
             "kind": "method",
             "line": 280,
-            "loc": 44,
+            "loc": 36,
             "qualified_name": "EasyUseAnimaNAIARandomPrompt._update_metadata_cache"
           },
           {
             "async": false,
-            "end_line": 383,
+            "end_line": 375,
             "kind": "method",
-            "line": 325,
+            "line": 317,
             "loc": 59,
             "qualified_name": "EasyUseAnimaNAIARandomPrompt.request"
           }
         ],
         "is_package": false,
-        "loc": 385,
+        "loc": 377,
         "module": "easyuse_anima.nodes.naia_nodes",
-        "normalized_git_blob_sha1": "4effccf28bcf7ccbe3c4d3c2755ec2e4369a7dff",
+        "normalized_git_blob_sha1": "307d8858fc0256e19687cdeae80e8d8f478e43b5",
         "path": "easyuse_anima/nodes/naia_nodes.py",
         "top_level": {
           "class_count": 1,
@@ -62593,129 +63924,129 @@
           },
           {
             "async": false,
-            "end_line": 324,
+            "end_line": 316,
             "kind": "method",
             "line": 277,
-            "loc": 48,
+            "loc": 40,
             "qualified_name": "EasyUseAnimaPromptStudioAdvanced._update_metadata_fields"
           },
           {
             "async": false,
-            "end_line": 342,
+            "end_line": 334,
             "kind": "method",
-            "line": 326,
+            "line": 318,
             "loc": 17,
             "qualified_name": "EasyUseAnimaPromptStudioAdvanced._ui"
           },
           {
             "async": false,
-            "end_line": 400,
+            "end_line": 392,
             "kind": "method",
-            "line": 344,
+            "line": 336,
             "loc": 57,
             "qualified_name": "EasyUseAnimaPromptStudioAdvanced.build"
           },
           {
             "async": false,
-            "end_line": 478,
+            "end_line": 470,
             "kind": "method",
-            "line": 414,
+            "line": 406,
             "loc": 65,
             "qualified_name": "EasyUseAnimaPromptStudioAdvancedV2.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 574,
+            "end_line": 566,
             "kind": "method",
-            "line": 480,
+            "line": 472,
             "loc": 95,
             "qualified_name": "EasyUseAnimaPromptStudioAdvancedV2.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 654,
+            "end_line": 646,
             "kind": "method",
-            "line": 576,
+            "line": 568,
             "loc": 79,
             "qualified_name": "EasyUseAnimaPromptStudioAdvancedV2.build"
           },
           {
             "async": false,
-            "end_line": 722,
+            "end_line": 714,
             "kind": "method",
-            "line": 656,
+            "line": 648,
             "loc": 67,
             "qualified_name": "EasyUseAnimaPromptStudioAdvancedV2._build_with_seed"
           },
           {
             "async": false,
-            "end_line": 776,
+            "end_line": 768,
             "kind": "method",
-            "line": 728,
+            "line": 720,
             "loc": 49,
             "qualified_name": "EasyUseAnimaPromptStudioExtend.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 803,
+            "end_line": 795,
             "kind": "method",
-            "line": 801,
+            "line": 793,
             "loc": 3,
             "qualified_name": "EasyUseAnimaPromptStudioExtend._widget_input_names"
           },
           {
             "async": false,
-            "end_line": 828,
+            "end_line": 820,
             "kind": "method",
-            "line": 805,
+            "line": 797,
             "loc": 24,
             "qualified_name": "EasyUseAnimaPromptStudioExtend.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 862,
+            "end_line": 846,
             "kind": "method",
-            "line": 830,
-            "loc": 33,
+            "line": 822,
+            "loc": 25,
             "qualified_name": "EasyUseAnimaPromptStudioExtend._update_metadata_slots"
           },
           {
             "async": false,
-            "end_line": 880,
+            "end_line": 864,
             "kind": "method",
-            "line": 864,
+            "line": 848,
             "loc": 17,
             "qualified_name": "EasyUseAnimaPromptStudioExtend._active_slot_set"
           },
           {
             "async": false,
-            "end_line": 902,
+            "end_line": 886,
             "kind": "method",
-            "line": 882,
+            "line": 866,
             "loc": 21,
             "qualified_name": "EasyUseAnimaPromptStudioExtend._fields_from_slots"
           },
           {
             "async": false,
-            "end_line": 912,
+            "end_line": 896,
             "kind": "method",
-            "line": 904,
+            "line": 888,
             "loc": 9,
             "qualified_name": "EasyUseAnimaPromptStudioExtend._ui"
           },
           {
             "async": false,
-            "end_line": 976,
+            "end_line": 960,
             "kind": "method",
-            "line": 914,
+            "line": 898,
             "loc": 63,
             "qualified_name": "EasyUseAnimaPromptStudioExtend.build"
           }
         ],
         "is_package": false,
-        "loc": 978,
+        "loc": 962,
         "module": "easyuse_anima.nodes.prompt_advanced_nodes",
-        "normalized_git_blob_sha1": "d05ab43a272d3d56d6da73658a3b520f70bf499d",
+        "normalized_git_blob_sha1": "fbae90731657a0b1e34458d86434e432e4277654",
         "path": "easyuse_anima/nodes/prompt_advanced_nodes.py",
         "top_level": {
           "class_count": 3,
@@ -62943,101 +64274,109 @@
         "functions": [
           {
             "async": false,
-            "end_line": 55,
+            "end_line": 31,
             "kind": "function",
-            "line": 26,
-            "loc": 30,
+            "line": 27,
+            "loc": 5,
+            "qualified_name": "_model_input"
+          },
+          {
+            "async": false,
+            "end_line": 65,
+            "kind": "function",
+            "line": 34,
+            "loc": 32,
             "qualified_name": "_correct_prompt_with_report"
           },
           {
             "async": false,
-            "end_line": 90,
+            "end_line": 100,
             "kind": "method",
-            "line": 70,
-            "loc": 21,
+            "line": 79,
+            "loc": 22,
             "qualified_name": "EasyUseAnimaPromptCorrector.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 103,
+            "end_line": 113,
             "kind": "method",
-            "line": 97,
+            "line": 107,
             "loc": 7,
             "qualified_name": "EasyUseAnimaPromptCorrector.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 111,
+            "end_line": 122,
             "kind": "method",
-            "line": 105,
-            "loc": 7,
+            "line": 115,
+            "loc": 8,
             "qualified_name": "EasyUseAnimaPromptCorrector.correct"
           },
           {
             "async": false,
-            "end_line": 135,
+            "end_line": 144,
             "kind": "method",
-            "line": 125,
-            "loc": 11,
+            "line": 133,
+            "loc": 12,
             "qualified_name": "EasyUseAnimaPromptCorrectorSimple.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 148,
+            "end_line": 157,
             "kind": "method",
-            "line": 142,
+            "line": 151,
             "loc": 7,
             "qualified_name": "EasyUseAnimaPromptCorrectorSimple.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 152,
+            "end_line": 161,
             "kind": "method",
-            "line": 150,
+            "line": 159,
             "loc": 3,
             "qualified_name": "EasyUseAnimaPromptCorrectorSimple.correct"
           },
           {
             "async": false,
-            "end_line": 213,
+            "end_line": 222,
             "kind": "method",
-            "line": 169,
+            "line": 178,
             "loc": 45,
             "qualified_name": "EasyUseAnimaPromptBuilder.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 232,
+            "end_line": 241,
             "kind": "method",
-            "line": 225,
+            "line": 234,
             "loc": 8,
             "qualified_name": "EasyUseAnimaPromptBuilder.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 296,
+            "end_line": 305,
             "kind": "method",
-            "line": 234,
+            "line": 243,
             "loc": 63,
             "qualified_name": "EasyUseAnimaPromptBuilder.build"
           },
           {
             "async": false,
-            "end_line": 338,
+            "end_line": 347,
             "kind": "method",
-            "line": 308,
+            "line": 317,
             "loc": 31,
             "qualified_name": "EasyUseAnimaPromptStudio.build"
           }
         ],
         "is_package": false,
-        "loc": 346,
+        "loc": 355,
         "module": "easyuse_anima.nodes.prompt_nodes",
-        "normalized_git_blob_sha1": "62b83126a6f7071b7681419eb99811e144eda89c",
+        "normalized_git_blob_sha1": "26cf78a85f06f3dca615fc9cf63d2b01925941a3",
         "path": "easyuse_anima/nodes/prompt_nodes.py",
         "top_level": {
           "class_count": 4,
-          "function_count": 1,
+          "function_count": 2,
           "global_count": 1
         }
       },
@@ -63107,57 +64446,57 @@
           },
           {
             "async": false,
-            "end_line": 273,
+            "end_line": 265,
             "kind": "method",
             "line": 226,
-            "loc": 48,
+            "loc": 40,
             "qualified_name": "EasyUseAnimaPromptStudioRegional._update_metadata_fields"
           },
           {
             "async": false,
-            "end_line": 291,
+            "end_line": 283,
             "kind": "method",
-            "line": 275,
+            "line": 267,
             "loc": 17,
             "qualified_name": "EasyUseAnimaPromptStudioRegional._ui"
           },
           {
             "async": false,
-            "end_line": 396,
+            "end_line": 388,
             "kind": "method",
-            "line": 293,
+            "line": 285,
             "loc": 104,
             "qualified_name": "EasyUseAnimaPromptStudioRegional.build"
           },
           {
             "async": false,
-            "end_line": 434,
+            "end_line": 426,
             "kind": "method",
-            "line": 411,
+            "line": 403,
             "loc": 24,
             "qualified_name": "EasyUseAnimaRegionalConditioning.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 458,
+            "end_line": 450,
             "kind": "method",
-            "line": 441,
+            "line": 433,
             "loc": 18,
             "qualified_name": "EasyUseAnimaRegionalConditioning.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 473,
+            "end_line": 465,
             "kind": "method",
-            "line": 460,
+            "line": 452,
             "loc": 14,
             "qualified_name": "EasyUseAnimaRegionalConditioning.encode"
           }
         ],
         "is_package": false,
-        "loc": 476,
+        "loc": 468,
         "module": "easyuse_anima.nodes.regional_nodes",
-        "normalized_git_blob_sha1": "cb1311374e94b07447858e664e1cdc6dfac58cf6",
+        "normalized_git_blob_sha1": "f028a57d33ee65b31d963367905aea6035561d94",
         "path": "easyuse_anima/nodes/regional_nodes.py",
         "top_level": {
           "class_count": 2,
@@ -63387,73 +64726,73 @@
           },
           {
             "async": false,
-            "end_line": 166,
+            "end_line": 159,
             "kind": "method",
             "line": 124,
-            "loc": 43,
+            "loc": 36,
             "qualified_name": "EasyUseAnimaWildcard._update_metadata_cache"
           },
           {
             "async": false,
-            "end_line": 186,
+            "end_line": 179,
             "kind": "method",
-            "line": 168,
+            "line": 161,
             "loc": 19,
             "qualified_name": "EasyUseAnimaWildcard._ui"
           },
           {
             "async": false,
-            "end_line": 190,
+            "end_line": 183,
             "kind": "method",
-            "line": 188,
+            "line": 181,
             "loc": 3,
             "qualified_name": "EasyUseAnimaWildcard._transform_output_text"
           },
           {
             "async": false,
-            "end_line": 248,
+            "end_line": 241,
             "kind": "method",
-            "line": 192,
+            "line": 185,
             "loc": 57,
             "qualified_name": "EasyUseAnimaWildcard.generate"
           },
           {
             "async": false,
-            "end_line": 286,
+            "end_line": 279,
             "kind": "method",
-            "line": 266,
+            "line": 259,
             "loc": 21,
             "qualified_name": "EasyUseAnimaWildcardLora.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 290,
+            "end_line": 283,
             "kind": "method",
-            "line": 288,
+            "line": 281,
             "loc": 3,
             "qualified_name": "EasyUseAnimaWildcardLora._transform_output_text"
           },
           {
             "async": false,
-            "end_line": 299,
+            "end_line": 292,
             "kind": "method",
-            "line": 292,
+            "line": 285,
             "loc": 8,
             "qualified_name": "EasyUseAnimaWildcardLora.IS_CHANGED"
           },
           {
             "async": false,
-            "end_line": 309,
+            "end_line": 302,
             "kind": "method",
-            "line": 301,
+            "line": 294,
             "loc": 9,
             "qualified_name": "EasyUseAnimaWildcardLora.generate"
           }
         ],
         "is_package": false,
-        "loc": 311,
+        "loc": 304,
         "module": "easyuse_anima.nodes.wildcard_nodes",
-        "normalized_git_blob_sha1": "a8667191badc3e32c7d525bd552391d43f99b228",
+        "normalized_git_blob_sha1": "6ba966d7582ca7f71aeac5f6e362591adcff5f65",
         "path": "easyuse_anima/nodes/wildcard_nodes.py",
         "top_level": {
           "class_count": 2,
@@ -64392,49 +65731,49 @@
           },
           {
             "async": false,
-            "end_line": 113,
+            "end_line": 116,
             "kind": "function",
             "line": 100,
-            "loc": 14,
+            "loc": 17,
             "qualified_name": "_render_prompt_token"
           },
           {
             "async": false,
-            "end_line": 117,
+            "end_line": 120,
             "kind": "function",
-            "line": 116,
+            "line": 119,
             "loc": 2,
             "qualified_name": "_tag_key_set"
           },
           {
             "async": false,
-            "end_line": 138,
+            "end_line": 141,
             "kind": "function",
-            "line": 120,
+            "line": 123,
             "loc": 19,
             "qualified_name": "_classify_with_artist_options"
           },
           {
             "async": false,
-            "end_line": 220,
+            "end_line": 225,
             "kind": "function",
-            "line": 141,
-            "loc": 80,
+            "line": 144,
+            "loc": 82,
             "qualified_name": "inspect_prompt"
           },
           {
             "async": false,
-            "end_line": 278,
+            "end_line": 281,
             "kind": "function",
-            "line": 223,
-            "loc": 56,
+            "line": 228,
+            "loc": 54,
             "qualified_name": "correct_prompt"
           }
         ],
         "is_package": false,
-        "loc": 278,
+        "loc": 281,
         "module": "easyuse_anima.prompt.anima.correction",
-        "normalized_git_blob_sha1": "ba26294a0342f4ab66c605fe338e629560c1a10e",
+        "normalized_git_blob_sha1": "71f9fdd5d1d25efeeac5cee413843ba6577f7235",
         "path": "easyuse_anima/prompt/anima/correction.py",
         "top_level": {
           "class_count": 1,
@@ -64543,46 +65882,54 @@
         "functions": [
           {
             "async": false,
-            "end_line": 157,
+            "end_line": 155,
             "kind": "function",
-            "line": 151,
+            "line": 149,
             "loc": 7,
             "qualified_name": "builtin_tag_section"
           },
           {
             "async": false,
-            "end_line": 161,
+            "end_line": 159,
             "kind": "function",
-            "line": 160,
+            "line": 158,
             "loc": 2,
             "qualified_name": "category_tag_section"
           },
           {
             "async": false,
-            "end_line": 178,
+            "end_line": 176,
             "kind": "function",
-            "line": 164,
+            "line": 162,
             "loc": 15,
             "qualified_name": "classify_tag"
           },
           {
             "async": false,
-            "end_line": 182,
+            "end_line": 190,
             "kind": "function",
-            "line": 181,
-            "loc": 2,
-            "qualified_name": "section_sort_key"
+            "line": 179,
+            "loc": 12,
+            "qualified_name": "order_prompt_tokens"
+          },
+          {
+            "async": false,
+            "end_line": 188,
+            "kind": "function",
+            "line": 182,
+            "loc": 7,
+            "qualified_name": "order_prompt_tokens.rank"
           }
         ],
         "is_package": false,
-        "loc": 182,
+        "loc": 190,
         "module": "easyuse_anima.prompt.anima.ordering",
-        "normalized_git_blob_sha1": "558f1481c96a321e00d2cc4e47773890dc8bd1dc",
+        "normalized_git_blob_sha1": "f6797577c8bfaf86eec5a2f7617c28d9a58a7e74",
         "path": "easyuse_anima/prompt/anima/ordering.py",
         "top_level": {
           "class_count": 0,
           "function_count": 4,
-          "global_count": 9
+          "global_count": 10
         }
       },
       {
@@ -64769,17 +66116,17 @@
           },
           {
             "async": false,
-            "end_line": 670,
+            "end_line": 667,
             "kind": "function",
             "line": 411,
-            "loc": 260,
+            "loc": 257,
             "qualified_name": "_encode_prompt_data_positive_conditioning"
           }
         ],
         "is_package": false,
-        "loc": 673,
+        "loc": 670,
         "module": "easyuse_anima.prompt.artist_mix_conditioning",
-        "normalized_git_blob_sha1": "e6ac9447200d44f1b06af967036663f5e3331809",
+        "normalized_git_blob_sha1": "621d14a07c06586a3a5485fb1e82a3cc5024c7fc",
         "path": "easyuse_anima/prompt/artist_mix_conditioning.py",
         "top_level": {
           "class_count": 0,
@@ -65713,9 +67060,9 @@
       {
         "functions": [],
         "is_package": false,
-        "loc": 110,
+        "loc": 124,
         "module": "easyuse_anima.registration",
-        "normalized_git_blob_sha1": "978be8a01a64966b1e20912cf0440f3dc0ef0816",
+        "normalized_git_blob_sha1": "034a8c3a086975c918adaa8d4958a0fa536254a1",
         "path": "easyuse_anima/registration.py",
         "top_level": {
           "class_count": 0,
@@ -68013,21 +69360,29 @@
         "functions": [
           {
             "async": false,
-            "end_line": 50,
+            "end_line": 22,
             "kind": "function",
             "line": 10,
+            "loc": 13,
+            "qualified_name": "_update_workflow_widgets"
+          },
+          {
+            "async": false,
+            "end_line": 65,
+            "kind": "function",
+            "line": 25,
             "loc": 41,
             "qualified_name": "_get_workflow_node"
           }
         ],
         "is_package": false,
-        "loc": 50,
+        "loc": 65,
         "module": "easyuse_anima.workflow",
-        "normalized_git_blob_sha1": "8247d94d4e33a9fd0a7a9563b5333e28588ab8eb",
+        "normalized_git_blob_sha1": "172e513a11480034678cb6cb246fd5b3486e1dd7",
         "path": "easyuse_anima/workflow.py",
         "top_level": {
           "class_count": 0,
-          "function_count": 1,
+          "function_count": 2,
           "global_count": 1
         }
       }
@@ -68823,9 +70178,20 @@
         "branch_context": [],
         "classification": "external",
         "conditional": false,
+        "imported": "math",
+        "kind": "static_import",
+        "line": 3,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/generation_normalization_core.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
         "imported": "collections.abc:Callable",
         "kind": "static_from",
-        "line": 3,
+        "line": 4,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/generation_normalization_core.py"
@@ -68836,7 +70202,7 @@
         "conditional": false,
         "imported": "typing:Any",
         "kind": "static_from",
-        "line": 4,
+        "line": 5,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/generation_normalization_core.py"
@@ -70025,6 +71391,112 @@
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/model_profiles.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
+        "line": 8,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "math",
+        "kind": "static_import",
+        "line": 10,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "re",
+        "kind": "static_import",
+        "line": 11,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "unicodedata",
+        "kind": "static_import",
+        "line": 12,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "dataclasses:dataclass",
+        "kind": "static_from",
+        "line": 13,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "typing:Any",
+        "kind": "static_from",
+        "line": 14,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "torch",
+        "kind": "static_import",
+        "line": 133,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "branch_context": [
+          {
+            "branch": "body",
+            "kind": "if",
+            "line": 140,
+            "type_checking": false
+          }
+        ],
+        "classification": "external",
+        "conditional": true,
+        "imported": "comfy.conds:CONDRegular",
+        "kind": "static_from",
+        "line": 141,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "comfy.patcher_extension:WrappersMP",
+        "kind": "static_from",
+        "line": 245,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/moss_encoding.py"
       },
       {
         "branch_context": [],
@@ -71884,6 +73356,80 @@
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/aio/preview.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
+        "line": 3,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "json",
+        "kind": "static_import",
+        "line": 5,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "logging",
+        "kind": "static_import",
+        "line": 6,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "re",
+        "kind": "static_import",
+        "line": 7,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "collections:Counter",
+        "kind": "static_from",
+        "line": 8,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 59
+          }
+        ],
+        "classification": "external",
+        "conditional": true,
+        "imported": "comfy_extras.nodes_textgen:TextGenerateV2",
+        "kind": "static_from",
+        "line": 60,
+        "optional": true,
+        "role": "optional_dependency",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
       },
       {
         "branch_context": [],
@@ -75701,6 +77247,66 @@
         "conditional": false,
         "imported": "__future__:annotations",
         "kind": "static_from",
+        "line": 2,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "json",
+        "kind": "static_import",
+        "line": 4,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 17
+          }
+        ],
+        "classification": "external",
+        "conditional": true,
+        "imported": "comfy_extras.nodes_bounding_boxes:build_elements",
+        "kind": "static_from",
+        "line": 18,
+        "optional": true,
+        "role": "optional_dependency",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 17
+          }
+        ],
+        "classification": "external",
+        "conditional": true,
+        "imported": "comfy_extras.nodes_moss_image:MOSSImageLayoutPrompt",
+        "kind": "static_from",
+        "line": 21,
+        "optional": true,
+        "role": "optional_dependency",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
         "line": 3,
         "optional": false,
         "role": "ordinary",
@@ -79259,6 +80865,25 @@
         "branch_context": [
           {
             "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 59
+          }
+        ],
+        "classification": "external",
+        "conditional": true,
+        "imported": "comfy_extras.nodes_textgen:TextGenerateV2",
+        "kind": "static_from",
+        "line": 60,
+        "optional": true,
+        "role": "optional_dependency",
+        "source": "easyuse_anima/aio/prompt_enhancement.py"
+      },
+      {
+        "branch_context": [
+          {
+            "branch": "body",
             "kind": "if",
             "line": 218,
             "type_checking": false
@@ -79836,6 +81461,44 @@
           {
             "branch": "body",
             "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 17
+          }
+        ],
+        "classification": "external",
+        "conditional": true,
+        "imported": "comfy_extras.nodes_bounding_boxes:build_elements",
+        "kind": "static_from",
+        "line": 18,
+        "optional": true,
+        "role": "optional_dependency",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 17
+          }
+        ],
+        "classification": "external",
+        "conditional": true,
+        "imported": "comfy_extras.nodes_moss_image:MOSSImageLayoutPrompt",
+        "kind": "static_from",
+        "line": 21,
+        "optional": true,
+        "role": "optional_dependency",
+        "source": "easyuse_anima/nodes/moss_prompt_nodes.py"
+      },
+      {
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
             "line": 166
@@ -80121,6 +81784,7 @@
       "easyuse_anima/aio/legacy_upscale.py",
       "easyuse_anima/aio/model_preparation.py",
       "easyuse_anima/aio/model_profiles.py",
+      "easyuse_anima/aio/moss_encoding.py",
       "easyuse_anima/aio/native_civitai.py",
       "easyuse_anima/aio/native_image_output.py",
       "easyuse_anima/aio/native_metadata_budget.py",
@@ -80133,6 +81797,7 @@
       "easyuse_anima/aio/ports.py",
       "easyuse_anima/aio/postprocess.py",
       "easyuse_anima/aio/preview.py",
+      "easyuse_anima/aio/prompt_enhancement.py",
       "easyuse_anima/aio/prompt_lora.py",
       "easyuse_anima/aio/resources.py",
       "easyuse_anima/aio/resshift_loader.py",
@@ -80222,6 +81887,7 @@
       "easyuse_anima/nodes/input_types.py",
       "easyuse_anima/nodes/ipadapter_nodes.py",
       "easyuse_anima/nodes/lora_nodes.py",
+      "easyuse_anima/nodes/moss_prompt_nodes.py",
       "easyuse_anima/nodes/naia_nodes.py",
       "easyuse_anima/nodes/prompt_advanced_execution.py",
       "easyuse_anima/nodes/prompt_advanced_nodes.py",
@@ -80339,6 +82005,7 @@
       "easyuse_anima/aio/legacy_upscale.py",
       "easyuse_anima/aio/model_preparation.py",
       "easyuse_anima/aio/model_profiles.py",
+      "easyuse_anima/aio/moss_encoding.py",
       "easyuse_anima/aio/native_civitai.py",
       "easyuse_anima/aio/native_image_output.py",
       "easyuse_anima/aio/native_metadata_budget.py",
@@ -80351,6 +82018,7 @@
       "easyuse_anima/aio/ports.py",
       "easyuse_anima/aio/postprocess.py",
       "easyuse_anima/aio/preview.py",
+      "easyuse_anima/aio/prompt_enhancement.py",
       "easyuse_anima/aio/prompt_lora.py",
       "easyuse_anima/aio/resources.py",
       "easyuse_anima/aio/resshift_loader.py",
@@ -80442,6 +82110,7 @@
       "easyuse_anima/nodes/input_types.py",
       "easyuse_anima/nodes/ipadapter_nodes.py",
       "easyuse_anima/nodes/lora_nodes.py",
+      "easyuse_anima/nodes/moss_prompt_nodes.py",
       "easyuse_anima/nodes/naia_nodes.py",
       "easyuse_anima/nodes/prompt_advanced_execution.py",
       "easyuse_anima/nodes/prompt_advanced_nodes.py",
@@ -81303,9 +82972,18 @@
       {
         "callee": "dataclass",
         "column": 1,
+        "context": "decorator:MossEncodingConfig",
+        "kind": "import_time_call",
+        "line": 42,
+        "module": "easyuse_anima/aio/generation_settings.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "dataclass",
+        "column": 1,
         "context": "decorator:AIOGenerationConfig",
         "kind": "import_time_call",
-        "line": 34,
+        "line": 65,
         "module": "easyuse_anima/aio/generation_settings.py",
         "scope": "<module>"
       },
@@ -81584,7 +83262,7 @@
         "column": 9,
         "context": "assign:logger",
         "kind": "import_time_call",
-        "line": 131,
+        "line": 133,
         "module": "easyuse_anima/aio/legacy_generation.py",
         "scope": "<module>"
       },
@@ -81640,6 +83318,24 @@
         "kind": "import_time_call",
         "line": 42,
         "module": "easyuse_anima/aio/model_profiles.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "re.compile",
+        "column": 10,
+        "context": "assign:_PHRASE",
+        "kind": "import_time_call",
+        "line": 20,
+        "module": "easyuse_anima/aio/moss_encoding.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "re.compile",
+        "column": 16,
+        "context": "assign:_ALTERNATIVES",
+        "kind": "import_time_call",
+        "line": 21,
+        "module": "easyuse_anima/aio/moss_encoding.py",
         "scope": "<module>"
       },
       {
@@ -82243,6 +83939,24 @@
         "kind": "import_time_call",
         "line": 33,
         "module": "easyuse_anima/aio/preview.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "dict",
+        "column": 14,
+        "context": "assign:PE_DEFAULTS",
+        "kind": "import_time_call",
+        "line": 22,
+        "module": "easyuse_anima/aio/prompt_enhancement.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "re.compile",
+        "column": 13,
+        "context": "assign:_PROTECTED",
+        "kind": "import_time_call",
+        "line": 52,
+        "module": "easyuse_anima/aio/prompt_enhancement.py",
         "scope": "<module>"
       },
       {
@@ -83240,7 +84954,7 @@
         "column": 24,
         "context": "assign:CATEGORY_TAG_SECTIONS",
         "kind": "import_time_call",
-        "line": 128,
+        "line": 126,
         "module": "easyuse_anima/prompt/anima/ordering.py",
         "scope": "<module>"
       },
@@ -83720,6 +85434,12 @@
         "name": "AIO_PREVIEW_STAGE_LABELS"
       },
       {
+        "kind": "dict",
+        "line": 22,
+        "module": "easyuse_anima/aio/prompt_enhancement.py",
+        "name": "PE_DEFAULTS"
+      },
+      {
         "kind": "set",
         "line": 18,
         "module": "easyuse_anima/aio/resshift_loader.py",
@@ -83901,15 +85621,15 @@
       },
       {
         "kind": "dict",
-        "line": 120,
+        "line": 118,
         "module": "easyuse_anima/prompt/anima/ordering.py",
         "name": "BUILTIN_TAG_SECTIONS"
       },
       {
         "kind": "dict",
-        "line": 107,
+        "line": 110,
         "module": "easyuse_anima/prompt/anima/ordering.py",
-        "name": "SECTION_ORDER"
+        "name": "MODEL_TAG_ORDERS"
       },
       {
         "kind": "dict",
@@ -83931,19 +85651,19 @@
       },
       {
         "kind": "dict",
-        "line": 44,
+        "line": 50,
         "module": "easyuse_anima/registration.py",
         "name": "NODE_CLASS_MAPPINGS"
       },
       {
         "kind": "dict",
-        "line": 77,
+        "line": 87,
         "module": "easyuse_anima/registration.py",
         "name": "NODE_DISPLAY_NAME_MAPPINGS"
       },
       {
         "kind": "list",
-        "line": 110,
+        "line": 124,
         "module": "easyuse_anima/registration.py",
         "name": "__all__"
       },

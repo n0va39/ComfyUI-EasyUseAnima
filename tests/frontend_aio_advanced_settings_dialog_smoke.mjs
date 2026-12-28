@@ -1452,6 +1452,10 @@ for (const family of ["moss_image", "krea2"]) {
   const dialog = fixture.dialogs[0];
   const patches = sectionByHeading(dialog.body, "Model Patch / Optimization");
   const shift = controlIn(patches, family === "krea2" ? "FLUX shift (mu)" : "AuraFlow shift");
+  const conditioning = sectionByHeading(dialog.body, "Conditioning");
+  for (const label of ["MossYume L32", "MOSS Prompt Weight", "MOSS Weight Strength"]) {
+    assert.equal(!!rowByLabel(conditioning, label), family === "moss_image");
+  }
   assert.equal(shift.disabled, false);
   for (const label of ["Anima DAVE", "Anima Safe PAG"]) {
     const section = subsectionByHeading(dialog.body, label);
@@ -1468,6 +1472,49 @@ for (const family of ["moss_image", "krea2"]) {
   assert.equal(fixture.node.settings.model_patches.aura_flow.shift, 6);
   assert.equal(fixture.node.settings.artist_mix.mode, "off");
   assert.equal(fixture.node.settings.negpip.mode, "off");
+}
+{
+  const settings = settingsModule.aioGenerationDefaultsForFamily("moss_image");
+  settings.moss_encoding.extra = "preserved";
+  const fixture = createFixture({ settings, deferLoads: true });
+  const open = () => {
+    fixture.openAdvancedSettings(fixture.node);
+    const dialog = fixture.dialogs.at(-1);
+    const section = sectionByHeading(dialog.body, "Conditioning");
+    return {
+      layer: controlIn(section, "MossYume L32"),
+      weight: controlIn(section, "MOSS Prompt Weight"),
+      strength: controlIn(section, "MOSS Weight Strength"),
+      negpip: controlIn(section, "NegPip"),
+      artist: controlIn(sectionByHeading(dialog.body, "Artist Mix"), "Mode"),
+      apply: action(dialog, "button.apply"),
+      cancel: action(dialog, "button.cancel"),
+    };
+  };
+  let c = open();
+  assert.equal(c.layer.value, "off");
+  assert.equal(c.strength.disabled, true);
+  c.layer.value = "l32";
+  c.cancel.emit("click");
+  c = open();
+  assert.equal(c.layer.value, "off");
+  c.layer.value = "l32_1_23";
+  c.weight.checked = true;
+  c.weight.emit("change");
+  assert.equal(c.strength.disabled, false);
+  c.strength.value = "0";
+  for (const [control, mode] of [[c.negpip, "on"], [c.artist, "average"]]) {
+    control.value = mode;
+    control.emit("change");
+    assert.equal(c.apply.disabled, true);
+    control.value = "off";
+    control.emit("change");
+    assert.equal(c.apply.disabled, false);
+  }
+  c.apply.emit("click");
+  assert.deepEqual(fixture.node.settings.moss_encoding,
+    { layer: "l32_1_23", prompt_weight: true, strength: 0, extra: "preserved" });
+  assert.equal(open().strength.value, "0");
 }
 console.log("AiO Advanced settings dialog smoke passed.");
 

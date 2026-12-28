@@ -6,7 +6,7 @@ License: **GPL-3.0-or-later**. See [LICENSE](LICENSE) for the full terms and
 [NOTICE](NOTICE) for scope and third-party notices. Existing permissions for
 previously MIT-licensed code remain; its notice is kept in [LICENSE-MIT](LICENSE-MIT).
 
-Prompt editing, ANIMA prompt correction, NAIA prompt integration, LoRA presets,
+Prompt editing, model-specific tag correction, NAIA prompt integration, LoRA presets,
 wildcards, model-specific AiO generation for Anima, MOSS and Krea2, and
 ANIMA/Spectrum workflow helpers for ComfyUI.
 
@@ -66,7 +66,7 @@ Registry-facing integration defaults:
 | Area | Description |
 | --- | --- |
 | Autocomplete | Korean Danbooru tag autocomplete, wildcard autocomplete, inline preview for dedicated nodes, and configurable scope. |
-| Prompt correction | The Simple corrector normalizes one prompt for ANIMA syntax; Prompt Studio nodes add field editing, highlighting, and prompt-data output. |
+| Prompt correction | Both correctors support Anima, MOSS-Image, NoobAI-XL, Animagine XL and Kohaku XL tag ordering. |
 | NAIA integration | Imports prompt, negative prompt, and resolution from NAIA into Prompt Studio, then keeps the saved workflow reusable without needing the original NAIA call. |
 | Wildcards | Expands wildcard text with Impact Pack style syntax, sequential selection, and `__wildcard__` autocomplete. |
 | LoRA presets | Stores style prompts and LoRA stacks as profiles, with trigger-word and LoRA metadata management. |
@@ -130,6 +130,10 @@ with native MOSS support. Krea2 defaults to Turbo. It runs without Spectrum
 even when enabled in a saved workflow and leaves the saved settings intact.
 See the same guide for required encoders, VAEs and model-specific defaults.
 
+For spatial control, set the image size and draw regions in [MOSS Prompt Studio](docs/nodes/moss-prompt-studio.en.md).
+Connect the first output to `Easy Use Anima Input`, select `moss_image` as the CLIP type
+and connect the result to `AiO Generator (MOSS)`.
+
 Compact release workflow:
 [ANIMA_Easy_Use_workflow_v1_release_en.json](docs/example_workflows/ANIMA_Easy_Use_workflow_v1_release_en.json)
 /
@@ -155,7 +159,11 @@ Mode details: [Anima Artist Mix Conditioning guide](docs/nodes/anima-artist-mix-
 | Node | Category | Summary |
 | --- | --- | --- |
 | [Anima NAIA Random Prompt](docs/nodes/anima-naia-random-prompt.en.md) | `NAIA Bridge/API` | Requests prompt, negative prompt, and resolution from the NAIA remote API. |
-| [Anima Prompt Corrector](docs/nodes/anima-prompt-corrector.en.md) | `EasyUse Anima/Prompt` | Normalizes comma-separated prompts into ANIMA order and returns a JSON report. |
+| [MOSS Prompt Studio](docs/nodes/moss-prompt-studio.en.md) | `EasyUse Anima/Prompt` | Set the scene and image size, then draw object, character and text regions. |
+| [MOSS Prompt Studio Advanced](docs/nodes/moss-prompt-studio.en.md#moss-prompt-studio-advanced) | `EasyUse Anima/Prompt` | Draw BBoxes below the resolution picker and choose targets for each named field. |
+| [Krea2 Prompt Studio](docs/nodes/prompt-enhancer.en.md) | `EasyUse Anima/Prompt` | Combine named captions and select PE per field |
+| [Prompt Enhancer Settings (PE)](docs/nodes/prompt-enhancer.en.md) | `EasyUse Anima/Prompt` | Edit the instruction, PE seed and output limit for checked fields |
+| [Anima Prompt Corrector](docs/nodes/anima-prompt-corrector.en.md) | `EasyUse Anima/Prompt` | Orders tags for the selected model and returns a JSON report. |
 | [Anima Prompt Corrector Simple](docs/nodes/anima-prompt-corrector.en.md#simple-version) | `EasyUse Anima/Prompt` | Takes one prompt and outputs only the corrected prompt string. |
 | [Anima Prompt Builder](docs/nodes/anima-prompt-builder.en.md) | `EasyUse Anima/Prompt` | Combines prompt fields and separates AMG quality output. |
 | [Anima Prompt Studio](docs/nodes/anima-prompt-studio.en.md) | `EasyUse Anima/Prompt` | Adds UI editing, autocomplete, and highlighting to Prompt Builder. |
