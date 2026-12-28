@@ -1,5 +1,7 @@
 # MOSS 프롬프트 스튜디오
 
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](moss-prompt-studio.en.md)
+
 **MOSS 프롬프트 스튜디오**는 장면을 적고 박스마다 설명을 붙일 때 씁니다. 한 문장을 여러 박스에 적용하려면 **MOSS 프롬프트 스튜디오 고급**을 고르세요. 두 노드 모두 `EasyUse Anima/Prompt`에 있습니다.
 
 [예제 열기](../example_workflows/EasyUse_Anima_MOSS_PE_release_ko.json) · [모델 파일 선택](anima-aio-generator.ko.md#moss) · [칸별 PE 설정](prompt-enhancer.ko.md)

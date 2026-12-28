@@ -57,7 +57,7 @@ This example turns on [L32 and phrase weights](docs/nodes/anima-aio-generator.en
 
 ## Krea2
 
-[Open Krea2 example](docs/example_workflows/EasyUse_Anima_Krea2_PE_release_en.json) · [Enhance individual fields](docs/nodes/prompt-enhancer.en.md)
+[Open Krea2 example](docs/example_workflows/EasyUse_Anima_Krea2_PE_release_en.json) · [Krea2 Prompt Studio](docs/nodes/krea2-prompt-studio.en.md) · [Enhance individual fields](docs/nodes/prompt-enhancer.en.md)
 
 ![Krea2 Studio with PE checked only for Scene, beside a robot waiting for a train at dusk](docs/assets/images/guide/krea-en.jpg)
 

@@ -1,18 +1,14 @@
 # Anima LoRA Preset
 
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-lora-preset.en.md)
+
 자주 쓰는 LoRA와 강도를 한 프로필에 저장하세요. `LORA_STACK`을 AiO의 `lora_stack`에 연결한 다음 프로필을 바꾸면 됩니다. 트리거만 빼고 싶을 때는 해당 행의 트리거 버튼으로 끄세요.
 
 [프로필이 연결된 v1 예제](../Anima%20AiO/ANIMA_Easy_Use_workflow_v1_KO.md)
 
-카테고리: `EasyUse Anima/LoRA`
+`EasyUse Anima/LoRA`
 
-출력:
-
-- `style_prompt`
-- `LORA_STACK`
-- `trigger_words`
-- `active_loras`
-- `profile_index`
+출력 `style_prompt` · `LORA_STACK` · `trigger_words` · `active_loras` · `profile_index`
 
 ![Anima LoRA Preset](../images/nodes/anima-lora-preset.png)
 

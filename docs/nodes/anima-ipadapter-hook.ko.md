@@ -1,5 +1,7 @@
 # Easy Anima IP-Adapter Hook
 
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-ipadapter-hook.en.md)
+
 설치된 [LuciferTC Anima IP-Adapter](https://github.com/LuciferTC9527/ComfyUI-Anima_IP-Adapter)를
 AiO Generator (Anima)의 첫 생성 단계에 연결합니다. 외부 노드와 모델 가중치는 별도로 필요합니다.
 EasyUse Anima는 외부 코드나 가중치를 포함하거나 자동 설치하지 않습니다.

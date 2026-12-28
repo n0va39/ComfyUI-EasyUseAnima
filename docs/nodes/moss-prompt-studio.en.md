@@ -1,5 +1,7 @@
 # MOSS Prompt Studio
 
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](moss-prompt-studio.ko.md)
+
 Use **MOSS Prompt Studio** for a scene with a description on each box. Choose **MOSS Prompt Studio Advanced** to share a field across several boxes. Find both under `EasyUse Anima/Prompt`.
 
 [Open example](../example_workflows/EasyUse_Anima_MOSS_PE_release_en.json) · [Choose model files](anima-aio-generator.en.md#moss) · [Per-field PE](prompt-enhancer.en.md)

@@ -1,14 +1,14 @@
 # Anima Prompt Corrector
 
-카테고리: `EasyUse Anima/Prompt`
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-prompt-corrector.en.md)
 
-출력:
+쉼표로 나눈 태그를 입력하고 `model`을 고르세요. 정리한 문장만 쓰려면 **Anima 프롬프트 교정기 Simple**을, 무엇이 바뀌었는지 확인하려면 기본 교정기의 `report` 출력을 쓰세요.
 
-- `corrected_prompt`
-- `report`
+`EasyUse Anima/Prompt`
 
-쉼표로 구분한 긍정 태그를 선택한 모델 순서로 정리하고 JSON 보고서를 반환합니다.
-두 교정기 모두 마지막 입력인 `model`로 규칙을 선택합니다. 기존 워크플로우의 기본값은 `Anima`입니다.
+출력 `corrected_prompt` · `report`
+
+기존 워크플로우의 기본값은 `Anima`입니다.
 
 ## 모델별 순서
 

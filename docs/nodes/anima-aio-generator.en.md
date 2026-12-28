@@ -1,12 +1,14 @@
 # AiO Generator (Anima / MOSS / Krea2)
 
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-aio-generator.ko.md)
+
 Connect **Studio → Easy Use Anima Input → AiO Generator**. Use Studio's first output, `EASYUSE_ANIMA_PROMPT_DATA`. All three models use the same Input node. Match the generator to your model.
 
 | Studio | Input `clip_type` | Generator | Example |
 | --- | --- | --- | --- |
 | [Anima Prompt Studio Advanced v2](anima-prompt-studio-advanced.en.md) | `qwen_image` | [AiO Generator (Anima)](#anima) | [Anima JSON](../example_workflows/EasyUse_Anima_First_Image_release_en.json) |
 | [MOSS Prompt Studio or Advanced](moss-prompt-studio.en.md) | `moss_image` | [AiO Generator (MOSS)](#moss) | [MOSS JSON](../example_workflows/EasyUse_Anima_MOSS_PE_release_en.json) |
-| [Krea2 Prompt Studio](prompt-enhancer.en.md) | `krea2` | [AiO Generator (Krea2)](#krea2) | [Krea2 JSON](../example_workflows/EasyUse_Anima_Krea2_PE_release_en.json) |
+| [Krea2 Prompt Studio](krea2-prompt-studio.en.md) | `krea2` | [AiO Generator (Krea2)](#krea2) | [Krea2 JSON](../example_workflows/EasyUse_Anima_Krea2_PE_release_en.json) |
 
 In MOSS and Krea2, checking **PE** applies the default instruction to that field. To write your own, add [Prompt Enhancer Settings (PE)](prompt-enhancer.en.md) between Studio and Input.
 

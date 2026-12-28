@@ -20,6 +20,8 @@ Edit the prompt in Studio, select your files in Input, then run the generator fo
 
 ## Guides / 가이드
 
+[모델별 사용법과 노드 문서 / Browse all guides](docs/README.md)
+
 | | 한국어 | English |
 | --- | --- | --- |
 | Start | [설치와 모델 선택](README.ko.md#설치) | [Installation and model files](README.en.md#installation) |

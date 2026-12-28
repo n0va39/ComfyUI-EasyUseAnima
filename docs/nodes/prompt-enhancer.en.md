@@ -1,6 +1,10 @@
 # Prompt enhancement for MOSS and Krea2
 
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](prompt-enhancer.ko.md)
+
 **AiO rewrites only the fields marked PE, just before image generation.** Studio keeps the original text and string outputs. PE uses the local text encoder selected in Input and ComfyUI's [Generate Text](https://github.com/Comfy-Org/ComfyUI/blob/v0.50.0/comfy_extras/nodes_textgen.py).
+
+[Assign MOSS boxes](moss-prompt-studio.en.md) · [Write Krea2 captions](krea2-prompt-studio.en.md)
 
 ## Try a workflow
 

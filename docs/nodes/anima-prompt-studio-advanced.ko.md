@@ -1,5 +1,7 @@
 # Anima Prompt Studio Advanced / Advanced v2
 
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-prompt-studio-advanced.en.md)
+
 `EasyUse Anima/Prompt`
 
 **AiO에 연결할 때는 고급 v2**를 선택하세요. 출력 하나에 프롬프트와 크기가 함께 들어갑니다. `EASYUSE_ANIMA_PROMPT_DATA`를 **Easy Use Anima Input**에 연결하세요.

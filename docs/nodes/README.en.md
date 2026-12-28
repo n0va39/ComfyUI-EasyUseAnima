@@ -11,7 +11,7 @@ Search for the names below in ComfyUI. Linked names open the guide or an example
 | Organize tags and send them to Anima AiO | [Anima Prompt Studio Advanced v2](anima-prompt-studio-advanced.en.md) |
 | Draw boxes for objects, people and lettering | [MOSS Prompt Studio](moss-prompt-studio.en.md) |
 | Assign a field to one or more boxes | [MOSS Prompt Studio Advanced](moss-prompt-studio.en.md#moss-prompt-studio-advanced) |
-| Write the scene, subject and style in separate fields | [Krea2 Prompt Studio](prompt-enhancer.en.md) |
+| Write the scene, subject and style in separate fields | [Krea2 Prompt Studio](krea2-prompt-studio.en.md) |
 | Change the rewrite instruction for checked MOSS or Krea2 fields | [Prompt Enhancer Settings (PE)](prompt-enhancer.en.md) |
 | Select model files and CLIP type for any of the three models | [Easy Use Anima Input](anima-aio-generator.en.md) |
 | Generate with Anima and set Highres, Detailer or Save | [AiO Generator (Anima)](anima-aio-generator.en.md#anima) |

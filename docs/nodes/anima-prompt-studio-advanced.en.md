@@ -1,5 +1,7 @@
 # Anima Prompt Studio Advanced / Advanced v2
 
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-prompt-studio-advanced.ko.md)
+
 `EasyUse Anima/Prompt`
 
 **For AiO, choose Anima Prompt Studio Advanced v2.** It sends your prompts and image size through one `EASYUSE_ANIMA_PROMPT_DATA` output. Connect it to **Easy Use Anima Input**.

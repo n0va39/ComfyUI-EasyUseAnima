@@ -1,9 +1,10 @@
 # Anima Prompt Studio
 
-Category: `EasyUse Anima/Prompt`
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-prompt-studio.ko.md)
 
-This node has the same outputs and prompt-building behavior as `Anima Prompt
-Builder`, but adds editing helpers inside the node UI.
+Use **Anima Prompt Studio** to see tag suggestions and color highlighting as you type. It produces the same text outputs as [Prompt Builder](anima-prompt-builder.en.md). For a direct connection to AiO Input, use [Advanced v2](anima-prompt-studio-advanced.en.md).
+
+`EasyUse Anima/Prompt`
 
 ![Anima Prompt Studio](../images/nodes/anima-prompt-studio.png)
 

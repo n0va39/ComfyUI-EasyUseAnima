@@ -1,25 +1,14 @@
 # Anima Image Scale By Multiple
 
-카테고리: `EasyUse Anima/Image`
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-image-scale-by-multiple.en.md)
 
-입력:
+이미지 크기를 32의 배수로 맞추려면 `multiple`을 `32`로 놓고 `scale_by`에 원하는 배율을 입력하세요. 비율을 유지하며 크기를 조정하므로 실제 배율은 `applied_scale`에서 확인하세요.
 
-- `image`
-- `scale_by`
-- `upscale_method`
-- `multiple`
-- `max_long_edge`
+`EasyUse Anima/Image`
 
-출력:
+입력 `image` · `scale_by` · `upscale_method` · `multiple` · `max_long_edge`
 
-- `image`
-- `width`
-- `height`
-- `applied_scale`
-
-원본 비율을 유지하면서 출력 너비와 높이가 지정 배수에 맞도록 가장 가까운 유효
-배율로 이미지를 확대합니다. Highres, 최적화 노드, 16채널 VAE처럼 32배수 크기를
-요구하거나 선호하는 흐름에서 사용합니다.
+출력 `image` · `width` · `height` · `applied_scale`
 
 ## 주요 동작
 

@@ -1,18 +1,14 @@
 # Anima LoRA Preset
 
+[Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](anima-lora-preset.ko.md)
+
 Keep a set of LoRAs and strengths in a profile. Connect `LORA_STACK` to `lora_stack` on AiO and switch profiles to change the set. Use the trigger toggle on a row to keep the LoRA without its trigger words.
 
 [See a preset wired into the v1 workflow](../Anima%20AiO/ANIMA_Easy_Use_workflow_v1_EN.md)
 
-Category: `EasyUse Anima/LoRA`
+`EasyUse Anima/LoRA`
 
-Outputs:
-
-- `style_prompt`
-- `LORA_STACK`
-- `trigger_words`
-- `active_loras`
-- `profile_index`
+Outputs `style_prompt` · `LORA_STACK` · `trigger_words` · `active_loras` · `profile_index`
 
 ![Anima LoRA Preset](../images/nodes/anima-lora-preset.png)
 

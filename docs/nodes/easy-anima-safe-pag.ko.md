@@ -1,5 +1,7 @@
 # Easy Anima Safe PAG
 
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](easy-anima-safe-pag.en.md)
+
 Anima/Cosmos/Predict2 계열 MODEL에 적용하는 패치입니다. 추가 모델 파일이나 외부
 Safe PAG 노드팩 없이 `MODEL → Easy Anima Safe PAG → KSampler`로 연결합니다.
 

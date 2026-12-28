@@ -11,7 +11,7 @@ ComfyUI 한국어 화면에 표시되는 이름입니다. 노드 이름을 누�
 | 품질·장면·제외 태그를 나눠 쓰고 Anima AiO로 보내기 | [Anima 프롬프트 스튜디오 고급 v2](anima-prompt-studio-advanced.ko.md) |
 | 사물·인물·글자의 위치 그리기 | [MOSS 프롬프트 스튜디오](moss-prompt-studio.ko.md) |
 | 여러 박스에 같은 설명 적용하기 | [MOSS 프롬프트 스튜디오 고급](moss-prompt-studio.ko.md#moss-prompt-studio-advanced) |
-| 장면·피사체·화풍을 문장으로 나눠 쓰기 | [Krea2 프롬프트 스튜디오](prompt-enhancer.ko.md) |
+| 장면·피사체·화풍을 문장으로 나눠 쓰기 | [Krea2 프롬프트 스튜디오](krea2-prompt-studio.ko.md) |
 | MOSS·Krea2에서 PE를 체크한 칸의 지시문 바꾸기 | [프롬프트 강화 설정 (PE)](prompt-enhancer.ko.md) |
 | 세 모델의 파일과 CLIP 유형 고르기 | [Easy Use Anima Input](anima-aio-generator.ko.md) |
 | Anima로 생성하고 확대·보정·저장 설정하기 | [AiO Generator (Anima)](anima-aio-generator.ko.md#anima) |

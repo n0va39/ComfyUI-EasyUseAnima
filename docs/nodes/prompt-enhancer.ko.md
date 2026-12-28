@@ -1,6 +1,10 @@
 # MOSS·Krea2 프롬프트 강화 (PE)
 
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](prompt-enhancer.en.md)
+
 **체크한 칸만 AiO에서 이미지 생성 직전에 다시 씁니다.** Studio의 원문과 문자열 출력은 그대로 남습니다. 처리에는 Input에서 선택한 로컬 텍스트 인코더와 ComfyUI의 [Generate Text](https://github.com/Comfy-Org/ComfyUI/blob/v0.50.0/comfy_extras/nodes_textgen.py)를 사용합니다.
+
+[MOSS에서 박스 지정하기](moss-prompt-studio.ko.md) · [Krea2에서 문장 나누기](krea2-prompt-studio.ko.md)
 
 ## 바로 실행해 보기
 

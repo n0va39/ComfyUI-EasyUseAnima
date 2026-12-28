@@ -1,12 +1,14 @@
 # AiO Generator (Anima / MOSS / Krea2)
 
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-aio-generator.en.md)
+
 **Studio → Easy Use Anima Input → AiO Generator** 순서로 연결하세요. Studio의 첫 출력 `EASYUSE_ANIMA_PROMPT_DATA`를 사용합니다. 세 모델 모두 Input을 함께 쓰고 생성 노드는 모델에 맞춰 고릅니다.
 
 | Studio | Input의 `clip_type` | 생성 노드 | 예제 |
 | --- | --- | --- | --- |
 | [Anima 프롬프트 스튜디오 고급 v2](anima-prompt-studio-advanced.ko.md) | `qwen_image` | [AiO Generator (Anima)](#anima) | [Anima JSON](../example_workflows/EasyUse_Anima_First_Image_release_ko.json) |
 | [MOSS 프롬프트 스튜디오 또는 고급](moss-prompt-studio.ko.md) | `moss_image` | [AiO Generator (MOSS)](#moss) | [MOSS JSON](../example_workflows/EasyUse_Anima_MOSS_PE_release_ko.json) |
-| [Krea2 프롬프트 스튜디오](prompt-enhancer.ko.md) | `krea2` | [AiO Generator (Krea2)](#krea2) | [Krea2 JSON](../example_workflows/EasyUse_Anima_Krea2_PE_release_ko.json) |
+| [Krea2 프롬프트 스튜디오](krea2-prompt-studio.ko.md) | `krea2` | [AiO Generator (Krea2)](#krea2) | [Krea2 JSON](../example_workflows/EasyUse_Anima_Krea2_PE_release_ko.json) |
 
 MOSS와 Krea2에서 **PE**를 체크하면 기본 지시문으로 해당 칸을 다듬습니다. 지시문을 직접 쓰려면 Studio와 Input 사이에 [프롬프트 강화 설정 (PE)](prompt-enhancer.ko.md)을 끼우세요.
 

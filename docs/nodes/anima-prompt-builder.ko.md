@@ -1,16 +1,12 @@
 # Anima Prompt Builder
 
-카테고리: `EasyUse Anima/Prompt`
+[노드 찾기](README.ko.md) · [첫 그림](../../README.ko.md) · [English](anima-prompt-builder.en.md)
 
-출력:
+장면은 `prompt`에 쓰고 자주 쓰는 품질 태그는 `quality_tags`에 따로 넣으세요. 합친 문장은 `prompt` 출력에서 받아 텍스트 인코더에 연결합니다.
 
-- `prompt`
-- `anima_mod_guidance_quality_tags`
-- `use_anima_mod_guidance`
-- `metadata_prompt`
+`EasyUse Anima/Prompt`
 
-NAIA와 Anima Mod Guidance workflow를 위해 여러 입력칸을 조합해 정리된
-프롬프트를 만듭니다.
+출력 `prompt` · `anima_mod_guidance_quality_tags` · `use_anima_mod_guidance` · `metadata_prompt`
 
 ![Anima Prompt Builder](../images/nodes/anima-prompt-builder.png)
 

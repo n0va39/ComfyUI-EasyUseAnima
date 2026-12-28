@@ -57,7 +57,7 @@
 
 ## Krea2
 
-[Krea2 예제 열기](docs/example_workflows/EasyUse_Anima_Krea2_PE_release_ko.json) · [칸별 프롬프트 강화](docs/nodes/prompt-enhancer.ko.md)
+[Krea2 예제 열기](docs/example_workflows/EasyUse_Anima_Krea2_PE_release_ko.json) · [Krea2 프롬프트 스튜디오](docs/nodes/krea2-prompt-studio.ko.md) · [칸별 프롬프트 강화](docs/nodes/prompt-enhancer.ko.md)
 
 ![Krea2 스튜디오에서 전체 장면에만 PE를 켠 화면과 푸른 저녁 승강장의 로봇](docs/assets/images/guide/krea-ko.jpg)
 
