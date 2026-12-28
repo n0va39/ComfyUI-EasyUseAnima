@@ -15,4 +15,4 @@
 | AiO | [모델 선택과 저장 옵션](nodes/anima-aio-generator.ko.md) | [Model selection and saving](nodes/anima-aio-generator.en.md) |
 | Nodes | [기능으로 노드 찾기](nodes/README.ko.md) | [Find a node by task](nodes/README.en.md) |
 
-[Anima v1 / v6.0](Anima%20AiO/README.md) · [API access](api-access.md) · [Development](development/README.md) · [Architecture](architecture/README.md)
+[Anima v1 / v6.0](Anima%20AiO/README.md) · [API access](api-access.md) · [AiO hooks](extensions/README.md) · [Development](development/README.md) · [Architecture](architecture/README.md)
