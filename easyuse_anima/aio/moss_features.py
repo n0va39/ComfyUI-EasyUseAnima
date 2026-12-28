@@ -10,7 +10,10 @@ from copy import deepcopy
 
 from ..infrastructure.comfy.invocation import _node_output_tuple
 from ..infrastructure.comfy.wiring import resolve_comfy_host_helper
-from ..prompt.data import _advanced_outputs_from_prompt_data, _apply_prompt_data_overrides
+from ..prompt.data import (
+    _advanced_outputs_from_prompt_data,
+    _apply_prompt_data_overrides,
+)
 from .prompt_enhancement import FieldPlan
 
 MOSS_FEATURE_DEFAULTS = {

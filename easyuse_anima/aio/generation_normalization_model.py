@@ -3,14 +3,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from .moss_features import normalize_moss_settings
-
 from .generation_defaults import (
     AIO_AURA_FLOW_SHIFT_MAX,
     AIO_AURA_FLOW_SHIFT_MIN,
     AIO_GENERATION_DEFAULT_SETTINGS,
     AIO_GENERATION_STAGE_IDS,
 )
+from .moss_features import normalize_moss_settings
 
 ValueHelper = Callable[..., Any]
 

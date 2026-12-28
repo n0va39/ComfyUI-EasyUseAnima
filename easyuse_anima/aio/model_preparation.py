@@ -23,9 +23,9 @@ from .generation_migrations import (
     AIO_MODEL_PATCH_ORDER_REVISION,
 )
 from .model_profiles import aio_model_profile
-from .snapref import SNAPREF_HOOK_ID
-from .optimization import optimization_provider, resolve_dave_mask
 from .moss_features import apply_moss_slg, moss_slg_settings
+from .optimization import optimization_provider, resolve_dave_mask
+from .snapref import SNAPREF_HOOK_ID
 
 logger = logging.getLogger("ComfyUI-EasyUseAnima")
 

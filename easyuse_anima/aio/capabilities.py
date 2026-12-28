@@ -6,7 +6,11 @@ import inspect
 from typing import Any
 
 from ..infrastructure.comfy.wiring import resolve_comfy_host_helper
-from .optimization import OPTIMIZATION_PROVIDERS, optimization_manifest, optimization_provider
+from .optimization import (
+    OPTIMIZATION_PROVIDERS,
+    optimization_manifest,
+    optimization_provider,
+)
 
 CAPABILITY_CONTRACT_VERSION = 1
 SAMPLING_STAGES = ("sampler", "highres", "detailer", "upscale")

@@ -18,12 +18,14 @@ from ..prompt.conditioning import (
     ANIMA_MOD_GUIDANCE_MODE_FROM_PROMPT_DATA,
 )
 from ..seed.reservation import SEED_CONTROL_FIXED
-from .optimization import TORCH_COMPILE_DEFAULTS
 from .generation_migrations import (
     AIO_GENERATION_SETTINGS_CURRENT_VERSION as AIO_GENERATION_SETTINGS_VERSION,
+)
+from .generation_migrations import (
     AIO_GENERATION_SETTINGS_SCHEMA,
     AIO_GENERATION_STAGE_IDS,
 )
+from .optimization import TORCH_COMPILE_DEFAULTS
 
 AIO_SPECIAL_SEED_RANDOM = -1
 AIO_SPECIAL_SEED_INCREMENT = -2

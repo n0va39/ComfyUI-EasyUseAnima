@@ -20,8 +20,8 @@ from .model_preparation import (
     _aio_sage_attention_in_stage,
     _aio_sage_attention_mode,
 )
-from .negpip import _aio_negpip_cache_signature
 from .moss_features import moss_slg_settings
+from .negpip import _aio_negpip_cache_signature
 
 AIO_FIRST_PASS_CACHE_MAX_ENTRIES = 2
 AIO_FIRST_PASS_CACHE_MAX_BYTES = 512 * 1024 * 1024

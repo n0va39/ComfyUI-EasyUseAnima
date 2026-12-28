@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+
 from .optimization import TORCH_COMPILE_DEFAULTS
 
 AIO_TORCH_COMPILE_RECOMMENDATION_POLICY_VERSION = "recommendation-v2"

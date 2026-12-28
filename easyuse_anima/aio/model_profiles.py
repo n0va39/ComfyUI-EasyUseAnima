@@ -7,8 +7,12 @@ from dataclasses import dataclass
 from typing import Any
 
 from .capabilities import aio_feature_support
+from .moss_features import (
+    moss_feature_provider,
+    moss_slg_settings,
+    normalize_moss_settings,
+)
 from .optimization import optimization_provider
-from .moss_features import moss_feature_provider, moss_slg_settings, normalize_moss_settings
 
 
 @dataclass(frozen=True)
