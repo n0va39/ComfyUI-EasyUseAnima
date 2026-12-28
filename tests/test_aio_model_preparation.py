@@ -561,7 +561,18 @@ class AIOModelPreparationMoveTests(unittest.TestCase):
                 return (f"{model}>fp16",)
 
         class TorchCompile:
-            def patch(self, model, *args):
+            RETURN_TYPES = ("MODEL",)
+            FUNCTION = "patch"
+
+            @classmethod
+            def INPUT_TYPES(cls):
+                return {"required": {name: ("CONTROL",) for name in (
+                    "model", "backend", "fullgraph", "mode", "dynamic", "dynamo_cache_size_limit",
+                    "compile_transformer_blocks_only", "debug_compile_keys",
+                )}, "optional": {"disable_dynamic_vram": ("BOOLEAN",)}}
+
+            def patch(self, model, backend, fullgraph, mode, dynamic, dynamo_cache_size_limit,
+                      compile_transformer_blocks_only, debug_compile_keys, disable_dynamic_vram=False):
                 calls.append("TorchCompileModelAdvanced")
                 return (f"{model}>compile",)
 
@@ -641,8 +652,20 @@ class AIOModelPreparationMoveTests(unittest.TestCase):
                 return ("sage",)
 
         class TorchCompile:
-            def patch(self, *args):
-                calls.append(("compile", *args))
+            RETURN_TYPES = ("MODEL",)
+            FUNCTION = "patch"
+
+            @classmethod
+            def INPUT_TYPES(cls):
+                return {"required": {name: ("CONTROL",) for name in (
+                    "model", "backend", "fullgraph", "mode", "dynamic", "dynamo_cache_size_limit",
+                    "compile_transformer_blocks_only", "debug_compile_keys",
+                )}, "optional": {"disable_dynamic_vram": ("BOOLEAN",)}}
+
+            def patch(self, model, backend, fullgraph, mode, dynamic, dynamo_cache_size_limit,
+                      compile_transformer_blocks_only, debug_compile_keys, disable_dynamic_vram=False):
+                calls.append(("compile", model, backend, fullgraph, mode, dynamic, dynamo_cache_size_limit,
+                              compile_transformer_blocks_only, debug_compile_keys, disable_dynamic_vram))
                 return ("compile",)
 
         classes = {

@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 from ..infrastructure.filesystem.atomic_json import (
-    AtomicJsonStore,
+    AtomicJsonStore as AtomicJsonStore,
     create_atomic_json_store,
 )
 from ..infrastructure.filesystem.paths import USER_DATA_DIR

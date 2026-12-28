@@ -62,11 +62,11 @@ MOSS와 Krea2의 Spectrum 예측 가속은 검토된 공개 모델 패치를 통
 최초 생성·Highres·Detailer·USDU 샘플링에서 사용할 수 있습니다. AiO는 공개
 입력, MODEL 출력과 명시적인 `patch` 인자를 확인한 뒤 `SpectrumMossModelPatch` /
 `SpectrumKrea2ModelPatch`를 호출합니다. Spectrum의 별도 capability 메타데이터는
-필요하지 않으며 지원 모델·단계는 AiO가 관리합니다. 기존 제공자의 메타데이터가
-있으면 선언한 단계 제한을 유지하고 호환되지 않는 선언은 거부합니다.
-정식 ID가 없을 때는 베타·포크의 기존 `NativeMossSpectrumPatch` /
-`NativeKrea2SpectrumPatch` ID를 사용하며, 이 경우 기존 capability 마커가 필요합니다.
-정식 제공자가 호환되지 않으면 이전 ID로 우회하지 않습니다. 예측 구현은
+사용하지 않으며 지원 모델·단계는 AiO가 관리합니다. 이전 `Native*` ID와
+전용 capability 마커 지원은 종료했습니다. 옛 Spectrum 베타·포크는 공개 패치를
+포함하는 버전으로 갱신해야 합니다. 검증 기준은 MOSS `58848d4`,
+MOSS/Krea2 통합 `9cd1055`이며 같은 공개 계약의 후속 버전도 사용할 수 있습니다.
+저장된 AiO 샘플링 설정은 유지됩니다. 예측 구현은
 Spectrum이 소유하며 AiO에 복제하지 않습니다. 공개 패치는 `steps` 입력을 유지하지만
 실제 샘플러의 시그마 스케줄을 사용합니다.
 

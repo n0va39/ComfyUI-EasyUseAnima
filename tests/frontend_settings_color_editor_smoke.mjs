@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createFakeDocument, descendants } from "./frontend_support/fake_dom.mjs";
 
-function dataModule(relativePath) {
-  const source = readFileSync(new URL(relativePath, import.meta.url), "utf8");
+function dataModule(relativePath, replacements = {}) {
+  let source = readFileSync(new URL(relativePath, import.meta.url), "utf8");
+  for (const [specifier, replacement] of Object.entries(replacements)) {
+    source = source.replaceAll(JSON.stringify(specifier), JSON.stringify(replacement));
+  }
   return "data:text/javascript;base64," + Buffer.from(source).toString("base64");
 }
 
@@ -408,5 +411,126 @@ assert.ok(
   updateCalls.every((call) => call.type === "text"),
   "Every color update must preserve the text setting type",
 );
+
+// Exercise the actual snapshot consumers, including the Regional event listener.
+const constantsUrl = dataModule("../web/js/prompt_studio/constants.js");
+const utilsUrl = dataModule("../web/js/prompt_studio/utils.js", {
+  "./constants.js": constantsUrl,
+});
+const settingsDependenciesUrl = "data:text/javascript;base64," + Buffer.from(`
+  export async function easyuseAnimaGetSettings() { return null; }
+  export function easyuseAnimaClassifyPrompt() {}
+  export function easyuseAnimaLanguage() { return "en"; }
+  export function easyuseAnimaText(table, key) { return table.en[key] || key; }
+  export function registerExternalAutocompleteInput() {}
+  export const renderers = [];
+  export function createPromptHighlightRenderer(options) {
+    renderers.push(options);
+    return () => "";
+  }
+`).toString("base64");
+const studioSettings = await import(dataModule("../web/js/prompt_studio/settings.js", {
+  "../easyuse_anima_api.js": settingsDependenciesUrl,
+  "./constants.js": constantsUrl,
+  "./utils.js": utilsUrl,
+}));
+const { SECTION_STYLES, DEFAULT_SECTION_COLORS } = await import(constantsUrl);
+const regionalAdapter = await import(dataModule("../web/js/prompt_studio/regional/editor_adapter.js", {
+  "../../easyuse_anima_api.js": settingsDependenciesUrl,
+  "../../easyuse_anima_i18n.js": settingsDependenciesUrl,
+  "../../autocomplete/entry_lifecycle.js": settingsDependenciesUrl,
+  "../highlight_core.js": settingsDependenciesUrl,
+  "../highlight_overlay_core.js": dataModule("../web/js/prompt_studio/highlight_overlay_core.js"),
+  "../highlight_revision.js": dataModule("../web/js/prompt_studio/highlight_revision.js"),
+  "./constants.js": dataModule("../web/js/prompt_studio/regional/constants.js"),
+  "../utils.js": utilsUrl,
+}));
+const { renderers } = await import(settingsDependenciesUrl);
+const regionalTokenStyle = renderers[0].tokenStyle;
+const originalStyles = structuredClone(SECTION_STYLES);
+const originalDefaults = structuredClone(DEFAULT_SECTION_COLORS);
+const styleReferences = { ...SECTION_STYLES };
+const regionalSections = Object.keys(SECTION_STYLES).filter((key) => key !== "lora");
+const originalRegionalStyles = Object.fromEntries(
+  regionalSections.map((section) => [section, regionalTokenStyle({ section })]),
+);
+const previousGlobals = Object.fromEntries(
+  ["document", "window", "CustomEvent"].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]),
+);
+let regionalRefreshes = 0;
+try {
+  globalThis.document = {
+    documentElement: { style: { removeProperty() {} } },
+    querySelectorAll: () => [{ __easyuseAnimaHighlightRefresh(force) {
+      assert.equal(force, true);
+      regionalRefreshes += 1;
+    } }],
+  };
+  globalThis.window = new EventTarget();
+  globalThis.CustomEvent = class extends Event {
+    constructor(type, { detail }) {
+      super(type);
+      this.detail = detail;
+    }
+  };
+  regionalAdapter.installPromptStudioRegionalAdapter();
+  await Promise.resolve();
+
+  function applySnapshot(snapshot) {
+    const previousRefreshes = regionalRefreshes;
+    const previousRevision = studioSettings.PROMPT_STUDIO_SETTINGS.renderRevision;
+    studioSettings.applyPromptStudioSettings(snapshot);
+    window.dispatchEvent(new CustomEvent("easyuse-anima-settings-updated", { detail: snapshot }));
+    assert.equal(regionalRefreshes, previousRefreshes + 1, "Regional settings must refresh existing inputs");
+    assert.equal(studioSettings.PROMPT_STUDIO_SETTINGS.renderRevision, previousRevision + 1);
+    for (const [key, reference] of Object.entries(styleReferences)) {
+      assert.equal(SECTION_STYLES[key], reference, "Snapshot updates must retain renderer style references");
+    }
+    assert.deepEqual(DEFAULT_SECTION_COLORS, originalDefaults, "User colors must never mutate defaults");
+  }
+
+  const customizedSnapshot = {
+    "prompt_studio.colors": JSON.stringify(Object.fromEntries(
+      Object.keys(SECTION_STYLES).map((key) => [key, "#123456"]),
+    )),
+  };
+  for (const clearedSnapshot of [
+    { "prompt_studio.colors": "" },
+    {},
+    { "prompt_studio.colors": "{}" },
+    { "prompt_studio.colors": "{invalid" },
+    { "prompt_studio.colors": '{"general":"invalid","unknown":""}' },
+  ]) {
+    applySnapshot(customizedSnapshot);
+    assert.equal(SECTION_STYLES.general.color, "#123456");
+    assert.equal(SECTION_STYLES.general.background, "rgba(18, 52, 86, 0.18)");
+    assert.equal(SECTION_STYLES.unknown.background, "transparent");
+    assert.match(regionalTokenStyle({ section: "general" }), /color: #123456/);
+    assert.match(regionalTokenStyle({ section: "general" }), /background: rgba\(18, 52, 86, 0\.18\)/);
+    assert.doesNotMatch(regionalTokenStyle({ section: "unknown" }), /background:/);
+
+    applySnapshot(clearedSnapshot);
+    assert.deepEqual(SECTION_STYLES, originalStyles, "Empty or invalid snapshots must restore exact defaults");
+    for (const section of regionalSections) {
+      assert.equal(regionalTokenStyle({ section }), originalRegionalStyles[section]);
+    }
+  }
+
+  applySnapshot(customizedSnapshot);
+  applySnapshot({ "prompt_studio.colors": '{"quality":"#abcdef","unrecognized":"#123456"}' });
+  assert.equal(SECTION_STYLES.quality.color, "#abcdef");
+  assert.equal(SECTION_STYLES.quality.background, "rgba(171, 205, 239, 0.18)");
+  assert.equal(SECTION_STYLES.unrecognized, undefined);
+  assert.match(regionalTokenStyle({ section: "quality" }), /color: #abcdef/);
+  for (const section of regionalSections.filter((key) => key !== "quality")) {
+    assert.deepEqual(SECTION_STYLES[section], originalStyles[section], "Omitted colors must restore defaults");
+    assert.equal(regionalTokenStyle({ section }), originalRegionalStyles[section]);
+  }
+} finally {
+  for (const [key, descriptor] of Object.entries(previousGlobals)) {
+    if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+    else delete globalThis[key];
+  }
+}
 
 console.log("Settings color editor smoke passed.");

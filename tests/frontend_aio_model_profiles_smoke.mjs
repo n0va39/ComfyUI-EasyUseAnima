@@ -117,7 +117,8 @@ assert.deepEqual(restoredRawKrea, rawKrea, "RAW/custom sampling is never reset t
 
 const entry = readFileSync(new URL("../web/js/easyuse_anima_aio.js", import.meta.url), "utf8");
 const mossTextKeys = entry.split("\n").map((line) => line.match(/^\s*"(moss\.[^"]+)":/)).filter(Boolean).map((match) => match[1]);
-assert.equal(new Set(mossTextKeys).size, 30);
+assert.equal(new Set(mossTextKeys).size, 31);
+assert.ok(mossTextKeys.includes("moss.prompt.routing"));
 for (const key of new Set(mossTextKeys)) {
   assert.equal(mossTextKeys.filter((candidate) => candidate === key).length, 4, `${key} is present in every locale`);
 }
@@ -155,7 +156,7 @@ function modelInfo(family, features, contractVersion = 1) {
   }] } } };
 }
 const forecast = {
-  supported: true, status: "available", stages: ["sampler"],
+  supported: true, status: "available", stages: ["sampler", "highres", "detailer", "upscale"],
   provider: "ComfyUI-Spectrum-KSampler", adapter: "SpectrumMossModelPatch", reason_code: "",
 };
 const allStages = { supported: true, status: "available", stages: ["sampler", "highres", "detailer", "upscale"], provider: "", adapter: "", reason_code: "" };
@@ -181,7 +182,7 @@ aioUpdateModelCapabilities({
   modelProfile_anima: modelInfo("anima", { spectrum: allStages, mod_guidance: allStages }),
 });
 assert.equal(aioModelProfile("moss_image").feature("spectrum", "sampler").supported, true);
-assert.equal(aioModelProfile("moss_image").capabilities.spectrum, false, "legacy stage editors must remain conservative");
+assert.equal(aioModelProfile("moss_image").capabilities.spectrum, true);
 assert.equal(aioModelProfile("moss_image").capabilities.artistMix, true);
 assert.equal(aioModelProfile("moss_image").capabilities.hooks, true);
 assert.equal(aioModelProfile("anima").capabilities.spectrum, true);
@@ -189,13 +190,18 @@ assert.equal(aioModelProfile("anima").capabilities.modGuidance, true);
 assert.equal(aioModelProfile("krea2").feature("spectrum", "sampler").supported, false, "capability cache is separated by family");
 for (const stage of ["highres", "detailer", "upscale"]) {
   const capability = aioModelProfile("moss_image").feature("spectrum", stage);
-  assert.equal(capability.supported, false);
-  assert.equal(capability.reason_code, "stage_not_supported");
+  assert.equal(capability.supported, true);
+  assert.equal(capability.adapter, "SpectrumMossModelPatch");
 }
+const unknownStage = aioModelProfile("moss_image").feature("spectrum", "future_stage");
+assert.equal(unknownStage.supported, false);
+assert.equal(unknownStage.reason_code, "stage_not_supported");
 for (const status of ["missing_dependency", "incompatible"]) {
-  aioUpdateModelCapabilities({modelProfile_moss_image: modelInfo("moss_image", {spectrum: {...forecast, supported: false, status, reason_code: `native_moss_adapter_${status}`}})});
+  const reason = `moss_model_patch_${status === "missing_dependency" ? "missing" : status}`;
+  aioUpdateModelCapabilities({modelProfile_moss_image: modelInfo("moss_image", {spectrum: {...forecast, supported: false, status, stages: [], reason_code: reason}})});
   assert.equal(aioModelProfile("moss_image").feature("spectrum", "sampler").supported, false);
   assert.equal(aioModelProfile("moss_image").feature("spectrum", "sampler").status, status);
+  assert.equal(aioModelProfile("moss_image").feature("spectrum", "sampler").reason_code, reason);
 }
 for (const invalid of [modelInfo("moss_image", {spectrum: forecast}, 2), modelInfo("krea2", {spectrum: forecast}), null]) {
   aioUpdateModelCapabilities({modelProfile_moss_image: modelInfo("moss_image", {spectrum: forecast})});

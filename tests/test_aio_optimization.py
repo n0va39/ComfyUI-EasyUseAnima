@@ -88,6 +88,47 @@ class AIOOptimizationTests(unittest.TestCase):
             "moss_image", "torch_compile", "kj", lookup,
         )[1], "available")
 
+    def test_compile_feature_matches_provider_availability_for_every_model(self):
+        class Incompatible(KJCompile):
+            RETURN_TYPES = ("IMAGE",)
+        for family in ("anima", "moss_image", "krea2"):
+            for provider_lookup, expected in (
+                (lambda _: None, "missing_dependency"),
+                (lambda _: Incompatible, "incompatible"),
+                (lookup, "available"),
+            ):
+                with self.subTest(family=family, status=expected):
+                    feature = capabilities.aio_feature_support(
+                        family, "torch_compile", node_lookup=provider_lookup,
+                    )
+                    self.assertEqual(feature["status"], expected)
+                    self.assertEqual(feature["supported"], expected == "available")
+                    saved = self.settings(family, enabled=True)
+                    before = copy.deepcopy(saved)
+                    if expected == "available":
+                        model_profiles.validate_aio_model_settings(saved, node_lookup=provider_lookup)
+                    else:
+                        with self.assertRaisesRegex(ValueError, expected):
+                            model_profiles.validate_aio_model_settings(saved, node_lookup=provider_lookup)
+                    self.assertEqual(saved, before)
+
+    def test_alternative_provider_enables_feature_without_replacing_saved_selection(self):
+        only_block = {"AnimaBlockCompile": BlockCompile}.get
+        self.assertTrue(capabilities.aio_feature_support(
+            "anima", "torch_compile", node_lookup=only_block,
+        )["supported"])
+        for family in ("moss_image", "krea2"):
+            self.assertFalse(capabilities.aio_feature_support(
+                family, "torch_compile", node_lookup=only_block,
+            )["supported"])
+        saved = self.settings(enabled=True, provider="kj")
+        before = copy.deepcopy(saved)
+        with self.assertRaisesRegex(ValueError, "kj.*missing_dependency"):
+            model_profiles.validate_aio_model_settings(saved, node_lookup=only_block)
+        self.assertEqual(saved, before)
+        saved["model_patches"]["kj"]["torch_compile"]["provider"] = "anima_block_compile"
+        model_profiles.validate_aio_model_settings(saved, node_lookup=only_block)
+
     def test_selected_provider_is_validated_and_inactive_unknown_is_preserved(self):
         for family in ("anima", "moss_image", "krea2"):
             settings = self.settings(family, enabled=False, provider="future_compiler")
@@ -125,6 +166,30 @@ class AIOOptimizationTests(unittest.TestCase):
         disabled = first_pass_cache._aio_first_pass_model_patch_plan(patches)
         patches["kj"]["torch_compile"]["provider"] = "future_compiler"
         self.assertEqual(disabled, first_pass_cache._aio_first_pass_model_patch_plan(patches))
+
+    def test_kj_execution_validates_selected_provider_and_model_output(self):
+        class InvalidResult(KJCompile):
+            outputs = ()
+
+            def patch(self, model, backend, fullgraph, mode, dynamic, dynamo_cache_size_limit,
+                      compile_transformer_blocks_only, debug_compile_keys, disable_dynamic_vram=False):
+                return self.outputs
+
+        with patch_comfy_helper(model_preparation, "_find_comfy_node_class", side_effect=lambda name: (
+            BlockCompile if name == "AnimaBlockCompile" else None
+        )):
+            with self.assertRaisesRegex(RuntimeError, "kj.*missing_dependency"):
+                model_preparation._apply_aio_kj_torch_compile_patch(
+                    "model", {"torch_compile": {"enabled": True, "provider": "kj"}},
+                )
+        for outputs in ((), ("model", "extra")):
+            with self.subTest(outputs=outputs):
+                InvalidResult.outputs = outputs
+                with patch_comfy_helper(model_preparation, "_find_comfy_node_class", return_value=InvalidResult):
+                    with self.assertRaisesRegex(RuntimeError, "must return one MODEL"):
+                        model_preparation._apply_aio_kj_torch_compile_patch(
+                            "model", {"torch_compile": {"enabled": True}},
+                        )
 
     def test_block_compile_delegates_without_kj_options_and_moss_dave_uses_auto(self):
         model = SimpleNamespace(model=SimpleNamespace(

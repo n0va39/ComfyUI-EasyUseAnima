@@ -3,10 +3,12 @@ from __future__ import annotations
 import types
 import unittest
 
+from easyuse_anima.aio import model_preparation, optimization
 from easyuse_anima.aio.torch_compile_diagnostics import (
     TORCH_COMPILE_NODE_ID,
     collect_torch_compile_diagnostics,
 )
+from tests.comfy_host_fakes import patch_comfy_helper
 
 
 def _input_types():
@@ -36,6 +38,9 @@ def _input_types():
 
 
 class CompatibleTorchCompile:
+    RETURN_TYPES = ("MODEL",)
+    FUNCTION = "patch"
+
     @classmethod
     def INPUT_TYPES(cls):
         return _input_types()
@@ -219,7 +224,7 @@ class TorchCompileDiagnosticsTests(unittest.TestCase):
         self.assertFalse(payload["environment"]["kj_contract_compatible"])
 
     def test_kj_patch_signature_drift_is_fail_closed_even_with_matching_schema(self):
-        class SignatureDrift:
+        class SignatureDrift(CompatibleTorchCompile):
             @classmethod
             def INPUT_TYPES(cls):
                 return _input_types()
@@ -243,8 +248,94 @@ class TorchCompileDiagnosticsTests(unittest.TestCase):
         self.assertFalse(payload["supported"])
         self.assertEqual(payload["reason_codes"], ["kj_patch_signature_drift"])
 
+    def test_reordered_and_keyword_only_contracts_match_execution(self):
+        class Reordered(CompatibleTorchCompile):
+            def patch(self, model, dynamic, backend, mode, fullgraph, debug_compile_keys,
+                      compile_transformer_blocks_only, dynamo_cache_size_limit,
+                      disable_dynamic_vram=False):
+                return ((model, backend, fullgraph, mode, dynamic, dynamo_cache_size_limit,
+                         compile_transformer_blocks_only, debug_compile_keys, disable_dynamic_vram),)
+
+        class KeywordOnly(CompatibleTorchCompile):
+            def patch(self, *, model, backend, fullgraph, mode, dynamic, dynamo_cache_size_limit,
+                      compile_transformer_blocks_only, debug_compile_keys, disable_dynamic_vram=False):
+                return ((model, backend, fullgraph, mode, dynamic, dynamo_cache_size_limit,
+                         compile_transformer_blocks_only, debug_compile_keys, disable_dynamic_vram),)
+
+        torch, _cuda = _fake_torch()
+        settings = {
+            "enabled": True, "backend": "cudagraphs", "fullgraph": True,
+            "mode": "reduce-overhead", "dynamic": "false", "dynamo_cache_size_limit": 32,
+            "compile_transformer_blocks_only": False, "debug_compile_keys": True,
+            "disable_dynamic_vram": True,
+        }
+        for node in (Reordered, KeywordOnly):
+            with self.subTest(node=node.__name__):
+                self.assertTrue(self._collect(torch, node)["supported"])
+                self.assertEqual(optimization.optimization_provider(
+                    "anima", "torch_compile", "kj", lambda _: node,
+                ), (node, "available"))
+                with patch_comfy_helper(model_preparation, "_find_comfy_node_class", return_value=node):
+                    actual = model_preparation._apply_aio_kj_torch_compile_patch(
+                        "model", {"torch_compile": settings},
+                    )
+                self.assertEqual(actual, (
+                    "model", "cudagraphs", True, "reduce-overhead", "false", 32, False, True, True,
+                ))
+
+    def test_invalid_public_contracts_are_rejected_before_execution(self):
+        class MissingOutput(CompatibleTorchCompile):
+            RETURN_TYPES = None
+
+        class InvalidOutput(CompatibleTorchCompile):
+            RETURN_TYPES = ("IMAGE",)
+
+        class MultipleOutputs(CompatibleTorchCompile):
+            RETURN_TYPES = ("MODEL", "MODEL")
+
+        class InvalidFunction(CompatibleTorchCompile):
+            FUNCTION = "compile"
+
+        class ExtraRequiredArgument(CompatibleTorchCompile):
+            def patch(self, model, backend, fullgraph, mode, dynamic, dynamo_cache_size_limit,
+                      compile_transformer_blocks_only, debug_compile_keys,
+                      disable_dynamic_vram=False, *, new_required):
+                raise AssertionError("invalid contract must not invoke patch()")
+
+        class ImplicitArguments(CompatibleTorchCompile):
+            def patch(self, model, **kwargs):
+                raise AssertionError("invalid contract must not invoke patch()")
+
+        class PositionalOnly(CompatibleTorchCompile):
+            def patch(self, model, /, backend, fullgraph, mode, dynamic, dynamo_cache_size_limit,
+                      compile_transformer_blocks_only, debug_compile_keys, disable_dynamic_vram=False):
+                raise AssertionError("invalid contract must not invoke patch()")
+
+        torch, _cuda = _fake_torch()
+        for node, reason in (
+            (MissingOutput, "kj_node_contract_drift"),
+            (InvalidOutput, "kj_node_contract_drift"),
+            (MultipleOutputs, "kj_node_contract_drift"),
+            (InvalidFunction, "kj_node_contract_drift"),
+            (ExtraRequiredArgument, "kj_patch_signature_drift"),
+            (ImplicitArguments, "kj_patch_signature_drift"),
+            (PositionalOnly, "kj_patch_signature_drift"),
+        ):
+            with self.subTest(node=node.__name__):
+                payload = self._collect(torch, node)
+                self.assertFalse(payload["supported"])
+                self.assertEqual(payload["reason_codes"], [reason])
+                self.assertEqual(optimization.optimization_provider(
+                    "anima", "torch_compile", "kj", lambda _: node,
+                ), (None, "incompatible"))
+                with patch_comfy_helper(model_preparation, "_find_comfy_node_class", return_value=node):
+                    with self.assertRaisesRegex(RuntimeError, "kj.*incompatible"):
+                        model_preparation._apply_aio_kj_torch_compile_patch(
+                            "model", {"torch_compile": {"enabled": True}},
+                        )
+
     def test_unreadable_node_contract_and_missing_torch_remain_serializable(self):
-        class Unreadable:
+        class Unreadable(CompatibleTorchCompile):
             @classmethod
             def INPUT_TYPES(cls):
                 raise RuntimeError(r"C:\Users\alice\private-token")
@@ -265,6 +356,16 @@ class TorchCompileDiagnosticsTests(unittest.TestCase):
         )
         self.assertNotIn("alice", str(payload))
         self.assertNotIn("private-token", str(payload))
+        self.assertEqual(optimization.optimization_provider(
+            "anima", "torch_compile", "kj", lambda _: Unreadable,
+        ), (None, "incompatible"))
+        with patch_comfy_helper(model_preparation, "_find_comfy_node_class", return_value=Unreadable):
+            with self.assertRaises(RuntimeError) as raised:
+                model_preparation._apply_aio_kj_torch_compile_patch(
+                    "model", {"torch_compile": {"enabled": True}},
+                )
+        self.assertNotIn("alice", str(raised.exception))
+        self.assertNotIn("private-token", str(raised.exception))
 
 
 if __name__ == "__main__":

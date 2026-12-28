@@ -2,22 +2,23 @@
 
 ## Public Spectrum model-patch contract, 2026-10-25
 
-Base: `387868b`. Canonical `SpectrumMossModelPatch` and `SpectrumKrea2ModelPatch`
-providers no longer need `SPECTRUM_CAPABILITIES` or custom model-input metadata.
+Canonical `SpectrumMossModelPatch` and `SpectrumKrea2ModelPatch` are the supported
+provider IDs. AiO no longer reads custom Spectrum capability metadata.
 AiO validates their public `INPUT_TYPES`, MODEL output, `FUNCTION = patch` and
 explicit callable arguments. Its reviewed mapping enables sampler, Highres,
 Detailer and Upscale. The public `steps` argument remains compatible, while
 Spectrum derives forecast scheduling from each actual sampler invocation.
 
-When beta/fork providers still expose class or model-input capability metadata,
-AiO validates those declarations and intersects their stages with its reviewed
-mapping. The old `Native*` IDs remain downstream fallbacks only when the
-canonical node is absent, and still require their legacy class marker. A broken
-canonical node never falls through to an older ID. Public reason codes and the
-AiO-owned `aio_capability_manifest` remain unchanged; runtime metadata is still
-excluded from saved settings. No model defaults or sampling math change here.
+The old `Native*` IDs, private marker adapters and original MOSS resolver are
+retired. Update older beta/fork installations to a build containing the reviewed
+public patches: MOSS `58848d4`, or combined MOSS/Krea2 `9cd1055` in the Spectrum
+fork. These are tested source references, not runtime commit pins. Later builds
+with the same public contract are accepted. MOSS availability reason codes now
+use `moss_model_patch_*`, matching `krea2_model_patch_*`. Saved sampler settings
+and the AiO-owned capability manifest shape are unchanged. Runtime metadata is
+still excluded from saved settings; no model defaults or sampling math change.
 
-Validation: the full gate passes on ComfyUI v0.42.1 (1,797 Python tests,
+Earlier validation at `889a59c`: the full gate passed on ComfyUI v0.42.1 (1,797 Python tests,
 three conditional skips, 127 JavaScript files and TypeScript 6.0.3).
 Fresh registration exposes both canonical providers and all four AiO stages
 without Spectrum metadata or the removed aliases. Public AiO checkpoint runs

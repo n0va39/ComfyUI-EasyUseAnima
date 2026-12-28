@@ -6,7 +6,7 @@ import inspect
 from typing import Any
 
 from ..infrastructure.comfy.wiring import resolve_comfy_host_helper
-from .optimization import optimization_manifest, optimization_provider
+from .optimization import OPTIMIZATION_PROVIDERS, optimization_manifest, optimization_provider
 
 CAPABILITY_CONTRACT_VERSION = 1
 SAMPLING_STAGES = ("sampler", "highres", "detailer", "upscale")
@@ -24,27 +24,15 @@ _MODEL_FEATURES = {
     "krea2": (*_COMMON_FEATURES, "torch_compile"),
 }
 
-NATIVE_MOSS_SPECTRUM_NODE = "NativeMossSpectrumPatch"
-MOSS_SPECTRUM_CONTRACT = {
-    "contract_version": 1,
-    "model_family": "moss_image",
-    "loader": "comfy_native",
-    "features": ["forecast"],
-    "stages": ["sampler"],
-}
-NATIVE_MOSS_SPECTRUM_CONTRACT = MOSS_SPECTRUM_CONTRACT
-# AiO owns the reviewed model/stage mapping. Canonical providers need only the
-# public MODEL patch contract; older providers may further restrict its stages.
+# AiO owns the reviewed model/stage mapping for the public MODEL patch nodes.
 SPECTRUM_MODEL_PATCHES = {
     "moss_image": {
-        "node_ids": ("SpectrumMossModelPatch", NATIVE_MOSS_SPECTRUM_NODE),
-        "contract": MOSS_SPECTRUM_CONTRACT,
+        "node_id": "SpectrumMossModelPatch",
         "stages": SAMPLING_STAGES,
-        "reason_prefix": "native_moss_adapter",  # Preserve existing API reason codes.
+        "reason_prefix": "moss_model_patch",
     },
     "krea2": {
-        "node_ids": ("SpectrumKrea2ModelPatch", "NativeKrea2SpectrumPatch"),
-        "contract": {**MOSS_SPECTRUM_CONTRACT, "model_family": "krea2"},
+        "node_id": "SpectrumKrea2ModelPatch",
         "stages": SAMPLING_STAGES,
         "reason_prefix": "krea2_model_patch",
     },
@@ -65,32 +53,14 @@ def _find_provider(node_id: str):
 
 
 def spectrum_model_patch_provider(family: str, node_lookup=None):
-    """Return the selected node ID, validated MODEL patch, and availability.
-
-    Prefer the canonical ID. Only try a legacy ID when it is absent, never to
-    bypass an incompatible canonical provider.
-    """
+    """Return the public node ID, validated MODEL patch, and availability."""
     spec = SPECTRUM_MODEL_PATCHES.get(family)
     if spec is None:
         return "", None, "unsupported"
     lookup = node_lookup or _find_provider
-    node_id = spec["node_ids"][0]
-    node = None
-    for candidate in spec["node_ids"]:
-        node = lookup(candidate)
-        if node is not None:
-            node_id = candidate
-            break
-    provider, status = _validate_spectrum_model_patch(
-        node, spec["contract"], require_marker=node_id != spec["node_ids"][0],
-    )
+    node_id = spec["node_id"]
+    provider, status = _validate_spectrum_model_patch(lookup(node_id))
     return node_id, provider, status
-
-
-def native_moss_spectrum_provider(node_lookup=None):
-    """Compatibility entry point for callers of the original MOSS resolver."""
-    _, node, status = spectrum_model_patch_provider("moss_image", node_lookup)
-    return node, status
 
 
 def _spectrum_patch_inputs(node):
@@ -98,32 +68,7 @@ def _spectrum_patch_inputs(node):
     return {**inputs.get("required", {}), **inputs.get("optional", {})}
 
 
-def _spectrum_patch_markers(node, inputs):
-    markers = []
-    if hasattr(node, "SPECTRUM_CAPABILITIES"):
-        markers.append(node.SPECTRUM_CAPABILITIES)
-    model_spec = inputs["model"]
-    if len(model_spec) > 1 and isinstance(model_spec[1], dict):
-        if "spectrum_capabilities" in model_spec[1]:
-            markers.append(model_spec[1]["spectrum_capabilities"])
-    return markers
-
-
-def _spectrum_marker_matches(marker, contract):
-    if not isinstance(marker, dict) or any(
-        marker.get(key) != value
-        for key, value in contract.items()
-        if key not in ("features", "stages")
-    ):
-        return False
-    return all(
-        isinstance(marker.get(key), (list, tuple))
-        and all(value in marker[key] for value in contract[key])
-        for key in ("features", "stages")
-    )
-
-
-def _validate_spectrum_model_patch(node, contract, *, require_marker=False):
+def _validate_spectrum_model_patch(node):
     if node is None:
         return None, "missing_dependency"
     if getattr(node, "RETURN_TYPES", None) != ("MODEL",) or getattr(node, "FUNCTION", None) != "patch":
@@ -143,11 +88,6 @@ def _validate_spectrum_model_patch(node, contract, *, require_marker=False):
                     return None, "incompatible"
             elif actual != expected:
                 return None, "incompatible"
-        markers = _spectrum_patch_markers(node, inputs)
-        if require_marker and not hasattr(node, "SPECTRUM_CAPABILITIES"):
-            return None, "incompatible"
-        if any(not _spectrum_marker_matches(marker, contract) for marker in markers):
-            return None, "incompatible"
         signature = inspect.signature(patch)
         # Explicit inputs are required: **kwargs alone is not an ABI guarantee.
         if not all(
@@ -176,26 +116,34 @@ def aio_feature_support(
         "adapter": "",
         "reason_code": "" if supported else "model_feature_unsupported",
     }
-    if family == "moss_image" and feature in ("dave", "torch_compile"):
-        provider_id = "anima_dave" if feature == "dave" else "kj"
-        _, status = optimization_provider(family, feature, provider_id, node_lookup or _find_provider)
+    if supported and feature in OPTIMIZATION_PROVIDERS:
+        providers = [
+            (provider_id, node_id, optimization_provider(
+                family, feature, provider_id, node_lookup or _find_provider,
+            )[1])
+            for provider_id, node_id, models in OPTIMIZATION_PROVIDERS[feature]
+            if family in models
+        ]
+        # The feature is available if any supported provider can be selected.
+        # Execution still validates the user's selected provider independently.
+        provider_id, node_id, status = next(
+            (item for item in providers if item[2] == "available"),
+            next((item for item in providers if item[2] == "incompatible"), providers[0]),
+        )
         supported = status == "available" and stage in SAMPLING_STAGES
         result.update(
             supported=supported, status=status,
             stages=list(SAMPLING_STAGES) if status == "available" else [],
-            provider="ComfyUI-Anima-DAVE" if feature == "dave" else "ComfyUI-KJNodes",
-            adapter="AnimaDAVE" if feature == "dave" else "TorchCompileModelAdvanced",
+            provider=("ComfyUI-Anima-DAVE" if feature == "dave" else
+                      "ComfyUI-KJNodes" if provider_id == "kj" else "ComfyUI-Anima-BlockCompile"),
+            adapter=node_id,
             reason_code="" if supported else f"{feature}_provider_{status}",
         )
     if family in SPECTRUM_MODEL_PATCHES and feature == "spectrum":
         node_id, node, status = spectrum_model_patch_provider(family, node_lookup)
         spec = SPECTRUM_MODEL_PATCHES[family]
         reason_prefix = spec["reason_prefix"]
-        markers = _spectrum_patch_markers(node, _spectrum_patch_inputs(node)) if node is not None else []
-        stages = [
-            name for name in spec["stages"]
-            if node is not None and all(name in marker["stages"] for marker in markers)
-        ]
+        stages = list(spec["stages"]) if node is not None else []
         supported = status == "available" and stage in stages
         result.update(
             supported=supported,

@@ -3,12 +3,10 @@
 export const AIO_OPTIONAL_DEPENDENCY_SPECS = {
   spectrumMossModelPatch: {
     nodeId: "SpectrumMossModelPatch",
-    legacyNodeIds: ["NativeMossSpectrumPatch"],
     pack: "ComfyUI-Spectrum-KSampler",
   },
   spectrumKrea2ModelPatch: {
     nodeId: "SpectrumKrea2ModelPatch",
-    legacyNodeIds: ["NativeKrea2SpectrumPatch"],
     pack: "ComfyUI-Spectrum-KSampler",
   },
   spectrumAdvanced: {
@@ -112,11 +110,7 @@ export async function aioQueryOptionalDependencies(specs, queryNodeInfo) {
 
   for (const [key, spec] of Object.entries(specs || {})) {
     try {
-      let info = await queryNodeInfo(spec, key);
-      for (const nodeId of spec.legacyNodeIds || []) {
-        if (info) break;
-        info = await queryNodeInfo({ ...spec, nodeId }, key);
-      }
+      const info = await queryNodeInfo(spec, key);
       available[key] = !!info;
       status[key] = info ? "available" : "missing";
       nodeInfo[key] = info || null;

@@ -37,6 +37,20 @@ function parseColorSettings(value) {
   }
 }
 
+function applyPromptStudioColorSettings(sectionStyles, defaultColors, value) {
+  const colors = parseColorSettings(value);
+  // Settings API responses and update events contain the full color snapshot.
+  for (const [key, defaults] of Object.entries(defaultColors)) {
+    const color = colors[key];
+    const hasOverride = isHexColor(color);
+    const style = sectionStyles[key];
+    style.color = hasOverride ? color : defaults.color;
+    style.background = hasOverride && defaults.background && defaults.background !== "transparent"
+      ? hexToRgba(color, 0.18)
+      : defaults.background;
+  }
+}
+
 function normalizePromptStudioFontSize(value) {
   const parsed = Number.parseFloat(String(value ?? "").trim());
   if (!Number.isFinite(parsed)) {
@@ -103,6 +117,7 @@ export {
   isHexColor,
   hexToRgba,
   parseColorSettings,
+  applyPromptStudioColorSettings,
   normalizePromptStudioFontSize,
   normalizePromptStudioFontFamily,
   escapeHtml,

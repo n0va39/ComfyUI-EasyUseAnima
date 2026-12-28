@@ -247,42 +247,37 @@ def _apply_aio_kj_torch_compile_patch(model, kj_settings: dict[str, Any]):
     compile_settings = kj_settings.get("torch_compile", {})
     if isinstance(compile_settings, dict) and compile_settings.get("enabled"):
         provider_id = str(compile_settings.get("provider") or "kj")
+        config = getattr(getattr(getattr(model, "model", None), "model_config", None), "unet_config", {})
+        family = config.get("image_model", "anima") if isinstance(config, dict) else "anima"
+        compile_cls, status = optimization_provider(
+            family, "torch_compile", provider_id, _find_comfy_node_class,
+        )
+        if compile_cls is None:
+            raise RuntimeError(f"[EasyUseAnima] Compile provider '{provider_id}' is {status} for {family}.")
         if provider_id != "kj":
-            config = getattr(getattr(getattr(model, "model", None), "model_config", None), "unet_config", {})
-            family = config.get("image_model", "anima") if isinstance(config, dict) else "anima"
-            compile_cls, status = optimization_provider(
-                family, "torch_compile", provider_id, _find_comfy_node_class,
-            )
-            if compile_cls is None:
-                raise RuntimeError(f"[EasyUseAnima] Compile provider '{provider_id}' is {status} for {family}.")
-            values = _node_output_tuple(compile_cls().patch(model))
+            values = _node_output_tuple(compile_cls().patch(model=model))
             if len(values) != 1:
                 raise RuntimeError(f"[EasyUseAnima] Compile provider '{provider_id}' must return one MODEL.")
             if values[0] is model:
                 logger.warning("[EasyUseAnima] %s did not apply compilation; check the provider's environment diagnostics.", provider_id)
             return values[0]
-        compile_cls = _require_custom_node_class(
-            "TorchCompileModelAdvanced",
-            "ComfyUI-KJNodes",
-            "Repository: https://github.com/kijai/ComfyUI-KJNodes",
-        )
         values = _node_output_tuple(
             compile_cls().patch(
-                model,
-                str(compile_settings.get("backend") or "inductor"),
-                _as_bool(compile_settings.get("fullgraph"), False),
-                str(compile_settings.get("mode") or "default"),
-                str(compile_settings.get("dynamic") or "auto"),
-                _as_int(compile_settings.get("dynamo_cache_size_limit"), 64),
-                _as_bool(
+                model=model,
+                backend=str(compile_settings.get("backend") or "inductor"),
+                fullgraph=_as_bool(compile_settings.get("fullgraph"), False),
+                mode=str(compile_settings.get("mode") or "default"),
+                dynamic=str(compile_settings.get("dynamic") or "auto"),
+                dynamo_cache_size_limit=_as_int(compile_settings.get("dynamo_cache_size_limit"), 64),
+                compile_transformer_blocks_only=_as_bool(
                     compile_settings.get("compile_transformer_blocks_only"), True
                 ),
-                _as_bool(compile_settings.get("debug_compile_keys"), False),
-                _as_bool(compile_settings.get("disable_dynamic_vram"), False),
+                debug_compile_keys=_as_bool(compile_settings.get("debug_compile_keys"), False),
+                disable_dynamic_vram=_as_bool(compile_settings.get("disable_dynamic_vram"), False),
             )
         )
-        if not values:
-            raise RuntimeError("[EasyUseAnima] TorchCompileModelAdvanced returned no MODEL.")
+        if len(values) != 1:
+            raise RuntimeError("[EasyUseAnima] TorchCompileModelAdvanced must return one MODEL.")
         return values[0]
     return model
 
@@ -616,7 +611,10 @@ def _apply_aio_spectrum_forecast_patch_for_comfy_sampler(
     if family in SPECTRUM_MODEL_PATCHES:
         node_id, patch_cls, status = spectrum_model_patch_provider(family, _find_comfy_node_class)
         if patch_cls is None:
-            raise RuntimeError(f"[EasyUseAnima] Spectrum Model Patch ({family}) is {status}: {node_id}.")
+            raise RuntimeError(
+                f"[EasyUseAnima] Spectrum Model Patch ({family}) is {status}: {node_id}. "
+                "Update ComfyUI-Spectrum-KSampler to a build with this public MODEL patch node."
+            )
     elif family not in ("anima", None):
         raise ValueError(f"[EasyUseAnima] {family} Spectrum forecasting is not supported.")
     else:

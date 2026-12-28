@@ -139,7 +139,7 @@ def validate_aio_model_settings(settings: dict[str, Any], *, aio_hook=None, node
         )
     compile_settings = settings.get("model_patches", {}).get("kj", {}).get("torch_compile", {})
     provider_id = compile_settings.get("provider", "kj")
-    if compile_settings.get("enabled", False) and (family != "anima" or provider_id != "kj"):
+    if compile_settings.get("enabled", False):
         _, status = optimization_provider(family, "torch_compile", provider_id, node_lookup)
         if status != "available":
             raise ValueError(

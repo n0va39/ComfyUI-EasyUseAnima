@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+from collections.abc import Mapping
 
 from ..infrastructure.comfy.wiring import resolve_comfy_host_helper
 
@@ -11,13 +12,60 @@ TORCH_COMPILE_DEFAULTS = {
     "mode": "default", "dynamic": "auto", "compile_transformer_blocks_only": True,
     "dynamo_cache_size_limit": 64, "debug_compile_keys": False, "disable_dynamic_vram": False,
 }
+TORCH_COMPILE_NODE_ID = "TorchCompileModelAdvanced"
+_KJ_COMPILE_INPUTS = (
+    "model", "backend", "fullgraph", "mode", "dynamic", "dynamo_cache_size_limit",
+    "compile_transformer_blocks_only", "debug_compile_keys", "disable_dynamic_vram",
+)
 OPTIMIZATION_PROVIDERS = {
     "torch_compile": (
-        ("kj", "TorchCompileModelAdvanced", ("anima", "moss_image", "krea2")),
+        ("kj", TORCH_COMPILE_NODE_ID, ("anima", "moss_image", "krea2")),
         ("anima_block_compile", "AnimaBlockCompile", ("anima",)),
     ),
     "dave": (("anima_dave", "AnimaDAVE", ("anima", "moss_image")),),
 }
+
+
+def inspect_kj_torch_compile_contract(node):
+    """Inspect the public contract for AiO's named call without running the node."""
+    result = {
+        "compatible": False, "input_compatible": False, "signature_compatible": False,
+        "node_schema_compatible": False, "inspection_error": False, "inputs": {},
+    }
+    try:
+        result["node_schema_compatible"] = (
+            getattr(node, "RETURN_TYPES", None) == ("MODEL",)
+            and getattr(node, "FUNCTION", None) == "patch"
+        )
+        schema = node.INPUT_TYPES()
+        required = schema.get("required", {}) if isinstance(schema, Mapping) else {}
+        optional = schema.get("optional", {}) if isinstance(schema, Mapping) else {}
+        if isinstance(required, Mapping) and isinstance(optional, Mapping):
+            inputs = {**required, **optional}
+            result["inputs"] = inputs
+            result["input_compatible"] = (
+                all(name in required for name in _KJ_COMPILE_INPUTS[:-1])
+                and "disable_dynamic_vram" in inputs
+                and all(name in _KJ_COMPILE_INPUTS for name in required)
+            )
+        patch = getattr(node, "patch", None)
+        if callable(patch):
+            try:
+                signature = inspect.signature(patch)
+                signature.bind(None, **dict.fromkeys(_KJ_COMPILE_INPUTS))
+                result["signature_compatible"] = all(
+                    name in signature.parameters for name in _KJ_COMPILE_INPUTS
+                )
+            except (TypeError, ValueError):
+                pass
+        result["compatible"] = all(result[name] for name in (
+            "node_schema_compatible", "input_compatible", "signature_compatible",
+        ))
+    except Exception:
+        # Provider inspection errors may contain local paths or other private data.
+        result["inspection_error"] = True
+        result["inputs"] = {}
+    return result
 
 
 def optimization_provider(family, feature, provider_id, node_lookup=None):
@@ -29,6 +77,10 @@ def optimization_provider(family, feature, provider_id, node_lookup=None):
     node = lookup(spec[1])
     if node is None:
         return None, "missing_dependency"
+    if feature == "torch_compile" and provider_id == "kj":
+        if not inspect_kj_torch_compile_contract(node)["compatible"]:
+            return None, "incompatible"
+        return node, "available"
     if getattr(node, "RETURN_TYPES", None) != ("MODEL",) or getattr(node, "FUNCTION", None) != "patch":
         return None, "incompatible"
     try:
@@ -40,21 +92,11 @@ def optimization_provider(family, feature, provider_id, node_lookup=None):
             masks = required["mask"][0]
             if family == "moss_image" and "moss_dave_alpha.npz" not in masks:
                 return None, "incompatible"
-        elif provider_id == "anima_block_compile":
-            names = ("model",)
         else:
-            names = ("model", "backend", "fullgraph", "mode", "dynamic",
-                     "dynamo_cache_size_limit", "compile_transformer_blocks_only", "debug_compile_keys")
+            names = ("model",)
         if not all(name in parameters and name in required for name in names):
             return None, "incompatible"
-        call_names = names
-        if provider_id == "kj":
-            # AiO passes this optional KJ input as well as the required controls.
-            optional = inputs.get("optional", {})
-            if "disable_dynamic_vram" not in required and "disable_dynamic_vram" not in optional:
-                return None, "incompatible"
-            call_names = (*names, "disable_dynamic_vram")
-        inspect.signature(node.patch).bind(None, **dict.fromkeys(call_names))
+        inspect.signature(node.patch).bind(None, **dict.fromkeys(names))
     except (AttributeError, KeyError, TypeError, ValueError):
         return None, "incompatible"
     return node, "available"

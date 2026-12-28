@@ -37,47 +37,23 @@ from .generation_migrations import migrate_aio_generation_settings
 from .model_profiles import aio_model_defaults
 from .generation_normalization_core import (
     merge_versioned_settings as _core_merge_versioned_settings,
-)
-from .generation_normalization_core import (
     migrate_supported_aio_generation_settings as _core_migrate_supported_settings,
-)
-from .generation_normalization_core import (
     normalize_aio_seed as _core_normalize_aio_seed,
-)
-from .generation_normalization_core import (
     normalize_aio_spectrum_settings as _core_normalize_aio_spectrum_settings,
-)
-from .generation_normalization_core import (
     normalize_prompt_settings as _core_normalize_prompt_settings,
-)
-from .generation_normalization_core import (
     normalize_sampler_settings as _core_normalize_sampler_settings,
 )
 from .generation_normalization_model import (
     _normalize_aio_dit_corrections_settings as _model_normalize_dit_corrections,
-)
-from .generation_normalization_model import (
     normalize_model_settings as _model_normalize_settings,
 )
 from .generation_normalization_stages import (
     AIO_DETAILER_CUSTOM_RE as _STAGES_AIO_DETAILER_CUSTOM_RE,
-)
-from .generation_normalization_stages import (
     AIO_DETAILER_RESERVED_KEYS as _STAGES_AIO_DETAILER_RESERVED_KEYS,
-)
-from .generation_normalization_stages import (
     aio_detailer_has_enabled_targets as _stages_detailer_has_enabled_targets,
-)
-from .generation_normalization_stages import (
     aio_detailer_target_defaults as _stages_detailer_target_defaults,
-)
-from .generation_normalization_stages import (
     aio_detailer_target_order as _stages_detailer_target_order,
-)
-from .generation_normalization_stages import (
     is_aio_detailer_target_name as _stages_is_detailer_target_name,
-)
-from .generation_normalization_stages import (
     normalize_stage_settings as _stages_normalize_settings,
 )
 from .generation_settings import (
@@ -88,9 +64,8 @@ from .output_settings import (
     _normalize_aio_hash_bundles,
 )
 
-# Exact legacy backend clamp retained locally until the shared seed constants
-# receive their own Contract lane. Importing wildcard_engine here would also
-# import NumPy during side-effect-free package discovery.
+# Preserve the backend's unsigned 64-bit clamp and this module's MAX_SEED name.
+# Seed-limit consolidation is separate from settings normalization cleanup.
 MAX_SEED = 0xFFFFFFFFFFFFFFFF
 SEED_CONTROL_MODES = (
     SEED_CONTROL_FIXED,

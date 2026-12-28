@@ -158,16 +158,15 @@ assert(
 for (const key of ["spectrumMossModelPatch", "spectrumKrea2ModelPatch"]) {
   const spec = AIO_OPTIONAL_DEPENDENCY_SPECS[key];
   const before = JSON.stringify(spec);
-  for (const installed of [spec.nodeId, spec.legacyNodeIds[0], null]) {
+  for (const installed of [spec.nodeId, "NativeMossSpectrumPatch", "NativeKrea2SpectrumPatch", null]) {
     const calls = [];
     const result = await aioQueryOptionalDependencies({ [key]: spec }, async (candidate) => {
       calls.push(candidate.nodeId);
       return candidate.nodeId === installed ? presentInfo : null;
     });
-    assert(result.available[key] === !!installed, "Canonical and legacy patches must both resolve");
-    assert(JSON.stringify(calls) === JSON.stringify(installed === spec.nodeId
-      ? [spec.nodeId] : [spec.nodeId, ...spec.legacyNodeIds]), "Canonical IDs have priority; only missing nodes try aliases");
-    assert(result.nodeInfo[key] === (installed ? presentInfo : null), "Input metadata comes from the selected provider");
+    assert(result.available[key] === (installed === spec.nodeId), "Only the public model patch resolves");
+    assert(JSON.stringify(calls) === JSON.stringify([spec.nodeId]), "Discovery never queries retired aliases");
+    assert(result.nodeInfo[key] === (installed === spec.nodeId ? presentInfo : null), "Input metadata comes from the public provider");
   }
   const calls = [];
   const failed = await aioQueryOptionalDependencies({ [key]: spec }, async (candidate) => {
@@ -175,7 +174,7 @@ for (const key of ["spectrumMossModelPatch", "spectrumKrea2ModelPatch"]) {
     throw new Error("network failed");
   });
   assert(failed.status[key] === "error" && calls.length === 1, "Network failures must not masquerade as a missing canonical provider");
-  assert(JSON.stringify(spec) === before, "Legacy discovery never mutates dependency definitions");
+  assert(JSON.stringify(spec) === before, "Discovery never mutates dependency definitions");
 }
 
 const capabilityState = {

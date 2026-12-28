@@ -1513,6 +1513,44 @@
       }
     }
   },
+  "EasyAnimaIPAdapterHook": {
+    "display_name": "Easy Anima IP-Adapter 钩子",
+    "description": "将 LuciferTC IP-Adapter Loader 与参考图像连接到 AiO 的首次生成。需要已验证的外部节点、28 区块 Anima、默认 CUDA 与标准 CFG。不支持 Compile 和 dynamic VRAM。",
+    "inputs": {
+      "ip_adapter": {
+        "name": "IP-Adapter"
+      },
+      "ref_image": {
+        "name": "参考图像"
+      },
+      "strength": {
+        "name": "强度"
+      },
+      "ref_image_size": {
+        "name": "参考图像尺寸"
+      },
+      "siglip_layer": {
+        "name": "SigLIP 层"
+      },
+      "ip_cfg_scale": {
+        "name": "IP CFG 比例"
+      },
+      "ip_cfg_separate": {
+        "name": "独立 IP CFG"
+      },
+      "gray_null": {
+        "name": "灰色 null 图像"
+      },
+      "use_lora": {
+        "name": "使用 IP 检查点的 LoRA"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook"
+      }
+    }
+  },
   "EasyUseMossAIOGenerator": {
     "display_name": "AiO Generator (MOSS)",
     "description": "使用 ComfyUI 原生 KSampler 的 MOSS 专用 AiO 生成节点。Input 使用 MOSS-Image、Qwen3.5 9B、CLIP type moss_image、FLUX.2 VAE。支持 Highres、SAM3 Detailer、USDU/ResShift 和 AiO hook。高级选项 > MOSS 专用设置提供 SLG、文本提示词扩展和 Layout JSON；优化提供 attention 和编译设置。DAVE 需要包含 MOSS 蒙版的节点，Spectrum 需要兼容的 MOSS 模型补丁节点。编译兼容性取决于检查点和运行环境。Artist Mix、NegPip 支持取决于提示词模式，NegPip 还需要支持 native-MOSS 的 ComfyUI-ppm。",

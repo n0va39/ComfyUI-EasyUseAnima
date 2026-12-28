@@ -38,15 +38,6 @@ function normalizeWildcardSeedControl(control, mode = null) {
 }
 
 /** @param {any} value */
-function normalizeWildcardSeed(value) {
-  const numberValue = Number(value);
-  if (!Number.isFinite(numberValue)) {
-    return 0;
-  }
-  return Math.max(0, Math.min(WILDCARD_SEED_MAX, Math.trunc(numberValue)));
-}
-
-/** @param {any} value */
 function optionalWildcardSeed(value) {
   const numberValue = Number(value);
   return Number.isSafeInteger(numberValue)
@@ -164,41 +155,11 @@ function syncBoundWildcardSeedInput(input) {
   return true;
 }
 
-/**
- * @param {number} seed
- * @param {any} control
- * @param {() => any} randomSeed
- */
-function nextWildcardSeed(seed, control, randomSeed = randomWildcardSeed) {
-  const publicSeed = normalizeWildcardSeed(seed);
-  const normalizedControl = String(control || "fixed").trim();
-  if (normalizedControl === "randomize") {
-    return normalizeWildcardSeed(randomSeed());
-  }
-  if (normalizedControl === "increment") {
-    return publicSeed >= WILDCARD_SEED_MAX ? 0 : publicSeed + 1;
-  }
-  if (normalizedControl === "decrement") {
-    return publicSeed <= 0 ? WILDCARD_SEED_MAX : publicSeed - 1;
-  }
-  return publicSeed;
-}
-
-/** @param {() => number} random */
-function randomWildcardSeed(random = Math.random) {
-  return normalizeWildcardSeed(
-    Math.floor(Number(random()) * (WILDCARD_SEED_MAX + 1)),
-  );
-}
-
 export {
   WILDCARD_SEED_MAX,
   bindWildcardSeedInput,
-  nextWildcardSeed,
-  normalizeWildcardSeed,
   normalizeWildcardSeedControl,
   normalizeWildcardSeedInput,
   optionalWildcardSeed,
-  randomWildcardSeed,
   syncBoundWildcardSeedInput,
 };

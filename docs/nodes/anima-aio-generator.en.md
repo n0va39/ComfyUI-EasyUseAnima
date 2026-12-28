@@ -64,13 +64,11 @@ MOSS and Krea2 Spectrum forecasting supports first pass, Highres, Detailer and
 USDU sampling through the reviewed public Spectrum model patches.
 AiO calls the public `SpectrumMossModelPatch` / `SpectrumKrea2ModelPatch` nodes
 after checking their public inputs, MODEL output and explicit `patch` signature.
-Custom Spectrum capability metadata is not required. AiO owns the reviewed
-model/stage mapping; older providers' metadata still restricts their supported
-stages and incompatible declarations are rejected.
-The old `NativeMossSpectrumPatch` / `NativeKrea2SpectrumPatch` IDs remain fallback
-IDs for beta/fork installations when the canonical ID is absent; they still
-require their legacy capability marker. An incompatible canonical provider is
-not bypassed. No forecasting implementation is copied into AiO. The public
+AiO owns the reviewed model/stage mapping. Retired `Native*` IDs and private
+capability markers are no longer supported. Update older Spectrum beta/fork
+installations to a build with the public patches (reviewed MOSS `58848d4`, or
+combined MOSS/Krea2 `9cd1055`; later compatible builds also work). Saved AiO
+sampling settings are retained. No forecasting implementation is copied into AiO. The public
 patch keeps its `steps` input, but uses the sampler's actual sigma schedule.
 
 These patches target ComfyUI's built-in model loaders; the separate-loader

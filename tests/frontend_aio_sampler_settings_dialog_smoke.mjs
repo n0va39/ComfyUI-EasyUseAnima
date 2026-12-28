@@ -1084,8 +1084,8 @@ function setMossCapability(status = "available", stages = ["sampler"]) {
   modelProfilesModule.aioUpdateModelCapabilities({modelProfile_moss_image: {input: {required: {generation_settings: ["STRING", {aio_capabilities: {
     contract_version: 1, model_family: "moss_image", features: {spectrum: {
       supported: status === "available", status, stages,
-      provider: "ComfyUI-Spectrum-KSampler", adapter: "NativeMossSpectrumPatch",
-      reason_code: status === "missing_dependency" ? "native_moss_adapter_missing" : status === "incompatible" ? "native_moss_adapter_incompatible" : "",
+      provider: "ComfyUI-Spectrum-KSampler", adapter: "SpectrumMossModelPatch",
+      reason_code: status === "missing_dependency" ? "moss_model_patch_missing" : status === "incompatible" ? "moss_model_patch_incompatible" : "",
     }},
   }}]}}}});
 }
@@ -1190,7 +1190,7 @@ for (const [family, label, nodeId] of [["moss_image", "MOSS", "SpectrumMossModel
       contract_version: 1, model_family: family, features: {spectrum: {
         supported: status === "available", status, stages,
         provider: "ComfyUI-Spectrum-KSampler", adapter: nodeId,
-        reason_code: status === "missing_dependency" ? "native_moss_adapter_missing" : status === "incompatible" ? "native_moss_adapter_incompatible" : "",
+        reason_code: status === "missing_dependency" ? "moss_model_patch_missing" : status === "incompatible" ? "moss_model_patch_incompatible" : "",
       }},
     }}]}}}});
   }

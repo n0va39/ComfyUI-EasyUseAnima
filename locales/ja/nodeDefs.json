@@ -1513,6 +1513,44 @@
       }
     }
   },
+  "EasyAnimaIPAdapterHook": {
+    "display_name": "Easy Anima IP-Adapter フック",
+    "description": "LuciferTC の IP-Adapter Loader と参照画像を AiO の初回生成に接続します。検証済みの外部ノード、28 ブロックの Anima、標準 CUDA と CFG が必要です。Compile と dynamic VRAM は未対応です。",
+    "inputs": {
+      "ip_adapter": {
+        "name": "IP-Adapter"
+      },
+      "ref_image": {
+        "name": "参照画像"
+      },
+      "strength": {
+        "name": "強度"
+      },
+      "ref_image_size": {
+        "name": "参照画像サイズ"
+      },
+      "siglip_layer": {
+        "name": "SigLIP レイヤー"
+      },
+      "ip_cfg_scale": {
+        "name": "IP CFG スケール"
+      },
+      "ip_cfg_separate": {
+        "name": "独立 IP CFG"
+      },
+      "gray_null": {
+        "name": "グレーの null 画像"
+      },
+      "use_lora": {
+        "name": "IP チェックポイントの LoRA を使用"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook"
+      }
+    }
+  },
   "EasyUseMossAIOGenerator": {
     "display_name": "AiO Generator (MOSS)",
     "description": "ComfyUI 標準 KSampler を使う MOSS 専用 AiO 生成ノードです。Input には MOSS-Image、Qwen3.5 9B、CLIP type moss_image、FLUX.2 VAE を使用します。Highres、SAM3 Detailer、USDU/ResShift、AiO hook に対応します。詳細オプション > MOSS 専用設定で SLG・テキストプロンプト拡張・Layout JSON、最適化で attention・コンパイルを設定できます。DAVE は MOSS マスクを持つノード、Spectrum は互換性のある MOSS モデルパッチノードが必要です。コンパイル互換性はチェックポイントと実行環境に依存します。Artist Mix・NegPip の対応はプロンプトモードに依存し、NegPip は native-MOSS 対応 ComfyUI-ppm も必要です。",

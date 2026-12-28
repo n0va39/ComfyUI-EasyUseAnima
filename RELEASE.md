@@ -23,7 +23,7 @@
   external mask. The availability of a compile node does not guarantee that
   every checkpoint or GPU kernel can be compiled.
 
-### Fixes and performance
+### Fixed
 
 - Artist Mix respects edits to the combined prompt while keeping source fields.
 - AiO can reuse cached first-pass images before loading diffusion resources.
@@ -33,6 +33,9 @@
 
 Restart ComfyUI and hard-refresh the browser. Existing workflows need no
 migration. Field enhancement, L32, weights and SLG are opt-in.
+If your Spectrum installation only offers NativeMossSpectrumPatch or
+NativeKrea2SpectrumPatch, update to a build providing SpectrumMossModelPatch
+or SpectrumKrea2ModelPatch before using forecasting.
 
 ## 1.9.5
 
