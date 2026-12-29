@@ -26,6 +26,7 @@ from ..prompt.data import (
     _prompt_data_json_safe,
 )
 from . import legacy_upscale as _upscale
+from .anima_edit import AnimaEdit
 from .conditioning import _aio_usdu_conditioning
 from .first_pass_cache import (
     _aio_first_pass_cache_key,
@@ -473,12 +474,14 @@ def _run_aio_generation_pipeline(
     lora_stack=None,
     workflow_prompt=None,
     extra_pnginfo=None,
-    unique_id=None, aio_hook=None,
+    unique_id=None, aio_hook=None, *, inpaint=None,
 ):
     if settings["mode"] != "txt2img":
         raise RuntimeError("[EasyUseAnima] AiO Generator draft currently supports txt2img only.")
     family = settings.get("model_family", "anima")
     settings = aio_execution_settings(settings)
+    edit = AnimaEdit(inpaint, unique_id, settings) if inpaint is not None else None
+    replacing = edit is not None and not edit.capture
     validate_aio_model_settings(settings, aio_hook=aio_hook)
     validate_aio_model_resources(family, context)
     generation_config, prepared_aio_hook = _aio_generation_config_from_dict(settings), prepare_aio_hook(aio_hook)
@@ -507,21 +510,21 @@ def _run_aio_generation_pipeline(
     will_run_postprocess = _as_bool(settings["postprocess"].get("enabled"), False)
     cache_scope = str(unique_id or id(generator))
     hook_stages = {point.stage for hook in prepared_aio_hook for point in hook.points}
-    first_pass_cache_key = None if AioStage.FIRST_PASS in hook_stages else _aio_first_pass_cache_key(
+    first_pass_cache_key = None if edit is None and AioStage.FIRST_PASS in hook_stages else _aio_first_pass_cache_key(
         cache_scope=cache_scope,
         context=context,
         prompt_data=prompt_data,
         lora_stack=effective_lora_stack,
         settings=settings,
-        positive_prompt=positive_prompt,
-        negative_prompt=negative_prompt,
-        quality_tags=quality_tags,
-        quality_neg=quality_neg,
+        positive_prompt=positive_prompt, negative_prompt=negative_prompt,
+        quality_tags=quality_tags, quality_neg=quality_neg,
         use_anima_mod_guidance=use_anima_mod_guidance,
         use_negative_anima_mod_guidance=use_negative_anima_mod_guidance,
-        width=width,
-        height=height,
+        width=width, height=height,
     )
+    if edit is not None:
+        edit.bind(first_pass_cache_key, settings)
+        first_pass_cache_key = None
     cached = _get_aio_first_pass_cache(first_pass_cache_key) if first_pass_cache_key is not None else None
     image_only = cached is not None and not (
         prepared_aio_hook or will_run_highres or will_run_detailer or will_run_usdu
@@ -573,10 +576,7 @@ def _run_aio_generation_pipeline(
     )
     sampler_backend = str(sampler.get("backend") or "comfy_ksampler")
     highres_backend = _aio_highres_effective_backend(sampler, settings["highres"])
-    can_apply_standalone_mod_guidance = (
-        use_mod_guidance
-        and profile != ANIMA_MOD_GUIDANCE_PROFILE_OFF
-    )
+    can_apply_standalone_mod_guidance = use_mod_guidance and profile != ANIMA_MOD_GUIDANCE_PROFILE_OFF
     model_registry = EphemeralModelRegistry(
         base_model=base_model,
         cleanup_model=_cleanup_aio_ephemeral_model,
@@ -618,16 +618,15 @@ def _run_aio_generation_pipeline(
         model_variant_resolvers[model_id] = resolver
         return resolver
 
-    if image_only:
+    if image_only or replacing:
         stage_models.plan("first_pass")
         first_pass_model = base_sample_model = None
         base_use_mod_guidance = False
     else:
         try:
             first_pass_model = stage_models.resolve("first_pass")
-            first_pass_variants = variants_for(first_pass_model)
-            base_sample_model, base_use_mod_guidance = (
-                first_pass_variants.prepare_first_pass(sampler_backend, sampler)
+            base_sample_model, base_use_mod_guidance = variants_for(first_pass_model).prepare_first_pass(
+                sampler_backend, sampler,
             )
         except BaseException:
             model_registry.close()
@@ -643,7 +642,6 @@ def _run_aio_generation_pipeline(
     negpip_metadata = _aio_negpip_metadata(negpip_mode, negative_prompt=negative_prompt)
     if negpip_metadata is not None:
         generation_state.metadata["negpip"] = negpip_metadata
-    preview_settings = settings["preview"]
     preview_node_id = _single_value(unique_id)
     preview_run_id = f"{preview_node_id or 'aio'}:{random.getrandbits(64):016x}"
     preview_collector = PreviewCollector(
@@ -661,35 +659,24 @@ def _run_aio_generation_pipeline(
         config=generation_config,
         prompts=PromptExecutionData(
             prompt_data=prompt_data,
-            positive_prompt=positive_prompt,
-            negative_prompt=negative_prompt,
-            quality_tags=quality_tags,
-            quality_negative=quality_neg,
+            positive_prompt=positive_prompt, negative_prompt=negative_prompt,
+            quality_tags=quality_tags, quality_negative=quality_neg,
             metadata_positive_prompt=metadata_prompt,
             metadata_negative_prompt=metadata_negative_prompt,
             use_anima_mod_guidance=use_anima_mod_guidance,
             use_negative_anima_mod_guidance=use_negative_anima_mod_guidance,
         ),
         resources=ResourceBundle(
-            base_model=base_model,
-            base_clip=base_clip,
+            base_model=base_model, base_clip=base_clip,
             model_with_lora=model_lineage_base,
-            model=base_sample_model,
-            clip=clip,
-            vae=vae,
+            model=base_sample_model, clip=clip, vae=vae,
             applied_loras=tuple(applied_loras),
         ),
-        conditioning=ConditioningBundle(
-            positive=positive,
-            negative=negative,
-        ),
+        conditioning=ConditioningBundle(positive=positive, negative=negative),
         workflow=WorkflowContext(
-            input_context=context,
-            lora_stack=effective_lora_stack,
-            workflow_prompt=workflow_prompt,
-            extra_pnginfo=extra_pnginfo,
-            unique_id=unique_id,
-            cache_scope=cache_scope,
+            input_context=context, lora_stack=effective_lora_stack,
+            workflow_prompt=workflow_prompt, extra_pnginfo=extra_pnginfo,
+            unique_id=unique_id, cache_scope=cache_scope,
         ),
     )
     first_pass_stage = AIOFirstPassStage(
@@ -707,18 +694,22 @@ def _run_aio_generation_pipeline(
         cache_key=first_pass_cache_key,
         cached=cached,
         use_mod_guidance=base_use_mod_guidance,
-        add_preview=(
-            preview_collector.add
-            if preview_settings["intermediate_images"]
-            else None
-        ),
+        add_preview=preview_collector.add if settings["preview"]["intermediate_images"] else None,
     )
     try:
         with AioHookRun(prepared_aio_hook, generation_request, generation_state, preview_run_id, preview_collector.add) as hook_run:
-            hook_run.run_stage(first_pass_stage, generation_request, generation_state, {"sampler_backend": sampler_backend})
+            if edit is not None and replacing:
+                edit_model = None if edit.plan.mode == "continue" else stage_models.resolve(edit.stage)
+                edit.resume(generation_state, generation_request, edit_model, encode_image, _encode_with_comfy_clip)
+                model_patches_by_stage = generation_state.metadata["model_patches_by_stage"]
+            else:
+                hook_run.run_stage(first_pass_stage, generation_request, generation_state, {"sampler_backend": sampler_backend})
+                if edit is not None and edit.stage == "first_pass":
+                    return edit.finish_capture(generation_state, sampler["seed"], _save_aio_temp_preview_image)
             # Let later stages replace the checked-out tensors without retaining extra references.
             del first_pass_stage, cached
-            if will_run_highres:
+            past_highres = edit is not None and replacing and edit.stage == "highres"
+            if will_run_highres and not past_highres:
                 highres_stage_model = stage_models.resolve("highres")
                 model_patches_by_stage["highres"] = list(
                     stage_models.patch_ids("highres")
@@ -730,17 +721,18 @@ def _run_aio_generation_pipeline(
                 highres_model, highres_use_mod_guidance = first_pass_model, False
             highres_request = generation_request.with_model(highres_model)
             highres_stage = AIOHighresStage(
-                runtime=HighresRuntime(
-                    run_highres=_run_aio_highres_stage,
-                ),
+                runtime=HighresRuntime(run_highres=_run_aio_highres_stage),
                 use_mod_guidance=highres_use_mod_guidance,
                 add_preview=preview_collector.add,
                 preview_before_detailer=will_run_detailer,
             )
-            hook_run.run_stage(
-                highres_stage, highres_request, generation_state,
-                {"sampler_backend": highres_backend}, dispatch_hooks=will_run_highres,
-            )
+            if not past_highres:
+                hook_run.run_stage(
+                    highres_stage, highres_request, generation_state,
+                    {"sampler_backend": highres_backend}, dispatch_hooks=will_run_highres,
+                )
+                if edit is not None and edit.capture:
+                    return edit.finish_capture(generation_state, sampler["seed"], _save_aio_temp_preview_image)
             if will_run_detailer:
                 detailer_stage_model = stage_models.resolve("detailer")
                 model_patches_by_stage["detailer"] = list(

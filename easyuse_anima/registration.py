@@ -8,6 +8,9 @@ from .nodes.aio_nodes import (
     EasyUseMossAIOGenerator,
 )
 from .nodes.anima_29b_nodes import EasyUseAnima29BLoraStackLoader
+from .nodes.anima_control_nodes import EasyAnimaControlApply, EasyAnimaControlHook
+from .nodes.anima_edit_nodes import EasyUseAnimaAIOInpaint
+from .nodes.anima_inpaint_nodes import EasyUseAnimaInpaint
 from .nodes.cfg_cutoff_nodes import EasyUseCfgCutoff, EasyUseCfgCutoffHook
 from .nodes.civitai_nodes import EasyUseAnimaCivitaiLookup
 from .nodes.detail_daemon_nodes import EasyUseDetailDaemon
@@ -55,6 +58,10 @@ NODE_CLASS_MAPPINGS = {
     "EasyUseCfgCutoff": EasyUseCfgCutoff,
     "EasyUseCfgCutoffHook": EasyUseCfgCutoffHook,
     "EasyUseDetailDaemon": EasyUseDetailDaemon,
+    "EasyAnimaControlApply": EasyAnimaControlApply,
+    "EasyAnimaControlHook": EasyAnimaControlHook,
+    "EasyUseAnimaAIOInpaint": EasyUseAnimaAIOInpaint,
+    "EasyUseAnimaInpaint": EasyUseAnimaInpaint,
     "EasyAnimaSnapRefHook": EasyAnimaSnapRefHook,
     "EasyUseAnima29BLoraStackLoader": EasyUseAnima29BLoraStackLoader,
     "EasyUseAnimaAIOGenerator": EasyUseAnimaAIOGenerator,
@@ -95,6 +102,10 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "EasyUseCfgCutoff": "Easy Use CFG Cutoff",
     "EasyUseCfgCutoffHook": "Easy Use CFG Cutoff Hook",
     "EasyUseDetailDaemon": "Easy Use Detail Daemon",
+    "EasyAnimaControlApply": "Easy Anima ControlNet (LLLite)",
+    "EasyAnimaControlHook": "Easy Anima ControlNet Hook (LLLite)",
+    "EasyUseAnimaAIOInpaint": "Anima AiO Inpaint",
+    "EasyUseAnimaInpaint": "Easy Use Anima Inpaint",
     "EasyAnimaSnapRefHook": "Easy Anima SnapRef",
     "EasyUseAnima29BLoraStackLoader": "Anima 2.9B LoRA Stack Loader",
     "EasyUseAnimaAIOGenerator": "AiO Generator (Anima)",

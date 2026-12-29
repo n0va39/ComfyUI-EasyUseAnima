@@ -480,6 +480,532 @@
       ]
     },
     {
+      "category": "EasyUse Anima/Model",
+      "class_name": "EasyAnimaControlApply",
+      "display_name": "Easy Anima ControlNet (LLLite)",
+      "function": "apply",
+      "id": "EasyAnimaControlApply",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "model",
+              "type": "MODEL"
+            },
+            {
+              "config": {},
+              "name": "model_patch",
+              "type": "MODEL_PATCH"
+            },
+            {
+              "config": {},
+              "name": "image",
+              "type": "IMAGE"
+            },
+            {
+              "config": {
+                "default": 1.0,
+                "max": 10.0,
+                "min": -10.0,
+                "step": 0.01
+              },
+              "name": "strength",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": 0.0,
+                "max": 1.0,
+                "min": 0.0,
+                "step": 0.001
+              },
+              "name": "start_percent",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": 1.0,
+                "max": 1.0,
+                "min": 0.0,
+                "step": 0.001
+              },
+              "name": "end_percent",
+              "type": "FLOAT"
+            }
+          ],
+          "name": "required"
+        },
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "mask",
+              "type": "MASK"
+            }
+          ],
+          "name": "optional"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "model"
+      ],
+      "return_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/AiO/Extensions",
+      "class_name": "EasyAnimaControlHook",
+      "display_name": "Easy Anima ControlNet Hook (LLLite)",
+      "function": "build",
+      "id": "EasyAnimaControlHook",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "model_patch",
+              "type": "MODEL_PATCH"
+            },
+            {
+              "config": {},
+              "name": "image",
+              "type": "IMAGE"
+            },
+            {
+              "config": {
+                "default": 1.0,
+                "max": 10.0,
+                "min": -10.0,
+                "step": 0.01
+              },
+              "name": "strength",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": 0.0,
+                "max": 1.0,
+                "min": 0.0,
+                "step": 0.001
+              },
+              "name": "start_percent",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": 1.0,
+                "max": 1.0,
+                "min": 0.0,
+                "step": 0.001
+              },
+              "name": "end_percent",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": "first_pass"
+              },
+              "name": "stage",
+              "type": [
+                "first_pass",
+                "highres",
+                "both"
+              ]
+            }
+          ],
+          "name": "required"
+        },
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "mask",
+              "type": "MASK"
+            }
+          ],
+          "name": "optional"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "aio_hook"
+      ],
+      "return_types": [
+        "EASYUSE_ANIMA_AIO_HOOK"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/AiO/Extensions",
+      "class_name": "EasyUseAnimaAIOInpaint",
+      "display_name": "Anima AiO Inpaint",
+      "function": "build",
+      "id": "EasyUseAnimaAIOInpaint",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "mode",
+              "type": [
+                "external",
+                "capture_first_pass",
+                "capture_highres",
+                "inpaint",
+                "continue"
+              ]
+            },
+            {
+              "config": {
+                "default": "",
+                "multiline": true
+              },
+              "name": "edit_prompt",
+              "type": "STRING"
+            },
+            {
+              "config": {
+                "default": 0.8,
+                "max": 1.0,
+                "min": 0.01,
+                "step": 0.01
+              },
+              "name": "denoise",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": 0,
+                "max": 256,
+                "min": 0
+              },
+              "name": "grow",
+              "type": "INT"
+            },
+            {
+              "config": {
+                "default": 0,
+                "max": 256,
+                "min": 0
+              },
+              "name": "feather",
+              "type": "INT"
+            },
+            {
+              "config": {
+                "default": false
+              },
+              "name": "invert_mask",
+              "type": "BOOLEAN"
+            },
+            {
+              "config": {
+                "default": 0,
+                "max": 9007199254740991,
+                "min": 0
+              },
+              "name": "seed",
+              "type": "INT"
+            },
+            {
+              "config": {
+                "default": 24,
+                "max": 10000,
+                "min": 1
+              },
+              "name": "steps",
+              "type": "INT"
+            },
+            {
+              "config": {
+                "default": 4.0,
+                "max": 100.0,
+                "min": 0.0,
+                "step": 0.1
+              },
+              "name": "cfg",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": "euler"
+              },
+              "name": "sampler_name",
+              "type": [
+                "contract_sampler_a",
+                "contract_sampler_b"
+              ]
+            },
+            {
+              "config": {
+                "default": "simple"
+              },
+              "name": "scheduler",
+              "type": [
+                "contract_scheduler_a",
+                "contract_scheduler_b"
+              ]
+            },
+            {
+              "config": {
+                "default": 1.0,
+                "max": 10.0,
+                "min": -10.0,
+                "step": 0.01
+              },
+              "name": "strength",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": 0.0,
+                "max": 1.0,
+                "min": 0.0,
+                "step": 0.01
+              },
+              "name": "start_percent",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": 1.0,
+                "max": 1.0,
+                "min": 0.0,
+                "step": 0.01
+              },
+              "name": "end_percent",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": "",
+                "hidden": true,
+                "multiline": true
+              },
+              "name": "snapshot",
+              "type": "STRING"
+            }
+          ],
+          "name": "required"
+        },
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "image",
+              "type": "IMAGE"
+            },
+            {
+              "config": {},
+              "name": "mask",
+              "type": "MASK"
+            },
+            {
+              "config": {},
+              "name": "model_patch",
+              "type": "MODEL_PATCH"
+            }
+          ],
+          "name": "optional"
+        },
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "unique_id",
+              "type": "UNIQUE_ID"
+            }
+          ],
+          "name": "hidden"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "inpaint"
+      ],
+      "return_types": [
+        "EASYUSE_ANIMA_EDIT"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/Image",
+      "class_name": "EasyUseAnimaInpaint",
+      "display_name": "Easy Use Anima Inpaint",
+      "function": "inpaint",
+      "id": "EasyUseAnimaInpaint",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "model",
+              "type": "MODEL"
+            },
+            {
+              "config": {},
+              "name": "vae",
+              "type": "VAE"
+            },
+            {
+              "config": {},
+              "name": "positive",
+              "type": "CONDITIONING"
+            },
+            {
+              "config": {},
+              "name": "negative",
+              "type": "CONDITIONING"
+            },
+            {
+              "config": {},
+              "name": "image",
+              "type": "IMAGE"
+            },
+            {
+              "config": {},
+              "name": "mask",
+              "type": "MASK"
+            },
+            {
+              "config": {
+                "default": 0,
+                "max": 9007199254740991,
+                "min": 0
+              },
+              "name": "seed",
+              "type": "INT"
+            },
+            {
+              "config": {
+                "default": 24,
+                "max": 10000,
+                "min": 1
+              },
+              "name": "steps",
+              "type": "INT"
+            },
+            {
+              "config": {
+                "default": 4.0,
+                "max": 100.0,
+                "min": 0.0,
+                "step": 0.1
+              },
+              "name": "cfg",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": "euler"
+              },
+              "name": "sampler_name",
+              "type": [
+                "contract_sampler_a",
+                "contract_sampler_b"
+              ]
+            },
+            {
+              "config": {
+                "default": "simple"
+              },
+              "name": "scheduler",
+              "type": [
+                "contract_scheduler_a",
+                "contract_scheduler_b"
+              ]
+            },
+            {
+              "config": {
+                "default": 0.8,
+                "max": 1.0,
+                "min": 0.01,
+                "step": 0.01
+              },
+              "name": "denoise",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": 0,
+                "max": 256,
+                "min": 0
+              },
+              "name": "grow",
+              "type": "INT"
+            },
+            {
+              "config": {
+                "default": 0,
+                "max": 256,
+                "min": 0
+              },
+              "name": "feather",
+              "type": "INT"
+            },
+            {
+              "config": {
+                "default": false
+              },
+              "name": "invert_mask",
+              "type": "BOOLEAN"
+            },
+            {
+              "config": {
+                "default": 1.0,
+                "max": 10.0,
+                "min": -10.0,
+                "step": 0.01
+              },
+              "name": "strength",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": 0.0,
+                "max": 1.0,
+                "min": 0.0,
+                "step": 0.01
+              },
+              "name": "start_percent",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": 1.0,
+                "max": 1.0,
+                "min": 0.0,
+                "step": 0.01
+              },
+              "name": "end_percent",
+              "type": "FLOAT"
+            }
+          ],
+          "name": "required"
+        },
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "model_patch",
+              "type": "MODEL_PATCH"
+            }
+          ],
+          "name": "optional"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "image",
+        "applied_mask"
+      ],
+      "return_types": [
+        "IMAGE",
+        "MASK"
+      ]
+    },
+    {
       "category": "EasyUse Anima/AiO/Extensions",
       "class_name": "EasyAnimaSnapRefHook",
       "display_name": "Easy Anima SnapRef",
@@ -641,6 +1167,13 @@
               },
               "name": "aio_hook",
               "type": "EASYUSE_ANIMA_AIO_HOOK"
+            },
+            {
+              "config": {
+                "forceInput": true
+              },
+              "name": "inpaint",
+              "type": "EASYUSE_ANIMA_EDIT"
             }
           ],
           "name": "optional"

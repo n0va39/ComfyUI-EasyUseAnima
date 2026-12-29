@@ -559,6 +559,236 @@
       }
     }
   },
+  "EasyAnimaControlApply": {
+    "display_name": "Anima ControlNet (LLLite)",
+    "description": "ModelPatchLoader で読み込んだ Anima LLLite をモデルの複製に適用します。線画、ポーズ、領域マップは RGB 画像で接続します。",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "ModelPatchLoader で読み込んだ 3 または 4 チャンネルの Anima LLLite パッチです。"
+      },
+      "image": {
+        "name": "image"
+      },
+      "strength": {
+        "name": "制御強度"
+      },
+      "start_percent": {
+        "name": "開始位置",
+        "tooltip": "制御を開始する位置です。終了位置より小さくしてください。"
+      },
+      "end_percent": {
+        "name": "終了位置",
+        "tooltip": "制御を終了する位置です。1 はサンプリングの最後です。"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "4 チャンネルのパッチにはマスクが必要です。3 チャンネルの場合は接続しないでください。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      }
+    }
+  },
+  "EasyAnimaControlHook": {
+    "display_name": "Anima ControlNet フック (LLLite)",
+    "description": "Anima LLLite と RGB 画像 1 枚を Anima AiO の aio_hook に接続します。",
+    "inputs": {
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "ModelPatchLoader で読み込んだ 3 または 4 チャンネルの Anima LLLite パッチです。"
+      },
+      "image": {
+        "name": "image"
+      },
+      "strength": {
+        "name": "制御強度"
+      },
+      "start_percent": {
+        "name": "開始位置",
+        "tooltip": "制御を開始する位置です。終了位置より小さくしてください。"
+      },
+      "end_percent": {
+        "name": "終了位置",
+        "tooltip": "制御を終了する位置です。1 はサンプリングの最後です。"
+      },
+      "stage": {
+        "name": "適用段階",
+        "tooltip": "初回生成、Highres、またはその両方に適用します。"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "4 チャンネルのパッチにはマスクが必要です。3 チャンネルの場合は接続しないでください。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook",
+        "tooltip": "Anima LLLite と RGB 画像 1 枚を Anima AiO の aio_hook に接続します。"
+      }
+    }
+  },
+  "EasyUseAnimaAIOInpaint": {
+    "display_name": "Anima AiO インペイント",
+    "description": "Anima AiO の inpaint に接続します。外部画像とマスクを使うか、初回生成または Highres の結果を取得して再実行で編集します。",
+    "inputs": {
+      "mode": {
+        "name": "編集モード",
+        "tooltip": "external は外部画像とマスクを使います。取得すると実行が終了します。プレビューが失効する前に inpaint で編集するか、continue で編集せずに続けます。"
+      },
+      "edit_prompt": {
+        "name": "編集プロンプト",
+        "tooltip": "編集時だけポジティブプロンプトを置き換えます。空欄なら Studio のプロンプトを使います。"
+      },
+      "denoise": {
+        "name": "ノイズ除去強度"
+      },
+      "grow": {
+        "name": "マスクの拡張",
+        "tooltip": "元画像のピクセル単位で編集領域を広げます。"
+      },
+      "feather": {
+        "name": "境界のぼかし",
+        "tooltip": "拡張した領域の内側で境界をぼかします。幅は元画像のピクセル単位です。"
+      },
+      "invert_mask": {
+        "name": "マスクを反転"
+      },
+      "seed": {
+        "name": "シード"
+      },
+      "steps": {
+        "name": "ステップ数"
+      },
+      "cfg": {
+        "name": "CFG"
+      },
+      "sampler_name": {
+        "name": "サンプラー"
+      },
+      "scheduler": {
+        "name": "スケジューラー"
+      },
+      "strength": {
+        "name": "制御強度",
+        "tooltip": "4 チャンネルの Anima LLLite パッチを接続した場合の強度です。"
+      },
+      "start_percent": {
+        "name": "開始位置",
+        "tooltip": "制御を開始する位置です。終了位置より小さくしてください。"
+      },
+      "end_percent": {
+        "name": "終了位置",
+        "tooltip": "制御を終了する位置です。1 はサンプリングの最後です。"
+      },
+      "snapshot": {
+        "name": "編集スナップショット"
+      },
+      "image": {
+        "name": "image",
+        "tooltip": "external モードで編集する元画像です。"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "白い部分を描き直し、黒い部分を残します。"
+      },
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "必要に応じて 4 チャンネルの Anima LLLite インペイントパッチを接続します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "inpaint",
+        "tooltip": "Anima AiO Inpaint を接続して外部画像を編集したり、途中の結果を取得したりします。"
+      }
+    }
+  },
+  "EasyUseAnimaInpaint": {
+    "display_name": "Anima インペイント",
+    "description": "元画像 1 枚のマスク領域を Anima で描き直します。4 チャンネルの LLLite パッチは任意です。",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "vae": {
+        "name": "vae"
+      },
+      "positive": {
+        "name": "positive"
+      },
+      "negative": {
+        "name": "negative"
+      },
+      "image": {
+        "name": "image"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "白い部分を描き直し、黒い部分を残します。"
+      },
+      "seed": {
+        "name": "シード"
+      },
+      "steps": {
+        "name": "ステップ数"
+      },
+      "cfg": {
+        "name": "CFG"
+      },
+      "sampler_name": {
+        "name": "サンプラー"
+      },
+      "scheduler": {
+        "name": "スケジューラー"
+      },
+      "denoise": {
+        "name": "ノイズ除去強度"
+      },
+      "grow": {
+        "name": "マスクの拡張",
+        "tooltip": "元画像のピクセル単位で編集領域を広げます。"
+      },
+      "feather": {
+        "name": "境界のぼかし",
+        "tooltip": "拡張した領域の内側で境界をぼかします。幅は元画像のピクセル単位です。"
+      },
+      "invert_mask": {
+        "name": "マスクを反転"
+      },
+      "strength": {
+        "name": "制御強度",
+        "tooltip": "4 チャンネルの Anima LLLite パッチを接続した場合の強度です。"
+      },
+      "start_percent": {
+        "name": "開始位置",
+        "tooltip": "制御を開始する位置です。終了位置より小さくしてください。"
+      },
+      "end_percent": {
+        "name": "終了位置",
+        "tooltip": "制御を終了する位置です。1 はサンプリングの最後です。"
+      },
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "必要に応じて 4 チャンネルの Anima LLLite インペイントパッチを接続します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "image",
+        "tooltip": "元のサイズで出力し、最終マスクの外側は変更しません。"
+      },
+      "1": {
+        "name": "applied_mask",
+        "tooltip": "反転、拡張、境界のぼかしを適用した最終合成マスクです。"
+      }
+    }
+  },
   "EasyUseAnimaAIOGenerator": {
     "display_name": "AiO Generator (Anima)",
     "description": "Consumes the easy use anima input context and runs txt2img. Explicit AiO hooks currently run at the postprocess before/after boundary.",
@@ -574,6 +804,10 @@
       "aio_hook": {
         "name": "aio_hook",
         "tooltip": "Optional explicit EASYUSE_ANIMA_AIO_HOOK input. See the public extension guide."
+      },
+      "inpaint": {
+        "name": "inpaint",
+        "tooltip": "Anima AiO Inpaint を接続して外部画像を編集したり、途中の結果を取得したりします。"
       }
     },
     "outputs": {
@@ -1555,7 +1789,7 @@
       },
       "system_prompt": {
         "name": "システム指示",
-        "tooltip": "各欄の書き換え方を指定します。空欄で既定の指示に戻ります。"
+        "tooltip": "ノードのタイトルを右クリックして「PE 指示の例」を選ぶか、ここに直接入力します。空欄で既定の指示に戻ります。"
       },
       "pe_seed": {
         "name": "PEシード",
@@ -1563,7 +1797,7 @@
       },
       "max_tokens": {
         "name": "最大トークン数",
-        "tooltip": "選択した各欄の出力の上限です。"
+        "tooltip": "シーンやボックスごとにまとめた文章の出力上限です。"
       },
       "temperature": {
         "name": "温度",

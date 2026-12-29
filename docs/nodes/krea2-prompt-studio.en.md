@@ -18,4 +18,4 @@ To change the time of day, change **Scene**. You can reuse the descriptions in *
 
 Find **Krea2 Prompt Studio** under `EasyUse Anima/Prompt`. Connect the first output, `EASYUSE_ANIMA_PROMPT_DATA`, to **Easy Use Anima Input**. Set `clip_type` to `krea2` and connect Input to **AiO Generator (Krea2)**.
 
-AiO rewrites checked **PE** fields just before generation. The Studio text outputs keep your original words. To write your own instruction, connect [Prompt Enhancer Settings (PE)](prompt-enhancer.en.md) between Studio and Input as in the example.
+AiO combines the **PE** selections into one sentence at the first checked position. Select the scene and character together and leave the style unchecked to keep its wording. Negatives are handled separately. Connect [Prompt Enhancer Settings (PE)](prompt-enhancer.en.md) between Studio and Input and right-click its title to choose an editable sample.
