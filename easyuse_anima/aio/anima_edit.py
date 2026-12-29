@@ -6,13 +6,19 @@ import secrets
 from collections import OrderedDict
 from dataclasses import dataclass
 from threading import RLock
-from typing import Any
+from typing import Any, TypeVar, cast
 
 from ..common.serialization import _stable_change_key
 from .first_pass_cache import _aio_cache_pair_size_bytes, _clone_aio_cache_value
 
 _MAX_BYTES = 512 * 1024 * 1024
 _MAX_SOURCES = 4
+_T = TypeVar("_T")
+
+
+def _copy_source(value: _T) -> _T:
+    """Copy tensors to CPU while preserving the source container structure."""
+    return cast(_T, _clone_aio_cache_value(value))
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,7 +63,7 @@ def _remember(source):
 def _strokes_mask(strokes, width, height):
     """Rasterize only bounded, source-pixel brush strokes. No paths or URLs are read."""
     import numpy as np
-    import torch
+    import torch  # pyright: ignore[reportMissingImports]
     from PIL import Image, ImageDraw
 
     if not isinstance(strokes, list) or not 1 <= len(strokes) <= 1000:
@@ -70,7 +76,8 @@ def _strokes_mask(strokes, width, height):
             raise ValueError("Invalid brush stroke.")
         points, size, erase = stroke.get("points"), stroke.get("size"), stroke.get("erase", False)
         if (not isinstance(points, list) or not 1 <= len(points) <= remaining
-                or type(size) not in (int, float) or not 1 <= size <= 512 or type(erase) is not bool):
+                or not isinstance(size, (int, float)) or isinstance(size, bool)
+                or not 1 <= size <= 512 or type(erase) is not bool):
             raise ValueError("Invalid brush size or too many stroke points. Redraw the mask.")
         remaining -= len(points)
         xy = []
@@ -158,8 +165,7 @@ class AnimaEdit:
             raise ValueError("Could not create the inpaint preview.")
         token = _remember(_Source(
             self.stage, self.owner, self.signature, int(seed),
-            _clone_aio_cache_value(state.image), _clone_aio_cache_value(state.latent),
-            _clone_aio_cache_value(state.metadata), size,
+            _copy_source(state.image), _copy_source(state.latent), _copy_source(state.metadata), size,
         ))
         key = self.data.get("capture_key")
         payload = {
@@ -177,15 +183,17 @@ class AnimaEdit:
 
         plan = self.plan
         if self.source:
-            image = _clone_aio_cache_value(self.source.image)
-            state.metadata.update(_clone_aio_cache_value(self.source.metadata))
+            image = _copy_source(self.source.image)
+            state.metadata.update(_copy_source(self.source.metadata))
         else:
             image = plan.image
             state.metadata["first_pass"] = {"skipped": True}
         state.height, state.width = map(int, image.shape[1:3])
-        meta = {"mode": plan.mode, "source": self.stage if self.source else "external"}
+        meta: dict[str, Any] = {"mode": plan.mode, "source": self.stage if self.source else "external"}
         if plan.mode == "continue":
-            state.latent = _clone_aio_cache_value(self.source.latent)
+            if self.source is None:
+                raise ValueError("Capture a preview before continuing.")
+            state.latent = _copy_source(self.source.latent)
             state.image = image
         else:
             mask = plan.mask

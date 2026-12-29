@@ -6,11 +6,15 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any
 
-import torch
+import torch  # pyright: ignore[reportMissingImports]
 
 from .hooks.contracts import (
-    AioHookDescriptor, AioHookPatch, AioHookPoint, AioHookSessionBase,
-    AioStage, AioStagePhase,
+    AioHookDescriptor,
+    AioHookPatch,
+    AioHookPoint,
+    AioHookSessionBase,
+    AioStage,
+    AioStagePhase,
 )
 
 CONTROL_STAGES = {
@@ -22,8 +26,13 @@ CONTROL_STAGES = {
 
 def _core():
     try:
-        from comfy.ldm.anima.lllite import AnimaLLLite, AnimaLLLitePatch
-        from comfy_extras.nodes_model_patch import AnimaLLLiteApply
+        from comfy.ldm.anima.lllite import (  # pyright: ignore[reportMissingImports]
+            AnimaLLLite,
+            AnimaLLLitePatch,
+        )
+        from comfy_extras.nodes_model_patch import (  # pyright: ignore[reportMissingImports]
+            AnimaLLLiteApply,
+        )
     except ImportError as exc:
         raise RuntimeError("Anima Control requires ComfyUI with built-in AnimaLLLiteApply.") from exc
     return AnimaLLLite, AnimaLLLitePatch, AnimaLLLiteApply
@@ -53,14 +62,14 @@ class AnimaControl:
             raise ValueError("Anima Control requires a non-empty RGB IMAGE [B,H,W,3].")
         lllite, _, _ = _core()
         weights = getattr(self.model_patch, "model", None)
-        if not isinstance(weights, lllite) or weights.cond_in_channels not in (3, 4):
+        if weights is None or not isinstance(weights, lllite) or weights.cond_in_channels not in (3, 4):
             raise ValueError("Load a 3- or 4-channel Anima LLLite MODEL_PATCH with ModelPatchLoader.")
         mask = self.mask
         if weights.cond_in_channels == 3:
             if mask is not None:
                 raise ValueError("3-channel Anima LLLite uses only RGB. Disconnect mask or use a 4-channel patch.")
             return
-        if not isinstance(mask, torch.Tensor) or not (
+        if mask is None or not isinstance(mask, torch.Tensor) or not (
             mask.ndim == 3 or (mask.ndim == 4 and mask.shape[1] == 1)
         ):
             raise ValueError("4-channel Anima LLLite requires a MASK [B,H,W] or [B,1,H,W].")

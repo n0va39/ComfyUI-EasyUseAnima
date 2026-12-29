@@ -1,6 +1,11 @@
 """ComfyUI adapters for native Anima LLLite control."""
 
-from ..aio.anima_control import CONTROL_STAGES, AnimaControl, AnimaControlHook, apply_anima_control
+from ..aio.anima_control import (
+    CONTROL_STAGES,
+    AnimaControl,
+    AnimaControlHook,
+    apply_anima_control,
+)
 from ..aio.hooks.contracts import EASYUSE_ANIMA_AIO_HOOK_TYPE
 
 

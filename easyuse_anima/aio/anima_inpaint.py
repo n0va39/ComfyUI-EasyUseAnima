@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import torch
-import torch.nn.functional as F
+import torch  # pyright: ignore[reportMissingImports]
+import torch.nn.functional as F  # pyright: ignore[reportMissingImports]
 
 from .sampling import (
     _decode_latent_with_comfy,
@@ -44,7 +44,7 @@ def _prepare_mask(image, mask, grow, feather, invert_mask):
 
     noise = alpha
     if feather and (alpha == 0).any():
-        from scipy.ndimage import distance_transform_cdt
+        from scipy.ndimage import distance_transform_cdt  # pyright: ignore[reportMissingImports]
 
         # Match the square grow kernel. Only soften inside the edited area.
         distance = distance_transform_cdt((alpha[0] > 0).cpu().numpy(), metric="chessboard")

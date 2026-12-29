@@ -302,7 +302,7 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 24
+            "line": 28
           }
         ],
         "classification": "external",
@@ -310,7 +310,7 @@
         "conditional": true,
         "imported": "comfy.ldm.anima.lllite:AnimaLLLite",
         "kind": "static_from",
-        "line": 25,
+        "line": 29,
         "name": "AnimaLLLite",
         "optional": true,
         "requested": "comfy.ldm.anima.lllite",
@@ -327,7 +327,7 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 24
+            "line": 28
           }
         ],
         "classification": "external",
@@ -335,7 +335,7 @@
         "conditional": true,
         "imported": "comfy.ldm.anima.lllite:AnimaLLLitePatch",
         "kind": "static_from",
-        "line": 25,
+        "line": 29,
         "name": "AnimaLLLitePatch",
         "optional": true,
         "requested": "comfy.ldm.anima.lllite",
@@ -352,7 +352,7 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 24
+            "line": 28
           }
         ],
         "classification": "external",
@@ -360,7 +360,7 @@
         "conditional": true,
         "imported": "comfy_extras.nodes_model_patch:AnimaLLLiteApply",
         "kind": "static_from",
-        "line": 26,
+        "line": 33,
         "name": "AnimaLLLiteApply",
         "optional": true,
         "requested": "comfy_extras.nodes_model_patch",
@@ -489,6 +489,40 @@
       },
       {
         "alias": null,
+        "bound_name": "TypeVar",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "typing:TypeVar",
+        "kind": "static_from",
+        "line": 9,
+        "name": "TypeVar",
+        "optional": false,
+        "requested": "typing",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/anima_edit.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "cast",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "typing:cast",
+        "kind": "static_from",
+        "line": 9,
+        "name": "cast",
+        "optional": false,
+        "requested": "typing",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/anima_edit.py"
+      },
+      {
+        "alias": null,
         "bound_name": "_stable_change_key",
         "branch_context": [],
         "classification": "internal",
@@ -550,7 +584,7 @@
         "conditional": false,
         "imported": "numpy",
         "kind": "static_import",
-        "line": 59,
+        "line": 65,
         "name": null,
         "optional": false,
         "requested": "numpy",
@@ -567,7 +601,7 @@
         "conditional": false,
         "imported": "torch",
         "kind": "static_import",
-        "line": 60,
+        "line": 66,
         "name": null,
         "optional": false,
         "requested": "torch",
@@ -584,7 +618,7 @@
         "conditional": false,
         "imported": "PIL:Image",
         "kind": "static_from",
-        "line": 61,
+        "line": 67,
         "name": "Image",
         "optional": false,
         "requested": "PIL",
@@ -601,7 +635,7 @@
         "conditional": false,
         "imported": "PIL:ImageDraw",
         "kind": "static_from",
-        "line": 61,
+        "line": 67,
         "name": "ImageDraw",
         "optional": false,
         "requested": "PIL",
@@ -618,7 +652,7 @@
         "conditional": false,
         "imported": ".anima_inpaint:inpaint_anima",
         "kind": "static_from",
-        "line": 176,
+        "line": 182,
         "name": "inpaint_anima",
         "optional": false,
         "requested": ".anima_inpaint",
@@ -28276,7 +28310,7 @@
         "conditional": false,
         "imported": "..aio.hooks.contracts:EASYUSE_ANIMA_AIO_HOOK_TYPE",
         "kind": "static_from",
-        "line": 4,
+        "line": 9,
         "name": "EASYUSE_ANIMA_AIO_HOOK_TYPE",
         "optional": false,
         "requested": "..aio.hooks.contracts",
@@ -54603,81 +54637,81 @@
         "functions": [
           {
             "async": false,
-            "end_line": 29,
+            "end_line": 38,
             "kind": "function",
-            "line": 23,
-            "loc": 7,
+            "line": 27,
+            "loc": 12,
             "qualified_name": "_core"
           },
           {
             "async": false,
-            "end_line": 68,
+            "end_line": 77,
             "kind": "method",
-            "line": 41,
+            "line": 50,
             "loc": 28,
             "qualified_name": "AnimaControl.__post_init__"
           },
           {
             "async": false,
-            "end_line": 87,
+            "end_line": 96,
             "kind": "method",
-            "line": 70,
+            "line": 79,
             "loc": 18,
             "qualified_name": "AnimaControl.apply"
           },
           {
             "async": false,
-            "end_line": 91,
+            "end_line": 100,
             "kind": "function",
-            "line": 90,
+            "line": 99,
             "loc": 2,
             "qualified_name": "apply_anima_control"
           },
           {
             "async": false,
-            "end_line": 103,
+            "end_line": 112,
             "kind": "method",
-            "line": 99,
+            "line": 108,
             "loc": 5,
             "qualified_name": "AnimaControlHook.__post_init__"
           },
           {
             "async": false,
-            "end_line": 110,
+            "end_line": 119,
             "kind": "method",
-            "line": 105,
+            "line": 114,
             "loc": 6,
             "qualified_name": "AnimaControlHook.describe"
           },
           {
             "async": false,
-            "end_line": 113,
+            "end_line": 122,
             "kind": "method",
-            "line": 112,
+            "line": 121,
             "loc": 2,
             "qualified_name": "AnimaControlHook.create_session"
           },
           {
             "async": false,
-            "end_line": 118,
+            "end_line": 127,
             "kind": "method",
-            "line": 117,
+            "line": 126,
             "loc": 2,
             "qualified_name": "_ControlSession.__init__"
           },
           {
             "async": false,
-            "end_line": 132,
+            "end_line": 141,
             "kind": "method",
-            "line": 120,
+            "line": 129,
             "loc": 13,
             "qualified_name": "_ControlSession.before_stage"
           }
         ],
         "is_package": false,
-        "loc": 132,
+        "loc": 141,
         "module": "easyuse_anima.aio.anima_control",
-        "normalized_git_blob_sha1": "fe070dbc0802b158f4646831159c9f4b138bbab7",
+        "normalized_git_blob_sha1": "81e830519cf24dee60cb81dd68e74e55f24ec53d",
         "path": "easyuse_anima/aio/anima_control.py",
         "top_level": {
           "class_count": 3,
@@ -54689,62 +54723,70 @@
         "functions": [
           {
             "async": false,
-            "end_line": 54,
+            "end_line": 21,
             "kind": "function",
-            "line": 45,
+            "line": 19,
+            "loc": 3,
+            "qualified_name": "_copy_source"
+          },
+          {
+            "async": false,
+            "end_line": 60,
+            "kind": "function",
+            "line": 51,
             "loc": 10,
             "qualified_name": "_remember"
           },
           {
             "async": false,
-            "end_line": 93,
+            "end_line": 100,
             "kind": "function",
-            "line": 57,
-            "loc": 37,
+            "line": 63,
+            "loc": 38,
             "qualified_name": "_strokes_mask"
           },
           {
             "async": false,
-            "end_line": 139,
+            "end_line": 146,
             "kind": "method",
-            "line": 99,
+            "line": 106,
             "loc": 41,
             "qualified_name": "AnimaEdit.__init__"
           },
           {
             "async": false,
-            "end_line": 148,
+            "end_line": 155,
             "kind": "method",
-            "line": 141,
+            "line": 148,
             "loc": 8,
             "qualified_name": "AnimaEdit.bind"
           },
           {
             "async": false,
-            "end_line": 173,
+            "end_line": 179,
             "kind": "method",
-            "line": 150,
-            "loc": 24,
+            "line": 157,
+            "loc": 23,
             "qualified_name": "AnimaEdit.finish_capture"
           },
           {
             "async": false,
-            "end_line": 208,
+            "end_line": 216,
             "kind": "method",
-            "line": 175,
-            "loc": 34,
+            "line": 181,
+            "loc": 36,
             "qualified_name": "AnimaEdit.resume"
           }
         ],
         "is_package": false,
-        "loc": 208,
+        "loc": 216,
         "module": "easyuse_anima.aio.anima_edit",
-        "normalized_git_blob_sha1": "c66d99cf9d0bd807b915d9d064fed6d2cb8f7141",
+        "normalized_git_blob_sha1": "7436d2d1377f22f83dc5a15debfebff516b6c8b8",
         "path": "easyuse_anima/aio/anima_edit.py",
         "top_level": {
           "class_count": 3,
-          "function_count": 2,
-          "global_count": 4
+          "function_count": 3,
+          "global_count": 5
         }
       },
       {
@@ -54769,7 +54811,7 @@
         "is_package": false,
         "loc": 98,
         "module": "easyuse_anima.aio.anima_inpaint",
-        "normalized_git_blob_sha1": "b50adf1c65e65f5f9681c28e1a8f30f436072d94",
+        "normalized_git_blob_sha1": "c320e9598f3bf64aa7197327c6ee609c239030de",
         "path": "easyuse_anima/aio/anima_inpaint.py",
         "top_level": {
           "class_count": 0,
@@ -65782,49 +65824,49 @@
         "functions": [
           {
             "async": false,
-            "end_line": 14,
+            "end_line": 19,
             "kind": "function",
-            "line": 7,
+            "line": 12,
             "loc": 8,
             "qualified_name": "_control_inputs"
           },
           {
             "async": false,
-            "end_line": 28,
+            "end_line": 33,
             "kind": "method",
-            "line": 23,
+            "line": 28,
             "loc": 6,
             "qualified_name": "EasyAnimaControlApply.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 39,
+            "end_line": 44,
             "kind": "method",
-            "line": 35,
+            "line": 40,
             "loc": 5,
             "qualified_name": "EasyAnimaControlApply.apply"
           },
           {
             "async": false,
-            "end_line": 53,
+            "end_line": 58,
             "kind": "method",
-            "line": 48,
+            "line": 53,
             "loc": 6,
             "qualified_name": "EasyAnimaControlHook.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 62,
+            "end_line": 67,
             "kind": "method",
-            "line": 60,
+            "line": 65,
             "loc": 3,
             "qualified_name": "EasyAnimaControlHook.build"
           }
         ],
         "is_package": false,
-        "loc": 65,
+        "loc": 70,
         "module": "easyuse_anima.nodes.anima_control_nodes",
-        "normalized_git_blob_sha1": "e178c8e92f52d64efc0bfa8ed1096a902bba27af",
+        "normalized_git_blob_sha1": "7ae133fb03ed09941ff7832733978b6ec0618b1b",
         "path": "easyuse_anima/nodes/anima_control_nodes.py",
         "top_level": {
           "class_count": 2,
@@ -72017,14 +72059,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 24
+            "line": 28
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "comfy.ldm.anima.lllite:AnimaLLLite",
         "kind": "static_from",
-        "line": 25,
+        "line": 29,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/aio/anima_control.py"
@@ -72036,14 +72078,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 24
+            "line": 28
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "comfy.ldm.anima.lllite:AnimaLLLitePatch",
         "kind": "static_from",
-        "line": 25,
+        "line": 29,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/aio/anima_control.py"
@@ -72055,14 +72097,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 24
+            "line": 28
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "comfy_extras.nodes_model_patch:AnimaLLLiteApply",
         "kind": "static_from",
-        "line": 26,
+        "line": 33,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/aio/anima_control.py"
@@ -72148,9 +72190,31 @@
         "branch_context": [],
         "classification": "external",
         "conditional": false,
+        "imported": "typing:TypeVar",
+        "kind": "static_from",
+        "line": 9,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/anima_edit.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "typing:cast",
+        "kind": "static_from",
+        "line": 9,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/anima_edit.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
         "imported": "numpy",
         "kind": "static_import",
-        "line": 59,
+        "line": 65,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/anima_edit.py"
@@ -72161,7 +72225,7 @@
         "conditional": false,
         "imported": "torch",
         "kind": "static_import",
-        "line": 60,
+        "line": 66,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/anima_edit.py"
@@ -72172,7 +72236,7 @@
         "conditional": false,
         "imported": "PIL:Image",
         "kind": "static_from",
-        "line": 61,
+        "line": 67,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/anima_edit.py"
@@ -72183,7 +72247,7 @@
         "conditional": false,
         "imported": "PIL:ImageDraw",
         "kind": "static_from",
-        "line": 61,
+        "line": 67,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/anima_edit.py"
@@ -83515,14 +83579,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 24
+            "line": 28
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "comfy.ldm.anima.lllite:AnimaLLLite",
         "kind": "static_from",
-        "line": 25,
+        "line": 29,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/aio/anima_control.py"
@@ -83534,14 +83598,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 24
+            "line": 28
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "comfy.ldm.anima.lllite:AnimaLLLitePatch",
         "kind": "static_from",
-        "line": 25,
+        "line": 29,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/aio/anima_control.py"
@@ -83553,14 +83617,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 24
+            "line": 28
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "comfy_extras.nodes_model_patch:AnimaLLLiteApply",
         "kind": "static_from",
-        "line": 26,
+        "line": 33,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/aio/anima_control.py"
@@ -85284,7 +85348,7 @@
         "column": 1,
         "context": "decorator:AnimaControl",
         "kind": "import_time_call",
-        "line": 32,
+        "line": 41,
         "module": "easyuse_anima/aio/anima_control.py",
         "scope": "<module>"
       },
@@ -85293,8 +85357,17 @@
         "column": 1,
         "context": "decorator:AnimaControlHook",
         "kind": "import_time_call",
-        "line": 94,
+        "line": 103,
         "module": "easyuse_anima/aio/anima_control.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "TypeVar",
+        "column": 5,
+        "context": "assign:_T",
+        "kind": "import_time_call",
+        "line": 16,
+        "module": "easyuse_anima/aio/anima_edit.py",
         "scope": "<module>"
       },
       {
@@ -85302,7 +85375,7 @@
         "column": 1,
         "context": "decorator:EditPlan",
         "kind": "import_time_call",
-        "line": 18,
+        "line": 24,
         "module": "easyuse_anima/aio/anima_edit.py",
         "scope": "<module>"
       },
@@ -85311,7 +85384,7 @@
         "column": 1,
         "context": "decorator:_Source",
         "kind": "import_time_call",
-        "line": 29,
+        "line": 35,
         "module": "easyuse_anima/aio/anima_edit.py",
         "scope": "<module>"
       },
@@ -85320,7 +85393,7 @@
         "column": 38,
         "context": "assign:_sources",
         "kind": "import_time_call",
-        "line": 41,
+        "line": 47,
         "module": "easyuse_anima/aio/anima_edit.py",
         "scope": "<module>"
       },
@@ -85329,7 +85402,7 @@
         "column": 8,
         "context": "assign:_lock",
         "kind": "import_time_call",
-        "line": 42,
+        "line": 48,
         "module": "easyuse_anima/aio/anima_edit.py",
         "scope": "<module>"
       },
@@ -88540,13 +88613,13 @@
       },
       {
         "kind": "dict",
-        "line": 16,
+        "line": 20,
         "module": "easyuse_anima/aio/anima_control.py",
         "name": "CONTROL_STAGES"
       },
       {
         "kind": "dict",
-        "line": 41,
+        "line": 47,
         "module": "easyuse_anima/aio/anima_edit.py",
         "name": "_sources"
       },
@@ -88965,7 +89038,7 @@
           "lock"
         ],
         "initializer": "RLock",
-        "line": 42,
+        "line": 48,
         "module": "easyuse_anima/aio/anima_edit.py",
         "name": "_lock"
       },
