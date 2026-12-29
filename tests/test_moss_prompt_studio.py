@@ -235,7 +235,63 @@ class DeferredEnhancerTests(unittest.TestCase):
         self.assertEqual(json.loads(result["positive_prompt"])["items"][0],
                          {"caption": "dark blue sign", "text": "ABC"})
 
-    def test_each_caption_cache_ignores_image_seed_but_tracks_instruction_clip_and_input(self):
+    def test_combine_checked_fields_once_per_pane_at_first_selection(self):
+        fields = [
+            self.field("ink", "style", pe=False),
+            self.field("train", "place"),
+            self.field("blur", "bad", "negative"),
+            self.field("  Miku  ", "character", pe=False),
+            self.field("flowers", "subject"),
+            self.field("noise", "bad2", "negative"),
+            self.field("watermark", "fixed", "negative", pe=False),
+        ]
+        raw, positive, negative, *_ = self.source.build(768, 512, json.dumps(fields))
+        self.assertEqual(positive, "ink\ntrain\n  Miku  \nflowers")
+        self.assertEqual(negative, "blur\nnoise\nwatermark")
+        execute = Mock(side_effect=[SimpleNamespace(result=(s,)) for s in ("A train full of flowers.", "blur, noise")])
+        module = SimpleNamespace(TextGenerateV2=SimpleNamespace(execute=execute))
+        with patch.dict(sys.modules, {"comfy_extras.nodes_textgen": module}):
+            out, _ = self.run_pe(raw)
+        pos, neg = [call.kwargs["prompt"] for call in execute.call_args_list]
+        self.assertTrue(pos.endswith("train\nflowers"))
+        self.assertNotIn("Miku", pos)
+        self.assertNotIn("blur", pos)
+        self.assertTrue(neg.endswith("blur\nnoise"))
+        self.assertNotIn("watermark", neg)
+        self.assertNotIn("train", neg)
+        self.assertEqual(_advanced_outputs_from_prompt_data(out)[:2],
+                         ("ink\nA train full of flowers.\n  Miku  ", "blur, noise\nwatermark"))
+        self.assertEqual(out["prompt_enhancement"]["fields"][0]["field_ids"], ["place", "subject"])
+        self.assertEqual(raw["positive_prompt"], positive)
+        self.assertEqual(raw["negative_prompt"], negative)
+
+    def test_moss_groups_follow_targets_and_keep_other_boxes_when_one_falls_back(self):
+        boxes = [dict(id="a", type="character"), dict(id="b", type="text", text="ABC")]
+        fields = [
+            self.field("rain", "shared", targets=["scene", "a", "b"]),
+            self.field("station", "scene"),
+            self.field("Miku", "fixed", targets=["a"], pe=False),
+            self.field("(coat:1.2)", "costume", targets=["a"]),
+            self.field("sign", "sign", targets=["b"]),
+        ]
+        layout = {"summary": {"caption": "rain\nstation"}, "items": [
+            {"caption": "rain\nMiku\n(coat:1.2)", "bbox": [0, 1, 2, 3]},
+            {"caption": "rain\nsign", "text": "ABC", "palette": ["#abcdef"]},
+        ]}
+        with patch.object(moss_prompt_nodes, "_layout_prompt", return_value=json.dumps(layout)):
+            raw = moss_prompt_nodes.EasyUseMossPromptStudioAdvanced().build(
+                768, 512, json.dumps(boxes), json.dumps(fields))[0]
+        with patch.object(pe, "_generate", side_effect=["Rainy station.", "coat", "Wet sign."]) as generate, \
+                self.assertLogs(level="WARNING"):
+            out, _ = self.run_pe(raw, "moss_image")
+        self.assertEqual([(c.args[-1]["region"], c.args[-1]["text"]) for c in generate.call_args_list],
+                         [(False, "rain\nstation"), (True, "rain\n(coat:1.2)"), (True, "rain\nsign")])
+        layout["summary"]["caption"] = "Rainy station."
+        layout["items"][1]["caption"] = "Wet sign."
+        self.assertEqual(json.loads(out["positive_prompt"]), layout)
+        self.assertEqual(out["prompt_enhancement"]["fields"][1]["fallback"], "protected_syntax_changed")
+
+    def test_caption_cache_ignores_image_seed_but_tracks_instruction_clip_and_input(self):
         def fields(text, instruction="", seed=0):
             raw = self.source.build(768, 512, json.dumps([self.field("sky"), self.field(text, "b")]))[0]
             return self.config.configure(raw, True, instruction, seed, 96, .3)[0]
@@ -246,21 +302,39 @@ class DeferredEnhancerTests(unittest.TestCase):
             second, resources = self.run_pe(fields("a"))
             self.assertEqual(first, second)
             self.assertIsNone(resources)
-            self.assertEqual(generate.call_count, 2)
+            self.assertEqual(generate.call_count, 1)
             self.run_pe(fields("b"))
-            self.assertEqual(generate.call_count, 3)
+            self.assertEqual(generate.call_count, 2)
             self.run_pe(fields("b", "new instruction"))
             self.run_pe(fields("b", "new instruction", 45))
             self.context["resource_info"]["clip_name"] = "different"
             self.run_pe(fields("b", "new instruction", 45))
-            self.assertEqual(generate.call_count, 9)
+            self.assertEqual(generate.call_count, 5)
             self.assertEqual(self.loader.call_count, 5)
+
+    def test_fixed_edits_reuse_generated_text_but_a_single_multiline_field_is_a_distinct_request(self):
+        def build(fixed, *selected):
+            fields = [self.field(fixed, "fixed", pe=False)]
+            fields += [self.field(text, str(i)) for i, text in enumerate(selected)]
+            return self.source.build(768, 512, json.dumps(fields))[0]
+
+        with patch.object(pe, "_generate", side_effect=["combined", "single"]) as generate:
+            self.run_pe(build("a", "sky", "clouds"))
+            out, resources = self.run_pe(build("b", "sky", "clouds"))
+            self.assertIsNone(resources)
+            self.assertEqual(out["positive_prompt"], "b\ncombined")
+            out, _ = self.run_pe(build("b", "sky\nclouds"))
+            self.assertEqual(out["positive_prompt"], "b\nsingle")
+        self.assertEqual(generate.call_count, 2)
 
     def test_missing_literals_or_empty_model_response_keeps_that_original(self):
         text = 'a (red umbrella:1.35) and "NOVA 07"'
-        data = self.source.build(768, 512, json.dumps([self.field(text), self.field("rain", "b")]))[0]
+        fields = [self.field(text), self.field("fixed", "f", pe=False), self.field("rain", "b"),
+                  self.field("fog", "c", "negative")]
+        data = self.source.build(768, 512, json.dumps(fields))[0]
         with patch.object(pe, "_generate", side_effect=["lost the constraints", ""]), self.assertLogs(level="WARNING"):
             result, _ = self.run_pe(data)
-        self.assertEqual(result["positive_prompt"], text + "\nrain")
+        self.assertEqual(result["positive_prompt"], text + "\nfixed\nrain")
+        self.assertEqual(result["negative_prompt"], "fog")
         self.assertEqual([r["fallback"] for r in result["prompt_enhancement"]["fields"]],
                          ["protected_syntax_changed", "empty_response"])
