@@ -1285,6 +1285,39 @@
       }
     }
   },
+  "EasyUseCfgCutoff": {
+    "display_name": "Easy Use CFG Cutoff",
+    "description": "AnimaとMOSSでサンプリング後半のCFGを1にします。CFGが1つのガイダーを使用してください。細部が変化し、ネガティブプロンプトの影響が弱まる場合があります。",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "cutoff": {
+        "name": "切り替え位置",
+        "tooltip": "モデルのシグマスケジュールで、この位置からCFGを1にします。0は全区間、1は変更なしです。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      }
+    }
+  },
+  "EasyUseCfgCutoffHook": {
+    "display_name": "Easy Use CFG Cutoff Hook",
+    "description": "AnimaまたはMOSSのaio_hookに接続すると、初回生成だけCFGを1に切り替えます。後続のステージでは元のCFGを使用します。",
+    "inputs": {
+      "cutoff": {
+        "name": "切り替え位置",
+        "tooltip": "モデルのシグマスケジュールで、この位置からCFGを1にします。0は全区間、1は変更なしです。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook"
+      }
+    }
+  },
   "EasyUseDetailDaemon": {
     "display_name": "Easy Use Detail Daemon",
     "description": "正の値で質感や装飾が増え、負の値で形が単純になることがあります。Anima・MOSS は 0.10、Krea2 Turbo は 0.25 が目安です。",

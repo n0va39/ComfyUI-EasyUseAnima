@@ -1300,6 +1300,39 @@
       }
     }
   },
+  "EasyUseCfgCutoff": {
+    "display_name": "Easy Use CFG Cutoff",
+    "description": "Anima와 MOSS의 샘플링 후반에 CFG를 1로 바꿉니다. CFG가 하나인 가이더를 사용하세요. 세부 묘사가 달라지고 네거티브의 영향이 줄 수 있습니다.",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "cutoff": {
+        "name": "전환 시점",
+        "tooltip": "모델의 시그마 일정에서 이 지점부터 CFG를 1로 바꿉니다. 0은 전체 구간, 1은 변경 없음입니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      }
+    }
+  },
+  "EasyUseCfgCutoffHook": {
+    "display_name": "Easy Use CFG Cutoff Hook",
+    "description": "Anima 또는 MOSS의 aio_hook에 연결하면 1차 생성에서만 CFG를 1로 전환합니다. 후속 단계는 원래 CFG를 사용합니다.",
+    "inputs": {
+      "cutoff": {
+        "name": "전환 시점",
+        "tooltip": "모델의 시그마 일정에서 이 지점부터 CFG를 1로 바꿉니다. 0은 전체 구간, 1은 변경 없음입니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook"
+      }
+    }
+  },
   "EasyUseDetailDaemon": {
     "display_name": "Easy Use Detail Daemon",
     "description": "양수는 질감과 장식을 늘리고 음수는 형태를 단순화할 수 있습니다. Anima·MOSS는 0.10, Krea2 Turbo는 0.25부터 비교하세요.",

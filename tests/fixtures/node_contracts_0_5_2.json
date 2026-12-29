@@ -336,6 +336,73 @@
     },
     {
       "category": "EasyUse Anima/Model Patches",
+      "class_name": "EasyUseCfgCutoff",
+      "display_name": "Easy Use CFG Cutoff",
+      "function": "patch",
+      "id": "EasyUseCfgCutoff",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "model",
+              "type": "MODEL"
+            },
+            {
+              "config": {
+                "default": 0.75,
+                "max": 1.0,
+                "min": 0.0,
+                "step": 0.001
+              },
+              "name": "cutoff",
+              "type": "FLOAT"
+            }
+          ],
+          "name": "required"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "model"
+      ],
+      "return_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/AiO/Extensions",
+      "class_name": "EasyUseCfgCutoffHook",
+      "display_name": "Easy Use CFG Cutoff Hook",
+      "function": "build",
+      "id": "EasyUseCfgCutoffHook",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {
+                "default": 0.75,
+                "max": 1.0,
+                "min": 0.0,
+                "step": 0.001
+              },
+              "name": "cutoff",
+              "type": "FLOAT"
+            }
+          ],
+          "name": "required"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "aio_hook"
+      ],
+      "return_types": [
+        "EASYUSE_ANIMA_AIO_HOOK"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/Model Patches",
       "class_name": "EasyUseDetailDaemon",
       "display_name": "Easy Use Detail Daemon",
       "function": "patch",

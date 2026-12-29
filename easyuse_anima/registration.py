@@ -8,6 +8,7 @@ from .nodes.aio_nodes import (
     EasyUseMossAIOGenerator,
 )
 from .nodes.anima_29b_nodes import EasyUseAnima29BLoraStackLoader
+from .nodes.cfg_cutoff_nodes import EasyUseCfgCutoff, EasyUseCfgCutoffHook
 from .nodes.civitai_nodes import EasyUseAnimaCivitaiLookup
 from .nodes.detail_daemon_nodes import EasyUseDetailDaemon
 from .nodes.image_nodes import (
@@ -51,6 +52,8 @@ from .nodes.wildcard_nodes import EasyUseAnimaWildcard, EasyUseAnimaWildcardLora
 NODE_CLASS_MAPPINGS = {
     "EasyAnimaIPAdapterHook": EasyAnimaIPAdapterHook,
     "EasyAnimaSafePAG": EasyAnimaSafePAG,
+    "EasyUseCfgCutoff": EasyUseCfgCutoff,
+    "EasyUseCfgCutoffHook": EasyUseCfgCutoffHook,
     "EasyUseDetailDaemon": EasyUseDetailDaemon,
     "EasyAnimaSnapRefHook": EasyAnimaSnapRefHook,
     "EasyUseAnima29BLoraStackLoader": EasyUseAnima29BLoraStackLoader,
@@ -89,6 +92,8 @@ NODE_CLASS_MAPPINGS = {
 NODE_DISPLAY_NAME_MAPPINGS = {
     "EasyAnimaIPAdapterHook": "Easy Anima IP-Adapter Hook",
     "EasyAnimaSafePAG": "Easy Anima Safe PAG",
+    "EasyUseCfgCutoff": "Easy Use CFG Cutoff",
+    "EasyUseCfgCutoffHook": "Easy Use CFG Cutoff Hook",
     "EasyUseDetailDaemon": "Easy Use Detail Daemon",
     "EasyAnimaSnapRefHook": "Easy Anima SnapRef",
     "EasyUseAnima29BLoraStackLoader": "Anima 2.9B LoRA Stack Loader",

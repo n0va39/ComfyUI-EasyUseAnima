@@ -238,6 +238,216 @@
         "requested": "__future__",
         "role": "ordinary",
         "scope": "<module>",
+        "source": "easyuse_anima/aio/cfg_cutoff.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "dataclass",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "dataclasses:dataclass",
+        "kind": "static_from",
+        "line": 5,
+        "name": "dataclass",
+        "optional": false,
+        "requested": "dataclasses",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/cfg_cutoff.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AioHookDescriptor",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".hooks.contracts:AioHookDescriptor",
+        "kind": "static_from",
+        "line": 7,
+        "name": "AioHookDescriptor",
+        "optional": false,
+        "requested": ".hooks.contracts",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/cfg_cutoff.py",
+        "target": "easyuse_anima/aio/hooks/contracts.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AioHookPatch",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".hooks.contracts:AioHookPatch",
+        "kind": "static_from",
+        "line": 7,
+        "name": "AioHookPatch",
+        "optional": false,
+        "requested": ".hooks.contracts",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/cfg_cutoff.py",
+        "target": "easyuse_anima/aio/hooks/contracts.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AioHookPoint",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".hooks.contracts:AioHookPoint",
+        "kind": "static_from",
+        "line": 7,
+        "name": "AioHookPoint",
+        "optional": false,
+        "requested": ".hooks.contracts",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/cfg_cutoff.py",
+        "target": "easyuse_anima/aio/hooks/contracts.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AioHookSessionBase",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".hooks.contracts:AioHookSessionBase",
+        "kind": "static_from",
+        "line": 7,
+        "name": "AioHookSessionBase",
+        "optional": false,
+        "requested": ".hooks.contracts",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/cfg_cutoff.py",
+        "target": "easyuse_anima/aio/hooks/contracts.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AioStage",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".hooks.contracts:AioStage",
+        "kind": "static_from",
+        "line": 7,
+        "name": "AioStage",
+        "optional": false,
+        "requested": ".hooks.contracts",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/cfg_cutoff.py",
+        "target": "easyuse_anima/aio/hooks/contracts.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "AioStagePhase",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".hooks.contracts:AioStagePhase",
+        "kind": "static_from",
+        "line": 7,
+        "name": "AioStagePhase",
+        "optional": false,
+        "requested": ".hooks.contracts",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/cfg_cutoff.py",
+        "target": "easyuse_anima/aio/hooks/contracts.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "combine_aio_hooks",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".hooks.contracts:combine_aio_hooks",
+        "kind": "static_from",
+        "line": 7,
+        "name": "combine_aio_hooks",
+        "optional": false,
+        "requested": ".hooks.contracts",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/cfg_cutoff.py",
+        "target": "easyuse_anima/aio/hooks/contracts.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "WrappersMP",
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 36
+          }
+        ],
+        "classification": "external",
+        "column": 8,
+        "conditional": true,
+        "imported": "comfy.patcher_extension:WrappersMP",
+        "kind": "static_from",
+        "line": 37,
+        "name": "WrappersMP",
+        "optional": true,
+        "requested": "comfy.patcher_extension",
+        "role": "optional_dependency",
+        "scope": "patch_cfg_cutoff",
+        "source": "easyuse_anima/aio/cfg_cutoff.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "CFGOverride",
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 36
+          }
+        ],
+        "classification": "external",
+        "column": 8,
+        "conditional": true,
+        "imported": "comfy_extras.nodes_custom_sampler:CFGOverride",
+        "kind": "static_from",
+        "line": 38,
+        "name": "CFGOverride",
+        "optional": true,
+        "requested": "comfy_extras.nodes_custom_sampler",
+        "role": "optional_dependency",
+        "scope": "patch_cfg_cutoff",
+        "source": "easyuse_anima/aio/cfg_cutoff.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "annotations",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
+        "line": 3,
+        "name": "annotations",
+        "optional": false,
+        "requested": "__future__",
+        "role": "ordinary",
+        "scope": "<module>",
         "source": "easyuse_anima/aio/civitai_lookup.py"
       },
       {
@@ -27855,6 +28065,60 @@
       },
       {
         "alias": null,
+        "bound_name": "cfg_cutoff_hook",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.cfg_cutoff:cfg_cutoff_hook",
+        "kind": "static_from",
+        "line": 3,
+        "name": "cfg_cutoff_hook",
+        "optional": false,
+        "requested": "..aio.cfg_cutoff",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/cfg_cutoff_nodes.py",
+        "target": "easyuse_anima/aio/cfg_cutoff.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "patch_cfg_cutoff",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.cfg_cutoff:patch_cfg_cutoff",
+        "kind": "static_from",
+        "line": 3,
+        "name": "patch_cfg_cutoff",
+        "optional": false,
+        "requested": "..aio.cfg_cutoff",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/cfg_cutoff_nodes.py",
+        "target": "easyuse_anima/aio/cfg_cutoff.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "EASYUSE_ANIMA_AIO_HOOK_TYPE",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.hooks.contracts:EASYUSE_ANIMA_AIO_HOOK_TYPE",
+        "kind": "static_from",
+        "line": 4,
+        "name": "EASYUSE_ANIMA_AIO_HOOK_TYPE",
+        "optional": false,
+        "requested": "..aio.hooks.contracts",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/cfg_cutoff_nodes.py",
+        "target": "easyuse_anima/aio/hooks/contracts.py"
+      },
+      {
+        "alias": null,
         "bound_name": "annotations",
         "branch_context": [],
         "classification": "external",
@@ -43996,6 +44260,42 @@
       },
       {
         "alias": null,
+        "bound_name": "EasyUseCfgCutoff",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".nodes.cfg_cutoff_nodes:EasyUseCfgCutoff",
+        "kind": "static_from",
+        "line": 11,
+        "name": "EasyUseCfgCutoff",
+        "optional": false,
+        "requested": ".nodes.cfg_cutoff_nodes",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/registration.py",
+        "target": "easyuse_anima/nodes/cfg_cutoff_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "EasyUseCfgCutoffHook",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".nodes.cfg_cutoff_nodes:EasyUseCfgCutoffHook",
+        "kind": "static_from",
+        "line": 11,
+        "name": "EasyUseCfgCutoffHook",
+        "optional": false,
+        "requested": ".nodes.cfg_cutoff_nodes",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/registration.py",
+        "target": "easyuse_anima/nodes/cfg_cutoff_nodes.py"
+      },
+      {
+        "alias": null,
         "bound_name": "EasyUseAnimaCivitaiLookup",
         "branch_context": [],
         "classification": "internal",
@@ -44003,7 +44303,7 @@
         "conditional": false,
         "imported": ".nodes.civitai_nodes:EasyUseAnimaCivitaiLookup",
         "kind": "static_from",
-        "line": 11,
+        "line": 12,
         "name": "EasyUseAnimaCivitaiLookup",
         "optional": false,
         "requested": ".nodes.civitai_nodes",
@@ -44021,7 +44321,7 @@
         "conditional": false,
         "imported": ".nodes.detail_daemon_nodes:EasyUseDetailDaemon",
         "kind": "static_from",
-        "line": 12,
+        "line": 13,
         "name": "EasyUseDetailDaemon",
         "optional": false,
         "requested": ".nodes.detail_daemon_nodes",
@@ -44039,7 +44339,7 @@
         "conditional": false,
         "imported": ".nodes.image_nodes:EasyUseAnimaDetailerAlignHook",
         "kind": "static_from",
-        "line": 13,
+        "line": 14,
         "name": "EasyUseAnimaDetailerAlignHook",
         "optional": false,
         "requested": ".nodes.image_nodes",
@@ -44057,7 +44357,7 @@
         "conditional": false,
         "imported": ".nodes.image_nodes:EasyUseAnimaImageScaleByMultiple",
         "kind": "static_from",
-        "line": 13,
+        "line": 14,
         "name": "EasyUseAnimaImageScaleByMultiple",
         "optional": false,
         "requested": ".nodes.image_nodes",
@@ -44075,7 +44375,7 @@
         "conditional": false,
         "imported": ".nodes.image_output_nodes:EasyUseAnimaImageMetadata",
         "kind": "static_from",
-        "line": 17,
+        "line": 18,
         "name": "EasyUseAnimaImageMetadata",
         "optional": false,
         "requested": ".nodes.image_output_nodes",
@@ -44093,7 +44393,7 @@
         "conditional": false,
         "imported": ".nodes.image_output_nodes:EasyUseAnimaSaveImage",
         "kind": "static_from",
-        "line": 17,
+        "line": 18,
         "name": "EasyUseAnimaSaveImage",
         "optional": false,
         "requested": ".nodes.image_output_nodes",
@@ -44111,7 +44411,7 @@
         "conditional": false,
         "imported": ".nodes.ipadapter_nodes:EasyAnimaIPAdapterHook",
         "kind": "static_from",
-        "line": 18,
+        "line": 19,
         "name": "EasyAnimaIPAdapterHook",
         "optional": false,
         "requested": ".nodes.ipadapter_nodes",
@@ -44129,7 +44429,7 @@
         "conditional": false,
         "imported": ".nodes.lora_nodes:EasyUseAnimaLoraPreset",
         "kind": "static_from",
-        "line": 19,
+        "line": 20,
         "name": "EasyUseAnimaLoraPreset",
         "optional": false,
         "requested": ".nodes.lora_nodes",
@@ -44147,7 +44447,7 @@
         "conditional": false,
         "imported": ".nodes.moss_prompt_nodes:EasyUseKrea2PromptStudio",
         "kind": "static_from",
-        "line": 20,
+        "line": 21,
         "name": "EasyUseKrea2PromptStudio",
         "optional": false,
         "requested": ".nodes.moss_prompt_nodes",
@@ -44165,7 +44465,7 @@
         "conditional": false,
         "imported": ".nodes.moss_prompt_nodes:EasyUseMossPromptStudio",
         "kind": "static_from",
-        "line": 20,
+        "line": 21,
         "name": "EasyUseMossPromptStudio",
         "optional": false,
         "requested": ".nodes.moss_prompt_nodes",
@@ -44183,7 +44483,7 @@
         "conditional": false,
         "imported": ".nodes.moss_prompt_nodes:EasyUseMossPromptStudioAdvanced",
         "kind": "static_from",
-        "line": 20,
+        "line": 21,
         "name": "EasyUseMossPromptStudioAdvanced",
         "optional": false,
         "requested": ".nodes.moss_prompt_nodes",
@@ -44201,7 +44501,7 @@
         "conditional": false,
         "imported": ".nodes.moss_prompt_nodes:EasyUsePromptEnhancerSettings",
         "kind": "static_from",
-        "line": 20,
+        "line": 21,
         "name": "EasyUsePromptEnhancerSettings",
         "optional": false,
         "requested": ".nodes.moss_prompt_nodes",
@@ -44219,7 +44519,7 @@
         "conditional": false,
         "imported": ".nodes.naia_nodes:EasyUseAnimaNAIARandomPrompt",
         "kind": "static_from",
-        "line": 26,
+        "line": 27,
         "name": "EasyUseAnimaNAIARandomPrompt",
         "optional": false,
         "requested": ".nodes.naia_nodes",
@@ -44237,7 +44537,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_advanced_nodes:EasyUseAnimaPromptStudioAdvanced",
         "kind": "static_from",
-        "line": 27,
+        "line": 28,
         "name": "EasyUseAnimaPromptStudioAdvanced",
         "optional": false,
         "requested": ".nodes.prompt_advanced_nodes",
@@ -44255,7 +44555,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_advanced_nodes:EasyUseAnimaPromptStudioAdvancedV2",
         "kind": "static_from",
-        "line": 27,
+        "line": 28,
         "name": "EasyUseAnimaPromptStudioAdvancedV2",
         "optional": false,
         "requested": ".nodes.prompt_advanced_nodes",
@@ -44273,7 +44573,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_data_nodes:EasyUseAnimaArtistMixConditioning",
         "kind": "static_from",
-        "line": 31,
+        "line": 32,
         "name": "EasyUseAnimaArtistMixConditioning",
         "optional": false,
         "requested": ".nodes.prompt_data_nodes",
@@ -44291,7 +44591,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_data_nodes:EasyUseAnimaPromptDataConditioning",
         "kind": "static_from",
-        "line": 31,
+        "line": 32,
         "name": "EasyUseAnimaPromptDataConditioning",
         "optional": false,
         "requested": ".nodes.prompt_data_nodes",
@@ -44309,7 +44609,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_data_nodes:EasyUseAnimaPromptDataUnpack",
         "kind": "static_from",
-        "line": 31,
+        "line": 32,
         "name": "EasyUseAnimaPromptDataUnpack",
         "optional": false,
         "requested": ".nodes.prompt_data_nodes",
@@ -44327,7 +44627,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_lora_nodes:EasyUseAnimaPromptStudioAdvancedLora",
         "kind": "static_from",
-        "line": 36,
+        "line": 37,
         "name": "EasyUseAnimaPromptStudioAdvancedLora",
         "optional": false,
         "requested": ".nodes.prompt_lora_nodes",
@@ -44345,7 +44645,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptBuilder",
         "kind": "static_from",
-        "line": 37,
+        "line": 38,
         "name": "EasyUseAnimaPromptBuilder",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -44363,7 +44663,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptCorrector",
         "kind": "static_from",
-        "line": 37,
+        "line": 38,
         "name": "EasyUseAnimaPromptCorrector",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -44381,7 +44681,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptCorrectorSimple",
         "kind": "static_from",
-        "line": 37,
+        "line": 38,
         "name": "EasyUseAnimaPromptCorrectorSimple",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -44399,7 +44699,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptStudio",
         "kind": "static_from",
-        "line": 37,
+        "line": 38,
         "name": "EasyUseAnimaPromptStudio",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -44417,7 +44717,7 @@
         "conditional": false,
         "imported": ".nodes.regional_nodes:EasyUseAnimaPromptStudioRegional",
         "kind": "static_from",
-        "line": 43,
+        "line": 44,
         "name": "EasyUseAnimaPromptStudioRegional",
         "optional": false,
         "requested": ".nodes.regional_nodes",
@@ -44435,7 +44735,7 @@
         "conditional": false,
         "imported": ".nodes.regional_nodes:EasyUseAnimaRegionalConditioning",
         "kind": "static_from",
-        "line": 43,
+        "line": 44,
         "name": "EasyUseAnimaRegionalConditioning",
         "optional": false,
         "requested": ".nodes.regional_nodes",
@@ -44453,7 +44753,7 @@
         "conditional": false,
         "imported": ".nodes.safe_pag_nodes:EasyAnimaSafePAG",
         "kind": "static_from",
-        "line": 47,
+        "line": 48,
         "name": "EasyAnimaSafePAG",
         "optional": false,
         "requested": ".nodes.safe_pag_nodes",
@@ -44471,7 +44771,7 @@
         "conditional": false,
         "imported": ".nodes.snapref_nodes:EasyAnimaSnapRefHook",
         "kind": "static_from",
-        "line": 48,
+        "line": 49,
         "name": "EasyAnimaSnapRefHook",
         "optional": false,
         "requested": ".nodes.snapref_nodes",
@@ -44489,7 +44789,7 @@
         "conditional": false,
         "imported": ".nodes.wildcard_nodes:EasyUseAnimaWildcard",
         "kind": "static_from",
-        "line": 49,
+        "line": 50,
         "name": "EasyUseAnimaWildcard",
         "optional": false,
         "requested": ".nodes.wildcard_nodes",
@@ -44507,7 +44807,7 @@
         "conditional": false,
         "imported": ".nodes.wildcard_nodes:EasyUseAnimaWildcardLora",
         "kind": "static_from",
-        "line": 49,
+        "line": 50,
         "name": "EasyUseAnimaWildcardLora",
         "optional": false,
         "requested": ".nodes.wildcard_nodes",
@@ -49515,6 +49815,10 @@
         "to": "easyuse_anima/infrastructure/comfy/wiring.py"
       },
       {
+        "from": "easyuse_anima/aio/cfg_cutoff.py",
+        "to": "easyuse_anima/aio/hooks/contracts.py"
+      },
+      {
         "from": "easyuse_anima/aio/civitai_lookup.py",
         "to": "easyuse_anima/aio/native_civitai.py"
       },
@@ -50927,6 +51231,14 @@
         "to": "easyuse_anima/prompt/fields.py"
       },
       {
+        "from": "easyuse_anima/nodes/cfg_cutoff_nodes.py",
+        "to": "easyuse_anima/aio/cfg_cutoff.py"
+      },
+      {
+        "from": "easyuse_anima/nodes/cfg_cutoff_nodes.py",
+        "to": "easyuse_anima/aio/hooks/contracts.py"
+      },
+      {
         "from": "easyuse_anima/nodes/civitai_nodes.py",
         "to": "easyuse_anima/aio/civitai_lookup.py"
       },
@@ -51824,6 +52136,10 @@
       },
       {
         "from": "easyuse_anima/registration.py",
+        "to": "easyuse_anima/nodes/cfg_cutoff_nodes.py"
+      },
+      {
+        "from": "easyuse_anima/registration.py",
         "to": "easyuse_anima/nodes/civitai_nodes.py"
       },
       {
@@ -52158,6 +52474,12 @@
         "cyclic": false,
         "modules": [
           "easyuse_anima/aio/capabilities.py"
+        ]
+      },
+      {
+        "cyclic": false,
+        "modules": [
+          "easyuse_anima/aio/cfg_cutoff.py"
         ]
       },
       {
@@ -52979,6 +53301,12 @@
       {
         "cyclic": false,
         "modules": [
+          "easyuse_anima/nodes/cfg_cutoff_nodes.py"
+        ]
+      },
+      {
+        "cyclic": false,
+        "modules": [
           "easyuse_anima/nodes/civitai_nodes.py"
         ]
       },
@@ -53477,7 +53805,7 @@
     ]
   },
   "inventory": {
-    "module_count": 225,
+    "module_count": 227,
     "modules": [
       {
         "functions": [
@@ -53587,6 +53915,84 @@
           "class_count": 0,
           "function_count": 6,
           "global_count": 9
+        }
+      },
+      {
+        "functions": [
+          {
+            "async": false,
+            "end_line": 18,
+            "kind": "function",
+            "line": 16,
+            "loc": 3,
+            "qualified_name": "_validate"
+          },
+          {
+            "async": false,
+            "end_line": 26,
+            "kind": "function",
+            "line": 21,
+            "loc": 6,
+            "qualified_name": "_check_guider"
+          },
+          {
+            "async": false,
+            "end_line": 46,
+            "kind": "function",
+            "line": 29,
+            "loc": 18,
+            "qualified_name": "patch_cfg_cutoff"
+          },
+          {
+            "async": false,
+            "end_line": 52,
+            "kind": "function",
+            "line": 49,
+            "loc": 4,
+            "qualified_name": "cfg_cutoff_hook"
+          },
+          {
+            "async": false,
+            "end_line": 64,
+            "kind": "method",
+            "line": 59,
+            "loc": 6,
+            "qualified_name": "_CutoffHook.describe"
+          },
+          {
+            "async": false,
+            "end_line": 67,
+            "kind": "method",
+            "line": 66,
+            "loc": 2,
+            "qualified_name": "_CutoffHook.create_session"
+          },
+          {
+            "async": false,
+            "end_line": 72,
+            "kind": "method",
+            "line": 71,
+            "loc": 2,
+            "qualified_name": "_CutoffSession.__init__"
+          },
+          {
+            "async": false,
+            "end_line": 80,
+            "kind": "method",
+            "line": 74,
+            "loc": 7,
+            "qualified_name": "_CutoffSession.before_stage"
+          }
+        ],
+        "is_package": false,
+        "loc": 80,
+        "module": "easyuse_anima.aio.cfg_cutoff",
+        "normalized_git_blob_sha1": "6d0102288b5383a265de02113c42d86d5f0d261c",
+        "path": "easyuse_anima/aio/cfg_cutoff.py",
+        "top_level": {
+          "class_count": 2,
+          "function_count": 4,
+          "global_count": 2
         }
       },
       {
@@ -64554,6 +64960,60 @@
         "functions": [
           {
             "async": false,
+            "end_line": 11,
+            "kind": "function",
+            "line": 7,
+            "loc": 5,
+            "qualified_name": "_cutoff_input"
+          },
+          {
+            "async": false,
+            "end_line": 26,
+            "kind": "method",
+            "line": 24,
+            "loc": 3,
+            "qualified_name": "EasyUseCfgCutoff.INPUT_TYPES"
+          },
+          {
+            "async": false,
+            "end_line": 29,
+            "kind": "method",
+            "line": 28,
+            "loc": 2,
+            "qualified_name": "EasyUseCfgCutoff.patch"
+          },
+          {
+            "async": false,
+            "end_line": 44,
+            "kind": "method",
+            "line": 42,
+            "loc": 3,
+            "qualified_name": "EasyUseCfgCutoffHook.INPUT_TYPES"
+          },
+          {
+            "async": false,
+            "end_line": 47,
+            "kind": "method",
+            "line": 46,
+            "loc": 2,
+            "qualified_name": "EasyUseCfgCutoffHook.build"
+          }
+        ],
+        "is_package": false,
+        "loc": 50,
+        "module": "easyuse_anima.nodes.cfg_cutoff_nodes",
+        "normalized_git_blob_sha1": "c85f9865cf77cdbabc71714992015f78efa6af1b",
+        "path": "easyuse_anima/nodes/cfg_cutoff_nodes.py",
+        "top_level": {
+          "class_count": 2,
+          "function_count": 1,
+          "global_count": 1
+        }
+      },
+      {
+        "functions": [
+          {
+            "async": false,
             "end_line": 34,
             "kind": "method",
             "line": 19,
@@ -68206,9 +68666,9 @@
       {
         "functions": [],
         "is_package": false,
-        "loc": 127,
+        "loc": 132,
         "module": "easyuse_anima.registration",
-        "normalized_git_blob_sha1": "84374c7bb1c6a72d3e01c61fb6e5d3da89634002",
+        "normalized_git_blob_sha1": "c65fd28b8658d4c0ac9484eef79c83d122e10666",
         "path": "easyuse_anima/registration.py",
         "top_level": {
           "class_count": 0,
@@ -70615,6 +71075,66 @@
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/capabilities.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
+        "line": 3,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/cfg_cutoff.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "dataclasses:dataclass",
+        "kind": "static_from",
+        "line": 5,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/cfg_cutoff.py"
+      },
+      {
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 36
+          }
+        ],
+        "classification": "external",
+        "conditional": true,
+        "imported": "comfy.patcher_extension:WrappersMP",
+        "kind": "static_from",
+        "line": 37,
+        "optional": true,
+        "role": "optional_dependency",
+        "source": "easyuse_anima/aio/cfg_cutoff.py"
+      },
+      {
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 36
+          }
+        ],
+        "classification": "external",
+        "conditional": true,
+        "imported": "comfy_extras.nodes_custom_sampler:CFGOverride",
+        "kind": "static_from",
+        "line": 38,
+        "optional": true,
+        "role": "optional_dependency",
+        "source": "easyuse_anima/aio/cfg_cutoff.py"
       },
       {
         "branch_context": [],
@@ -81846,6 +82366,44 @@
           {
             "branch": "body",
             "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 36
+          }
+        ],
+        "classification": "external",
+        "conditional": true,
+        "imported": "comfy.patcher_extension:WrappersMP",
+        "kind": "static_from",
+        "line": 37,
+        "optional": true,
+        "role": "optional_dependency",
+        "source": "easyuse_anima/aio/cfg_cutoff.py"
+      },
+      {
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
+            "has_import_fallback_handler": true,
+            "kind": "try",
+            "line": 36
+          }
+        ],
+        "classification": "external",
+        "conditional": true,
+        "imported": "comfy_extras.nodes_custom_sampler:CFGOverride",
+        "kind": "static_from",
+        "line": 38,
+        "optional": true,
+        "role": "optional_dependency",
+        "source": "easyuse_anima/aio/cfg_cutoff.py"
+      },
+      {
+        "branch_context": [
+          {
+            "branch": "body",
+            "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
             "line": 533
@@ -83070,6 +83628,7 @@
       "easyuse_anima/__init__.py",
       "easyuse_anima/aio/__init__.py",
       "easyuse_anima/aio/capabilities.py",
+      "easyuse_anima/aio/cfg_cutoff.py",
       "easyuse_anima/aio/civitai_lookup.py",
       "easyuse_anima/aio/conditioning.py",
       "easyuse_anima/aio/detail_daemon.py",
@@ -83206,6 +83765,7 @@
       "easyuse_anima/nodes/aio_nodes.py",
       "easyuse_anima/nodes/anima_29b_nodes.py",
       "easyuse_anima/nodes/artist_mix_conditioning_adapter.py",
+      "easyuse_anima/nodes/cfg_cutoff_nodes.py",
       "easyuse_anima/nodes/civitai_nodes.py",
       "easyuse_anima/nodes/detail_daemon_nodes.py",
       "easyuse_anima/nodes/image_nodes.py",
@@ -83295,6 +83855,7 @@
       "easyuse_anima/__init__.py",
       "easyuse_anima/aio/__init__.py",
       "easyuse_anima/aio/capabilities.py",
+      "easyuse_anima/aio/cfg_cutoff.py",
       "easyuse_anima/aio/civitai_lookup.py",
       "easyuse_anima/aio/conditioning.py",
       "easyuse_anima/aio/detail_daemon.py",
@@ -83433,6 +83994,7 @@
       "easyuse_anima/nodes/aio_nodes.py",
       "easyuse_anima/nodes/anima_29b_nodes.py",
       "easyuse_anima/nodes/artist_mix_conditioning_adapter.py",
+      "easyuse_anima/nodes/cfg_cutoff_nodes.py",
       "easyuse_anima/nodes/civitai_nodes.py",
       "easyuse_anima/nodes/detail_daemon_nodes.py",
       "easyuse_anima/nodes/image_nodes.py",
@@ -83550,6 +84112,15 @@
         "kind": "import_time_call",
         "line": 51,
         "module": "easyuse_anima/aio/capabilities.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "dataclass",
+        "column": 1,
+        "context": "decorator:_CutoffHook",
+        "kind": "import_time_call",
+        "line": 55,
+        "module": "easyuse_anima/aio/cfg_cutoff.py",
         "scope": "<module>"
       },
       {
@@ -87050,19 +87621,19 @@
       },
       {
         "kind": "dict",
-        "line": 51,
+        "line": 52,
         "module": "easyuse_anima/registration.py",
         "name": "NODE_CLASS_MAPPINGS"
       },
       {
         "kind": "dict",
-        "line": 89,
+        "line": 92,
         "module": "easyuse_anima/registration.py",
         "name": "NODE_DISPLAY_NAME_MAPPINGS"
       },
       {
         "kind": "list",
-        "line": 127,
+        "line": 132,
         "module": "easyuse_anima/registration.py",
         "name": "__all__"
       },

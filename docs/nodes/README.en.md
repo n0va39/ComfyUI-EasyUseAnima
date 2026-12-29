@@ -41,6 +41,7 @@ Search for the names below in ComfyUI. Linked names open the guide or an example
 | Use character and style references at selected Anima stages | [Easy Anima SnapRef](easy-anima-snapref.en.md) |
 | Use IP-Adapter for the first Anima pass | [Easy Anima IP-Adapter Hook](anima-ipadapter-hook.en.md) |
 | Adjust detail in hair, fabric and scenery | [Easy Use Detail Daemon](easy-use-detail-daemon.en.md) |
+| Reduce late negative predictions on Anima and MOSS | [Easy Use CFG Cutoff / Hook](easy-use-cfg-cutoff.en.md) |
 | Apply built-in Safe PAG to the model | [Easy Anima Safe PAG](easy-anima-safe-pag.en.md) |
 | Mix artist tags separately from the main prompt | [Anima Artist Mix Conditioning](anima-artist-mix-conditioning.en.md) |
 | Assign prompt fields to numbered masks | [Anima Prompt Studio Regional](../example_workflows/EasyUse_Anima_regional_prompt_release_ko.json) (Korean JSON) |
