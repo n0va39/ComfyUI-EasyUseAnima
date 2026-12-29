@@ -228,6 +228,10 @@ SPD를 재사용하지 않고 일반 KSampler 경로로 실행합니다. Highres
 Sampler Details는 `/object_info`에서 발견한 추가 입력을 `Detected inputs`로
 표시하고, 노드팩 tooltip이 있으면 해당 tooltip을 우선 표시합니다.
 
+머리카락이나 옷의 묘사를 더하고 싶다면 **⋯ → 모델 패치 / 최적화 → Detail Daemon**을
+켜세요. Anima·MOSS는 0.10, Krea2는 0.25에서 시작합니다. 기본 적용 대상은 1차 생성입니다.
+같은 시드에서 먼저 강도만 바꿔 보세요. [적용 단계와 단독 사용법](easy-use-detail-daemon.ko.md)
+
 `Anima DAVE`, AuraFlow shift, KJNodes FP16 accumulation, SageAttention,
 Torch Compile은 샘플러 Mode가 아니라 Advanced Options의 모델 패치/최적화
 항목입니다. 켜면 선택한 1차 샘플러 실행 전에 모델에 적용됩니다.

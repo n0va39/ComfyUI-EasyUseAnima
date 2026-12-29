@@ -1117,6 +1117,68 @@
               }
             }
           },
+          "detail_daemon": {
+            "type": "object",
+            "unknown_fields": "preserve",
+            "fields": {
+              "enabled": {
+                "type": "boolean",
+                "coercion": "backend_boolean"
+              },
+              "detail_amount": {
+                "type": "number",
+                "coercion": "backend_number",
+                "minimum": -1.0,
+                "maximum": 1.0
+              },
+              "start_percent": {
+                "type": "number",
+                "coercion": "backend_number",
+                "minimum": 0.0,
+                "maximum": 1.0
+              },
+              "end_percent": {
+                "type": "number",
+                "coercion": "backend_number",
+                "minimum": 0.0,
+                "maximum": 1.0
+              },
+              "bias": {
+                "type": "number",
+                "coercion": "backend_number",
+                "minimum": 0.0,
+                "maximum": 1.0
+              },
+              "cfg_scale_override": {
+                "type": "number",
+                "coercion": "backend_number",
+                "minimum": 0.0,
+                "maximum": 30.0
+              },
+              "stage_scope": {
+                "type": "object",
+                "unknown_fields": "preserve",
+                "fields": {
+                  "first_pass": {
+                    "type": "boolean",
+                    "coercion": "backend_boolean"
+                  },
+                  "highres": {
+                    "type": "boolean",
+                    "coercion": "backend_boolean"
+                  },
+                  "detailer": {
+                    "type": "boolean",
+                    "coercion": "backend_boolean"
+                  },
+                  "upscale": {
+                    "type": "boolean",
+                    "coercion": "backend_boolean"
+                  }
+                }
+              }
+            }
+          },
           "safe_pag": {
             "type": "object",
             "unknown_fields": "preserve",
@@ -2114,6 +2176,20 @@
         "mask": "auto",
         "strength": 0.3,
         "tau": 0.06,
+        "stage_scope": {
+          "first_pass": true,
+          "highres": false,
+          "detailer": false,
+          "upscale": false
+        }
+      },
+      "detail_daemon": {
+        "enabled": false,
+        "detail_amount": 0.1,
+        "start_percent": 0.2,
+        "end_percent": 0.8,
+        "bias": 0.5,
+        "cfg_scale_override": 0.0,
         "stage_scope": {
           "first_pass": true,
           "highres": false,

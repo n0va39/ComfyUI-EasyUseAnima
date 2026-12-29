@@ -86,6 +86,7 @@ def aio_model_defaults(defaults: dict[str, Any], family: str) -> dict[str, Any]:
             stage["spectrum"]["enabled"] = False
             stage["dit_corrections"]["enabled"] = False
     if family == "krea2":
+        result["model_patches"]["detail_daemon"]["detail_amount"] = 0.25
         for stage in (result["sampler"], result["highres"], result["upscale"], *(
             result["detailer"][target] for target in ("face", "eye")
         )):

@@ -1285,6 +1285,37 @@
       }
     }
   },
+  "EasyUseDetailDaemon": {
+    "display_name": "Easy Use Detail Daemon",
+    "description": "正值可能增加纹理和装饰，负值可能简化形状。Anima 和 MOSS 可从 0.10 开始，Krea2 Turbo 可从 0.25 开始。",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "detail_amount": {
+        "name": "细节强度",
+        "tooltip": "正值可能增加纹理和装饰，负值可能简化形状。Anima 和 MOSS 可从 0.10 开始，Krea2 Turbo 可从 0.25 开始。"
+      },
+      "start_percent": {
+        "name": "开始比例 (0–1)"
+      },
+      "end_percent": {
+        "name": "结束比例 (0–1)"
+      },
+      "bias": {
+        "name": "区间内的峰值位置"
+      },
+      "cfg_scale_override": {
+        "name": "细节 CFG",
+        "tooltip": "设为 0 时沿用采样器的 CFG。指定数值仅影响细节强度。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      }
+    }
+  },
   "EasyAnimaSafePAG": {
     "display_name": "Easy Anima Safe PAG",
     "description": "對 Anima 系列 MODEL 套用 Safe PAG。不需要額外模型或外部節點套件，執行後會還原 attention。",

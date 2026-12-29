@@ -240,6 +240,20 @@
           "upscale": true
         }
       },
+      "detail_daemon": {
+        "enabled": false,
+        "detail_amount": 0.1,
+        "start_percent": 0.2,
+        "end_percent": 0.8,
+        "bias": 0.5,
+        "cfg_scale_override": 0.0,
+        "stage_scope": {
+          "first_pass": true,
+          "highres": false,
+          "detailer": false,
+          "upscale": false
+        }
+      },
       "kj": {
         "fp16_accumulation": false,
         "sage_allow_compile": false,

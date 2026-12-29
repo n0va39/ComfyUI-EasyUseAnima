@@ -4,7 +4,7 @@
   "inventory_owner": {
     "path": "tests/fixtures/python_backend_baseline.json",
     "expected_baseline_files": 195,
-    "expected_target_files": 223
+    "expected_target_files": 225
   },
   "linked_contracts": {
     "compatibility_registry": "docs/architecture/python-compatibility-shims.md",
@@ -928,6 +928,11 @@
           "owner_group": "aio"
         },
         {
+          "path": "easyuse_anima/aio/detail_daemon.py",
+          "role": "aio-feature-module",
+          "owner_group": "aio"
+        },
+        {
           "path": "easyuse_anima/aio/safe_pag.py",
           "role": "aio-safe-pag-engine",
           "owner_group": "aio"
@@ -935,6 +940,7 @@
       ],
       "direct_contracts": [
         "tests/test_aio_optimization.py",
+        "tests/test_detail_daemon.py",
         "tests/test_lora_prompt_syntax.py",
         "tests/test_native_safe_pag.py"
       ],
@@ -3594,12 +3600,18 @@
           "owner_group": "nodes"
         },
         {
+          "path": "easyuse_anima/nodes/detail_daemon_nodes.py",
+          "role": "node-adapter",
+          "owner_group": "nodes"
+        },
+        {
           "path": "easyuse_anima/nodes/safe_pag_nodes.py",
           "role": "node-adapter",
           "owner_group": "nodes"
         }
       ],
       "direct_contracts": [
+        "tests/test_detail_daemon.py",
         "tests/test_native_safe_pag.py"
       ],
       "compatibility_registry_key": null,

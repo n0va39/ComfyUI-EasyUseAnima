@@ -99,6 +99,41 @@ class AIOGenerationDAVEConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class AIOGenerationDetailDaemonConfig:
+    state: ObjectState
+    enabled: bool
+    detail_amount: JsonNumber
+    start_percent: JsonNumber
+    end_percent: JsonNumber
+    bias: JsonNumber
+    cfg_scale_override: JsonNumber
+    stage_scope: AIOGenerationStageScopeConfig
+
+    @classmethod
+    def from_value(cls, value: object, key: str) -> AIOGenerationDetailDaemonConfig:
+        source = expect_object(value, key)
+        known = ("enabled", "detail_amount", "start_percent", "end_percent", "bias", "cfg_scale_override", "stage_scope")
+        return cls(
+            state=ObjectState.from_source(source, known),
+            enabled=expect_bool(required(source, "enabled"), f"{key}.enabled"),
+            detail_amount=expect_number(required(source, "detail_amount"), f"{key}.detail_amount"),
+            start_percent=expect_number(required(source, "start_percent"), f"{key}.start_percent"),
+            end_percent=expect_number(required(source, "end_percent"), f"{key}.end_percent"),
+            bias=expect_number(required(source, "bias"), f"{key}.bias"),
+            cfg_scale_override=expect_number(required(source, "cfg_scale_override"), f"{key}.cfg_scale_override"),
+            stage_scope=AIOGenerationStageScopeConfig.from_value(required(source, "stage_scope"), f"{key}.stage_scope"),
+        )
+
+    def to_dict(self) -> dict[str, object]:
+        return self.state.compose({
+            "enabled": self.enabled, "detail_amount": self.detail_amount,
+            "start_percent": self.start_percent, "end_percent": self.end_percent,
+            "bias": self.bias, "cfg_scale_override": self.cfg_scale_override,
+            "stage_scope": self.stage_scope.to_dict(),
+        })
+
+
+@dataclass(frozen=True, slots=True)
 class AIOGenerationSafePAGConfig:
     state: ObjectState
     enabled: bool
@@ -260,6 +295,7 @@ class AIOGenerationModelPatchesConfig:
     state: ObjectState
     aura_flow: AIOGenerationAuraFlowConfig
     dave: AIOGenerationDAVEConfig
+    detail_daemon: AIOGenerationDetailDaemonConfig
     safe_pag: AIOGenerationSafePAGConfig
     kj: AIOGenerationKJConfig
 
@@ -267,11 +303,14 @@ class AIOGenerationModelPatchesConfig:
     def from_value(cls, value: object) -> AIOGenerationModelPatchesConfig:
         key = "model_patches"
         source = expect_object(value, key)
-        known = ("aura_flow", "dave", "safe_pag", "kj")
+        known = ("aura_flow", "dave", "detail_daemon", "safe_pag", "kj")
         return cls(
             state=ObjectState.from_source(source, known),
             aura_flow=AIOGenerationAuraFlowConfig.from_value(required(source, "aura_flow"), f"{key}.aura_flow"),
             dave=AIOGenerationDAVEConfig.from_value(required(source, "dave"), f"{key}.dave"),
+            detail_daemon=AIOGenerationDetailDaemonConfig.from_value(
+                required(source, "detail_daemon"), f"{key}.detail_daemon"
+            ),
             safe_pag=AIOGenerationSafePAGConfig.from_value(required(source, "safe_pag"), f"{key}.safe_pag"),
             kj=AIOGenerationKJConfig.from_value(required(source, "kj"), f"{key}.kj"),
         )
@@ -280,6 +319,7 @@ class AIOGenerationModelPatchesConfig:
 
         return self.state.compose({
             "aura_flow": self.aura_flow.to_dict(), "dave": self.dave.to_dict(),
+            "detail_daemon": self.detail_daemon.to_dict(),
             "safe_pag": self.safe_pag.to_dict(), "kj": self.kj.to_dict(),
         })
 

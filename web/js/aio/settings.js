@@ -89,6 +89,11 @@ export const AIO_DEFAULT_GENERATION_SETTINGS = {
         upscale: false,
       },
     },
+    detail_daemon: {
+      enabled: false, detail_amount: 0.10, start_percent: 0.20, end_percent: 0.80,
+      bias: 0.5, cfg_scale_override: 0,
+      stage_scope: { first_pass: true, highres: false, detailer: false, upscale: false },
+    },
     safe_pag: {
       enabled: false,
       scale: 4.0,
@@ -505,6 +510,7 @@ export function aioGenerationDefaultsForFamily(family = "anima") {
       stage.dit_corrections.enabled = false;
     }
     if (family === "krea2") {
+      defaults.model_patches.detail_daemon.detail_amount = 0.25;
       for (const stage of [defaults.sampler, defaults.highres, defaults.upscale, defaults.detailer.face, defaults.detailer.eye]) {
         Object.assign(stage.spectrum, { warmup_steps: 3, tail_actual_steps: 2, cheby_degree: 1, history_size: 8 });
       }

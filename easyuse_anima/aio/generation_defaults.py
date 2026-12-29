@@ -122,6 +122,18 @@ AIO_GENERATION_DEFAULT_SETTINGS = {
                 for stage_id in AIO_GENERATION_STAGE_IDS
             },
         },
+        "detail_daemon": {
+            "enabled": False,
+            "detail_amount": 0.10,
+            "start_percent": 0.20,
+            "end_percent": 0.80,
+            "bias": 0.50,
+            "cfg_scale_override": 0.0,
+            "stage_scope": {
+                stage_id: stage_id == "first_pass"
+                for stage_id in AIO_GENERATION_STAGE_IDS
+            },
+        },
         "safe_pag": {
             "enabled": False,
             "scale": 4.0,

@@ -40,6 +40,7 @@ ComfyUI 한국어 화면에 표시되는 이름입니다. 노드 이름을 누�
 | --- | --- |
 | Anima 생성 단계별로 인물·화풍 참조하기 | [Anima SnapRef 참조](easy-anima-snapref.ko.md) |
 | Anima 첫 생성에 IP-Adapter 이미지 적용하기 | [Easy Anima IP-Adapter 훅](anima-ipadapter-hook.ko.md) |
+| 머리카락, 옷, 배경의 묘사량 조절하기 | [Easy Use Detail Daemon](easy-use-detail-daemon.ko.md) |
 | 모델에 내장 Safe PAG 적용하기 | [Easy Anima Safe PAG](easy-anima-safe-pag.ko.md) |
 | 일반 문장과 작가 태그를 분리해서 혼합하기 | [Anima Artist Mix Conditioning](anima-artist-mix-conditioning.ko.md) |
 | 번호가 붙은 마스크에 프롬프트 배정하기 | [Anima 프롬프트 스튜디오 Regional](../example_workflows/EasyUse_Anima_regional_prompt_release_ko.json) |
