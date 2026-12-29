@@ -15239,7 +15239,7 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 59
+            "line": 80
           }
         ],
         "classification": "external",
@@ -15247,7 +15247,7 @@
         "conditional": true,
         "imported": "comfy_extras.nodes_textgen:TextGenerateV2",
         "kind": "static_from",
-        "line": 60,
+        "line": 81,
         "name": "TextGenerateV2",
         "optional": true,
         "requested": "comfy_extras.nodes_textgen",
@@ -58774,73 +58774,73 @@
         "functions": [
           {
             "async": false,
-            "end_line": 31,
+            "end_line": 33,
             "kind": "method",
             "line": 28,
-            "loc": 4,
+            "loc": 6,
             "qualified_name": "FieldPlan.__init__"
           },
           {
             "async": false,
-            "end_line": 37,
+            "end_line": 39,
             "kind": "method",
-            "line": 33,
+            "line": 35,
             "loc": 5,
             "qualified_name": "FieldPlan.field"
           },
           {
             "async": false,
-            "end_line": 42,
+            "end_line": 63,
             "kind": "method",
-            "line": 39,
-            "loc": 4,
+            "line": 41,
+            "loc": 23,
             "qualified_name": "FieldPlan.caption"
           },
           {
             "async": false,
-            "end_line": 49,
+            "end_line": 70,
             "kind": "method",
-            "line": 44,
+            "line": 65,
             "loc": 6,
             "qualified_name": "FieldPlan.attach"
           },
           {
             "async": false,
-            "end_line": 86,
+            "end_line": 111,
             "kind": "function",
-            "line": 58,
-            "loc": 29,
+            "line": 79,
+            "loc": 33,
             "qualified_name": "_generate"
-          },
-          {
-            "async": false,
-            "end_line": 99,
-            "kind": "function",
-            "line": 89,
-            "loc": 11,
-            "qualified_name": "_rewrite_captions"
           },
           {
             "async": false,
             "end_line": 132,
             "kind": "function",
-            "line": 102,
-            "loc": 31,
+            "line": 114,
+            "loc": 19,
+            "qualified_name": "_rewrite_captions"
+          },
+          {
+            "async": false,
+            "end_line": 166,
+            "kind": "function",
+            "line": 135,
+            "loc": 32,
             "qualified_name": "_field_results"
           },
           {
             "async": false,
-            "end_line": 160,
+            "end_line": 192,
             "kind": "function",
-            "line": 135,
-            "loc": 26,
+            "line": 169,
+            "loc": 24,
             "qualified_name": "enhance_prompt_data"
           }
         ],
         "is_package": false,
-        "loc": 160,
+        "loc": 192,
         "module": "easyuse_anima.aio.prompt_enhancement",
-        "normalized_git_blob_sha1": "2e92a27cacd6b04af153f42eb4b231274f02e9be",
+        "normalized_git_blob_sha1": "afda48834cb457ab1dae209eaeae8f614b0cabc3",
         "path": "easyuse_anima/aio/prompt_enhancement.py",
         "top_level": {
           "class_count": 1,
@@ -64926,7 +64926,7 @@
         "is_package": false,
         "loc": 245,
         "module": "easyuse_anima.nodes.moss_prompt_nodes",
-        "normalized_git_blob_sha1": "3c30ad0a4dba2506c0d4d84274617f73bd0da406",
+        "normalized_git_blob_sha1": "dbe878f6dae620fc51a2d29f2b963936e5e324d8",
         "path": "easyuse_anima/nodes/moss_prompt_nodes.py",
         "top_level": {
           "class_count": 4,
@@ -74752,14 +74752,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 59
+            "line": 80
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "comfy_extras.nodes_textgen:TextGenerateV2",
         "kind": "static_from",
-        "line": 60,
+        "line": 81,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/aio/prompt_enhancement.py"
@@ -82190,14 +82190,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": true,
             "kind": "try",
-            "line": 59
+            "line": 80
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "comfy_extras.nodes_textgen:TextGenerateV2",
         "kind": "static_from",
-        "line": 60,
+        "line": 81,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/aio/prompt_enhancement.py"
@@ -85321,7 +85321,7 @@
         "column": 13,
         "context": "assign:_PROTECTED",
         "kind": "import_time_call",
-        "line": 52,
+        "line": 73,
         "module": "easyuse_anima/aio/prompt_enhancement.py",
         "scope": "<module>"
       },
