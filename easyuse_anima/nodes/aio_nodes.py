@@ -47,6 +47,7 @@ from ..prompt.data import (
 )
 from ..seed.reservation import SEED_CONTROL_FIXED
 from .seed_adapters import aio_seed_execution
+from .anima_edit_nodes import ANIMA_EDIT
 
 EASY_USE_ANIMA_INPUT_TYPE = "EASY_USE_ANIMA_INPUT"
 
@@ -256,6 +257,10 @@ class EasyUseAnimaAIOGenerator:
                         "tooltip": "Optional explicit AiO extension hook. See docs/extensions/aio-hooks.en.md.",
                     },
                 ),
+                **({"inpaint": (ANIMA_EDIT, {
+                    "forceInput": True,
+                    "tooltip": "Connect Anima AiO Inpaint to edit an image or capture an intermediate pass.",
+                })} if cls.MODEL_FAMILY == "anima" else {}),
             },
         }
 
@@ -272,8 +277,11 @@ class EasyUseAnimaAIOGenerator:
         lora_stack=None,
         generation_settings: str | dict | None = None,
         aio_hook=None,
+        inpaint=None,
         **kwargs,
     ):
+        if inpaint is not None:
+            return float("nan")
         settings = _normalize_aio_generation_settings(
             generation_settings, model_family=cls.MODEL_FAMILY,
         )
@@ -305,6 +313,7 @@ class EasyUseAnimaAIOGenerator:
         extra_pnginfo=None,
         unique_id=None,
         aio_hook=None,
+        inpaint=None,
     ):
         context = _require_easy_use_anima_input(easy_use_anima_input)
         settings = _normalize_aio_generation_settings(
@@ -333,6 +342,7 @@ class EasyUseAnimaAIOGenerator:
                 extra_pnginfo,
                 unique_id,
                 aio_hook,
+                **({"inpaint": inpaint} if inpaint is not None else {}),
             )
             payload_factory = getattr(seed_execution, "ui_payload", None)
             seed_payload = (

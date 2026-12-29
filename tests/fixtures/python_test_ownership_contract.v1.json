@@ -81,6 +81,9 @@
       "owners": {
         "adapter_api_node_integration": [
           "tests/test_aio_nodes.py",
+          "tests/test_anima_control.py",
+          "tests/test_anima_edit.py",
+          "tests/test_anima_inpaint.py",
           "tests/test_civitai_lookup_nodes.py"
         ],
         "live_host": [
@@ -329,6 +332,9 @@
       ],
       "owners": {
         "adapter_api_node_integration": [
+          "tests/test_anima_control.py",
+          "tests/test_anima_edit.py",
+          "tests/test_anima_inpaint.py",
           "tests/test_civitai_lookup_nodes.py",
           "tests/test_image_output_nodes.py",
           "tests/test_node_contracts.py"

@@ -30,6 +30,8 @@ Select the Anima model, Qwen Image VAE and Qwen3 0.6B Base in Input.
 4. Optionally connect `LORA_STACK` from `Anima LoRA Preset` to `lora_stack`.
 5. To use an AiO extension, connect its `EASYUSE_ANIMA_AIO_HOOK`
    output to `aio_hook`. Compose multiple hooks with `Anima AiO Hook Combine`.
+   Use the [Anima ControlNet Hook (LLLite)](easy-use-anima-control.en.md) for line art, poses or region maps.
+6. To redraw a region, connect [Anima AiO Inpaint](easy-use-anima-inpaint.en.md) to `inpaint`. Supply an external image and mask or capture the first pass or Highres, paint a mask and queue again.
 
 ![AiO Generator (Anima)](../images/aio-generator-node.png)
 

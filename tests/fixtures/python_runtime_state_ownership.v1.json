@@ -1,6 +1,11 @@
 {
   "declarative_mutable_globals": [
     {
+      "module": "easyuse_anima/aio/anima_control.py",
+      "reason": "Control stage choices and their Hook API points are fixed. Node adapters return a fresh list of choices.",
+      "symbols": ["CONTROL_STAGES"]
+    },
+    {
       "module": "easyuse_anima/aio/moss_features.py",
       "reason": "MOSS-specific feature defaults; callers clone before applying saved values.",
       "symbols": ["MOSS_FEATURE_DEFAULTS"]
@@ -486,6 +491,18 @@
       "test_evidence": [
         "tests/test_native_safe_pag.py"
       ]
+    },
+    {
+      "id": "anima-edit-sources",
+      "categories": ["cache", "lock"],
+      "module": "easyuse_anima/aio/anima_edit.py",
+      "owner": "easyuse_anima.aio.anima_edit._sources",
+      "symbols": ["_lock", "_sources"],
+      "lifetime": "Process-local CPU snapshots shared between explicit capture and resume jobs for the same generator and editor.",
+      "cleanup": "Evict oldest captures on insertion to stay within four entries and 512 MiB of image and latent data. Process exit releases the remaining snapshots.",
+      "thread_safety": "One RLock serializes insertion, eviction and lookup. Resumed edits use copies of retained data.",
+      "target_phase": "anima-edit-complete",
+      "test_evidence": ["tests/test_anima_edit.py"]
     },
     {
       "id": "anima-ipadapter-sampler-scope",

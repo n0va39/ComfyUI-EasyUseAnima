@@ -1679,6 +1679,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 "extra_pnginfo",
                 "unique_id",
                 "aio_hook",
+                "inpaint",
             ],
         )
         self.assertIsNone(signature.parameters["generation_settings"].default)
@@ -1688,6 +1689,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
             "extra_pnginfo",
             "unique_id",
             "aio_hook",
+            "inpaint",
         ):
             self.assertIsNone(signature.parameters[name].default)
 

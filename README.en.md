@@ -84,6 +84,8 @@ This example turns on [L32 and phrase weights](docs/nodes/anima-aio-generator.en
 | --- | --- |
 | Reuse LoRAs and trigger words | [Anima LoRA Preset](docs/nodes/anima-lora-preset.en.md) `LORA_STACK` → AiO `lora_stack` |
 | Use character or style references with Anima | [Easy Anima SnapRef](docs/nodes/easy-anima-snapref.en.md) → `aio_hook` |
+| Guide Anima with line art, poses or region maps | [Easy Anima ControlNet Hook (LLLite)](docs/nodes/easy-use-anima-control.en.md) → `aio_hook` |
+| Redraw part of an image or an intermediate result | [Anima AiO Inpaint](docs/nodes/easy-use-anima-inpaint.en.md) → `inpaint` |
 | Enlarge an image, refine a face or save files | Highres, Detailer and Save in [AiO Generator](docs/nodes/anima-aio-generator.en.md) |
 | Mix artist tags separately | Start with `prompt` or `average` in [Anima Artist Mix Conditioning](docs/nodes/anima-artist-mix-conditioning.en.md) |
 | Use my own tags | [Autocomplete CSV](docs/autocomplete-csv.en.md) · [Wildcards](docs/wildcards.en.md) |

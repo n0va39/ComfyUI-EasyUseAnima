@@ -40,6 +40,8 @@ Search for the names below in ComfyUI. Linked names open the guide or an example
 | --- | --- |
 | Use character and style references at selected Anima stages | [Easy Anima SnapRef](easy-anima-snapref.en.md) |
 | Use IP-Adapter for the first Anima pass | [Easy Anima IP-Adapter Hook](anima-ipadapter-hook.en.md) |
+| Guide composition with line art, poses or region maps | [Easy Anima ControlNet (LLLite) and AiO Hook](easy-use-anima-control.en.md) |
+| Redraw part of an image or a first-pass or Highres result | [Anima AiO Inpaint and Easy Use Anima Inpaint](easy-use-anima-inpaint.en.md) |
 | Adjust detail in hair, fabric and scenery | [Easy Use Detail Daemon](easy-use-detail-daemon.en.md) |
 | Apply built-in Safe PAG to the model | [Easy Anima Safe PAG](easy-anima-safe-pag.en.md) |
 | Mix artist tags separately from the main prompt | [Anima Artist Mix Conditioning](anima-artist-mix-conditioning.en.md) |
