@@ -239,6 +239,11 @@ try {
         throw "Frontend Prompt Studio Classic/Extend executed values smoke failed with exit code $LASTEXITCODE."
     }
 
+    & node "tests\frontend_pe_samples_smoke.mjs"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Frontend PE instruction samples smoke failed with exit code $LASTEXITCODE."
+    }
+
     & node "tests\frontend_prompt_studio_resolution_orientation_smoke.mjs"
     if ($LASTEXITCODE -ne 0) {
         throw "Frontend Prompt Studio resolution orientation smoke failed with exit code $LASTEXITCODE."

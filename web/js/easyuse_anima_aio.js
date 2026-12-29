@@ -221,6 +221,9 @@ const AIO_TEXT = {
     "label.scheduler": "Scheduler",
     "label.enabled": "Enabled",
     "label.info": "More information",
+    "label.inputHelp": "Input guide",
+    "label.optionalStages": "Optional stages",
+    "label.activeStages": "Optional stages · {count} enabled",
     "label.followMainSampler": "Follow main sampler",
     "label.scaleBy": "Scale",
     "label.maxLongEdge": "Max edge",
@@ -602,6 +605,9 @@ const AIO_TEXT = {
     "label.scheduler": "스케줄러",
     "label.enabled": "활성화",
     "label.info": "추가 정보",
+    "label.inputHelp": "입력 파일 안내",
+    "label.optionalStages": "추가 단계",
+    "label.activeStages": "추가 단계 · {count}개 사용 중",
     "label.followMainSampler": "메인 샘플러 따름",
     "label.scaleBy": "확대",
     "label.maxLongEdge": "최대 긴 변",
@@ -989,6 +995,9 @@ const AIO_TEXT = {
     "label.scheduler": "スケジューラー",
     "label.enabled": "有効",
     "label.info": "詳細情報",
+    "label.inputHelp": "入力ファイルの案内",
+    "label.optionalStages": "追加ステージ",
+    "label.activeStages": "追加ステージ · {count} 件有効",
     "field.daveStages": "DAVE 適用 stage",
     "field.daveFirstPass": "First pass",
     "field.daveHighres": "Highres",
@@ -1140,6 +1149,9 @@ const AIO_TEXT = {
     "label.scheduler": "调度器",
     "label.enabled": "启用",
     "label.info": "更多信息",
+    "label.inputHelp": "输入文件说明",
+    "label.optionalStages": "可选阶段",
+    "label.activeStages": "可选阶段 · 已启用 {count} 项",
     "field.daveStages": "DAVE 应用阶段",
     "field.daveFirstPass": "第一次生成",
     "field.daveHighres": "Highres",
@@ -3041,6 +3053,65 @@ function ensureStyle() {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
+    }
+    .easyuse-anima-aio-node-sampler-grid .easyuse-anima-aio-model-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 7px;
+    }
+    .easyuse-anima-aio-node-field.easyuse-anima-aio-model-row label {
+      margin: 0;
+    }
+    .easyuse-anima-aio-input-help {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #bccad4;
+      overflow-wrap: anywhere;
+    }
+    .easyuse-anima-aio-node-sampler-grid .easyuse-anima-aio-stage-summary {
+      grid-column: 1 / -1;
+      flex: none;
+      margin-top: 3px;
+      padding: 7px 8px;
+      height: auto;
+      text-align: left;
+      white-space: normal;
+      line-height: 1.35;
+    }
+    .easyuse-anima-aio-model-row .easyuse-anima-aio-disclosure {
+      flex: none;
+      margin: 0 0 0 auto;
+      padding: 3px 5px;
+      color: #b9d4e6;
+      font-size: 11px;
+      background: transparent;
+      border-color: transparent;
+    }
+    .easyuse-anima-aio-disclosure::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin: 0 8px 2px 0;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(-45deg);
+    }
+    .easyuse-anima-aio-disclosure[aria-expanded="true"]::before {
+      transform: rotate(45deg);
+    }
+    .easyuse-anima-aio-stage-summary span {
+      display: block;
+      margin-top: 3px;
+      color: #c1cfda;
+      font-size: 10px;
+      overflow-wrap: anywhere;
+    }
+    .easyuse-anima-aio-disclosure:focus-visible {
+      outline: 2px solid #91d4fc;
+      outline-offset: -2px;
     }
     .easyuse-anima-aio-node-stage-block {
       margin-top: 8px;

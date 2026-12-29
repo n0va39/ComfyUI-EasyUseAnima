@@ -2,7 +2,7 @@
 
 [Find a node](README.en.md) · [First image](../../README.en.md) · [한국어](prompt-enhancer.ko.md)
 
-**AiO rewrites only the fields marked PE, just before image generation.** Studio keeps the original text and string outputs. PE uses the local text encoder selected in Input and ComfyUI's [Generate Text](https://github.com/Comfy-Org/ComfyUI/blob/v0.50.0/comfy_extras/nodes_textgen.py).
+**AiO asks for one sentence from the checked fields in each scene or box.** Unchecked fields stay out of the request and keep their original wording in the final prompt. Studio keeps the original text and string outputs. PE runs just before image generation using the local text encoder selected in Input and ComfyUI's [Generate Text](https://github.com/Comfy-Org/ComfyUI/blob/v0.50.0/comfy_extras/nodes_textgen.py).
 
 [Assign MOSS boxes](moss-prompt-studio.en.md) · [Write Krea2 captions](krea2-prompt-studio.en.md)
 
@@ -20,21 +20,23 @@ Both examples enhance only the train interior description and show a preview wit
 2. Connect the first output, `EASYUSE_ANIMA_PROMPT_DATA`, through **Prompt Enhancer Settings (PE) → Easy Use Anima Input → AiO Generator**. Choose the [matching model files and CLIP type](anima-aio-generator.en.md).
 3. Select **PE** on a field. A direct Studio → Input connection uses the default instruction. Turn **enabled** off on the settings node to compare with the originals. Bypassing the settings node restores the defaults.
 
-Existing workflows start with PE off. Blank, disabled or unassigned fields are skipped. Negative fields have their own switches. At CFG 1 a negative prompt may have little effect.
+AiO reads checked fields from top to bottom and puts the result **where the first checked field was**. An unchecked line between two selections follows the combined sentence. Blank, disabled or unassigned fields are skipped. Negative fields are grouped separately as exclusions. At CFG 1 they may have little effect.
 
-## Edit the instruction
+## Customize a sample
 
 ![The PE switch and system instruction next to the Krea2 model selectors](../assets/images/guide/settings-en.jpg)
 
-The same instruction runs separately on each selected field. By default it asks for a short lighting or texture detail in positive fields and a list of exclusions in negative fields. Each request sees only its own text. To keep an art style fixed, put it in an unchecked field and enhance the scene separately.
+1. Right-click the **Prompt Enhancer Settings (PE)** title and choose **PE instruction samples → Light and reflections**. You can also try Anime cel shading, Graphic cartoon, Watercolor or Hair and fabric.
+2. Review the instruction and confirm to replace the current text. Edit the lighting sentence in the node, for example `Describe how window light falls on the pink flowers.` The workflow saves your edits. Leave the instruction blank to use the default.
+3. In the Krea2 example, check PE for the scene and Miku, leaving the art style unchecked. AiO rewrites the subway and character together, then appends your original style. Replace the example's instruction first because it asks for the setting alone.
 
-- **MOSS** offers separate scene, negative and per-box description switches. In Advanced, select PE beside the field name. Shared fields run once across targets. Tag correction precedes PE. Coordinates, palettes and exact box lettering stay outside PE. Weights and L32 follow it.
+- **MOSS** handles the scene and each box separately. In Advanced, a shared field joins the other checked descriptions assigned to each box. Tag correction precedes PE. Coordinates, palettes and exact box lettering stay outside PE. Weights and L32 follow it.
 - **Krea2** combines named fields in order, separated by newlines on each side. Add fields with **+ Prompt**. Keep exact syntax or names in separate unchecked fields.
 
-Edit the system instruction to describe how each field should be rewritten. For instance, try `Keep the original medium. Describe the sunlit flowers in one English sentence.` A blank instruction restores the default. The PE seed is independent of the image seed. The token limit applies per field. A temperature of zero selects greedy decoding.
+Existing workflows with multiple selections on one target now combine them too. To reuse a previous result exactly, paste it into a single field, turn PE off and disable the duplicates.
 
-The same AiO instance reuses the previous run's field results while the input, field role, instruction, PE settings and encoder stay unchanged. Later Highres, Detailer and USDU stages do not repeat enhancement.
+The PE seed is independent of the image seed. The token limit applies to each combined response. A temperature of zero selects greedy decoding. AiO can reuse the previous result if the checked text, role, instruction, PE settings and encoder stay unchanged. Highres, Detailer and USDU do not repeat enhancement.
 
 ## See the result
 
-Inspect `prompt_data.prompt_enhancement.fields` in the AiO `metadata_json` output for each original and result. An empty response or a change to protected expressions such as weights or quoted words keeps the original and records a `fallback` reason. To lock a result, paste it back into its field and clear PE.
+In the AiO `metadata_json` output, open `prompt_data.prompt_enhancement.fields`. Compare `text` with `result`. For combined requests, `field_ids` lists the selected fields in order. An empty response or a change to protected syntax such as weights or quoted words restores the original caption in its original order and records a `fallback` reason.
