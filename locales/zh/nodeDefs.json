@@ -1519,6 +1519,39 @@
       }
     }
   },
+  "EasyUseCfgCutoff": {
+    "display_name": "Easy Use CFG Cutoff",
+    "description": "在 Anima 或 MOSS 取樣後段將 CFG 設為 1。請使用單一 CFG 的引導器。細節可能改變，負向提示詞的影響可能減弱。",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "cutoff": {
+        "name": "切換位置",
+        "tooltip": "依模型的 sigma 排程，從此位置起將 CFG 設為 1。0 套用於全程，1 則維持原設定。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      }
+    }
+  },
+  "EasyUseCfgCutoffHook": {
+    "display_name": "Easy Use CFG Cutoff Hook",
+    "description": "接到 Anima 或 MOSS 的 aio_hook，僅在第一階段切換至 CFG 1。後續階段維持原本的 CFG。",
+    "inputs": {
+      "cutoff": {
+        "name": "切換位置",
+        "tooltip": "依模型的 sigma 排程，從此位置起將 CFG 設為 1。0 套用於全程，1 則維持原設定。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook"
+      }
+    }
+  },
   "EasyUseDetailDaemon": {
     "display_name": "Easy Use Detail Daemon",
     "description": "正值可能增加纹理和装饰，负值可能简化形状。Anima 和 MOSS 可从 0.10 开始，Krea2 Turbo 可从 0.25 开始。",

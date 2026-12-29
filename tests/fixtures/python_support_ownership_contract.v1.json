@@ -2,7 +2,7 @@
   "schema_version": 1,
   "baseline_commit": "a0b0dc1f599fcf01ec0f25fc75a23f7524f165ab",
   "inventory": {
-    "expected_files": 240,
+    "expected_files": 241,
     "manual_matrix_source": "tests/fixtures/python_test_ownership_contract.v1.json",
     "patterns": [
       "tests/**/*.json",
@@ -1840,6 +1840,18 @@
         "autocomplete"
       ],
       "purpose": "Direct Python unittest contract for test autocomplete service."
+    },
+    {
+      "execution_mode": "unittest",
+      "generated": false,
+      "kind": "test",
+      "owner": "tests/test_cfg_cutoff.py",
+      "path": "tests/test_cfg_cutoff.py",
+      "production_groups": [
+        "aio",
+        "nodes"
+      ],
+      "purpose": "Sigma-based CFG override, scalar guider validation, bypass, duplicate prevention and first-pass hook contract."
     },
     {
       "execution_mode": "unittest",
