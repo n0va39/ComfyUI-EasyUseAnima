@@ -67,7 +67,7 @@ Anima 마스크로 전달한다. MOSS에서 Anima 전용 마스크를 선택하�
 | --- | --- |
 | `schema`, `version`, `mode` | schema name 고정, current version 2, mode enum |
 | `sampler` | backend/seed control enum, steps/cfg/denoise bound, Spectrum/SPD/DiT correction |
-| `model_patches` | AuraFlow, DAVE와 4-stage scope, Safe PAG, KJ/torch compile |
+| `model_patches` | AuraFlow, DAVE 및 Detail Daemon의 단계별 적용, Safe PAG, KJ/torch compile |
 | `mod_guidance`, `artist_mix` | mode/profile enum과 weight/layer/count bound |
 | `highres`, `upscale`, `postprocess` | stage switch, method/backend enum, size/sampling bound |
 | `detailer` | ordered `face`/`eye`와 `custom_<n>` target contract |
@@ -75,6 +75,11 @@ Anima 마스크로 전달한다. MOSS에서 Anima 전용 마스크를 선택하�
 
 각 normalized object는 known field를 채우면서 unknown field를 기본적으로 보존한다. 빈 extension object인
 `sampler.spectrum_extra`와 `sampler.spd_extra`도 기존 공개 확장 지점으로 유지한다.
+
+`model_patches.detail_daemon`은 v5의 선택 항목이다. 생략하면 꺼지고, 활성화할 때의 초기
+강도는 Anima·MOSS 0.10, Krea2 0.25다. 명시한 0은 유지한다. `stage_scope`의 기본값은
+1차만 켜진 상태다. 비활성 단계는 모델 패치 계획에서 제외하며 1차에 적용하는 설정만 1차 캐시
+키에 포함한다. 구간은 각 샘플링 호출에서 받은 sigma 배열을 기준으로 다시 계산한다.
 
 DAVE의 `stage_scope` stage id는 `first_pass`, `highres`, `detailer`, `upscale`로 고정한다. fresh v2 default는
 first pass만 true다. `upscale`은 sampling MODEL을 사용하는 USDU 계약이며 ResShift, postprocess, save는 이

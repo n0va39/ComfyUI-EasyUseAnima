@@ -345,6 +345,54 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     daveTau.min = "0";
     daveTau.max = "1";
 
+    const detail = document.createElement("div");
+    detail.className = "easyuse-anima-aio-subsection";
+    const dd = settings.model_patches.detail_daemon ?? DEFAULT_GENERATION_SETTINGS.model_patches.detail_daemon;
+    const detailEnabled = field(detail, "Detail Daemon", checkbox(dd.enabled), "tip.detailDaemon");
+    const detailOptions = document.createElement("div");
+    detail.append(detailOptions);
+    const detailMore = document.createElement("details");
+    detailMore.append(Object.assign(document.createElement("summary"), {
+      textContent: aioText("field.ddMore"),
+    }));
+    /** @param {string} key @param {string} label @param {number} min @param {number} max */
+    function detailNumber(key, label, min, max) {
+      const control = field(key === "detail_amount" ? detailOptions : detailMore,
+        aioText(label), numberInput(dd[key], "0.01"), key === "cfg_scale_override" ? "tip.ddCfg" : "tip.detailDaemon");
+      control.min = String(min);
+      control.max = String(max);
+      control.setAttribute("aria-label", aioText(label));
+      return { key, control, min, max };
+    }
+    const detailAmount = detailNumber("detail_amount", "field.ddAmount", -1, 1);
+    const detailStart = detailNumber("start_percent", "field.ddStart", 0, 1);
+    const detailEnd = detailNumber("end_percent", "field.ddEnd", 0, 1);
+    const detailNumbers = [
+      detailAmount, detailStart, detailEnd,
+      detailNumber("bias", "field.ddPeak", 0, 1),
+      detailNumber("cfg_scale_override", "field.ddCfg", 0, 30),
+    ];
+    const detailStages = Object.entries({
+      first_pass: "First pass", highres: "Highres", detailer: "Detailer", upscale: "Upscale (USDU)",
+    }).map(([key, label]) => ({ key, control: field(detailMore, label, checkbox(dd.stage_scope[key])) }));
+    const detailWarning = document.createElement("div");
+    detailWarning.className = "easyuse-anima-aio-warning";
+    detailWarning.setAttribute("aria-live", "polite");
+    detailWarning.textContent = aioText("warning.ddRange");
+    detailOptions.append(detailMore, detailWarning);
+    const refreshDetail = () => {
+      detailOptions.hidden = !detailEnabled.checked;
+      const start = Number.parseFloat(detailStart.control.value);
+      const end = Number.parseFloat(detailEnd.control.value);
+      detailWarning.hidden = !detailEnabled.checked || (
+        start >= 0 && start < end && end <= 1
+        && detailStages.some(({ control }) => control.checked)
+      );
+    };
+    detail.addEventListener("input", refreshDetail);
+    detailEnabled.addEventListener("change", refreshDetail);
+    refreshDetail();
+
     const safePag = makeSubsection("Anima Safe PAG");
     const safePagSettings = settings.model_patches.safe_pag || DEFAULT_GENERATION_SETTINGS.model_patches.safe_pag;
     const safePagEnabled = field(safePag, "Use Safe PAG", checkbox(safePagSettings.enabled), "tip.safePagEnabled");
@@ -618,7 +666,7 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     const modelWarning = document.createElement("div");
     modelWarning.className = "easyuse-anima-aio-warning";
     modelWarning.hidden = true;
-    modelPatches.append(dave, safePag, kj, modelWarning);
+    modelPatches.append(detail, dave, safePag, kj, modelWarning);
     body.append(modelPatches);
 
     const artistMix = document.createElement("section");
@@ -1096,8 +1144,22 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
       backdrop.remove();
     });
     apply.addEventListener("click", () => {
+      refreshDetail();
+      if (!detailWarning.hidden) {
+        detailMore.open = true;
+        detailWarning.scrollIntoView({ block: "nearest" });
+        return;
+      }
       recommendationClosed = true;
       const next = mergeDefaults(DEFAULT_GENERATION_SETTINGS, settings);
+      const detailPatch = next.model_patches.detail_daemon;
+      detailPatch.enabled = detailEnabled.checked;
+      for (const { key, control, min, max } of detailNumbers) {
+        detailPatch[key] = clampGeneratorNumber(control.value, dd[key], min, max);
+      }
+      for (const { key, control } of detailStages) {
+        detailPatch.stage_scope[key] = control.checked;
+      }
       if (moss) {
         next.moss_encoding.layer = moss.layer.value;
         next.moss_encoding.prompt_weight = moss.weight.checked;

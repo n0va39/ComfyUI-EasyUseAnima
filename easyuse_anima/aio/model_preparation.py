@@ -17,6 +17,7 @@ from ..infrastructure.comfy.invocation import (
 from ..infrastructure.comfy.wiring import resolve_comfy_host_helper
 from ..lora.prompt_syntax import _normalize_lora_stack as _normalize_aio_lora_stack
 from .capabilities import SPECTRUM_MODEL_PATCHES, spectrum_model_patch_provider
+from .detail_daemon import patch_detail_daemon, stage_detail_daemon
 from .generation_lifecycle import StageModelPatchPlan
 from .generation_migrations import (
     AIO_GENERATION_STAGE_IDS,
@@ -374,6 +375,10 @@ def _aio_stage_model_patch_plan(
     if slg is not None:
         payload["moss_slg"] = slg
         patch_ids.append("moss.slg")
+    detail = stage_detail_daemon(model_patches, stage_id)
+    if detail is not None:
+        payload["detail_daemon"] = detail
+        patch_ids.append("detail_daemon")
     return StageModelPatchPlan(
         signature=_stable_change_key(payload),
         patch_ids=tuple(patch_ids),
@@ -416,6 +421,8 @@ def _apply_aio_stage_model_patch_plan(model, plan: StageModelPatchPlan):
         patched = _apply_aio_kj_model_patches(patched, kj_settings)
     if payload.get("moss_slg") is not None:
         patched = apply_moss_slg(patched, payload["moss_slg"], node_lookup=_find_comfy_node_class)
+    if "detail_daemon" in payload:
+        patched = patch_detail_daemon(patched, **payload["detail_daemon"])
     return patched
 
 

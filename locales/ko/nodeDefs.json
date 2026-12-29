@@ -1300,6 +1300,37 @@
       }
     }
   },
+  "EasyUseDetailDaemon": {
+    "display_name": "Easy Use Detail Daemon",
+    "description": "양수는 질감과 장식을 늘리고 음수는 형태를 단순화할 수 있습니다. Anima·MOSS는 0.10, Krea2 Turbo는 0.25부터 비교하세요.",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "detail_amount": {
+        "name": "묘사 강도",
+        "tooltip": "양수는 질감과 장식을 늘리고 음수는 형태를 단순화할 수 있습니다. Anima·MOSS는 0.10, Krea2 Turbo는 0.25부터 비교하세요."
+      },
+      "start_percent": {
+        "name": "시작 비율 (0~1)"
+      },
+      "end_percent": {
+        "name": "종료 비율 (0~1)"
+      },
+      "bias": {
+        "name": "구간 내 최대 강도 위치"
+      },
+      "cfg_scale_override": {
+        "name": "묘사 보정용 CFG",
+        "tooltip": "0이면 샘플러 CFG를 따릅니다. 별도 값을 입력하면 묘사 강도에만 사용합니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      }
+    }
+  },
   "EasyAnimaSafePAG": {
     "display_name": "Easy Anima Safe PAG",
     "description": "Anima 계열 MODEL에 Safe PAG를 적용합니다. 추가 모델이나 외부 노드팩이 필요하지 않으며 실행 후 attention을 복원합니다.",

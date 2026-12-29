@@ -1285,6 +1285,37 @@
       }
     }
   },
+  "EasyUseDetailDaemon": {
+    "display_name": "Easy Use Detail Daemon",
+    "description": "正の値で質感や装飾が増え、負の値で形が単純になることがあります。Anima・MOSS は 0.10、Krea2 Turbo は 0.25 が目安です。",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "detail_amount": {
+        "name": "描き込みの強さ",
+        "tooltip": "正の値で質感や装飾が増え、負の値で形が単純になることがあります。Anima・MOSS は 0.10、Krea2 Turbo は 0.25 が目安です。"
+      },
+      "start_percent": {
+        "name": "開始比率 (0～1)"
+      },
+      "end_percent": {
+        "name": "終了比率 (0～1)"
+      },
+      "bias": {
+        "name": "区間内のピーク位置"
+      },
+      "cfg_scale_override": {
+        "name": "描き込み用 CFG",
+        "tooltip": "0 でサンプラーの CFG を使用します。指定した値は描き込みだけに影響します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      }
+    }
+  },
   "EasyAnimaSafePAG": {
     "display_name": "Easy Anima Safe PAG",
     "description": "Anima 系 MODEL に Safe PAG を適用します。追加モデルや外部ノードパックは不要で、実行後に attention を復元します。",

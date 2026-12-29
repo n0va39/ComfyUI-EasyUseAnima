@@ -32,5 +32,9 @@ The Qwen layer selection in easyuse_anima/aio/moss_encoding.py adapts
 MossYume L32 Text Encode 1.0.0. Its Apache-2.0 license, original notice
 and change record are in third_party/mossyume-l32/.
 
+The Detail Daemon patch in easyuse_anima/aio/detail_daemon.py implements
+muerrilla's sigma adjustment following Jonseed/ComfyUI-Detail-Daemon.
+Its MIT license and implementation notes are in third_party/detail-daemon/.
+
 Separately installed node packs, dependencies, model weights and datasets
 retain their own licenses. This project's license does not relicense them.

@@ -710,6 +710,125 @@
         "conditional": false,
         "imported": "__future__:annotations",
         "kind": "static_from",
+        "line": 7,
+        "name": "annotations",
+        "optional": false,
+        "requested": "__future__",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "math",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "math",
+        "kind": "static_import",
+        "line": 9,
+        "name": null,
+        "optional": false,
+        "requested": "math",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "dataclass",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "dataclasses:dataclass",
+        "kind": "static_from",
+        "line": 10,
+        "name": "dataclass",
+        "optional": false,
+        "requested": "dataclasses",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "Any",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "typing:Any",
+        "kind": "static_from",
+        "line": 11,
+        "name": "Any",
+        "optional": false,
+        "requested": "typing",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "torch",
+        "branch_context": [],
+        "classification": "external",
+        "column": 8,
+        "conditional": false,
+        "imported": "torch",
+        "kind": "static_import",
+        "line": 52,
+        "name": null,
+        "optional": false,
+        "requested": "torch",
+        "role": "ordinary",
+        "scope": "_DetailDaemon.sample",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "torch",
+        "branch_context": [],
+        "classification": "external",
+        "column": 4,
+        "conditional": false,
+        "imported": "torch",
+        "kind": "static_import",
+        "line": 76,
+        "name": null,
+        "optional": false,
+        "requested": "torch",
+        "role": "ordinary",
+        "scope": "_predict",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "WrappersMP",
+        "branch_context": [],
+        "classification": "external",
+        "column": 4,
+        "conditional": false,
+        "imported": "comfy.patcher_extension:WrappersMP",
+        "kind": "static_from",
+        "line": 101,
+        "name": "WrappersMP",
+        "optional": false,
+        "requested": "comfy.patcher_extension",
+        "role": "ordinary",
+        "scope": "patch_detail_daemon",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "annotations",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
         "line": 3,
         "name": "annotations",
         "optional": false,
@@ -998,6 +1117,24 @@
       },
       {
         "alias": null,
+        "bound_name": "stage_detail_daemon",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".detail_daemon:stage_detail_daemon",
+        "kind": "static_from",
+        "line": 14,
+        "name": "stage_detail_daemon",
+        "optional": false,
+        "requested": ".detail_daemon",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/first_pass_cache.py",
+        "target": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "alias": null,
         "bound_name": "AIO_MODEL_PATCH_ORDER_REVISION",
         "branch_context": [],
         "classification": "internal",
@@ -1005,7 +1142,7 @@
         "conditional": false,
         "imported": ".generation_migrations:AIO_MODEL_PATCH_ORDER_REVISION",
         "kind": "static_from",
-        "line": 14,
+        "line": 15,
         "name": "AIO_MODEL_PATCH_ORDER_REVISION",
         "optional": false,
         "requested": ".generation_migrations",
@@ -1023,7 +1160,7 @@
         "conditional": false,
         "imported": ".generation_migrations:AIO_MODEL_PATCH_PRECEDENCE",
         "kind": "static_from",
-        "line": 14,
+        "line": 15,
         "name": "AIO_MODEL_PATCH_PRECEDENCE",
         "optional": false,
         "requested": ".generation_migrations",
@@ -1041,7 +1178,7 @@
         "conditional": false,
         "imported": ".model_preparation:_aio_safe_pag_in_stage",
         "kind": "static_from",
-        "line": 18,
+        "line": 19,
         "name": "_aio_safe_pag_in_stage",
         "optional": false,
         "requested": ".model_preparation",
@@ -1059,7 +1196,7 @@
         "conditional": false,
         "imported": ".model_preparation:_aio_sage_attention_in_stage",
         "kind": "static_from",
-        "line": 18,
+        "line": 19,
         "name": "_aio_sage_attention_in_stage",
         "optional": false,
         "requested": ".model_preparation",
@@ -1077,7 +1214,7 @@
         "conditional": false,
         "imported": ".model_preparation:_aio_sage_attention_mode",
         "kind": "static_from",
-        "line": 18,
+        "line": 19,
         "name": "_aio_sage_attention_mode",
         "optional": false,
         "requested": ".model_preparation",
@@ -1095,7 +1232,7 @@
         "conditional": false,
         "imported": ".moss_features:moss_slg_settings",
         "kind": "static_from",
-        "line": 23,
+        "line": 24,
         "name": "moss_slg_settings",
         "optional": false,
         "requested": ".moss_features",
@@ -1113,7 +1250,7 @@
         "conditional": false,
         "imported": ".negpip:_aio_negpip_cache_signature",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "_aio_negpip_cache_signature",
         "optional": false,
         "requested": ".negpip",
@@ -4009,6 +4146,23 @@
       },
       {
         "alias": null,
+        "bound_name": "math",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "math",
+        "kind": "static_import",
+        "line": 3,
+        "name": null,
+        "optional": false,
+        "requested": "math",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/generation_normalization_model.py"
+      },
+      {
+        "alias": null,
         "bound_name": "Callable",
         "branch_context": [],
         "classification": "external",
@@ -4016,7 +4170,7 @@
         "conditional": false,
         "imported": "collections.abc:Callable",
         "kind": "static_from",
-        "line": 3,
+        "line": 4,
         "name": "Callable",
         "optional": false,
         "requested": "collections.abc",
@@ -4033,7 +4187,7 @@
         "conditional": false,
         "imported": "typing:Any",
         "kind": "static_from",
-        "line": 4,
+        "line": 5,
         "name": "Any",
         "optional": false,
         "requested": "typing",
@@ -4050,7 +4204,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_AURA_FLOW_SHIFT_MAX",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "AIO_AURA_FLOW_SHIFT_MAX",
         "optional": false,
         "requested": ".generation_defaults",
@@ -4068,7 +4222,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_AURA_FLOW_SHIFT_MIN",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "AIO_AURA_FLOW_SHIFT_MIN",
         "optional": false,
         "requested": ".generation_defaults",
@@ -4086,7 +4240,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_GENERATION_DEFAULT_SETTINGS",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "AIO_GENERATION_DEFAULT_SETTINGS",
         "optional": false,
         "requested": ".generation_defaults",
@@ -4104,7 +4258,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_GENERATION_STAGE_IDS",
         "kind": "static_from",
-        "line": 6,
+        "line": 7,
         "name": "AIO_GENERATION_STAGE_IDS",
         "optional": false,
         "requested": ".generation_defaults",
@@ -4122,7 +4276,7 @@
         "conditional": false,
         "imported": ".moss_features:normalize_moss_settings",
         "kind": "static_from",
-        "line": 12,
+        "line": 13,
         "name": "normalize_moss_settings",
         "optional": false,
         "requested": ".moss_features",
@@ -10100,6 +10254,42 @@
       },
       {
         "alias": null,
+        "bound_name": "patch_detail_daemon",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".detail_daemon:patch_detail_daemon",
+        "kind": "static_from",
+        "line": 20,
+        "name": "patch_detail_daemon",
+        "optional": false,
+        "requested": ".detail_daemon",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/model_preparation.py",
+        "target": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "stage_detail_daemon",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".detail_daemon:stage_detail_daemon",
+        "kind": "static_from",
+        "line": 20,
+        "name": "stage_detail_daemon",
+        "optional": false,
+        "requested": ".detail_daemon",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/model_preparation.py",
+        "target": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "alias": null,
         "bound_name": "StageModelPatchPlan",
         "branch_context": [],
         "classification": "internal",
@@ -10107,7 +10297,7 @@
         "conditional": false,
         "imported": ".generation_lifecycle:StageModelPatchPlan",
         "kind": "static_from",
-        "line": 20,
+        "line": 21,
         "name": "StageModelPatchPlan",
         "optional": false,
         "requested": ".generation_lifecycle",
@@ -10125,7 +10315,7 @@
         "conditional": false,
         "imported": ".generation_migrations:AIO_GENERATION_STAGE_IDS",
         "kind": "static_from",
-        "line": 21,
+        "line": 22,
         "name": "AIO_GENERATION_STAGE_IDS",
         "optional": false,
         "requested": ".generation_migrations",
@@ -10143,7 +10333,7 @@
         "conditional": false,
         "imported": ".generation_migrations:AIO_MODEL_PATCH_ORDER_REVISION",
         "kind": "static_from",
-        "line": 21,
+        "line": 22,
         "name": "AIO_MODEL_PATCH_ORDER_REVISION",
         "optional": false,
         "requested": ".generation_migrations",
@@ -10161,7 +10351,7 @@
         "conditional": false,
         "imported": ".model_profiles:aio_model_profile",
         "kind": "static_from",
-        "line": 25,
+        "line": 26,
         "name": "aio_model_profile",
         "optional": false,
         "requested": ".model_profiles",
@@ -10179,7 +10369,7 @@
         "conditional": false,
         "imported": ".moss_features:apply_moss_slg",
         "kind": "static_from",
-        "line": 26,
+        "line": 27,
         "name": "apply_moss_slg",
         "optional": false,
         "requested": ".moss_features",
@@ -10197,7 +10387,7 @@
         "conditional": false,
         "imported": ".moss_features:moss_slg_settings",
         "kind": "static_from",
-        "line": 26,
+        "line": 27,
         "name": "moss_slg_settings",
         "optional": false,
         "requested": ".moss_features",
@@ -10215,7 +10405,7 @@
         "conditional": false,
         "imported": ".optimization:optimization_provider",
         "kind": "static_from",
-        "line": 27,
+        "line": 28,
         "name": "optimization_provider",
         "optional": false,
         "requested": ".optimization",
@@ -10233,7 +10423,7 @@
         "conditional": false,
         "imported": ".optimization:resolve_dave_mask",
         "kind": "static_from",
-        "line": 27,
+        "line": 28,
         "name": "resolve_dave_mask",
         "optional": false,
         "requested": ".optimization",
@@ -10251,7 +10441,7 @@
         "conditional": false,
         "imported": ".snapref:SNAPREF_HOOK_ID",
         "kind": "static_from",
-        "line": 28,
+        "line": 29,
         "name": "SNAPREF_HOOK_ID",
         "optional": false,
         "requested": ".snapref",
@@ -10269,7 +10459,7 @@
         "conditional": false,
         "imported": ".safe_pag:NativeSafePAG",
         "kind": "static_from",
-        "line": 493,
+        "line": 500,
         "name": "NativeSafePAG",
         "optional": false,
         "requested": ".safe_pag",
@@ -10287,7 +10477,7 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 526
+            "line": 533
           }
         ],
         "classification": "external",
@@ -10295,7 +10485,7 @@
         "conditional": true,
         "imported": "comfy.model_management",
         "kind": "static_import",
-        "line": 527,
+        "line": 534,
         "name": null,
         "optional": true,
         "requested": "comfy.model_management",
@@ -27717,6 +27907,24 @@
       },
       {
         "alias": null,
+        "bound_name": "patch_detail_daemon",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 8,
+        "conditional": false,
+        "imported": "..aio.detail_daemon:patch_detail_daemon",
+        "kind": "static_from",
+        "line": 32,
+        "name": "patch_detail_daemon",
+        "optional": false,
+        "requested": "..aio.detail_daemon",
+        "role": "ordinary",
+        "scope": "EasyUseDetailDaemon.patch",
+        "source": "easyuse_anima/nodes/detail_daemon_nodes.py",
+        "target": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "alias": null,
         "bound_name": "annotations",
         "branch_context": [],
         "classification": "external",
@@ -43806,6 +44014,24 @@
       },
       {
         "alias": null,
+        "bound_name": "EasyUseDetailDaemon",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".nodes.detail_daemon_nodes:EasyUseDetailDaemon",
+        "kind": "static_from",
+        "line": 12,
+        "name": "EasyUseDetailDaemon",
+        "optional": false,
+        "requested": ".nodes.detail_daemon_nodes",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/registration.py",
+        "target": "easyuse_anima/nodes/detail_daemon_nodes.py"
+      },
+      {
+        "alias": null,
         "bound_name": "EasyUseAnimaDetailerAlignHook",
         "branch_context": [],
         "classification": "internal",
@@ -43813,7 +44039,7 @@
         "conditional": false,
         "imported": ".nodes.image_nodes:EasyUseAnimaDetailerAlignHook",
         "kind": "static_from",
-        "line": 12,
+        "line": 13,
         "name": "EasyUseAnimaDetailerAlignHook",
         "optional": false,
         "requested": ".nodes.image_nodes",
@@ -43831,7 +44057,7 @@
         "conditional": false,
         "imported": ".nodes.image_nodes:EasyUseAnimaImageScaleByMultiple",
         "kind": "static_from",
-        "line": 12,
+        "line": 13,
         "name": "EasyUseAnimaImageScaleByMultiple",
         "optional": false,
         "requested": ".nodes.image_nodes",
@@ -43849,7 +44075,7 @@
         "conditional": false,
         "imported": ".nodes.image_output_nodes:EasyUseAnimaImageMetadata",
         "kind": "static_from",
-        "line": 16,
+        "line": 17,
         "name": "EasyUseAnimaImageMetadata",
         "optional": false,
         "requested": ".nodes.image_output_nodes",
@@ -43867,7 +44093,7 @@
         "conditional": false,
         "imported": ".nodes.image_output_nodes:EasyUseAnimaSaveImage",
         "kind": "static_from",
-        "line": 16,
+        "line": 17,
         "name": "EasyUseAnimaSaveImage",
         "optional": false,
         "requested": ".nodes.image_output_nodes",
@@ -43885,7 +44111,7 @@
         "conditional": false,
         "imported": ".nodes.ipadapter_nodes:EasyAnimaIPAdapterHook",
         "kind": "static_from",
-        "line": 17,
+        "line": 18,
         "name": "EasyAnimaIPAdapterHook",
         "optional": false,
         "requested": ".nodes.ipadapter_nodes",
@@ -43903,7 +44129,7 @@
         "conditional": false,
         "imported": ".nodes.lora_nodes:EasyUseAnimaLoraPreset",
         "kind": "static_from",
-        "line": 18,
+        "line": 19,
         "name": "EasyUseAnimaLoraPreset",
         "optional": false,
         "requested": ".nodes.lora_nodes",
@@ -43921,7 +44147,7 @@
         "conditional": false,
         "imported": ".nodes.moss_prompt_nodes:EasyUseKrea2PromptStudio",
         "kind": "static_from",
-        "line": 19,
+        "line": 20,
         "name": "EasyUseKrea2PromptStudio",
         "optional": false,
         "requested": ".nodes.moss_prompt_nodes",
@@ -43939,7 +44165,7 @@
         "conditional": false,
         "imported": ".nodes.moss_prompt_nodes:EasyUseMossPromptStudio",
         "kind": "static_from",
-        "line": 19,
+        "line": 20,
         "name": "EasyUseMossPromptStudio",
         "optional": false,
         "requested": ".nodes.moss_prompt_nodes",
@@ -43957,7 +44183,7 @@
         "conditional": false,
         "imported": ".nodes.moss_prompt_nodes:EasyUseMossPromptStudioAdvanced",
         "kind": "static_from",
-        "line": 19,
+        "line": 20,
         "name": "EasyUseMossPromptStudioAdvanced",
         "optional": false,
         "requested": ".nodes.moss_prompt_nodes",
@@ -43975,7 +44201,7 @@
         "conditional": false,
         "imported": ".nodes.moss_prompt_nodes:EasyUsePromptEnhancerSettings",
         "kind": "static_from",
-        "line": 19,
+        "line": 20,
         "name": "EasyUsePromptEnhancerSettings",
         "optional": false,
         "requested": ".nodes.moss_prompt_nodes",
@@ -43993,7 +44219,7 @@
         "conditional": false,
         "imported": ".nodes.naia_nodes:EasyUseAnimaNAIARandomPrompt",
         "kind": "static_from",
-        "line": 25,
+        "line": 26,
         "name": "EasyUseAnimaNAIARandomPrompt",
         "optional": false,
         "requested": ".nodes.naia_nodes",
@@ -44011,7 +44237,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_advanced_nodes:EasyUseAnimaPromptStudioAdvanced",
         "kind": "static_from",
-        "line": 26,
+        "line": 27,
         "name": "EasyUseAnimaPromptStudioAdvanced",
         "optional": false,
         "requested": ".nodes.prompt_advanced_nodes",
@@ -44029,7 +44255,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_advanced_nodes:EasyUseAnimaPromptStudioAdvancedV2",
         "kind": "static_from",
-        "line": 26,
+        "line": 27,
         "name": "EasyUseAnimaPromptStudioAdvancedV2",
         "optional": false,
         "requested": ".nodes.prompt_advanced_nodes",
@@ -44047,7 +44273,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_data_nodes:EasyUseAnimaArtistMixConditioning",
         "kind": "static_from",
-        "line": 30,
+        "line": 31,
         "name": "EasyUseAnimaArtistMixConditioning",
         "optional": false,
         "requested": ".nodes.prompt_data_nodes",
@@ -44065,7 +44291,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_data_nodes:EasyUseAnimaPromptDataConditioning",
         "kind": "static_from",
-        "line": 30,
+        "line": 31,
         "name": "EasyUseAnimaPromptDataConditioning",
         "optional": false,
         "requested": ".nodes.prompt_data_nodes",
@@ -44083,7 +44309,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_data_nodes:EasyUseAnimaPromptDataUnpack",
         "kind": "static_from",
-        "line": 30,
+        "line": 31,
         "name": "EasyUseAnimaPromptDataUnpack",
         "optional": false,
         "requested": ".nodes.prompt_data_nodes",
@@ -44101,7 +44327,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_lora_nodes:EasyUseAnimaPromptStudioAdvancedLora",
         "kind": "static_from",
-        "line": 35,
+        "line": 36,
         "name": "EasyUseAnimaPromptStudioAdvancedLora",
         "optional": false,
         "requested": ".nodes.prompt_lora_nodes",
@@ -44119,7 +44345,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptBuilder",
         "kind": "static_from",
-        "line": 36,
+        "line": 37,
         "name": "EasyUseAnimaPromptBuilder",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -44137,7 +44363,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptCorrector",
         "kind": "static_from",
-        "line": 36,
+        "line": 37,
         "name": "EasyUseAnimaPromptCorrector",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -44155,7 +44381,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptCorrectorSimple",
         "kind": "static_from",
-        "line": 36,
+        "line": 37,
         "name": "EasyUseAnimaPromptCorrectorSimple",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -44173,7 +44399,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptStudio",
         "kind": "static_from",
-        "line": 36,
+        "line": 37,
         "name": "EasyUseAnimaPromptStudio",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -44191,7 +44417,7 @@
         "conditional": false,
         "imported": ".nodes.regional_nodes:EasyUseAnimaPromptStudioRegional",
         "kind": "static_from",
-        "line": 42,
+        "line": 43,
         "name": "EasyUseAnimaPromptStudioRegional",
         "optional": false,
         "requested": ".nodes.regional_nodes",
@@ -44209,7 +44435,7 @@
         "conditional": false,
         "imported": ".nodes.regional_nodes:EasyUseAnimaRegionalConditioning",
         "kind": "static_from",
-        "line": 42,
+        "line": 43,
         "name": "EasyUseAnimaRegionalConditioning",
         "optional": false,
         "requested": ".nodes.regional_nodes",
@@ -44227,7 +44453,7 @@
         "conditional": false,
         "imported": ".nodes.safe_pag_nodes:EasyAnimaSafePAG",
         "kind": "static_from",
-        "line": 46,
+        "line": 47,
         "name": "EasyAnimaSafePAG",
         "optional": false,
         "requested": ".nodes.safe_pag_nodes",
@@ -44245,7 +44471,7 @@
         "conditional": false,
         "imported": ".nodes.snapref_nodes:EasyAnimaSnapRefHook",
         "kind": "static_from",
-        "line": 47,
+        "line": 48,
         "name": "EasyAnimaSnapRefHook",
         "optional": false,
         "requested": ".nodes.snapref_nodes",
@@ -44263,7 +44489,7 @@
         "conditional": false,
         "imported": ".nodes.wildcard_nodes:EasyUseAnimaWildcard",
         "kind": "static_from",
-        "line": 48,
+        "line": 49,
         "name": "EasyUseAnimaWildcard",
         "optional": false,
         "requested": ".nodes.wildcard_nodes",
@@ -44281,7 +44507,7 @@
         "conditional": false,
         "imported": ".nodes.wildcard_nodes:EasyUseAnimaWildcardLora",
         "kind": "static_from",
-        "line": 48,
+        "line": 49,
         "name": "EasyUseAnimaWildcardLora",
         "optional": false,
         "requested": ".nodes.wildcard_nodes",
@@ -49334,6 +49560,10 @@
       },
       {
         "from": "easyuse_anima/aio/first_pass_cache.py",
+        "to": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "from": "easyuse_anima/aio/first_pass_cache.py",
         "to": "easyuse_anima/aio/generation_migrations.py"
       },
       {
@@ -49783,6 +50013,10 @@
       {
         "from": "easyuse_anima/aio/model_preparation.py",
         "to": "easyuse_anima/aio/capabilities.py"
+      },
+      {
+        "from": "easyuse_anima/aio/model_preparation.py",
+        "to": "easyuse_anima/aio/detail_daemon.py"
       },
       {
         "from": "easyuse_anima/aio/model_preparation.py",
@@ -50697,6 +50931,10 @@
         "to": "easyuse_anima/aio/civitai_lookup.py"
       },
       {
+        "from": "easyuse_anima/nodes/detail_daemon_nodes.py",
+        "to": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
         "from": "easyuse_anima/nodes/image_nodes.py",
         "to": "easyuse_anima/image/detailer.py"
       },
@@ -51590,6 +51828,10 @@
       },
       {
         "from": "easyuse_anima/registration.py",
+        "to": "easyuse_anima/nodes/detail_daemon_nodes.py"
+      },
+      {
+        "from": "easyuse_anima/registration.py",
         "to": "easyuse_anima/nodes/image_nodes.py"
       },
       {
@@ -51928,6 +52170,12 @@
         "cyclic": false,
         "modules": [
           "easyuse_anima/aio/conditioning.py"
+        ]
+      },
+      {
+        "cyclic": false,
+        "modules": [
+          "easyuse_anima/aio/detail_daemon.py"
         ]
       },
       {
@@ -52737,6 +52985,12 @@
       {
         "cyclic": false,
         "modules": [
+          "easyuse_anima/nodes/detail_daemon_nodes.py"
+        ]
+      },
+      {
+        "cyclic": false,
+        "modules": [
           "easyuse_anima/nodes/image_nodes.py"
         ]
       },
@@ -53223,7 +53477,7 @@
     ]
   },
   "inventory": {
-    "module_count": 223,
+    "module_count": 225,
     "modules": [
       {
         "functions": [
@@ -53439,6 +53693,60 @@
         "functions": [
           {
             "async": false,
+            "end_line": 26,
+            "kind": "function",
+            "line": 16,
+            "loc": 11,
+            "qualified_name": "stage_detail_daemon"
+          },
+          {
+            "async": false,
+            "end_line": 49,
+            "kind": "method",
+            "line": 37,
+            "loc": 13,
+            "qualified_name": "_DetailDaemon._envelope"
+          },
+          {
+            "async": false,
+            "end_line": 72,
+            "kind": "method",
+            "line": 51,
+            "loc": 22,
+            "qualified_name": "_DetailDaemon.sample"
+          },
+          {
+            "async": false,
+            "end_line": 91,
+            "kind": "function",
+            "line": 75,
+            "loc": 17,
+            "qualified_name": "_predict"
+          },
+          {
+            "async": false,
+            "end_line": 109,
+            "kind": "function",
+            "line": 94,
+            "loc": 16,
+            "qualified_name": "patch_detail_daemon"
+          }
+        ],
+        "is_package": false,
+        "loc": 109,
+        "module": "easyuse_anima.aio.detail_daemon",
+        "normalized_git_blob_sha1": "10ad93053e7375de07819a7722a187bf373ce6b4",
+        "path": "easyuse_anima/aio/detail_daemon.py",
+        "top_level": {
+          "class_count": 1,
+          "function_count": 3,
+          "global_count": 1
+        }
+      },
+      {
+        "functions": [
+          {
+            "async": false,
             "end_line": 19,
             "kind": "function",
             "line": 18,
@@ -53557,249 +53865,249 @@
         "functions": [
           {
             "async": false,
-            "end_line": 59,
+            "end_line": 60,
             "kind": "method",
-            "line": 40,
+            "line": 41,
             "loc": 20,
             "qualified_name": "_AIOFirstPassCacheEntry.capture"
           },
           {
             "async": false,
-            "end_line": 65,
+            "end_line": 66,
             "kind": "method",
-            "line": 61,
+            "line": 62,
             "loc": 5,
             "qualified_name": "_AIOFirstPassCacheEntry.checkout"
           },
           {
             "async": false,
-            "end_line": 94,
+            "end_line": 95,
             "kind": "method",
-            "line": 83,
+            "line": 84,
             "loc": 12,
             "qualified_name": "_AIOFirstPassCacheStore.__init__"
           },
           {
             "async": false,
-            "end_line": 99,
+            "end_line": 100,
             "kind": "method",
-            "line": 96,
+            "line": 97,
             "loc": 4,
             "qualified_name": "_AIOFirstPassCacheStore.enabled"
           },
           {
             "async": false,
-            "end_line": 110,
+            "end_line": 111,
             "kind": "method",
-            "line": 101,
+            "line": 102,
             "loc": 10,
             "qualified_name": "_AIOFirstPassCacheStore._collections"
           },
           {
             "async": false,
-            "end_line": 122,
+            "end_line": 123,
             "kind": "method",
-            "line": 112,
+            "line": 113,
             "loc": 11,
             "qualified_name": "_AIOFirstPassCacheStore.total_bytes"
           },
           {
             "async": false,
-            "end_line": 131,
+            "end_line": 132,
             "kind": "method",
-            "line": 124,
+            "line": 125,
             "loc": 8,
             "qualified_name": "_AIOFirstPassCacheStore.metrics_snapshot"
           },
           {
             "async": false,
-            "end_line": 136,
+            "end_line": 137,
             "kind": "method",
-            "line": 133,
+            "line": 134,
             "loc": 4,
             "qualified_name": "_AIOFirstPassCacheStore.reset_metrics"
           },
           {
             "async": false,
-            "end_line": 140,
+            "end_line": 141,
             "kind": "method",
-            "line": 138,
+            "line": 139,
             "loc": 3,
             "qualified_name": "_AIOFirstPassCacheStore.record_metric"
           },
           {
             "async": false,
-            "end_line": 152,
+            "end_line": 153,
             "kind": "method",
-            "line": 142,
+            "line": 143,
             "loc": 11,
             "qualified_name": "_AIOFirstPassCacheStore.clear"
           },
           {
             "async": false,
-            "end_line": 169,
+            "end_line": 170,
             "kind": "method",
-            "line": 154,
+            "line": 155,
             "loc": 16,
             "qualified_name": "_AIOFirstPassCacheStore.set_enabled"
           },
           {
             "async": false,
-            "end_line": 207,
+            "end_line": 208,
             "kind": "method",
-            "line": 171,
+            "line": 172,
             "loc": 37,
             "qualified_name": "_AIOFirstPassCacheStore.get"
           },
           {
             "async": false,
-            "end_line": 253,
+            "end_line": 254,
             "kind": "method",
-            "line": 209,
+            "line": 210,
             "loc": 45,
             "qualified_name": "_AIOFirstPassCacheStore.put"
           },
           {
             "async": false,
-            "end_line": 283,
+            "end_line": 284,
             "kind": "function",
-            "line": 261,
+            "line": 262,
             "loc": 23,
             "qualified_name": "_clone_aio_cache_value"
           },
           {
             "async": false,
-            "end_line": 345,
+            "end_line": 346,
             "kind": "function",
-            "line": 286,
+            "line": 287,
             "loc": 60,
             "qualified_name": "_aio_cache_value_size_bytes"
           },
           {
             "async": false,
-            "end_line": 353,
+            "end_line": 354,
             "kind": "function",
-            "line": 348,
+            "line": 349,
             "loc": 6,
             "qualified_name": "_aio_cache_pair_size_bytes"
           },
           {
             "async": false,
-            "end_line": 364,
+            "end_line": 365,
             "kind": "function",
-            "line": 356,
+            "line": 357,
             "loc": 9,
             "qualified_name": "_aio_first_pass_cache_entry_size_bytes"
           },
           {
             "async": false,
-            "end_line": 370,
+            "end_line": 371,
             "kind": "function",
-            "line": 367,
+            "line": 368,
             "loc": 4,
             "qualified_name": "_aio_first_pass_cache_total_bytes"
           },
           {
             "async": false,
-            "end_line": 374,
+            "end_line": 375,
             "kind": "function",
-            "line": 373,
+            "line": 374,
             "loc": 2,
             "qualified_name": "_aio_first_pass_cache_metrics_snapshot"
           },
           {
             "async": false,
-            "end_line": 378,
+            "end_line": 379,
             "kind": "function",
-            "line": 377,
+            "line": 378,
             "loc": 2,
             "qualified_name": "_reset_aio_first_pass_cache_metrics"
           },
           {
             "async": false,
-            "end_line": 382,
+            "end_line": 383,
             "kind": "function",
-            "line": 381,
+            "line": 382,
             "loc": 2,
             "qualified_name": "_record_aio_first_pass_cache_metric"
           },
           {
             "async": false,
-            "end_line": 389,
+            "end_line": 390,
             "kind": "function",
-            "line": 385,
+            "line": 386,
             "loc": 5,
             "qualified_name": "_clear_aio_first_pass_cache"
           },
           {
             "async": false,
-            "end_line": 397,
+            "end_line": 398,
             "kind": "function",
-            "line": 392,
+            "line": 393,
             "loc": 6,
             "qualified_name": "_set_aio_first_pass_cache_enabled"
           },
           {
             "async": false,
-            "end_line": 401,
+            "end_line": 402,
             "kind": "function",
-            "line": 400,
+            "line": 401,
             "loc": 2,
             "qualified_name": "_aio_first_pass_cache_now"
           },
           {
             "async": false,
-            "end_line": 427,
+            "end_line": 428,
             "kind": "function",
-            "line": 404,
+            "line": 405,
             "loc": 24,
             "qualified_name": "_aio_first_pass_resource_revision"
           },
           {
             "async": false,
-            "end_line": 414,
+            "end_line": 415,
             "kind": "function",
-            "line": 410,
+            "line": 411,
             "loc": 5,
             "qualified_name": "_aio_first_pass_resource_revision.revision"
           },
           {
             "async": false,
-            "end_line": 507,
+            "end_line": 512,
             "kind": "function",
-            "line": 430,
-            "loc": 78,
+            "line": 431,
+            "loc": 82,
             "qualified_name": "_aio_first_pass_model_patch_plan"
           },
           {
             "async": false,
-            "end_line": 581,
+            "end_line": 586,
             "kind": "function",
-            "line": 510,
+            "line": 515,
             "loc": 72,
             "qualified_name": "_aio_first_pass_cache_key"
           },
           {
             "async": false,
-            "end_line": 589,
+            "end_line": 594,
             "kind": "function",
-            "line": 584,
+            "line": 589,
             "loc": 6,
             "qualified_name": "_get_aio_first_pass_cache"
           },
           {
             "async": false,
-            "end_line": 599,
+            "end_line": 604,
             "kind": "function",
-            "line": 592,
+            "line": 597,
             "loc": 8,
             "qualified_name": "_put_aio_first_pass_cache"
           }
         ],
         "is_package": false,
-        "loc": 602,
+        "loc": 607,
         "module": "easyuse_anima.aio.first_pass_cache",
-        "normalized_git_blob_sha1": "2940282f01257d49ecef3841584bdd1f78745a7e",
+        "normalized_git_blob_sha1": "db3b67ca7fe7aac9bdd58f2fd1256df0c2dd26f5",
         "path": "easyuse_anima/aio/first_pass_cache.py",
         "top_level": {
           "class_count": 3,
@@ -53810,9 +54118,9 @@
       {
         "functions": [],
         "is_package": false,
-        "loc": 503,
+        "loc": 515,
         "module": "easyuse_anima.aio.generation_defaults",
-        "normalized_git_blob_sha1": "d77bd1b3b11e1f20a7b051be9467b248e9477a45",
+        "normalized_git_blob_sha1": "28019e1bd5997d8d7cb779a79ddf48e6e540b27a",
         "path": "easyuse_anima/aio/generation_defaults.py",
         "top_level": {
           "class_count": 0,
@@ -53972,236 +54280,252 @@
           },
           {
             "async": false,
-            "end_line": 139,
+            "end_line": 125,
             "kind": "method",
-            "line": 115,
+            "line": 112,
+            "loc": 14,
+            "qualified_name": "AIOGenerationDetailDaemonConfig.from_value"
+          },
+          {
+            "async": false,
+            "end_line": 133,
+            "kind": "method",
+            "line": 127,
+            "loc": 7,
+            "qualified_name": "AIOGenerationDetailDaemonConfig.to_dict"
+          },
+          {
+            "async": false,
+            "end_line": 174,
+            "kind": "method",
+            "line": 150,
             "loc": 25,
             "qualified_name": "AIOGenerationSafePAGConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 150,
+            "end_line": 185,
             "kind": "method",
-            "line": 141,
+            "line": 176,
             "loc": 10,
             "qualified_name": "AIOGenerationSafePAGConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 196,
+            "end_line": 231,
             "kind": "method",
-            "line": 167,
+            "line": 202,
             "loc": 30,
             "qualified_name": "AIOGenerationTorchCompileConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 208,
+            "end_line": 243,
             "kind": "method",
-            "line": 198,
+            "line": 233,
             "loc": 11,
             "qualified_name": "AIOGenerationTorchCompileConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 246,
+            "end_line": 281,
             "kind": "method",
-            "line": 220,
+            "line": 255,
             "loc": 27,
             "qualified_name": "AIOGenerationKJConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 255,
+            "end_line": 290,
             "kind": "method",
-            "line": 248,
+            "line": 283,
             "loc": 8,
             "qualified_name": "AIOGenerationKJConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 277,
+            "end_line": 316,
             "kind": "method",
-            "line": 266,
-            "loc": 12,
+            "line": 302,
+            "loc": 15,
             "qualified_name": "AIOGenerationModelPatchesConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 284,
+            "end_line": 324,
             "kind": "method",
-            "line": 279,
-            "loc": 6,
+            "line": 318,
+            "loc": 7,
             "qualified_name": "AIOGenerationModelPatchesConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 318,
+            "end_line": 358,
             "kind": "method",
-            "line": 300,
+            "line": 340,
             "loc": 19,
             "qualified_name": "AIOGenerationModGuidanceAdvancedConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 327,
+            "end_line": 367,
             "kind": "method",
-            "line": 320,
+            "line": 360,
             "loc": 8,
             "qualified_name": "AIOGenerationModGuidanceAdvancedConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 349,
+            "end_line": 389,
             "kind": "method",
-            "line": 337,
+            "line": 377,
             "loc": 13,
             "qualified_name": "AIOGenerationModGuidanceConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 354,
+            "end_line": 394,
             "kind": "method",
-            "line": 351,
+            "line": 391,
             "loc": 4,
             "qualified_name": "AIOGenerationModGuidanceConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 393,
+            "end_line": 433,
             "kind": "method",
-            "line": 370,
+            "line": 410,
             "loc": 24,
             "qualified_name": "AIOGenerationArtistMixConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 403,
+            "end_line": 443,
             "kind": "method",
-            "line": 395,
+            "line": 435,
             "loc": 9,
             "qualified_name": "AIOGenerationArtistMixConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 451,
+            "end_line": 491,
             "kind": "method",
-            "line": 423,
+            "line": 463,
             "loc": 29,
             "qualified_name": "AIOGenerationHighresConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 462,
+            "end_line": 502,
             "kind": "method",
-            "line": 453,
+            "line": 493,
             "loc": 10,
             "qualified_name": "AIOGenerationHighresConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 520,
+            "end_line": 560,
             "kind": "method",
-            "line": 489,
+            "line": 529,
             "loc": 32,
             "qualified_name": "AIOGenerationUSDUConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 537,
+            "end_line": 577,
             "kind": "method",
-            "line": 522,
+            "line": 562,
             "loc": 16,
             "qualified_name": "AIOGenerationUSDUConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 562,
+            "end_line": 602,
             "kind": "method",
-            "line": 550,
+            "line": 590,
             "loc": 13,
             "qualified_name": "AIOGenerationResShiftConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 568,
+            "end_line": 608,
             "kind": "method",
-            "line": 564,
+            "line": 604,
             "loc": 5,
             "qualified_name": "AIOGenerationResShiftConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 586,
+            "end_line": 626,
             "kind": "method",
-            "line": 578,
+            "line": 618,
             "loc": 9,
             "qualified_name": "AIOGenerationRTXVSRConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 591,
+            "end_line": 631,
             "kind": "method",
-            "line": 588,
+            "line": 628,
             "loc": 4,
             "qualified_name": "AIOGenerationRTXVSRConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 641,
+            "end_line": 681,
             "kind": "method",
-            "line": 612,
+            "line": 652,
             "loc": 30,
             "qualified_name": "AIOGenerationUpscaleConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 653,
+            "end_line": 693,
             "kind": "method",
-            "line": 643,
+            "line": 683,
             "loc": 11,
             "qualified_name": "AIOGenerationUpscaleConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 674,
+            "end_line": 714,
             "kind": "method",
-            "line": 664,
+            "line": 704,
             "loc": 11,
             "qualified_name": "AIOGenerationFitConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 680,
+            "end_line": 720,
             "kind": "method",
-            "line": 676,
+            "line": 716,
             "loc": 5,
             "qualified_name": "AIOGenerationFitConfig.to_dict"
           },
           {
             "async": false,
-            "end_line": 698,
+            "end_line": 738,
             "kind": "method",
-            "line": 689,
+            "line": 729,
             "loc": 10,
             "qualified_name": "AIOGenerationPostprocessConfig.from_value"
           },
           {
             "async": false,
-            "end_line": 701,
+            "end_line": 741,
             "kind": "method",
-            "line": 700,
+            "line": 740,
             "loc": 2,
             "qualified_name": "AIOGenerationPostprocessConfig.to_dict"
           }
         ],
         "is_package": false,
-        "loc": 702,
+        "loc": 742,
         "module": "easyuse_anima.aio.generation_features",
-        "normalized_git_blob_sha1": "d2fe285fcfc213a4aed3932f65553e4ffdf1d6b6",
+        "normalized_git_blob_sha1": "f7cb986c393a487ddf009e351a981b6e5bc35db3",
         "path": "easyuse_anima/aio/generation_features.py",
         "top_level": {
-          "class_count": 17,
+          "class_count": 18,
           "function_count": 0,
           "global_count": 1
         }
@@ -54710,69 +55034,77 @@
         "functions": [
           {
             "async": false,
-            "end_line": 100,
+            "end_line": 101,
             "kind": "function",
-            "line": 17,
+            "line": 18,
             "loc": 84,
             "qualified_name": "_normalize_aio_dit_corrections_settings"
           },
           {
             "async": false,
-            "end_line": 38,
+            "end_line": 39,
             "kind": "function",
-            "line": 28,
+            "line": 29,
             "loc": 11,
             "qualified_name": "_normalize_aio_dit_corrections_settings.bounded_float"
           },
           {
             "async": false,
-            "end_line": 50,
+            "end_line": 51,
             "kind": "function",
-            "line": 40,
+            "line": 41,
             "loc": 11,
             "qualified_name": "_normalize_aio_dit_corrections_settings.bounded_int"
           },
           {
             "async": false,
-            "end_line": 143,
+            "end_line": 144,
             "kind": "function",
-            "line": 103,
+            "line": 104,
             "loc": 41,
             "qualified_name": "_normalize_dave_settings"
           },
           {
             "async": false,
-            "end_line": 199,
+            "end_line": 166,
             "kind": "function",
-            "line": 146,
+            "line": 147,
+            "loc": 20,
+            "qualified_name": "_normalize_detail_daemon"
+          },
+          {
+            "async": false,
+            "end_line": 222,
+            "kind": "function",
+            "line": 169,
             "loc": 54,
             "qualified_name": "_normalize_safe_pag_settings"
           },
           {
             "async": false,
-            "end_line": 267,
+            "end_line": 290,
             "kind": "function",
-            "line": 202,
+            "line": 225,
             "loc": 66,
             "qualified_name": "_normalize_kj_settings"
           },
           {
             "async": false,
-            "end_line": 299,
+            "end_line": 323,
             "kind": "function",
-            "line": 270,
-            "loc": 30,
+            "line": 293,
+            "loc": 31,
             "qualified_name": "normalize_model_settings"
           }
         ],
         "is_package": false,
-        "loc": 302,
+        "loc": 326,
         "module": "easyuse_anima.aio.generation_normalization_model",
-        "normalized_git_blob_sha1": "26704bb1ee5e54e169198dcbfab7353a85e3987f",
+        "normalized_git_blob_sha1": "393ab80e6bc467decd7c934b908b6137ba438123",
         "path": "easyuse_anima/aio/generation_normalization_model.py",
         "top_level": {
           "class_count": 0,
-          "function_count": 5,
+          "function_count": 6,
           "global_count": 2
         }
       },
@@ -56164,209 +56496,209 @@
         "functions": [
           {
             "async": false,
-            "end_line": 57,
+            "end_line": 58,
             "kind": "function",
-            "line": 44,
+            "line": 45,
             "loc": 14,
             "qualified_name": "_aio_safe_pag_in_stage"
           },
           {
             "async": false,
-            "end_line": 67,
+            "end_line": 68,
             "kind": "function",
-            "line": 60,
+            "line": 61,
             "loc": 8,
             "qualified_name": "_aio_sage_attention_mode"
           },
           {
             "async": false,
-            "end_line": 82,
+            "end_line": 83,
             "kind": "function",
-            "line": 70,
+            "line": 71,
             "loc": 13,
             "qualified_name": "_aio_sage_attention_in_stage"
           },
           {
             "async": false,
-            "end_line": 97,
+            "end_line": 98,
             "kind": "function",
-            "line": 85,
+            "line": 86,
             "loc": 13,
             "qualified_name": "_aio_stage_kj_settings"
           },
           {
             "async": false,
-            "end_line": 103,
+            "end_line": 104,
             "kind": "function",
-            "line": 100,
+            "line": 101,
             "loc": 4,
             "qualified_name": "_missing_host_helper"
           },
           {
             "async": false,
-            "end_line": 111,
+            "end_line": 112,
             "kind": "function",
-            "line": 106,
+            "line": 107,
             "loc": 6,
             "qualified_name": "_find_comfy_node_class"
           },
           {
             "async": false,
-            "end_line": 123,
+            "end_line": 124,
             "kind": "function",
-            "line": 114,
+            "line": 115,
             "loc": 10,
             "qualified_name": "_require_custom_node_class"
           },
           {
             "async": false,
-            "end_line": 135,
+            "end_line": 136,
             "kind": "function",
-            "line": 126,
+            "line": 127,
             "loc": 10,
             "qualified_name": "_require_any_custom_node_class"
           },
           {
             "async": false,
-            "end_line": 171,
+            "end_line": 172,
             "kind": "function",
-            "line": 138,
+            "line": 139,
             "loc": 34,
             "qualified_name": "_require_aio_sage_attention_class"
           },
           {
             "async": false,
-            "end_line": 192,
+            "end_line": 193,
             "kind": "function",
-            "line": 174,
+            "line": 175,
             "loc": 19,
             "qualified_name": "_patch_model_sampling_aura_flow"
           },
           {
             "async": false,
-            "end_line": 209,
+            "end_line": 210,
             "kind": "function",
-            "line": 195,
+            "line": 196,
             "loc": 15,
             "qualified_name": "_patch_aio_model_sampling"
           },
           {
             "async": false,
-            "end_line": 243,
+            "end_line": 244,
             "kind": "function",
-            "line": 212,
+            "line": 213,
             "loc": 32,
             "qualified_name": "_apply_aio_kj_non_compile_patches"
           },
           {
             "async": false,
-            "end_line": 282,
+            "end_line": 283,
             "kind": "function",
-            "line": 246,
+            "line": 247,
             "loc": 37,
             "qualified_name": "_apply_aio_kj_torch_compile_patch"
           },
           {
             "async": false,
-            "end_line": 287,
+            "end_line": 288,
             "kind": "function",
-            "line": 285,
+            "line": 286,
             "loc": 3,
             "qualified_name": "_apply_aio_kj_model_patches"
           },
           {
             "async": false,
-            "end_line": 296,
+            "end_line": 297,
             "kind": "function",
-            "line": 290,
+            "line": 291,
             "loc": 7,
             "qualified_name": "_stage_model_planner"
           },
           {
             "async": false,
-            "end_line": 381,
+            "end_line": 386,
             "kind": "function",
-            "line": 299,
-            "loc": 83,
+            "line": 300,
+            "loc": 87,
             "qualified_name": "_aio_stage_model_patch_plan"
           },
           {
             "async": false,
-            "end_line": 419,
+            "end_line": 426,
             "kind": "function",
-            "line": 384,
-            "loc": 36,
+            "line": 389,
+            "loc": 38,
             "qualified_name": "_apply_aio_stage_model_patch_plan"
           },
           {
             "async": false,
-            "end_line": 424,
+            "end_line": 431,
             "kind": "function",
-            "line": 422,
+            "line": 429,
             "loc": 3,
             "qualified_name": "_apply_aio_model_patches"
           },
           {
             "async": false,
-            "end_line": 463,
+            "end_line": 470,
             "kind": "function",
-            "line": 427,
+            "line": 434,
             "loc": 37,
             "qualified_name": "_apply_aio_lora_stack"
           },
           {
             "async": false,
-            "end_line": 489,
+            "end_line": 496,
             "kind": "function",
-            "line": 466,
+            "line": 473,
             "loc": 24,
             "qualified_name": "_apply_aio_anima_dave_patch"
           },
           {
             "async": false,
-            "end_line": 511,
+            "end_line": 518,
             "kind": "function",
-            "line": 492,
+            "line": 499,
             "loc": 20,
             "qualified_name": "_apply_aio_safe_pag_patch"
           },
           {
             "async": false,
-            "end_line": 536,
+            "end_line": 543,
             "kind": "function",
-            "line": 514,
+            "line": 521,
             "loc": 23,
             "qualified_name": "_cleanup_aio_ephemeral_model"
           },
           {
             "async": false,
-            "end_line": 597,
+            "end_line": 604,
             "kind": "function",
-            "line": 539,
+            "line": 546,
             "loc": 59,
             "qualified_name": "_apply_aio_spectrum_correction_patch_for_comfy_sampler"
           },
           {
             "async": false,
-            "end_line": 658,
+            "end_line": 665,
             "kind": "function",
-            "line": 600,
+            "line": 607,
             "loc": 59,
             "qualified_name": "_apply_aio_spectrum_forecast_patch_for_comfy_sampler"
           },
           {
             "async": false,
-            "end_line": 676,
+            "end_line": 683,
             "kind": "function",
-            "line": 661,
+            "line": 668,
             "loc": 16,
             "qualified_name": "_apply_aio_spectrum_model_patches_for_comfy_sampler"
           }
         ],
         "is_package": false,
-        "loc": 679,
+        "loc": 686,
         "module": "easyuse_anima.aio.model_preparation",
-        "normalized_git_blob_sha1": "be6d51af5ccb1b32530c48ae3271e8499fbf2cb4",
+        "normalized_git_blob_sha1": "682069f33e88461959b1bf3dd211ed412e5bf358",
         "path": "easyuse_anima/aio/model_preparation.py",
         "top_level": {
           "class_count": 0,
@@ -56386,57 +56718,57 @@
           },
           {
             "async": false,
-            "end_line": 97,
+            "end_line": 98,
             "kind": "function",
             "line": 63,
-            "loc": 35,
+            "loc": 36,
             "qualified_name": "aio_model_defaults"
           },
           {
             "async": false,
-            "end_line": 114,
+            "end_line": 115,
             "kind": "function",
-            "line": 100,
+            "line": 101,
             "loc": 15,
             "qualified_name": "_active_sampling_stages"
           },
           {
             "async": false,
-            "end_line": 133,
+            "end_line": 134,
             "kind": "function",
-            "line": 117,
+            "line": 118,
             "loc": 17,
             "qualified_name": "aio_execution_settings"
           },
           {
             "async": false,
-            "end_line": 191,
+            "end_line": 192,
             "kind": "function",
-            "line": 136,
+            "line": 137,
             "loc": 56,
             "qualified_name": "validate_aio_model_settings"
           },
           {
             "async": false,
-            "end_line": 211,
+            "end_line": 212,
             "kind": "function",
-            "line": 194,
+            "line": 195,
             "loc": 18,
             "qualified_name": "validate_aio_model_resources"
           },
           {
             "async": false,
-            "end_line": 218,
+            "end_line": 219,
             "kind": "function",
-            "line": 214,
+            "line": 215,
             "loc": 5,
             "qualified_name": "validate_aio_model_dimensions"
           }
         ],
         "is_package": false,
-        "loc": 221,
+        "loc": 222,
         "module": "easyuse_anima.aio.model_profiles",
-        "normalized_git_blob_sha1": "745badbc9b41c2210b727c352d756e509b171065",
+        "normalized_git_blob_sha1": "ffba6dab574579707c06027682c7dfbfacf1ea9b",
         "path": "easyuse_anima/aio/model_profiles.py",
         "top_level": {
           "class_count": 1,
@@ -64252,6 +64584,36 @@
         "functions": [
           {
             "async": false,
+            "end_line": 29,
+            "kind": "method",
+            "line": 16,
+            "loc": 14,
+            "qualified_name": "EasyUseDetailDaemon.INPUT_TYPES"
+          },
+          {
+            "async": false,
+            "end_line": 37,
+            "kind": "method",
+            "line": 31,
+            "loc": 7,
+            "qualified_name": "EasyUseDetailDaemon.patch"
+          }
+        ],
+        "is_package": false,
+        "loc": 37,
+        "module": "easyuse_anima.nodes.detail_daemon_nodes",
+        "normalized_git_blob_sha1": "0b3f53f9d233fc299e7f6c6393d68f1ea3ed2762",
+        "path": "easyuse_anima/nodes/detail_daemon_nodes.py",
+        "top_level": {
+          "class_count": 1,
+          "function_count": 0,
+          "global_count": 0
+        }
+      },
+      {
+        "functions": [
+          {
+            "async": false,
             "end_line": 60,
             "kind": "method",
             "line": 30,
@@ -67844,9 +68206,9 @@
       {
         "functions": [],
         "is_package": false,
-        "loc": 124,
+        "loc": 127,
         "module": "easyuse_anima.registration",
-        "normalized_git_blob_sha1": "034a8c3a086975c918adaa8d4958a0fa536254a1",
+        "normalized_git_blob_sha1": "84374c7bb1c6a72d3e01c61fb6e5d3da89634002",
         "path": "easyuse_anima/registration.py",
         "top_level": {
           "class_count": 0,
@@ -70348,6 +70710,83 @@
         "conditional": false,
         "imported": "__future__:annotations",
         "kind": "static_from",
+        "line": 7,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "math",
+        "kind": "static_import",
+        "line": 9,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "dataclasses:dataclass",
+        "kind": "static_from",
+        "line": 10,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "typing:Any",
+        "kind": "static_from",
+        "line": 11,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "torch",
+        "kind": "static_import",
+        "line": 52,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "torch",
+        "kind": "static_import",
+        "line": 76,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "comfy.patcher_extension:WrappersMP",
+        "kind": "static_from",
+        "line": 101,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/detail_daemon.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
+        "imported": "__future__:annotations",
+        "kind": "static_from",
         "line": 3,
         "optional": false,
         "role": "ordinary",
@@ -71006,9 +71445,20 @@
         "branch_context": [],
         "classification": "external",
         "conditional": false,
+        "imported": "math",
+        "kind": "static_import",
+        "line": 3,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/aio/generation_normalization_model.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
         "imported": "collections.abc:Callable",
         "kind": "static_from",
-        "line": 3,
+        "line": 4,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/generation_normalization_model.py"
@@ -71019,7 +71469,7 @@
         "conditional": false,
         "imported": "typing:Any",
         "kind": "static_from",
-        "line": 4,
+        "line": 5,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/generation_normalization_model.py"
@@ -72120,14 +72570,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 526
+            "line": 533
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "comfy.model_management",
         "kind": "static_import",
-        "line": 527,
+        "line": 534,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/aio/model_preparation.py"
@@ -81398,14 +81848,14 @@
             "handles_import_failure": true,
             "has_import_fallback_handler": false,
             "kind": "try",
-            "line": 526
+            "line": 533
           }
         ],
         "classification": "external",
         "conditional": true,
         "imported": "comfy.model_management",
         "kind": "static_import",
-        "line": 527,
+        "line": 534,
         "optional": true,
         "role": "optional_dependency",
         "source": "easyuse_anima/aio/model_preparation.py"
@@ -82622,6 +83072,7 @@
       "easyuse_anima/aio/capabilities.py",
       "easyuse_anima/aio/civitai_lookup.py",
       "easyuse_anima/aio/conditioning.py",
+      "easyuse_anima/aio/detail_daemon.py",
       "easyuse_anima/aio/execution_metadata.py",
       "easyuse_anima/aio/first_pass_cache.py",
       "easyuse_anima/aio/generation_defaults.py",
@@ -82756,6 +83207,7 @@
       "easyuse_anima/nodes/anima_29b_nodes.py",
       "easyuse_anima/nodes/artist_mix_conditioning_adapter.py",
       "easyuse_anima/nodes/civitai_nodes.py",
+      "easyuse_anima/nodes/detail_daemon_nodes.py",
       "easyuse_anima/nodes/image_nodes.py",
       "easyuse_anima/nodes/image_output_nodes.py",
       "easyuse_anima/nodes/input_types.py",
@@ -82845,6 +83297,7 @@
       "easyuse_anima/aio/capabilities.py",
       "easyuse_anima/aio/civitai_lookup.py",
       "easyuse_anima/aio/conditioning.py",
+      "easyuse_anima/aio/detail_daemon.py",
       "easyuse_anima/aio/execution_metadata.py",
       "easyuse_anima/aio/first_pass_cache.py",
       "easyuse_anima/aio/generation_defaults.py",
@@ -82981,6 +83434,7 @@
       "easyuse_anima/nodes/anima_29b_nodes.py",
       "easyuse_anima/nodes/artist_mix_conditioning_adapter.py",
       "easyuse_anima/nodes/civitai_nodes.py",
+      "easyuse_anima/nodes/detail_daemon_nodes.py",
       "easyuse_anima/nodes/image_nodes.py",
       "easyuse_anima/nodes/image_output_nodes.py",
       "easyuse_anima/nodes/input_types.py",
@@ -83126,6 +83580,15 @@
         "scope": "<module>"
       },
       {
+        "callee": "dataclass",
+        "column": 1,
+        "context": "decorator:_DetailDaemon",
+        "kind": "import_time_call",
+        "line": 29,
+        "module": "easyuse_anima/aio/detail_daemon.py",
+        "scope": "<module>"
+      },
+      {
         "callee": "tuple",
         "column": 18,
         "context": "assign:_AIO_NODE_TYPES",
@@ -83157,7 +83620,7 @@
         "column": 1,
         "context": "decorator:_AIOFirstPassCacheEntry",
         "kind": "import_time_call",
-        "line": 32,
+        "line": 33,
         "module": "easyuse_anima/aio/first_pass_cache.py",
         "scope": "<module>"
       },
@@ -83166,7 +83629,7 @@
         "column": 1,
         "context": "decorator:_AIOFirstPassCacheMetrics",
         "kind": "import_time_call",
-        "line": 68,
+        "line": 69,
         "module": "easyuse_anima/aio/first_pass_cache.py",
         "scope": "<module>"
       },
@@ -83175,7 +83638,7 @@
         "column": 32,
         "context": "assign:_DEFAULT_AIO_FIRST_PASS_CACHE",
         "kind": "import_time_call",
-        "line": 256,
+        "line": 257,
         "module": "easyuse_anima/aio/first_pass_cache.py",
         "scope": "<module>"
       },
@@ -83184,7 +83647,7 @@
         "column": 29,
         "context": "assign:AIO_GENERATION_DEFAULT_SETTINGS",
         "kind": "import_time_call",
-        "line": 148,
+        "line": 160,
         "module": "easyuse_anima/aio/generation_defaults.py",
         "scope": "<module>"
       },
@@ -83272,7 +83735,7 @@
       {
         "callee": "dataclass",
         "column": 1,
-        "context": "decorator:AIOGenerationSafePAGConfig",
+        "context": "decorator:AIOGenerationDetailDaemonConfig",
         "kind": "import_time_call",
         "line": 101,
         "module": "easyuse_anima/aio/generation_features.py",
@@ -83281,9 +83744,18 @@
       {
         "callee": "dataclass",
         "column": 1,
+        "context": "decorator:AIOGenerationSafePAGConfig",
+        "kind": "import_time_call",
+        "line": 136,
+        "module": "easyuse_anima/aio/generation_features.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "dataclass",
+        "column": 1,
         "context": "decorator:AIOGenerationTorchCompileConfig",
         "kind": "import_time_call",
-        "line": 153,
+        "line": 188,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -83292,7 +83764,7 @@
         "column": 1,
         "context": "decorator:AIOGenerationKJConfig",
         "kind": "import_time_call",
-        "line": 211,
+        "line": 246,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -83301,7 +83773,7 @@
         "column": 1,
         "context": "decorator:AIOGenerationModelPatchesConfig",
         "kind": "import_time_call",
-        "line": 258,
+        "line": 293,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -83310,7 +83782,7 @@
         "column": 1,
         "context": "decorator:AIOGenerationModGuidanceAdvancedConfig",
         "kind": "import_time_call",
-        "line": 287,
+        "line": 327,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -83319,7 +83791,7 @@
         "column": 1,
         "context": "decorator:AIOGenerationModGuidanceConfig",
         "kind": "import_time_call",
-        "line": 330,
+        "line": 370,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -83328,7 +83800,7 @@
         "column": 1,
         "context": "decorator:AIOGenerationArtistMixConfig",
         "kind": "import_time_call",
-        "line": 357,
+        "line": 397,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -83337,7 +83809,7 @@
         "column": 1,
         "context": "decorator:AIOGenerationHighresConfig",
         "kind": "import_time_call",
-        "line": 406,
+        "line": 446,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -83346,7 +83818,7 @@
         "column": 1,
         "context": "decorator:AIOGenerationUSDUConfig",
         "kind": "import_time_call",
-        "line": 465,
+        "line": 505,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -83355,7 +83827,7 @@
         "column": 1,
         "context": "decorator:AIOGenerationResShiftConfig",
         "kind": "import_time_call",
-        "line": 540,
+        "line": 580,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -83364,7 +83836,7 @@
         "column": 1,
         "context": "decorator:AIOGenerationRTXVSRConfig",
         "kind": "import_time_call",
-        "line": 571,
+        "line": 611,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -83373,7 +83845,7 @@
         "column": 1,
         "context": "decorator:AIOGenerationUpscaleConfig",
         "kind": "import_time_call",
-        "line": 594,
+        "line": 634,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -83382,7 +83854,7 @@
         "column": 1,
         "context": "decorator:AIOGenerationFitConfig",
         "kind": "import_time_call",
-        "line": 656,
+        "line": 696,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -83391,7 +83863,7 @@
         "column": 1,
         "context": "decorator:AIOGenerationPostprocessConfig",
         "kind": "import_time_call",
-        "line": 683,
+        "line": 723,
         "module": "easyuse_anima/aio/generation_features.py",
         "scope": "<module>"
       },
@@ -84165,7 +84637,7 @@
         "column": 9,
         "context": "assign:logger",
         "kind": "import_time_call",
-        "line": 30,
+        "line": 31,
         "module": "easyuse_anima/aio/model_preparation.py",
         "scope": "<module>"
       },
@@ -84174,7 +84646,7 @@
         "column": 37,
         "context": "default:_aio_stage_model_patch_plan",
         "kind": "import_time_call",
-        "line": 303,
+        "line": 304,
         "module": "easyuse_anima/aio/model_preparation.py",
         "scope": "<module>"
       },
@@ -86578,19 +87050,19 @@
       },
       {
         "kind": "dict",
-        "line": 50,
+        "line": 51,
         "module": "easyuse_anima/registration.py",
         "name": "NODE_CLASS_MAPPINGS"
       },
       {
         "kind": "dict",
-        "line": 87,
+        "line": 89,
         "module": "easyuse_anima/registration.py",
         "name": "NODE_DISPLAY_NAME_MAPPINGS"
       },
       {
         "kind": "list",
-        "line": 124,
+        "line": 127,
         "module": "easyuse_anima/registration.py",
         "name": "__all__"
       },
@@ -86691,7 +87163,7 @@
           "cache"
         ],
         "initializer": "_AIOFirstPassCacheStore",
-        "line": 256,
+        "line": 257,
         "module": "easyuse_anima/aio/first_pass_cache.py",
         "name": "_DEFAULT_AIO_FIRST_PASS_CACHE"
       },

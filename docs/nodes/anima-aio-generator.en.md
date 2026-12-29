@@ -234,6 +234,10 @@ unsupported parameters are not passed. Sampler Details also reads `/object_info`
 to show discovered extra inputs under `Detected inputs` and uses node-pack
 tooltips when they are available.
 
+For more detail in hair or clothing, open **⋯ → Model Patch / Optimization → Detail Daemon**.
+Start at 0.10 for Anima and MOSS or 0.25 for Krea2. By default it affects only the first pass.
+Keep the seed fixed while adjusting the amount. [Stages and standalone use](easy-use-detail-daemon.en.md)
+
 `Anima DAVE`, AuraFlow shift, KJNodes FP16 accumulation, SageAttention, and
 Torch Compile are not sampler modes. They are model patch/optimization controls
 in Advanced Options and are applied before the selected first-pass sampler when

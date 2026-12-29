@@ -2,7 +2,7 @@
   "schema_version": 1,
   "baseline_commit": "a0b0dc1f599fcf01ec0f25fc75a23f7524f165ab",
   "inventory": {
-    "expected_files": 234,
+    "expected_files": 235,
     "manual_matrix_source": "tests/fixtures/python_test_ownership_contract.v1.json",
     "patterns": [
       "tests/**/*.json",
@@ -1840,6 +1840,18 @@
         "autocomplete"
       ],
       "purpose": "Custom CSV catalog confinement, selection, reload and safe status errors."
+    },
+    {
+      "path": "tests/test_detail_daemon.py",
+      "kind": "test",
+      "owner": "tests/test_detail_daemon.py",
+      "production_groups": [
+        "aio",
+        "nodes"
+      ],
+      "purpose": "Detail Daemon sigma adjustment, isolated model patch, stage selection and cache identity for #836.",
+      "execution_mode": "unittest",
+      "generated": false
     },
     {
       "execution_mode": "unittest",
