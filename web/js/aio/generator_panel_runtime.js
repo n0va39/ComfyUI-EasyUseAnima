@@ -2211,19 +2211,23 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
       }
     }
     const inactive = stages.filter(({ toggle }) => !toggle.checked);
-    if (inactive.length) {
-      // Keep the just-disabled checkbox accessible for undo and keyboard focus.
-      if (inactive.some(({ key }) => viewState.focus?.key === `${key}.enabled`)) {
-        lifecycleState.showInactiveStages = true;
-      }
-      const disclosure = makeDisclosure(
-        "showInactiveStages", aioText("label.optionalStages"), inactive.map(({ stage }) => stage),
-      );
-      const names = document.createElement("span");
-      names.textContent = inactive.map(({ key }) => aioText(`title.${key}`)).join(" · ");
-      disclosure.append(names);
-      samplerGrid.append(disclosure);
+    const active = stages.filter(({ toggle }) => toggle.checked);
+    // Keep the just-disabled checkbox accessible for undo and keyboard focus.
+    if (inactive.some(({ key }) => viewState.focus?.key === `${key}.enabled`)) {
+      lifecycleState.showInactiveStages = true;
     }
+    const stageLabel = active.length
+      ? aioFormat("label.activeStages", { count: active.length })
+      : aioText("label.optionalStages");
+    const summary = inactive.length
+      ? makeDisclosure("showInactiveStages", stageLabel, inactive.map(({ stage }) => stage))
+      : Object.assign(document.createElement("div"), { textContent: stageLabel });
+    summary.classList.add("easyuse-anima-aio-stage-summary");
+    const names = document.createElement("span");
+    // Keep later stages identifiable even below a long Highres or Detailer form.
+    names.textContent = (active.length ? active : stages).map(({ key }) => aioText(`title.${key}`)).join(" · ");
+    summary.append(names);
+    samplerGrid.append(summary);
     settingsScroll.append(samplerGrid, ...stages.map(({ stage }) => stage));
 
     samplerCard.append(samplerHeader, settingsScroll);

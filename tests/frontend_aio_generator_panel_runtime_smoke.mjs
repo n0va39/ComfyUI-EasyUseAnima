@@ -110,6 +110,7 @@ assert.deepEqual(
   for (const localizedTipKey of [
     "label.info",
     "label.optionalStages",
+    "label.activeStages",
     "label.inputHelp",
     "tip.highresDisabled",
     "tip.detailerDisabled",
@@ -2127,11 +2128,14 @@ for (const [type, family] of [
   fixture.runtime.ensurePanel(node);
   const panel = node.__easyuseAnimaGeneratorPanelEl;
   const byKey = key => findByAttribute(panel, "data-aio-focus-key", key);
+  const summary = () => findByClass(panel, "easyuse-anima-aio-stage-summary");
   const stages = () => panel.querySelectorAll(".easyuse-anima-aio-node-stage-block");
   const visible = () => stages().filter(stage => !stage.hidden);
   const before = clone(node.widgets_values);
   assert.equal(stages().length, 4);
   assert.equal(visible().length, 0, family);
+  assert.equal(summary().children[0].textContent,
+    "text:title.highres · text:title.detailer · text:title.upscale · text:title.postprocess");
   assert.equal(byKey("showInactiveStages").getAttribute("aria-expanded"), "false");
   const help = () => findByAttribute(panel, "data-aio-model-requirements", "");
   if (family === "anima") {
@@ -2164,12 +2168,20 @@ for (const [type, family] of [
   setStage("highres", true);
   byKey("showInactiveStages").emit("click");
   assert.deepEqual(visible(), [stages()[0], stages()[3]]);
+  assert.equal(summary().children[0].textContent, "text:title.highres · text:title.postprocess");
   assert.ok(node.settings.postprocess.enabled && node.settings.highres.enabled);
   setStage("highres", false);
   assert.equal(visible().length, 4, "the just-disabled control stays accessible");
+  const singleStage = clone(node.settings);
+  setStage("highres", true);
+  setStage("detailer", true);
+  setStage("upscale", true);
+  assert.equal(byKey("showInactiveStages"), null, "there is nothing left to expand");
+  assert.equal(summary().tagName, "DIV");
+  assert.equal(visible().length, 4);
   fixture.runtime.disposePanel(node);
 
-  const reopened = createOwnerTestNode(fixture, node.settings);
+  const reopened = createOwnerTestNode(fixture, singleStage);
   reopened.type = type;
   fixture.runtime.ensurePanel(reopened);
   const blocks = reopened.__easyuseAnimaGeneratorPanelEl.querySelectorAll(".easyuse-anima-aio-node-stage-block");

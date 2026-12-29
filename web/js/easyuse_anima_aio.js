@@ -214,6 +214,7 @@ const AIO_TEXT = {
     "label.info": "More information",
     "label.inputHelp": "Input guide",
     "label.optionalStages": "Optional stages",
+    "label.activeStages": "Optional stages · {count} enabled",
     "label.followMainSampler": "Follow main sampler",
     "label.scaleBy": "Scale",
     "label.maxLongEdge": "Max edge",
@@ -588,6 +589,7 @@ const AIO_TEXT = {
     "label.info": "추가 정보",
     "label.inputHelp": "입력 파일 안내",
     "label.optionalStages": "추가 단계",
+    "label.activeStages": "추가 단계 · {count}개 사용 중",
     "label.followMainSampler": "메인 샘플러 따름",
     "label.scaleBy": "확대",
     "label.maxLongEdge": "최대 긴 변",
@@ -968,6 +970,7 @@ const AIO_TEXT = {
     "label.info": "詳細情報",
     "label.inputHelp": "入力ファイルの案内",
     "label.optionalStages": "追加ステージ",
+    "label.activeStages": "追加ステージ · {count} 件有効",
     "field.daveStages": "DAVE 適用 stage",
     "field.daveFirstPass": "First pass",
     "field.daveHighres": "Highres",
@@ -1112,6 +1115,7 @@ const AIO_TEXT = {
     "label.info": "更多信息",
     "label.inputHelp": "输入文件说明",
     "label.optionalStages": "可选阶段",
+    "label.activeStages": "可选阶段 · 已启用 {count} 项",
     "field.daveStages": "DAVE 应用阶段",
     "field.daveFirstPass": "第一次生成",
     "field.daveHighres": "Highres",
@@ -3030,7 +3034,7 @@ function ensureStyle() {
       color: #bccad4;
       overflow-wrap: anywhere;
     }
-    .easyuse-anima-aio-node-sampler-grid .easyuse-anima-aio-disclosure {
+    .easyuse-anima-aio-node-sampler-grid .easyuse-anima-aio-stage-summary {
       grid-column: 1 / -1;
       flex: none;
       margin-top: 3px;
@@ -3041,6 +3045,7 @@ function ensureStyle() {
       line-height: 1.35;
     }
     .easyuse-anima-aio-model-row .easyuse-anima-aio-disclosure {
+      flex: none;
       margin: 0 0 0 auto;
       padding: 3px 5px;
       color: #b9d4e6;
@@ -3061,12 +3066,11 @@ function ensureStyle() {
     .easyuse-anima-aio-disclosure[aria-expanded="true"]::before {
       transform: rotate(45deg);
     }
-    .easyuse-anima-aio-disclosure span {
+    .easyuse-anima-aio-stage-summary span {
       display: block;
       margin-top: 3px;
       color: #c1cfda;
       font-size: 10px;
-      text-transform: capitalize;
       overflow-wrap: anywhere;
     }
     .easyuse-anima-aio-disclosure:focus-visible {
