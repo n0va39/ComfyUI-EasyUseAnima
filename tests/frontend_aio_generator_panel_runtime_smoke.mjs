@@ -109,6 +109,8 @@ assert.deepEqual(
   }
   for (const localizedTipKey of [
     "label.info",
+    "label.optionalStages",
+    "label.inputHelp",
     "tip.highresDisabled",
     "tip.detailerDisabled",
     "tip.upscaleDisabled",
@@ -2112,6 +2114,67 @@ assert.equal(findByClass(reactivatedPanel, "easyuse-anima-aio-node-main") != nul
   assert.equal(node.settings.sampler.spectrum.enabled, true, "rendering must not edit a saved workflow");
   assert.equal(node.settings.highres.spectrum.enabled, true);
   fixture.runtime.disposePanel(node);
+}
+for (const [type, family] of [
+  ["EasyUseAnimaAIOGenerator", "anima"],
+  ["EasyUseMossAIOGenerator", "moss_image"],
+  ["EasyUseKrea2AIOGenerator", "krea2"],
+]) {
+  const fixture = createFixture();
+  const saved = settingsModule.aioGenerationDefaultsForFamily(family);
+  const node = createOwnerTestNode(fixture, saved);
+  node.type = type;
+  fixture.runtime.ensurePanel(node);
+  const panel = node.__easyuseAnimaGeneratorPanelEl;
+  const byKey = key => findByAttribute(panel, "data-aio-focus-key", key);
+  const stages = () => panel.querySelectorAll(".easyuse-anima-aio-node-stage-block");
+  const visible = () => stages().filter(stage => !stage.hidden);
+  const before = clone(node.widgets_values);
+  assert.equal(stages().length, 4);
+  assert.equal(visible().length, 0, family);
+  assert.equal(byKey("showInactiveStages").getAttribute("aria-expanded"), "false");
+  const help = () => findByAttribute(panel, "data-aio-model-requirements", "");
+  if (family === "anima") {
+    assert.equal(byKey("showInputHelp"), null);
+  } else {
+    assert.equal(help().hidden, true);
+    byKey("showInputHelp").emit("click");
+    assert.equal(help().hidden, false);
+  }
+  byKey("showInactiveStages").emit("click");
+  fixture.runtime.renderPanel(node);
+  assert.equal(visible().length, 4);
+  assert.equal(byKey("showInactiveStages").getAttribute("aria-expanded"), "true");
+  if (family !== "anima") {
+    assert.equal(help().hidden, false);
+    byKey("showInputHelp").emit("click");
+    assert.equal(help().hidden, true);
+  }
+  assert.deepEqual(node.settings, saved, "disclosure must not edit settings");
+  assert.deepEqual(node.widgets_values, before);
+
+  const setStage = (key, enabled) => {
+    const input = byKey(key + ".enabled");
+    input.focus();
+    input.checked = enabled;
+    input.emit("change");
+    assert.equal(fixture.document.activeElement, byKey(key + ".enabled"));
+  };
+  setStage("postprocess", true);
+  setStage("highres", true);
+  byKey("showInactiveStages").emit("click");
+  assert.deepEqual(visible(), [stages()[0], stages()[3]]);
+  assert.ok(node.settings.postprocess.enabled && node.settings.highres.enabled);
+  setStage("highres", false);
+  assert.equal(visible().length, 4, "the just-disabled control stays accessible");
+  fixture.runtime.disposePanel(node);
+
+  const reopened = createOwnerTestNode(fixture, node.settings);
+  reopened.type = type;
+  fixture.runtime.ensurePanel(reopened);
+  const blocks = reopened.__easyuseAnimaGeneratorPanelEl.querySelectorAll(".easyuse-anima-aio-node-stage-block");
+  assert.deepEqual(blocks.map(block => block.hidden), [true, true, true, false]);
+  fixture.runtime.disposePanel(reopened);
 }
 for (const [type, family] of [["EasyUseMossAIOGenerator", "moss_image"], ["EasyUseKrea2AIOGenerator", "krea2"]]) {
   const fixture = createFixture();

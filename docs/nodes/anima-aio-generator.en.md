@@ -14,6 +14,10 @@ In MOSS and Krea2, checking **PE** applies the default instruction to that field
 
 [Model files](../../README.en.md#installation) · [Sampling](#sampler-modes) · [Saving](#saving-and-reproducibility) · [Optional packs](#required-node-packs)
 
+Try the default settings for your first image. For MOSS and Krea2, open **Input guide** beside the model name to check which files to select.
+
+For a second pass or a local touch-up, open **Optional stages** below the scheduler and enable Highres, Detailer, Upscale or Postprocess. Enabled stages stay visible when you collapse the list. Reopening a workflow shows only the stages you enabled.
+
 ## Anima
 
 Select the Anima model, Qwen Image VAE and Qwen3 0.6B Base in Input.
