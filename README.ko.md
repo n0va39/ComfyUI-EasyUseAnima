@@ -84,6 +84,8 @@
 | --- | --- |
 | 자주 쓰는 LoRA와 트리거를 한 번에 불러오기 | [Anima LoRA 프리셋](docs/nodes/anima-lora-preset.ko.md)의 `LORA_STACK` → AiO의 `lora_stack` |
 | Anima에서 인물이나 화풍 참조하기 | [Anima SnapRef 참조](docs/nodes/easy-anima-snapref.ko.md) → `aio_hook` |
+| 선화·포즈·영역 맵으로 Anima 구도 잡기 | [Anima ControlNet 훅 (LLLite)](docs/nodes/easy-use-anima-control.ko.md) → `aio_hook` |
+| 이미지나 중간 결과에서 일부만 다시 그리기 | [Anima AiO 인페인트](docs/nodes/easy-use-anima-inpaint.ko.md) → `inpaint` |
 | 크기 키우기, 얼굴 보정, 파일 저장 | [AiO Generator](docs/nodes/anima-aio-generator.ko.md)의 Highres, Detailer, 저장 옵션 |
 | 작가 태그를 따로 섞기 | [Anima Artist Mix Conditioning](docs/nodes/anima-artist-mix-conditioning.ko.md)에서 `prompt`나 `average`부터 써 보세요 |
 | 직접 만든 태그 목록 쓰기 | [자동완성 CSV](docs/autocomplete-csv.ko.md) · [와일드카드](docs/wildcards.ko.md) |

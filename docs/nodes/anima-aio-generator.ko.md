@@ -26,6 +26,8 @@ Input에서 Anima 모델, Qwen Image VAE, Qwen3 0.6B Base를 선택합니다.
 4. 필요하면 `Anima LoRA Preset`의 `LORA_STACK`을 `lora_stack`에 연결합니다.
 5. AiO 확장을 사용하려면 `EASYUSE_ANIMA_AIO_HOOK` 출력을
    `aio_hook`에 연결합니다. 여러 hook은 `Anima AiO Hook Combine`으로 합칩니다.
+   선화·포즈·영역 맵에는 [Anima ControlNet 훅 (LLLite)](easy-use-anima-control.ko.md)을 사용합니다.
+6. 일부만 다시 그리려면 [Anima AiO 인페인트](easy-use-anima-inpaint.ko.md)를 `inpaint`에 연결합니다. 외부 이미지와 마스크를 가져오거나, 1차 생성 또는 Highres에서 한 번 캡처한 뒤 편집해 다시 실행합니다.
 
 ![AiO Generator (Anima)](../images/aio-generator-node.png)
 

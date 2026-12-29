@@ -54,6 +54,11 @@ try {
         throw "Prompt Studio scroll refresh smoke failed with exit code $LASTEXITCODE."
     }
 
+    & node "tests\frontend_anima_inpaint_smoke.mjs"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Anima inpaint mask editor smoke failed with exit code $LASTEXITCODE."
+    }
+
     & node "tests\frontend_aio_profile_core_smoke.mjs"
     if ($LASTEXITCODE -ne 0) {
         throw "Frontend AiO profile core smoke failed with exit code $LASTEXITCODE."

@@ -559,6 +559,236 @@
       }
     }
   },
+  "EasyAnimaControlApply": {
+    "display_name": "Anima ControlNet (LLLite)",
+    "description": "ModelPatchLoader에서 불러온 Anima LLLite를 모델 복제본에 적용합니다. 선화·포즈·영역 지도는 RGB 이미지로 연결하세요.",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "ModelPatchLoader에서 불러온 3채널 또는 4채널 Anima LLLite 패치입니다."
+      },
+      "image": {
+        "name": "image"
+      },
+      "strength": {
+        "name": "제어 강도"
+      },
+      "start_percent": {
+        "name": "시작 비율",
+        "tooltip": "제어를 시작하는 지점입니다. 종료 비율보다 작아야 합니다."
+      },
+      "end_percent": {
+        "name": "종료 비율",
+        "tooltip": "제어를 끝내는 지점입니다. 1은 샘플링 끝입니다."
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "4채널 패치에는 마스크가 필요합니다. 3채널 패치에는 연결하지 마세요."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      }
+    }
+  },
+  "EasyAnimaControlHook": {
+    "display_name": "Anima ControlNet 훅 (LLLite)",
+    "description": "Anima LLLite와 RGB 이미지 한 장을 Anima AiO의 aio_hook에 연결합니다.",
+    "inputs": {
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "ModelPatchLoader에서 불러온 3채널 또는 4채널 Anima LLLite 패치입니다."
+      },
+      "image": {
+        "name": "image"
+      },
+      "strength": {
+        "name": "제어 강도"
+      },
+      "start_percent": {
+        "name": "시작 비율",
+        "tooltip": "제어를 시작하는 지점입니다. 종료 비율보다 작아야 합니다."
+      },
+      "end_percent": {
+        "name": "종료 비율",
+        "tooltip": "제어를 끝내는 지점입니다. 1은 샘플링 끝입니다."
+      },
+      "stage": {
+        "name": "적용 단계",
+        "tooltip": "1차 생성, Highres 또는 두 단계 모두에 적용합니다."
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "4채널 패치에는 마스크가 필요합니다. 3채널 패치에는 연결하지 마세요."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook",
+        "tooltip": "Anima LLLite와 RGB 이미지 한 장을 Anima AiO의 aio_hook에 연결합니다."
+      }
+    }
+  },
+  "EasyUseAnimaAIOInpaint": {
+    "display_name": "Anima AiO 인페인트",
+    "description": "Anima AiO의 inpaint에 연결합니다. 외부 이미지와 마스크를 쓰거나 1차 생성 또는 Highres 결과를 캡처한 뒤 다시 실행해 편집합니다.",
+    "inputs": {
+      "mode": {
+        "name": "편집 모드",
+        "tooltip": "external은 외부 이미지와 마스크를 사용합니다. 캡처하면 실행이 끝납니다. 미리보기가 만료되기 전에 inpaint로 편집하거나 continue로 편집 없이 이어가세요."
+      },
+      "edit_prompt": {
+        "name": "편집 프롬프트",
+        "tooltip": "편집 단계에서만 긍정 프롬프트를 교체합니다. 비우면 Studio 프롬프트를 사용합니다."
+      },
+      "denoise": {
+        "name": "노이즈 제거 강도"
+      },
+      "grow": {
+        "name": "마스크 확장",
+        "tooltip": "편집 영역을 원본 이미지의 픽셀 단위로 넓힙니다."
+      },
+      "feather": {
+        "name": "경계 부드럽게",
+        "tooltip": "확장된 영역 안쪽의 경계를 원본 픽셀 단위로 부드럽게 섞습니다."
+      },
+      "invert_mask": {
+        "name": "마스크 반전"
+      },
+      "seed": {
+        "name": "시드"
+      },
+      "steps": {
+        "name": "스텝 수"
+      },
+      "cfg": {
+        "name": "CFG"
+      },
+      "sampler_name": {
+        "name": "샘플러"
+      },
+      "scheduler": {
+        "name": "스케줄러"
+      },
+      "strength": {
+        "name": "제어 강도",
+        "tooltip": "4채널 Anima LLLite 패치를 연결했을 때의 영향력입니다."
+      },
+      "start_percent": {
+        "name": "시작 비율",
+        "tooltip": "제어를 시작하는 지점입니다. 종료 비율보다 작아야 합니다."
+      },
+      "end_percent": {
+        "name": "종료 비율",
+        "tooltip": "제어를 끝내는 지점입니다. 1은 샘플링 끝입니다."
+      },
+      "snapshot": {
+        "name": "편집 스냅샷"
+      },
+      "image": {
+        "name": "image",
+        "tooltip": "external 모드에서 편집할 원본 이미지입니다."
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "흰색은 다시 그리고 검은색은 유지합니다."
+      },
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "선택 사항인 4채널 Anima LLLite 인페인트 패치입니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "inpaint",
+        "tooltip": "Anima AiO Inpaint를 연결해 외부 이미지를 편집하거나 중간 결과를 캡처합니다."
+      }
+    }
+  },
+  "EasyUseAnimaInpaint": {
+    "display_name": "Anima 인페인트",
+    "description": "원본 이미지 한 장에서 마스크로 지정한 부분을 Anima로 다시 그립니다. 4채널 LLLite 패치는 선택 사항입니다.",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "vae": {
+        "name": "vae"
+      },
+      "positive": {
+        "name": "positive"
+      },
+      "negative": {
+        "name": "negative"
+      },
+      "image": {
+        "name": "image"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "흰색은 다시 그리고 검은색은 유지합니다."
+      },
+      "seed": {
+        "name": "시드"
+      },
+      "steps": {
+        "name": "스텝 수"
+      },
+      "cfg": {
+        "name": "CFG"
+      },
+      "sampler_name": {
+        "name": "샘플러"
+      },
+      "scheduler": {
+        "name": "스케줄러"
+      },
+      "denoise": {
+        "name": "노이즈 제거 강도"
+      },
+      "grow": {
+        "name": "마스크 확장",
+        "tooltip": "편집 영역을 원본 이미지의 픽셀 단위로 넓힙니다."
+      },
+      "feather": {
+        "name": "경계 부드럽게",
+        "tooltip": "확장된 영역 안쪽의 경계를 원본 픽셀 단위로 부드럽게 섞습니다."
+      },
+      "invert_mask": {
+        "name": "마스크 반전"
+      },
+      "strength": {
+        "name": "제어 강도",
+        "tooltip": "4채널 Anima LLLite 패치를 연결했을 때의 영향력입니다."
+      },
+      "start_percent": {
+        "name": "시작 비율",
+        "tooltip": "제어를 시작하는 지점입니다. 종료 비율보다 작아야 합니다."
+      },
+      "end_percent": {
+        "name": "종료 비율",
+        "tooltip": "제어를 끝내는 지점입니다. 1은 샘플링 끝입니다."
+      },
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "선택 사항인 4채널 Anima LLLite 인페인트 패치입니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "image",
+        "tooltip": "원본 크기로 출력하며 최종 마스크 밖의 픽셀은 유지합니다."
+      },
+      "1": {
+        "name": "applied_mask",
+        "tooltip": "반전·확장·경계 처리를 마친 최종 합성 마스크입니다."
+      }
+    }
+  },
   "EasyUseAnimaAIOGenerator": {
     "display_name": "AiO Generator (Anima)",
     "description": "easy use anima input 컨텍스트를 받아 기본 txt2img 생성 경로를 실행합니다. 명시적으로 연결한 AiO Hook은 현재 postprocess before/after 경계에서 실행됩니다.",
@@ -574,6 +804,10 @@
       "aio_hook": {
         "name": "aio_hook",
         "tooltip": "선택적 EASYUSE_ANIMA_AIO_HOOK 입력입니다. 공개 가이드에 따라 만든 확장을 명시적으로 연결합니다."
+      },
+      "inpaint": {
+        "name": "inpaint",
+        "tooltip": "Anima AiO Inpaint를 연결해 외부 이미지를 편집하거나 중간 결과를 캡처합니다."
       }
     },
     "outputs": {

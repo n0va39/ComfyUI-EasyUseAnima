@@ -559,6 +559,236 @@
       }
     }
   },
+  "EasyAnimaControlApply": {
+    "display_name": "Anima ControlNet (LLLite)",
+    "description": "將 ModelPatchLoader 載入的 Anima LLLite 套用至模型副本。線稿、姿勢或區域圖請使用 RGB 影像。",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "由 ModelPatchLoader 載入的三或四通道 Anima LLLite 補丁。"
+      },
+      "image": {
+        "name": "image"
+      },
+      "strength": {
+        "name": "控制強度"
+      },
+      "start_percent": {
+        "name": "開始比例",
+        "tooltip": "開始控制的位置，必須小於結束比例。"
+      },
+      "end_percent": {
+        "name": "結束比例",
+        "tooltip": "結束控制的位置，1 代表取樣結束。"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "四通道補丁必須接上遮罩。三通道補丁請勿連接遮罩。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      }
+    }
+  },
+  "EasyAnimaControlHook": {
+    "display_name": "Anima ControlNet 掛鉤 (LLLite)",
+    "description": "將 Anima LLLite 和一張 RGB 影像接到 Anima AiO 的 aio_hook。",
+    "inputs": {
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "由 ModelPatchLoader 載入的三或四通道 Anima LLLite 補丁。"
+      },
+      "image": {
+        "name": "image"
+      },
+      "strength": {
+        "name": "控制強度"
+      },
+      "start_percent": {
+        "name": "開始比例",
+        "tooltip": "開始控制的位置，必須小於結束比例。"
+      },
+      "end_percent": {
+        "name": "結束比例",
+        "tooltip": "結束控制的位置，1 代表取樣結束。"
+      },
+      "stage": {
+        "name": "套用階段",
+        "tooltip": "套用至首次生成、Highres 或兩者。"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "四通道補丁必須接上遮罩。三通道補丁請勿連接遮罩。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook",
+        "tooltip": "將 Anima LLLite 和一張 RGB 影像接到 Anima AiO 的 aio_hook。"
+      }
+    }
+  },
+  "EasyUseAnimaAIOInpaint": {
+    "display_name": "Anima AiO 局部重繪",
+    "description": "接到 Anima AiO 的 inpaint。可使用外部影像與遮罩，或擷取首次生成或 Highres 的結果，再次執行以編輯。",
+    "inputs": {
+      "mode": {
+        "name": "編輯模式",
+        "tooltip": "external 使用外部影像與遮罩。擷取後本次執行結束。預覽到期前可選 inpaint 編輯或選 continue 略過編輯並繼續。"
+      },
+      "edit_prompt": {
+        "name": "編輯提示詞",
+        "tooltip": "只在編輯時取代正向提示詞。留空則沿用 Studio 提示詞。"
+      },
+      "denoise": {
+        "name": "降噪強度"
+      },
+      "grow": {
+        "name": "擴張遮罩",
+        "tooltip": "以原圖像素為單位擴張編輯區域。"
+      },
+      "feather": {
+        "name": "邊緣羽化",
+        "tooltip": "在擴張後的區域內側柔化邊緣，寬度以原圖像素計。"
+      },
+      "invert_mask": {
+        "name": "反轉遮罩"
+      },
+      "seed": {
+        "name": "種子"
+      },
+      "steps": {
+        "name": "步數"
+      },
+      "cfg": {
+        "name": "CFG"
+      },
+      "sampler_name": {
+        "name": "取樣器"
+      },
+      "scheduler": {
+        "name": "排程器"
+      },
+      "strength": {
+        "name": "控制強度",
+        "tooltip": "連接四通道 Anima LLLite 補丁時的控制強度。"
+      },
+      "start_percent": {
+        "name": "開始比例",
+        "tooltip": "開始控制的位置，必須小於結束比例。"
+      },
+      "end_percent": {
+        "name": "結束比例",
+        "tooltip": "結束控制的位置，1 代表取樣結束。"
+      },
+      "snapshot": {
+        "name": "編輯快照"
+      },
+      "image": {
+        "name": "image",
+        "tooltip": "external 模式中要編輯的原圖。"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "重繪白色區域，保留黑色區域。"
+      },
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "可選用四通道 Anima LLLite 局部重繪補丁。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "inpaint",
+        "tooltip": "連接 Anima AiO Inpaint 以編輯外部影像或擷取中間結果。"
+      }
+    }
+  },
+  "EasyUseAnimaInpaint": {
+    "display_name": "Anima 局部重繪",
+    "description": "用 Anima 重繪單張原圖的遮罩區域。可選用四通道 LLLite 補丁。",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "vae": {
+        "name": "vae"
+      },
+      "positive": {
+        "name": "positive"
+      },
+      "negative": {
+        "name": "negative"
+      },
+      "image": {
+        "name": "image"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "重繪白色區域，保留黑色區域。"
+      },
+      "seed": {
+        "name": "種子"
+      },
+      "steps": {
+        "name": "步數"
+      },
+      "cfg": {
+        "name": "CFG"
+      },
+      "sampler_name": {
+        "name": "取樣器"
+      },
+      "scheduler": {
+        "name": "排程器"
+      },
+      "denoise": {
+        "name": "降噪強度"
+      },
+      "grow": {
+        "name": "擴張遮罩",
+        "tooltip": "以原圖像素為單位擴張編輯區域。"
+      },
+      "feather": {
+        "name": "邊緣羽化",
+        "tooltip": "在擴張後的區域內側柔化邊緣，寬度以原圖像素計。"
+      },
+      "invert_mask": {
+        "name": "反轉遮罩"
+      },
+      "strength": {
+        "name": "控制強度",
+        "tooltip": "連接四通道 Anima LLLite 補丁時的控制強度。"
+      },
+      "start_percent": {
+        "name": "開始比例",
+        "tooltip": "開始控制的位置，必須小於結束比例。"
+      },
+      "end_percent": {
+        "name": "結束比例",
+        "tooltip": "結束控制的位置，1 代表取樣結束。"
+      },
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "可選用四通道 Anima LLLite 局部重繪補丁。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "image",
+        "tooltip": "以原圖尺寸輸出，保留最終遮罩外的像素。"
+      },
+      "1": {
+        "name": "applied_mask",
+        "tooltip": "反轉、擴張及羽化後的最終合成遮罩。"
+      }
+    }
+  },
   "EasyUseAnimaAIOGenerator": {
     "display_name": "AiO Generator (Anima)",
     "description": "Consumes the easy use anima input context and runs txt2img. Explicit AiO hooks currently run at the postprocess before/after boundary.",
@@ -574,6 +804,10 @@
       "aio_hook": {
         "name": "aio_hook",
         "tooltip": "Optional explicit EASYUSE_ANIMA_AIO_HOOK input. See the public extension guide."
+      },
+      "inpaint": {
+        "name": "inpaint",
+        "tooltip": "連接 Anima AiO Inpaint 以編輯外部影像或擷取中間結果。"
       }
     },
     "outputs": {
