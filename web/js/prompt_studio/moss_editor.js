@@ -9,28 +9,28 @@ import {
 
 const strings = {
   en: {
-    pe: "Enhance this field when AiO generates. The original is kept.",
+    pe: "AiO rewrites the checked fields together for each scene or box. Studio keeps the originals.",
     box: "BBox name",
     draw: "Drag to draw a region", add: "+ Region", remove: "Delete", region: "Region",
     object: "Object", character: "Character", text: "Text", desc: "Describe this region",
     words: "Exact text to render, including line breaks", palette: "Colors (optional)", color: "Add color",
   },
   ko: {
-    pe: "AiO 생성 시 이 칸만 강화합니다. 원문은 유지됩니다.",
+    pe: "같은 장면이나 박스에서 체크한 칸을 모아 다듬습니다. Studio에는 원문이 남습니다.",
     box: "BBox 이름",
     draw: "드래그해서 영역을 그리세요", add: "+ 영역", remove: "삭제", region: "영역",
     object: "사물", character: "인물", text: "글자", desc: "이 영역의 모습과 특징",
     words: "줄바꿈을 포함해 그림에 넣을 글자", palette: "색상 (선택)", color: "색상 추가",
   },
   ja: {
-    pe: "AiO 生成時にこの欄を強化します。原文は保持されます。",
+    pe: "同じシーンやボックスで選択した欄をまとめて書き換えます。原文は Studio に残ります。",
     box: "BBox 名",
     draw: "ドラッグして領域を描画", add: "+ 領域", remove: "削除", region: "領域",
     object: "物体", character: "人物", text: "文字", desc: "この領域の説明",
     words: "改行を含めて描画する文字", palette: "配色（任意）", color: "色を追加",
   },
   zh: {
-    pe: "AiO 生成时增强此栏，保留原文。",
+    pe: "AiO 会合并改写同一场景或区域中勾选的内容。Studio 保留原文。",
     box: "BBox 名称",
     draw: "拖动绘制区域", add: "+ 区域", remove: "删除", region: "区域",
     object: "物体", character: "人物", text: "文字", desc: "描述该区域",

@@ -210,7 +210,7 @@ class EasyUseKrea2PromptStudio(EasyUseMossPromptStudioAdvanced):
 class EasyUsePromptEnhancerSettings:
     DESCRIPTION = (
         "Place between MOSS or Krea2 Prompt Studio and Easy Use Anima Input. "
-        "AiO runs the local text encoder only for fields with PE selected. "
+        "AiO combines checked fields for each scene or box. Unchecked text stays in the prompt unchanged. "
         "Disable to use originals without clearing the field selections."
     )
     CATEGORY = "EasyUse Anima/Prompt"
@@ -223,15 +223,15 @@ class EasyUsePromptEnhancerSettings:
     def INPUT_TYPES(cls):
         return {"required": {
             PROMPT_DATA_TYPE: (PROMPT_DATA_TYPE, {"forceInput": True, "tooltip": "MOSS or Krea2 Studio output."}),
-            "enabled": ("BOOLEAN", {"default": True, "tooltip": "Enable PE for checked fields only."}),
+            "enabled": ("BOOLEAN", {"default": True, "tooltip": "Rewrite checked fields together per scene or box."}),
             "system_prompt": ("STRING", {
                 "default": PE_DEFAULTS["system_prompt"], "multiline": True, "dynamicPrompts": False,
-                "tooltip": "Edit the instruction for each selected field. Blank restores the default.",
+                "tooltip": "Right-click the node title for PE instruction samples. Edit the text here or leave it blank to use the default.",
             }),
             "pe_seed": ("INT", {"default": PE_DEFAULTS["seed"], "min": 0, "max": 4294967295,
                                 "control_after_generate": False, "tooltip": "Independent of image sampling."}),
             "max_tokens": ("INT", {"default": PE_DEFAULTS["max_tokens"], "min": 32, "max": 2048,
-                                   "tooltip": "Maximum new tokens per selected field."}),
+                                   "tooltip": "Maximum new tokens per combined scene or box description."}),
             "temperature": ("FLOAT", {"default": PE_DEFAULTS["temperature"], "min": 0.0, "max": 2.0,
                                        "step": 0.05, "tooltip": "Zero uses greedy decoding."}),
         }}

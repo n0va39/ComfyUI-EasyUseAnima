@@ -18,4 +18,4 @@
 
 `EasyUse Anima/Prompt`에서 **Krea2 프롬프트 스튜디오**를 찾으세요. 첫 출력 `EASYUSE_ANIMA_PROMPT_DATA`를 **Easy Use Anima Input**에 연결하고 `clip_type`을 `krea2`로 설정한 뒤 **AiO Generator (Krea2)**로 보냅니다.
 
-**PE**를 체크한 칸은 AiO에서 생성 직전에 다듬습니다. 옆의 텍스트 출력에는 원문이 남습니다. 지시문을 직접 쓰려면 예제처럼 [프롬프트 강화 설정 (PE)](prompt-enhancer.ko.md)을 Studio와 Input 사이에 연결하세요.
+AiO는 **PE**를 체크한 칸을 한 문장으로 다듬어 첫 체크 위치에 넣습니다. 예를 들어 장면과 인물을 함께 체크하고 화풍은 꺼 두면 화풍 문장은 그대로 남습니다. 네거티브는 따로 처리합니다. [프롬프트 강화 설정 (PE)](prompt-enhancer.ko.md)을 Studio와 Input 사이에 연결하면 노드 제목을 우클릭해 지시문 샘플을 고르고 편집할 수 있습니다.

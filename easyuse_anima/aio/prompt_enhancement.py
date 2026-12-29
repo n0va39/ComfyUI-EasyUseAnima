@@ -1,4 +1,4 @@
-"""Deferred, field-scoped prompt enhancement for MOSS and Krea2 AiO."""
+"""Enhance selected text together for each MOSS or Krea2 caption at generation time."""
 
 from __future__ import annotations
 
@@ -22,24 +22,45 @@ DEFAULT_INSTRUCTION = (
 PE_DEFAULTS = dict(enabled=True, system_prompt=DEFAULT_INSTRUCTION, seed=42, max_tokens=256, temperature=0.7)
 
 
-# Never feed an entire layout to a text generator. Integer entries reference one
-# field in the request, even if that field contributes to several captions.
 class FieldPlan:
+    """Route text to captions before grouping it. Never send layout JSON to the LLM."""
+
     def __init__(self, family):
         self.family = family
+        self.fields = []
+        self.groups = {}
         self.jobs = []
         self.slots = []
 
     def field(self, text, enabled, pane, field_id, *, region=False):
         if not enabled or not text.strip():
             return text
-        self.jobs.append(dict(id=field_id, text=text, pane=pane, region=region))
-        return len(self.jobs) - 1
+        self.fields.append(dict(id=field_id, text=text, pane=pane, region=region))
+        return len(self.fields) - 1
 
     def caption(self, parts, pane, index=0):
-        if any(isinstance(part, int) for part in parts):
-            self.slots.append(dict(pane=pane, index=index, parts=parts))
-        return "\n".join(self.jobs[p]["text"] if isinstance(p, int) else p for p in parts)
+        selected = tuple(p for p in parts if isinstance(p, int))
+        if not selected:
+            return "\n".join(parts)
+
+        # One shared field still runs once. A larger group belongs to its own
+        # target, which may combine shared and box-specific descriptions.
+        first_index = selected[0]
+        first = self.fields[first_index]
+        region = bool(index) if len(selected) > 1 else first["region"]
+        key = (selected, region)
+        if key not in self.groups:
+            job = first
+            if len(selected) > 1:
+                job = dict(first, region=region, field_ids=[self.fields[p]["id"] for p in selected],
+                           text="\n".join(self.fields[p]["text"] for p in selected))
+            self.groups[key] = len(self.jobs)
+            self.jobs.append(job)
+        self.slots.append(dict(
+            pane=pane, index=index, job=self.groups[key],
+            offset=parts.index(first_index), fixed=[p for p in parts if isinstance(p, str)],
+        ))
+        return "\n".join(self.fields[p]["text"] if isinstance(p, int) else p for p in parts)
 
     def attach(self, data, positive_layout=False, negative_layout=False):
         if self.jobs:
@@ -65,6 +86,10 @@ def _generate(clip, family, settings, job):
 
     role = "region" if job["region"] else "scene"
     prompt = f'{job["pane"]} {role} field:\n{job["text"]}'
+    if job.get("field_ids"):
+        combine = ("Combine these descriptions into one coherent sentence."
+                   if job["pane"] == "positive" else "Combine these exclusions into one list.")
+        prompt = f'{job["pane"]} {role} fields. {combine}\n{job["text"]}'
     if settings.get("whole_caption"):
         prompt = job["text"]
     system = settings["system_prompt"].strip() or DEFAULT_INSTRUCTION
@@ -86,17 +111,25 @@ def _generate(clip, family, settings, job):
     return response.result[0].strip()
 
 
-def _rewrite_captions(source, slots, layout, results):
+def _rewrite_captions(source, slots, layout, records):
     """Edit only the captions we routed, never a matching phrase elsewhere."""
-    document = json.loads(source) if layout else None
+    document = None
     for slot in slots:
-        caption = "\n".join(results[p] if isinstance(p, int) else p for p in slot["parts"])
-        if document is None:
+        record = records[slot["job"]]
+        if record["fallback"]:
+            # Preserve even interleaved unchecked lines in their original places.
+            continue
+        parts = slot["fixed"].copy()
+        parts.insert(slot["offset"], record["result"])
+        caption = "\n".join(parts)
+        if not layout:
             return caption
+        if document is None:
+            document = json.loads(source)
         index = slot["index"]
         target = document["items"][index - 1] if index else document["summary"]
         target["caption"] = caption if index else caption.strip()
-    return json.dumps(document, ensure_ascii=False, separators=(",", ":"))
+    return source if document is None else json.dumps(document, ensure_ascii=False, separators=(",", ":"))
 
 
 def _field_results(generator, context, family, settings, jobs, load_resources):
@@ -111,7 +144,8 @@ def _field_results(generator, context, family, settings, jobs, load_resources):
                      revision=_comfy_resource_file_revision("text_encoders", name))
     records = []
     for job in jobs:
-        key = _stable_change_key(dict(signature, text=job["text"], pane=job["pane"], region=job["region"]))
+        key = _stable_change_key(dict(signature, text=job["text"], pane=job["pane"], region=job["region"],
+                                      combined=bool(job.get("field_ids"))))
         text = current.get(key) or previous.get(key)
         if not text:
             if resources is None:
@@ -152,9 +186,7 @@ def enhance_prompt_data(generator, context, family, prompt_data, load_resources)
         if not slots:
             continue
         key = f"{pane}_prompt"
-        text = _rewrite_captions(
-            data[key], slots, request["layout"][pane], [record["result"] for record in records],
-        )
+        text = _rewrite_captions(data[key], slots, request["layout"][pane], records)
         _set_prompt_data_output(data, key, text)
         _set_prompt_data_output(data, "metadata_prompt" if pane == "positive" else "metadata_negative_prompt", text)
     return data, resources
