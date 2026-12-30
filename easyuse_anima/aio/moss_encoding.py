@@ -1,4 +1,4 @@
-"""Positive text encoding for native MOSS-Image in AiO.
+"""Positive text encoding for native MOSS-Image in AiO and standalone workflows.
 
 The layer selection adapts MossYume L32 Text Encode (Apache-2.0).
 See third_party/mossyume-l32 for attribution and changes. Phrase weights
@@ -178,7 +178,7 @@ def _combine(sequences, encoded):
 
 @dataclass
 class MossPositiveCLIP:
-    """CLIPTextEncode adapter scoped to AiO positive calls, including Artist Mix variants."""
+    """CLIPTextEncode adapter for positive prompts, including AiO Artist Mix variants."""
     clip: Any
     options: MossEncodingConfig
 
@@ -244,6 +244,9 @@ def moss_weight_model(model, options):
 
     from comfy.patcher_extension import WrappersMP  # type: ignore
 
+    # The wrapper reads per-conditioning scales. Branches can reuse the same patch.
+    if model.get_wrappers(WrappersMP.DIFFUSION_MODEL, _VALUE_SCALE):
+        return model
     patched = model.clone()
     patched.add_wrapper_with_key(WrappersMP.DIFFUSION_MODEL, _VALUE_SCALE, _scale_moss_values)
     return patched

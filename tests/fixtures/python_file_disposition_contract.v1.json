@@ -4,7 +4,7 @@
   "inventory_owner": {
     "path": "tests/fixtures/python_backend_baseline.json",
     "expected_baseline_files": 195,
-    "expected_target_files": 233
+    "expected_target_files": 234
   },
   "linked_contracts": {
     "compatibility_registry": "docs/architecture/python-compatibility-shims.md",
@@ -2995,12 +2995,18 @@
           "owner_group": "nodes"
         },
         {
+          "path": "easyuse_anima/nodes/moss_encoding_nodes.py",
+          "role": "comfyui-node-adapter",
+          "owner_group": "nodes"
+        },
+        {
           "path": "easyuse_anima/nodes/moss_prompt_nodes.py",
           "role": "comfyui-node-adapter",
           "owner_group": "nodes"
         }
       ],
       "direct_contracts": [
+        "tests/test_aio_conditioning.py",
         "tests/test_moss_prompt_studio.py",
         "tests/test_prompt_corrector.py"
       ],

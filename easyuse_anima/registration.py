@@ -21,6 +21,7 @@ from .nodes.image_nodes import (
 from .nodes.image_output_nodes import EasyUseAnimaImageMetadata, EasyUseAnimaSaveImage
 from .nodes.ipadapter_nodes import EasyAnimaIPAdapterHook
 from .nodes.lora_nodes import EasyUseAnimaLoraPreset
+from .nodes.moss_encoding_nodes import EasyUseMossL32TextEncode, EasyUseMossPromptWeight
 from .nodes.moss_prompt_nodes import (
     EasyUseKrea2PromptStudio,
     EasyUseMossPromptStudio,
@@ -66,6 +67,8 @@ NODE_CLASS_MAPPINGS = {
     "EasyUseAnima29BLoraStackLoader": EasyUseAnima29BLoraStackLoader,
     "EasyUseAnimaAIOGenerator": EasyUseAnimaAIOGenerator,
     "EasyUseMossAIOGenerator": EasyUseMossAIOGenerator,
+    "EasyUseMossL32TextEncode": EasyUseMossL32TextEncode,
+    "EasyUseMossPromptWeight": EasyUseMossPromptWeight,
     "EasyUseMossPromptStudio": EasyUseMossPromptStudio,
     "EasyUseMossPromptStudioAdvanced": EasyUseMossPromptStudioAdvanced,
     "EasyUseKrea2PromptStudio": EasyUseKrea2PromptStudio,
@@ -110,6 +113,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "EasyUseAnima29BLoraStackLoader": "Anima 2.9B LoRA Stack Loader",
     "EasyUseAnimaAIOGenerator": "AiO Generator (Anima)",
     "EasyUseMossAIOGenerator": "AiO Generator (MOSS)",
+    "EasyUseMossL32TextEncode": "Easy Use MOSS L32 Text Encode",
+    "EasyUseMossPromptWeight": "Easy Use MOSS Prompt Weight + L32",
     "EasyUseMossPromptStudio": "MOSS Prompt Studio",
     "EasyUseMossPromptStudioAdvanced": "MOSS Prompt Studio Advanced",
     "EasyUseKrea2PromptStudio": "Krea2 Prompt Studio",

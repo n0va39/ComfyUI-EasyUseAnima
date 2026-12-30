@@ -53,6 +53,8 @@ diffusion model, Qwen3.5 9B text encoder, CLIP type `moss_image`, FLUX.2 VAE를
 
 ### MOSS의 L32와 문구 가중치
 
+일반 KSampler라면 [독립 노드 연결도](moss-text-encode.ko.md)를 참고하세요.
+
 `AiO Generator (MOSS)`의 **⋯ → 고급 옵션 → Conditioning**에서 켭니다.
 두 기능은 기본으로 꺼져 있습니다. 기존 워크플로우와 네거티브 인코딩은 그대로 유지됩니다.
 [MOSS-Image 모델 파일](https://huggingface.co/Comfy-Org/MOSS-Image) 외에

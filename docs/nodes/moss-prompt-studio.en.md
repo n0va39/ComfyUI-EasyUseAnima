@@ -12,6 +12,8 @@ Select box 2 and edit `HANA` below the canvas. Describe the color and shape in t
 
 ## MOSS Prompt Studio Advanced
 
+For a regular KSampler, see [L32 and phrase weight wiring](moss-text-encode.en.md).
+
 1. Choose a resolution bucket or use Custom for dimensions in multiples of 16.
 2. Draw two BBoxes directly below the resolution picker. Name them Left and Right. Choose object, character or text and optionally add colors. Enter literal lettering on the text box itself.
 3. Use the first positive field for the scene. Click **+ Prompt** to add more fields. Each new field targets the selected box, or the scene if there are no boxes. Edit the name and check any combination of targets.

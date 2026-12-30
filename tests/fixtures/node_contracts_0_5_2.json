@@ -1273,6 +1273,115 @@
     },
     {
       "category": "EasyUse Anima/Prompt",
+      "class_name": "EasyUseMossL32TextEncode",
+      "display_name": "Easy Use MOSS L32 Text Encode",
+      "function": "encode",
+      "id": "EasyUseMossL32TextEncode",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "clip",
+              "type": "CLIP"
+            },
+            {
+              "config": {
+                "default": "",
+                "dynamicPrompts": false,
+                "multiline": true
+              },
+              "name": "text",
+              "type": "STRING"
+            },
+            {
+              "config": {
+                "default": "L32 + α = 1.23"
+              },
+              "name": "layer",
+              "type": [
+                "Off",
+                "L32",
+                "L32 + α = 1.23"
+              ]
+            }
+          ],
+          "name": "required"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "positive"
+      ],
+      "return_types": [
+        "CONDITIONING"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/Prompt",
+      "class_name": "EasyUseMossPromptWeight",
+      "display_name": "Easy Use MOSS Prompt Weight + L32",
+      "function": "encode",
+      "id": "EasyUseMossPromptWeight",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "model",
+              "type": "MODEL"
+            },
+            {
+              "config": {},
+              "name": "clip",
+              "type": "CLIP"
+            },
+            {
+              "config": {
+                "default": "",
+                "dynamicPrompts": false,
+                "multiline": true
+              },
+              "name": "text",
+              "type": "STRING"
+            },
+            {
+              "config": {
+                "default": "Off"
+              },
+              "name": "layer",
+              "type": [
+                "Off",
+                "L32",
+                "L32 + α = 1.23"
+              ]
+            },
+            {
+              "config": {
+                "default": 1.0,
+                "max": 4.0,
+                "min": 0.0,
+                "step": 0.05
+              },
+              "name": "strength",
+              "type": "FLOAT"
+            }
+          ],
+          "name": "required"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "model",
+        "positive"
+      ],
+      "return_types": [
+        "MODEL",
+        "CONDITIONING"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/Prompt",
       "class_name": "EasyUseMossPromptStudio",
       "display_name": "MOSS Prompt Studio",
       "function": "build",

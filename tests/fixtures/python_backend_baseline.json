@@ -29688,6 +29688,77 @@
       },
       {
         "alias": null,
+        "bound_name": "MappingProxyType",
+        "branch_context": [],
+        "classification": "external",
+        "column": 0,
+        "conditional": false,
+        "imported": "types:MappingProxyType",
+        "kind": "static_from",
+        "line": 3,
+        "name": "MappingProxyType",
+        "optional": false,
+        "requested": "types",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_encoding_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "MossEncodingConfig",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.generation_settings:MossEncodingConfig",
+        "kind": "static_from",
+        "line": 5,
+        "name": "MossEncodingConfig",
+        "optional": false,
+        "requested": "..aio.generation_settings",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_encoding_nodes.py",
+        "target": "easyuse_anima/aio/generation_settings.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "MossPositiveCLIP",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.moss_encoding:MossPositiveCLIP",
+        "kind": "static_from",
+        "line": 6,
+        "name": "MossPositiveCLIP",
+        "optional": false,
+        "requested": "..aio.moss_encoding",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_encoding_nodes.py",
+        "target": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "moss_weight_model",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.moss_encoding:moss_weight_model",
+        "kind": "static_from",
+        "line": 6,
+        "name": "moss_weight_model",
+        "optional": false,
+        "requested": "..aio.moss_encoding",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/moss_encoding_nodes.py",
+        "target": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
+        "alias": null,
         "bound_name": "annotations",
         "branch_context": [],
         "classification": "external",
@@ -45442,6 +45513,42 @@
       },
       {
         "alias": null,
+        "bound_name": "EasyUseMossL32TextEncode",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".nodes.moss_encoding_nodes:EasyUseMossL32TextEncode",
+        "kind": "static_from",
+        "line": 24,
+        "name": "EasyUseMossL32TextEncode",
+        "optional": false,
+        "requested": ".nodes.moss_encoding_nodes",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/registration.py",
+        "target": "easyuse_anima/nodes/moss_encoding_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "EasyUseMossPromptWeight",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".nodes.moss_encoding_nodes:EasyUseMossPromptWeight",
+        "kind": "static_from",
+        "line": 24,
+        "name": "EasyUseMossPromptWeight",
+        "optional": false,
+        "requested": ".nodes.moss_encoding_nodes",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/registration.py",
+        "target": "easyuse_anima/nodes/moss_encoding_nodes.py"
+      },
+      {
+        "alias": null,
         "bound_name": "EasyUseKrea2PromptStudio",
         "branch_context": [],
         "classification": "internal",
@@ -45449,7 +45556,7 @@
         "conditional": false,
         "imported": ".nodes.moss_prompt_nodes:EasyUseKrea2PromptStudio",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "EasyUseKrea2PromptStudio",
         "optional": false,
         "requested": ".nodes.moss_prompt_nodes",
@@ -45467,7 +45574,7 @@
         "conditional": false,
         "imported": ".nodes.moss_prompt_nodes:EasyUseMossPromptStudio",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "EasyUseMossPromptStudio",
         "optional": false,
         "requested": ".nodes.moss_prompt_nodes",
@@ -45485,7 +45592,7 @@
         "conditional": false,
         "imported": ".nodes.moss_prompt_nodes:EasyUseMossPromptStudioAdvanced",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "EasyUseMossPromptStudioAdvanced",
         "optional": false,
         "requested": ".nodes.moss_prompt_nodes",
@@ -45503,7 +45610,7 @@
         "conditional": false,
         "imported": ".nodes.moss_prompt_nodes:EasyUsePromptEnhancerSettings",
         "kind": "static_from",
-        "line": 24,
+        "line": 25,
         "name": "EasyUsePromptEnhancerSettings",
         "optional": false,
         "requested": ".nodes.moss_prompt_nodes",
@@ -45521,7 +45628,7 @@
         "conditional": false,
         "imported": ".nodes.naia_nodes:EasyUseAnimaNAIARandomPrompt",
         "kind": "static_from",
-        "line": 30,
+        "line": 31,
         "name": "EasyUseAnimaNAIARandomPrompt",
         "optional": false,
         "requested": ".nodes.naia_nodes",
@@ -45539,7 +45646,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_advanced_nodes:EasyUseAnimaPromptStudioAdvanced",
         "kind": "static_from",
-        "line": 31,
+        "line": 32,
         "name": "EasyUseAnimaPromptStudioAdvanced",
         "optional": false,
         "requested": ".nodes.prompt_advanced_nodes",
@@ -45557,7 +45664,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_advanced_nodes:EasyUseAnimaPromptStudioAdvancedV2",
         "kind": "static_from",
-        "line": 31,
+        "line": 32,
         "name": "EasyUseAnimaPromptStudioAdvancedV2",
         "optional": false,
         "requested": ".nodes.prompt_advanced_nodes",
@@ -45575,7 +45682,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_data_nodes:EasyUseAnimaArtistMixConditioning",
         "kind": "static_from",
-        "line": 35,
+        "line": 36,
         "name": "EasyUseAnimaArtistMixConditioning",
         "optional": false,
         "requested": ".nodes.prompt_data_nodes",
@@ -45593,7 +45700,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_data_nodes:EasyUseAnimaPromptDataConditioning",
         "kind": "static_from",
-        "line": 35,
+        "line": 36,
         "name": "EasyUseAnimaPromptDataConditioning",
         "optional": false,
         "requested": ".nodes.prompt_data_nodes",
@@ -45611,7 +45718,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_data_nodes:EasyUseAnimaPromptDataUnpack",
         "kind": "static_from",
-        "line": 35,
+        "line": 36,
         "name": "EasyUseAnimaPromptDataUnpack",
         "optional": false,
         "requested": ".nodes.prompt_data_nodes",
@@ -45629,7 +45736,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_lora_nodes:EasyUseAnimaPromptStudioAdvancedLora",
         "kind": "static_from",
-        "line": 40,
+        "line": 41,
         "name": "EasyUseAnimaPromptStudioAdvancedLora",
         "optional": false,
         "requested": ".nodes.prompt_lora_nodes",
@@ -45647,7 +45754,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptBuilder",
         "kind": "static_from",
-        "line": 41,
+        "line": 42,
         "name": "EasyUseAnimaPromptBuilder",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -45665,7 +45772,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptCorrector",
         "kind": "static_from",
-        "line": 41,
+        "line": 42,
         "name": "EasyUseAnimaPromptCorrector",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -45683,7 +45790,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptCorrectorSimple",
         "kind": "static_from",
-        "line": 41,
+        "line": 42,
         "name": "EasyUseAnimaPromptCorrectorSimple",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -45701,7 +45808,7 @@
         "conditional": false,
         "imported": ".nodes.prompt_nodes:EasyUseAnimaPromptStudio",
         "kind": "static_from",
-        "line": 41,
+        "line": 42,
         "name": "EasyUseAnimaPromptStudio",
         "optional": false,
         "requested": ".nodes.prompt_nodes",
@@ -45719,7 +45826,7 @@
         "conditional": false,
         "imported": ".nodes.regional_nodes:EasyUseAnimaPromptStudioRegional",
         "kind": "static_from",
-        "line": 47,
+        "line": 48,
         "name": "EasyUseAnimaPromptStudioRegional",
         "optional": false,
         "requested": ".nodes.regional_nodes",
@@ -45737,7 +45844,7 @@
         "conditional": false,
         "imported": ".nodes.regional_nodes:EasyUseAnimaRegionalConditioning",
         "kind": "static_from",
-        "line": 47,
+        "line": 48,
         "name": "EasyUseAnimaRegionalConditioning",
         "optional": false,
         "requested": ".nodes.regional_nodes",
@@ -45755,7 +45862,7 @@
         "conditional": false,
         "imported": ".nodes.safe_pag_nodes:EasyAnimaSafePAG",
         "kind": "static_from",
-        "line": 51,
+        "line": 52,
         "name": "EasyAnimaSafePAG",
         "optional": false,
         "requested": ".nodes.safe_pag_nodes",
@@ -45773,7 +45880,7 @@
         "conditional": false,
         "imported": ".nodes.snapref_nodes:EasyAnimaSnapRefHook",
         "kind": "static_from",
-        "line": 52,
+        "line": 53,
         "name": "EasyAnimaSnapRefHook",
         "optional": false,
         "requested": ".nodes.snapref_nodes",
@@ -45791,7 +45898,7 @@
         "conditional": false,
         "imported": ".nodes.wildcard_nodes:EasyUseAnimaWildcard",
         "kind": "static_from",
-        "line": 53,
+        "line": 54,
         "name": "EasyUseAnimaWildcard",
         "optional": false,
         "requested": ".nodes.wildcard_nodes",
@@ -45809,7 +45916,7 @@
         "conditional": false,
         "imported": ".nodes.wildcard_nodes:EasyUseAnimaWildcardLora",
         "kind": "static_from",
-        "line": 53,
+        "line": 54,
         "name": "EasyUseAnimaWildcardLora",
         "optional": false,
         "requested": ".nodes.wildcard_nodes",
@@ -52353,6 +52460,14 @@
         "to": "easyuse_anima/nodes/input_types.py"
       },
       {
+        "from": "easyuse_anima/nodes/moss_encoding_nodes.py",
+        "to": "easyuse_anima/aio/generation_settings.py"
+      },
+      {
+        "from": "easyuse_anima/nodes/moss_encoding_nodes.py",
+        "to": "easyuse_anima/aio/moss_encoding.py"
+      },
+      {
         "from": "easyuse_anima/nodes/moss_prompt_nodes.py",
         "to": "easyuse_anima/aio/model_profiles.py"
       },
@@ -53231,6 +53346,10 @@
       {
         "from": "easyuse_anima/registration.py",
         "to": "easyuse_anima/nodes/lora_nodes.py"
+      },
+      {
+        "from": "easyuse_anima/registration.py",
+        "to": "easyuse_anima/nodes/moss_encoding_nodes.py"
       },
       {
         "from": "easyuse_anima/registration.py",
@@ -54455,6 +54574,12 @@
       {
         "cyclic": false,
         "modules": [
+          "easyuse_anima/nodes/moss_encoding_nodes.py"
+        ]
+      },
+      {
+        "cyclic": false,
+        "modules": [
           "easyuse_anima/nodes/moss_prompt_nodes.py"
         ]
       },
@@ -54911,7 +55036,7 @@
     ]
   },
   "inventory": {
-    "module_count": 233,
+    "module_count": 234,
     "modules": [
       {
         "functions": [
@@ -58558,17 +58683,17 @@
           },
           {
             "async": false,
-            "end_line": 249,
+            "end_line": 252,
             "kind": "function",
             "line": 241,
-            "loc": 9,
+            "loc": 12,
             "qualified_name": "moss_weight_model"
           }
         ],
         "is_package": false,
-        "loc": 249,
+        "loc": 252,
         "module": "easyuse_anima.aio.moss_encoding",
-        "normalized_git_blob_sha1": "4f26bf5edef9e0c7dcb65f52f143e4b3588dd18c",
+        "normalized_git_blob_sha1": "ffdbc761c70ad86394f1200c3fbc13037ec37aae",
         "path": "easyuse_anima/aio/moss_encoding.py",
         "top_level": {
           "class_count": 2,
@@ -66702,6 +66827,76 @@
         "functions": [
           {
             "async": false,
+            "end_line": 23,
+            "kind": "function",
+            "line": 12,
+            "loc": 12,
+            "qualified_name": "_inputs"
+          },
+          {
+            "async": false,
+            "end_line": 33,
+            "kind": "function",
+            "line": 26,
+            "loc": 8,
+            "qualified_name": "_options"
+          },
+          {
+            "async": false,
+            "end_line": 39,
+            "kind": "function",
+            "line": 36,
+            "loc": 4,
+            "qualified_name": "_positive"
+          },
+          {
+            "async": false,
+            "end_line": 54,
+            "kind": "method",
+            "line": 52,
+            "loc": 3,
+            "qualified_name": "EasyUseMossL32TextEncode.INPUT_TYPES"
+          },
+          {
+            "async": false,
+            "end_line": 57,
+            "kind": "method",
+            "line": 56,
+            "loc": 2,
+            "qualified_name": "EasyUseMossL32TextEncode.encode"
+          },
+          {
+            "async": false,
+            "end_line": 79,
+            "kind": "method",
+            "line": 70,
+            "loc": 10,
+            "qualified_name": "EasyUseMossPromptWeight.INPUT_TYPES"
+          },
+          {
+            "async": false,
+            "end_line": 86,
+            "kind": "method",
+            "line": 81,
+            "loc": 6,
+            "qualified_name": "EasyUseMossPromptWeight.encode"
+          }
+        ],
+        "is_package": false,
+        "loc": 86,
+        "module": "easyuse_anima.nodes.moss_encoding_nodes",
+        "normalized_git_blob_sha1": "01dd9004f6744ee673830739d270e7f39a539ded",
+        "path": "easyuse_anima/nodes/moss_encoding_nodes.py",
+        "top_level": {
+          "class_count": 2,
+          "function_count": 3,
+          "global_count": 2
+        }
+      },
+      {
+        "functions": [
+          {
+            "async": false,
             "end_line": 35,
             "kind": "function",
             "line": 14,
@@ -70080,9 +70275,9 @@
       {
         "functions": [],
         "is_package": false,
-        "loc": 143,
+        "loc": 148,
         "module": "easyuse_anima.registration",
-        "normalized_git_blob_sha1": "33c7e06bd8d3458c4beb025f21091a679f2bb8b1",
+        "normalized_git_blob_sha1": "e37ed06e307ce5b9cb4aa4616ca9fda9987090cb",
         "path": "easyuse_anima/registration.py",
         "top_level": {
           "class_count": 0,
@@ -80818,6 +81013,17 @@
         "branch_context": [],
         "classification": "external",
         "conditional": false,
+        "imported": "types:MappingProxyType",
+        "kind": "static_from",
+        "line": 3,
+        "optional": false,
+        "role": "ordinary",
+        "source": "easyuse_anima/nodes/moss_encoding_nodes.py"
+      },
+      {
+        "branch_context": [],
+        "classification": "external",
+        "conditional": false,
         "imported": "__future__:annotations",
         "kind": "static_from",
         "line": 2,
@@ -85567,6 +85773,7 @@
       "easyuse_anima/nodes/input_types.py",
       "easyuse_anima/nodes/ipadapter_nodes.py",
       "easyuse_anima/nodes/lora_nodes.py",
+      "easyuse_anima/nodes/moss_encoding_nodes.py",
       "easyuse_anima/nodes/moss_prompt_nodes.py",
       "easyuse_anima/nodes/naia_nodes.py",
       "easyuse_anima/nodes/prompt_advanced_execution.py",
@@ -85802,6 +86009,7 @@
       "easyuse_anima/nodes/input_types.py",
       "easyuse_anima/nodes/ipadapter_nodes.py",
       "easyuse_anima/nodes/lora_nodes.py",
+      "easyuse_anima/nodes/moss_encoding_nodes.py",
       "easyuse_anima/nodes/moss_prompt_nodes.py",
       "easyuse_anima/nodes/naia_nodes.py",
       "easyuse_anima/nodes/prompt_advanced_execution.py",
@@ -88408,6 +88616,15 @@
         "scope": "<module>"
       },
       {
+        "callee": "MappingProxyType",
+        "column": 10,
+        "context": "assign:_LAYERS",
+        "kind": "import_time_call",
+        "line": 9,
+        "module": "easyuse_anima/nodes/moss_encoding_nodes.py",
+        "scope": "<module>"
+      },
+      {
         "callee": "staticmethod",
         "column": 20,
         "context": "assign:_cached_tuple",
@@ -89496,19 +89713,19 @@
       },
       {
         "kind": "dict",
-        "line": 55,
+        "line": 56,
         "module": "easyuse_anima/registration.py",
         "name": "NODE_CLASS_MAPPINGS"
       },
       {
         "kind": "dict",
-        "line": 99,
+        "line": 102,
         "module": "easyuse_anima/registration.py",
         "name": "NODE_DISPLAY_NAME_MAPPINGS"
       },
       {
         "kind": "list",
-        "line": 143,
+        "line": 148,
         "module": "easyuse_anima/registration.py",
         "name": "__all__"
       },
