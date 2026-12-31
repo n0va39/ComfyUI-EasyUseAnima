@@ -601,6 +601,42 @@ function createFixture({
 }
 
 const advancedBackend = "spectrum_mod_guidance_advanced";
+{
+  const fixture = createFixture({
+    settings: { sampler: { backend: advancedBackend, spectrum_extra: { xattn_boost_band: 0 } } },
+    nodeInputs: { spectrumAdvanced: {
+      xattn_boost: ["FLOAT", { default: 1, min: 1, max: 3, step: 0.05 }],
+      xattn_boost_band: ["FLOAT", { default: 0.85, min: 0, max: 1 }],
+      xattn_boost_renorm: [["img", "tok", "off"], { default: "img" }],
+      xattn_boost_renorm_frac: ["FLOAT", { default: 0.5 }],
+    } },
+  });
+  fixture.openSamplerSettings(fixture.node);
+  await flushPromises();
+  const dialog = fixture.dialogs[0];
+  const gain = controlIn(dialog.body, "text:text.xattnGain");
+  const band = controlIn(dialog.body, "text:text.xattnBand");
+  assert.equal(rowByLabel(dialog.body, "xattn_boost"), null);
+  assert.equal(band.parentElement.hidden, true);
+  gain.value = "1.5";
+  gain.emit("input");
+  assert.equal(band.parentElement.hidden, false);
+  const norm = controlIn(dialog.body, "text:text.xattnNorm");
+  setSelectValue(norm, "off");
+  norm.emit("change");
+  assert.equal(rowByLabel(dialog.body, "text:text.xattnAmount").hidden, true);
+  const backend = controlIn(sectionByHeading(dialog, "Sampler Backend"), "Mode");
+  setSelectValue(backend, "comfy_ksampler");
+  backend.emit("change");
+  assert.equal(gain.parentElement.parentElement.style.display, "none");
+  setSelectValue(backend, advancedBackend);
+  backend.emit("change");
+  action(dialog, "button.apply").emit("click");
+  const settings = JSON.parse(fixture.node.widgets[0].value);
+  assert.equal(settings.sampler.spectrum_extra.xattn_boost, 1.5);
+  assert.equal(settings.sampler.spectrum_extra.xattn_boost_band, 0);
+  assert.equal(settings.sampler.spectrum_extra.xattn_boost_renorm, "off");
+}
 for (const [backend, enabled, mode, warmup, expected] of [
   [advancedBackend, true, "auto", 6, 7],
   [advancedBackend, true, "auto", 0, 7],

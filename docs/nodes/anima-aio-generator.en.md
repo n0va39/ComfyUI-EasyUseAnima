@@ -256,6 +256,12 @@ Detailer Settings show Face/Eye processing blocks as tabs. Each tab can be
 renamed and moved left or right to change execution order. Tab names are UI
 metadata; runtime dispatch uses stable internal keys plus `detailer.order`.
 
+### When Anima misses a detail
+
+In **Sampler ⚙ → Mode**, choose `spectrum_mod_guidance_advanced`. Open **XAttn Boost** if your installed Spectrum Advanced sampler provides it. Strength **1** switches it off. For a missing hair clip or handheld prop, try **1.5** with the same seed. This increases the influence of the prompt early in sampling and can change framing and color. Start with the sampler's defaults for minimum σ and normalization.
+
+In a regular workflow, replace KSampler with one **KSampler (Spectrum + Mod Guidance Advanced)** from the [Spectrum pack](https://github.com/sorryhyun/ComfyUI-Spectrum-KSampler). Connect MODEL, CLIP, positive and negative conditioning, and LATENT. Set `xattn_boost` there and send the LATENT output to VAE Decode. No extra MODEL patch is needed.
+
 ### Spectrum Advanced and DCW
 
 The first pass starts at six warmup steps. The AiO examples save DCW `auto`

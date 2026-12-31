@@ -251,6 +251,12 @@ Detailer Settings는 Face/Eye 같은 처리 블럭을 탭으로 보여줍니다.
 탭 이름은 UI 정리용 메타데이터이며, 실제 실행은 안정적인 내부 키와
 `detailer.order`를 사용합니다.
 
+### Anima에서 소품이 빠질 때
+
+샘플러 **⚙ → 모드**에서 `spectrum_mod_guidance_advanced`를 고른 뒤 **XAttn Boost**를 펼치세요. 설치된 Spectrum 고급 샘플러가 이 입력을 제공할 때만 나타납니다. 강도 **1**은 꺼짐입니다. 작은 머리 장식이나 손에 든 물건이 빠진다면 같은 시드로 **1.5**를 시도하세요. 초반에 텍스트의 영향을 높여 구도나 색도 바뀔 수 있습니다. 최소 σ와 정규화는 우선 설치된 샘플러의 기본값을 사용하세요.
+
+일반 워크플로우에서는 [Spectrum 팩](https://github.com/sorryhyun/ComfyUI-Spectrum-KSampler)의 **KSampler (Spectrum + Mod Guidance Advanced)** 한 개로 KSampler를 교체합니다. MODEL, CLIP, 긍정·부정 조건, LATENT를 연결하고 `xattn_boost`를 조절합니다. 출력 LATENT를 VAE Decode로 보냅니다. 별도 MODEL 패치는 필요 없습니다.
+
 ### Spectrum 고급 보정과 DCW
 
 새 노드와 기본 AiO 예제의 첫 샘플링 웜업은 6입니다. 예제는 DCW에 `auto`를
