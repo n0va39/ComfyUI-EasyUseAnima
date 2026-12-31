@@ -33,6 +33,35 @@ def _encode_with_comfy_clip(clip, text: str):
     return helper(clip, text)
 
 
+def visual_sockets(family):
+    if family == "krea2":
+        return {"reference_image": ("IMAGE", {
+            "tooltip": "Experimental. One visual reference for the Krea2 caption.",
+        })}
+    if family == "moss_image":
+        return {
+            "line_art": ("IMAGE", {
+                "tooltip": "Experimental. White lines on black, with the SFT line art control LoRA.",
+            }),
+            "color_map": ("IMAGE", {
+                "tooltip": "Experimental. Flat region IDs with the MOSS color/depth control adapter.",
+            }),
+        }
+    return {}
+
+
+def visual_input(reference_image, line_art, color_map):
+    if sum(item is not None for item in (reference_image, line_art, color_map)) > 1:
+        raise ValueError("Connect either a line drawing or a color map for one MOSS pass.")
+    if color_map is not None:
+        return ("moss_regions", color_map)
+    if line_art is not None:
+        return ("moss_lineart", line_art)
+    if reference_image is not None:
+        return ("krea2_context", reference_image)
+    return None
+
+
 def _reference_rgb(image):
     if image is None or image.ndim != 4 or image.shape[0] != 1 or image.shape[-1] not in (3, 4):
         raise ValueError("Choose a single RGB reference with Image From Batch.")

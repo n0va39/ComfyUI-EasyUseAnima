@@ -156,6 +156,17 @@ class _MossRefSession(AioHookSessionBase):
 _MOSS_ADAPTERS = ("snapref_moss_v4.safetensors", "snapref_moss_v4_fp8.safetensors")
 
 
+def _moss_adapter_choices():
+    # Prefer an installed adapter on new nodes. Keep both values for saved workflows.
+    try:
+        import folder_paths  # type: ignore
+
+        installed = folder_paths.get_filename_list("snapref_moss")
+    except (ImportError, AttributeError, KeyError):
+        installed = ()
+    return sorted(_MOSS_ADAPTERS, key=lambda name: name not in installed)
+
+
 class EasyMossSnapRefHook:
     DESCRIPTION = (
         "Connect one reference to the MOSS-Image Base first pass. Requires SnapRef Moss v4. "
@@ -171,7 +182,7 @@ class EasyMossSnapRefHook:
         return {
             "required": {
                 "image": ("IMAGE", {"lazy": True, "tooltip": "Use one reference image."}),
-                "adapter": (list(_MOSS_ADAPTERS), {"tooltip": "Install the selected file in models/snapref_moss."}),
+                "adapter": (_moss_adapter_choices(), {"tooltip": "Install the selected file in models/snapref_moss."}),
                 "character_strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 2.0, "step": 0.05}),
                 "style_strength": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 2.0, "step": 0.05}),
                 "background": (["keep", "auto", "remove"], {

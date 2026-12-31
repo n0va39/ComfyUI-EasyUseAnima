@@ -89,6 +89,13 @@ class SnapRefTests(unittest.TestCase):
         self.assertNotIn("pixels:", json.dumps(data))
         return name, params, data
 
+    def test_moss_prefers_installed_fp8_while_retaining_saved_fp32_choice(self):
+        fp8 = "snapref_moss_v4_fp8.safetensors"
+        paths = SimpleNamespace(get_filename_list=lambda key: [fp8] if key == "snapref_moss" else [])
+        with patch.dict("sys.modules", {"folder_paths": paths}):
+            choices = EasyMossSnapRefHook.INPUT_TYPES()["required"]["adapter"][0]
+        self.assertEqual(choices, [fp8, "snapref_moss_v4.safetensors"])
+
     def test_moss_delegates_to_the_image_node_with_no_clip_or_saved_pixels(self):
         name = "SnapRefMossAdvanced"
         adapter = "snapref_moss_v4_fp8.safetensors"
