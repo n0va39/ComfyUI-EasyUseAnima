@@ -16,6 +16,8 @@ ComfyUI 한국어 화면에 표시되는 이름입니다. 노드 이름을 누�
 | 세 모델의 파일과 CLIP 유형 고르기 | [Easy Use Anima Input](anima-aio-generator.ko.md) |
 | Anima로 생성하고 확대·보정·저장 설정하기 | [AiO Generator (Anima)](anima-aio-generator.ko.md#anima) |
 | MOSS로 생성하고 L32나 문구 가중치 써 보기 | [AiO Generator (MOSS)](anima-aio-generator.ko.md#moss) |
+| 일반 KSampler에서 MOSS 레이어 선택 | [MOSS L32 텍스트 인코딩](moss-text-encode.ko.md) |
+| 일반 KSampler에서 문구만 강조하거나 L32와 함께 쓰기 | [MOSS 문구 가중치 + L32](moss-text-encode.ko.md#문구-가중치를-쓸-때) |
 | Turbo 기본 설정으로 Krea2 이미지 만들기 | [AiO Generator (Krea2)](anima-aio-generator.ko.md#krea2) |
 
 ## 프롬프트 작성과 재사용

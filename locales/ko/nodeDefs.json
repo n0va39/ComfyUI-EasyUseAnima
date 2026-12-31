@@ -1724,6 +1724,63 @@
       }
     }
   },
+  "EasyUseMossL32TextEncode": {
+    "display_name": "MOSS L32 텍스트 인코딩",
+    "description": "MOSS의 긍정 CLIP 텍스트 인코딩을 대체합니다. MODEL은 샘플러에 직접 연결하세요. 문구를 강조하려면 MOSS 문구 가중치 + L32를 사용하세요.",
+    "inputs": {
+      "clip": {
+        "name": "clip",
+        "tooltip": "moss_image 유형으로 불러온 Qwen3.5 9B입니다."
+      },
+      "text": {
+        "name": "긍정 프롬프트",
+        "tooltip": "문장을 쓰거나 MOSS 프롬프트 스튜디오의 positive_prompt를 연결하세요."
+      },
+      "layer": {
+        "name": "레이어",
+        "tooltip": "Off는 기본 인코딩, L32는 마지막 블록을 정규화합니다. α는 마지막 블록의 변화량만 조절합니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "긍정 조건"
+      }
+    }
+  },
+  "EasyUseMossPromptWeight": {
+    "display_name": "MOSS 문구 가중치 + L32",
+    "description": "(pink bouquet:1.3)처럼 문구에 가중치를 줍니다. 두 출력을 모두 샘플러에 연결하세요. 네거티브는 별도로 인코딩합니다.",
+    "inputs": {
+      "model": {
+        "name": "model",
+        "tooltip": "LoRA까지 적용한 MOSS-Image MODEL을 연결하세요."
+      },
+      "clip": {
+        "name": "clip",
+        "tooltip": "moss_image 유형으로 불러온 Qwen3.5 9B입니다."
+      },
+      "text": {
+        "name": "긍정 프롬프트",
+        "tooltip": "문장을 쓰거나 MOSS 프롬프트 스튜디오의 positive_prompt를 연결하세요."
+      },
+      "layer": {
+        "name": "레이어",
+        "tooltip": "Off는 기본 인코딩, L32는 마지막 블록을 정규화합니다. α는 마지막 블록의 변화량만 조절합니다."
+      },
+      "strength": {
+        "name": "가중치 강도",
+        "tooltip": "0에서도 문구의 가중치 표기는 제거되며 [a|b] 혼합은 계속 적용됩니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      },
+      "1": {
+        "name": "긍정 조건"
+      }
+    }
+  },
   "EasyUseMossPromptStudio": {
     "display_name": "MOSS 프롬프트 스튜디오",
     "description": "장면과 생성 해상도를 정하고 캔버스에서 영역별 설명, 글자, 색상을 지정합니다. 박스가 없으면 장면 프롬프트만 전달합니다.",

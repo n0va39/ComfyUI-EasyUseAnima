@@ -16,6 +16,7 @@ from easyuse_anima.aio.generation_defaults import (
     AIO_USDU_PROMPT_NO_GENERAL,
 )
 from easyuse_anima.aio.generation_settings import AIOGenerationConfig, MossEncodingConfig
+from easyuse_anima.nodes.moss_encoding_nodes import EasyUseMossL32TextEncode, EasyUseMossPromptWeight
 from easyuse_anima.prompt.contracts import AdvancedField
 from tests.comfy_host_fakes import patch_comfy_helper
 
@@ -257,6 +258,65 @@ class FakeQwen:
 def _encode_moss(clip, config, text):
     adapter = moss.MossPositiveCLIP(clip, config)
     return adapter.encode_from_tokens_scheduled(adapter.tokenize(text))
+
+
+class MossStandaloneTests(unittest.TestCase):
+    def test_layers_match_aio_and_leave_negative_encoder_alone(self):
+        node = EasyUseMossL32TextEncode()
+        args = node.INPUT_TYPES()["required"]
+        self.assertEqual(args["layer"][1]["default"], "L32 + α = 1.23")
+        self.assertFalse(args["text"][1]["dynamicPrompts"])
+        clip = FakeQwen()
+        for display, mode in (("L32", "l32"), ("L32 + α = 1.23", "l32_1_23"), ("Off", "off")):
+            text = '{"scene":"a (red:1.2) kite"}'
+            frames, = node.encode(clip, text, display)
+            expected = _encode_moss(FakeQwen(), _moss_options(mode), text)
+            torch.testing.assert_close(frames, expected)
+            self.assertIsNone(clip.layers)
+        node.encode(clip, "")
+        self.assertEqual(clip.calls, [[32], [31, 32], None, None])
+
+    def test_weighted_model_and_positive_match_aio(self):
+        node = EasyUseMossPromptWeight()
+        self.assertEqual(node.INPUT_TYPES()["required"]["layer"][1]["default"], "Off")
+        model = Mock()
+        model.model.model_config.unet_config = {"image_model": "moss_image"}
+        model.get_wrappers.return_value = []
+        wrapped = model.clone.return_value
+        wrapped.model.model_config.unet_config = model.model.model_config.unet_config
+        wrapped.get_wrappers.return_value = [moss._scale_moss_values]
+        modules = {
+            "comfy.conds": SimpleNamespace(CONDRegular=lambda tensor: tensor),
+            "comfy.patcher_extension": SimpleNamespace(WrappersMP=SimpleNamespace(DIFFUSION_MODEL="diffusion")),
+        }
+        with patch.dict(sys.modules, modules):
+            text = "비 (비:1.3) (fog:0.5) (hat:-1) [red|blue:-1]"
+            patched, frames = node.encode(model, FakeQwen(), text, "L32 + α = 1.23", 1.5)
+            self.assertIs(patched, wrapped)
+            model.add_wrapper_with_key.assert_not_called()
+            wrapped.add_wrapper_with_key.assert_called_once_with(
+                "diffusion", moss._VALUE_SCALE, moss._scale_moss_values,
+            )
+            torch.testing.assert_close(frames, _encode_moss(FakeQwen(), _moss_options("l32_1_23", True, 1.5), text))
+            again, neutral = node.encode(patched, FakeQwen(), text, strength=0)
+            self.assertIs(again, patched)
+            wrapped.clone.assert_not_called()
+            torch.testing.assert_close(neutral, _encode_moss(FakeQwen(), _moss_options("off", True, 0), text))
+
+    def test_bad_inputs_fail_before_encoding(self):
+        clip = FakeQwen()
+        node = EasyUseMossPromptWeight()
+        with self.assertRaisesRegex(ValueError, "MOSS-Image MODEL"):
+            node.encode(object(), clip, "rain")
+        with self.assertRaisesRegex(ValueError, "mode"):
+            EasyUseMossL32TextEncode().encode(clip, "rain", "bad")
+        model = Mock()
+        model.model.model_config.unet_config = {"image_model": "moss_image"}
+        for value in (-1, 4.1, float("nan"), True):
+            with self.assertRaisesRegex(ValueError, "strength"):
+                node.encode(model, clip, "rain", strength=value)
+        self.assertEqual(clip.calls, [])
+        model.clone.assert_not_called()
 
 
 class MossEncodingTests(unittest.TestCase):

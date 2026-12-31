@@ -1671,6 +1671,63 @@
       }
     }
   },
+  "EasyUseMossL32TextEncode": {
+    "display_name": "MOSS L32 文本编码",
+    "description": "替换 MOSS 正向 CLIP 文本编码。MODEL 直接连接采样器。若要设置权重，请使用 MOSS 短语权重 + L32。",
+    "inputs": {
+      "clip": {
+        "name": "clip",
+        "tooltip": "使用 moss_image 类型加载的 Qwen3.5 9B。"
+      },
+      "text": {
+        "name": "正向提示词",
+        "tooltip": "输入文本或连接 MOSS Prompt Studio 的 positive_prompt。"
+      },
+      "layer": {
+        "name": "层",
+        "tooltip": "Off 使用原始编码，L32 对最后一层的输出做归一化。α 只缩放最后一层的变化量。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "正向条件"
+      }
+    }
+  },
+  "EasyUseMossPromptWeight": {
+    "display_name": "MOSS 短语权重 + L32",
+    "description": "用 (pink bouquet:1.3) 等语法设置权重。两个输出都要连接采样器。负向提示词单独编码。",
+    "inputs": {
+      "model": {
+        "name": "model",
+        "tooltip": "连接应用 LoRA 后的 MOSS-Image MODEL。"
+      },
+      "clip": {
+        "name": "clip",
+        "tooltip": "使用 moss_image 类型加载的 Qwen3.5 9B。"
+      },
+      "text": {
+        "name": "正向提示词",
+        "tooltip": "输入文本或连接 MOSS Prompt Studio 的 positive_prompt。"
+      },
+      "layer": {
+        "name": "层",
+        "tooltip": "Off 使用原始编码，L32 对最后一层的输出做归一化。α 只缩放最后一层的变化量。"
+      },
+      "strength": {
+        "name": "权重强度",
+        "tooltip": "即使设为 0 也会移除权重标记并执行 [a|b] 混合。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      },
+      "1": {
+        "name": "正向条件"
+      }
+    }
+  },
   "EasyUseMossPromptStudio": {
     "display_name": "MOSS 提示词工作室",
     "description": "设置场景和生成分辨率，在画布上为每个区域指定描述、文字和配色。没有框时仅输出场景提示词。",

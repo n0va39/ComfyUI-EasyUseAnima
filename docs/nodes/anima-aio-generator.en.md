@@ -54,6 +54,8 @@ replace the selected resource files.
 
 ### MOSS layer selection and phrase weights
 
+For a regular KSampler, see the [standalone wiring diagrams](moss-text-encode.en.md).
+
 Open **⋯ → Advanced Options → Conditioning** in `AiO Generator (MOSS)`.
 Both features default to off. Negative encoding stays unchanged. They reuse the
 [standard MOSS files](https://huggingface.co/Comfy-Org/MOSS-Image) without

@@ -1671,6 +1671,63 @@
       }
     }
   },
+  "EasyUseMossL32TextEncode": {
+    "display_name": "MOSS L32 テキストエンコード",
+    "description": "MOSS のポジティブ側の CLIP テキストエンコードを置き換えます。MODEL はサンプラーに直接接続します。重みを指定する場合は MOSS フレーズの重み + L32 を使います。",
+    "inputs": {
+      "clip": {
+        "name": "clip",
+        "tooltip": "moss_image として読み込んだ Qwen3.5 9B。"
+      },
+      "text": {
+        "name": "ポジティブプロンプト",
+        "tooltip": "文章を入力するか MOSS Prompt Studio の positive_prompt を接続します。"
+      },
+      "layer": {
+        "name": "レイヤー",
+        "tooltip": "Off は標準、L32 は最終ブロックを正規化します。α は最終ブロックの変化量だけを調整します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "ポジティブ条件"
+      }
+    }
+  },
+  "EasyUseMossPromptWeight": {
+    "display_name": "MOSS フレーズの重み + L32",
+    "description": "(pink bouquet:1.3) のように重みを指定します。両方の出力をサンプラーに接続し、ネガティブは別にエンコードします。",
+    "inputs": {
+      "model": {
+        "name": "model",
+        "tooltip": "LoRA 適用後の MOSS-Image MODEL を接続します。"
+      },
+      "clip": {
+        "name": "clip",
+        "tooltip": "moss_image として読み込んだ Qwen3.5 9B。"
+      },
+      "text": {
+        "name": "ポジティブプロンプト",
+        "tooltip": "文章を入力するか MOSS Prompt Studio の positive_prompt を接続します。"
+      },
+      "layer": {
+        "name": "レイヤー",
+        "tooltip": "Off は標準、L32 は最終ブロックを正規化します。α は最終ブロックの変化量だけを調整します。"
+      },
+      "strength": {
+        "name": "重みの強さ",
+        "tooltip": "0 でも重みの記号を除去し、[a|b] の混合を行います。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      },
+      "1": {
+        "name": "ポジティブ条件"
+      }
+    }
+  },
   "EasyUseMossPromptStudio": {
     "display_name": "MOSS プロンプトスタジオ",
     "description": "シーンと生成解像度を指定し、領域ごとに説明・文字・配色を設定します。ボックスがない場合はシーンのみを出力します。",
