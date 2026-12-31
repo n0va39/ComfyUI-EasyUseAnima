@@ -24,6 +24,8 @@ from .nodes.lora_nodes import EasyUseAnimaLoraPreset
 from .nodes.moss_encoding_nodes import EasyUseMossL32TextEncode, EasyUseMossPromptWeight
 from .nodes.moss_prompt_nodes import (
     EasyUseKrea2PromptStudio,
+    EasyUseKrea2ReferenceEncode,
+    EasyUseMossLineartEncode,
     EasyUseMossPromptStudio,
     EasyUseMossPromptStudioAdvanced,
     EasyUsePromptEnhancerSettings,
@@ -73,6 +75,8 @@ NODE_CLASS_MAPPINGS = {
     "EasyUseMossPromptStudio": EasyUseMossPromptStudio,
     "EasyUseMossPromptStudioAdvanced": EasyUseMossPromptStudioAdvanced,
     "EasyUseKrea2PromptStudio": EasyUseKrea2PromptStudio,
+    "EasyUseKrea2ReferenceEncode": EasyUseKrea2ReferenceEncode,
+    "EasyUseMossLineartEncode": EasyUseMossLineartEncode,
     "EasyUsePromptEnhancerSettings": EasyUsePromptEnhancerSettings,
     "EasyUseKrea2AIOGenerator": EasyUseKrea2AIOGenerator,
     "EasyUseAnimaAIOHookCombine": EasyUseAnimaAIOHookCombine,
@@ -120,6 +124,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "EasyUseMossPromptStudio": "MOSS Prompt Studio",
     "EasyUseMossPromptStudioAdvanced": "MOSS Prompt Studio Advanced",
     "EasyUseKrea2PromptStudio": "Krea2 Prompt Studio",
+    "EasyUseKrea2ReferenceEncode": "Easy Use Krea2 Reference Text Encode (Experimental)",
+    "EasyUseMossLineartEncode": "Easy Use MOSS Line Art Encode (Experimental)",
     "EasyUsePromptEnhancerSettings": "Prompt Enhancer Settings (PE)",
     "EasyUseKrea2AIOGenerator": "AiO Generator (Krea2)",
     "EasyUseAnimaAIOHookCombine": "Anima AiO Hook Combine",

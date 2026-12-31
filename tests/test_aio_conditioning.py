@@ -21,6 +21,66 @@ from easyuse_anima.prompt.contracts import AdvancedField
 from tests.comfy_host_fakes import patch_comfy_helper
 
 
+class ReferenceConditioningTests(unittest.TestCase):
+    def test_visual_inputs_are_optional_and_specific_to_each_generator(self):
+        from easyuse_anima.nodes.aio_nodes import (
+            EasyUseAnimaAIOGenerator, EasyUseKrea2AIOGenerator, EasyUseMossAIOGenerator,
+        )
+        sockets = {"reference_image", "line_art", "color_map"}
+        for generator, expected in (
+            (EasyUseAnimaAIOGenerator, set()), (EasyUseKrea2AIOGenerator, {"reference_image"}),
+            (EasyUseMossAIOGenerator, {"line_art", "color_map"}),
+        ):
+            self.assertEqual(sockets.intersection(generator.INPUT_TYPES()["optional"]), expected)
+        with self.assertRaisesRegex(ValueError, "either"):
+            EasyUseMossAIOGenerator().generate(None, "{}", line_art=object(), color_map=object())
+
+    def test_moss_requires_single_matching_image_and_model_strength(self):
+        validate = conditioning.validate_visual_input
+        settings = generation_normalization._normalize_aio_generation_settings("{}", model_family="moss_image")
+        image = torch.zeros(1, 32, 64, 3)
+        visual = ("moss_lineart", image)
+        stack = [("control.safetensors", 1.0, 0.0)]
+        validate(visual, settings, None, 64, 32, stack)
+        for picture, width, encoding, loras in (
+            (image.repeat(2, 1, 1, 1), 64, None, stack), (image, 48, None, stack),
+            (image, 64, object(), stack), (image, 64, None, [("control.safetensors", 0.0, 1.0)]),
+        ):
+            with self.assertRaises(ValueError):
+                validate(("moss_lineart", picture), settings, encoding, width, 32, loras)
+
+    def test_lineart_uses_both_prompts_and_same_rgb(self):
+        host = Mock(side_effect=[("positive",), ("negative",)])
+        module = SimpleNamespace(TextEncodeMOSSImageEdit=SimpleNamespace(execute=host))
+        with patch.dict(sys.modules, {"comfy_extras.nodes_moss_image": module}):
+            result = conditioning.moss_lineart_pair("clip", "vae", "blue", "blur", torch.zeros(1, 32, 64, 4))
+        self.assertEqual(result, ("positive", "negative"))
+        self.assertEqual([call.kwargs["prompt"] for call in host.call_args_list], ["blue", "blur"])
+        first, second = [call.kwargs["images"]["image_1"] for call in host.call_args_list]
+        self.assertIs(first, second)
+        self.assertEqual(first.shape[-1], 3)
+        self.assertEqual(host.call_args.kwargs["edit_format"], "ai-toolkit")
+
+    def test_krea_removes_reference_tokens_and_slices_attention_mask(self):
+        ids = [151644, 872, 198, 151652, {"type": "image"}, 151653, 11, 12]
+        clip = Mock()
+        clip.tokenize.return_value = {"qwen3vl_4b": [[(token, 1) for token in ids]]}
+        mask = torch.arange(8).view(1, 8)
+        clip.encode_from_tokens_scheduled.return_value = [[torch.ones(1, 8, 30720), {"attention_mask": mask}]]
+        modules = {
+            "comfy.text_encoders.krea2": SimpleNamespace(KREA2_TEMPLATE="{}"),
+            "comfy.text_encoders.qwen_vl": SimpleNamespace(smart_resize=lambda *args: (64, 64)),
+        }
+        with patch.dict(sys.modules, modules):
+            image = torch.ones(1, 64, 64, 3)
+            (value, info), = conditioning.krea_reference_context(clip, "train", image)
+            self.assertEqual(value.shape, (1, 2, 30720))
+            self.assertEqual(info["attention_mask"].tolist(), [[6, 7]])
+            self.assertEqual(mask.size(1), 8)
+            with self.assertRaisesRegex(ValueError, "chat control"):
+                conditioning.krea_reference_context(clip, "<|image_pad|>", image)
+
+
 class AIOConditioningMoveTests(unittest.TestCase):
     def test_prompt_data_fields_use_canonical_advanced_field_contract(self):
         self.assertEqual(
