@@ -3,6 +3,14 @@
 from ..aio import generation_normalization
 
 
+def edit_area_input():
+    return (["full", "crop", "crop_detail"], {
+        "default": "full",
+        "tooltip": "Process the whole image, the mask with context, or a detailed crop enlarged up to 2×. "
+                   "All modes return the original size.",
+    })
+
+
 def inpaint_inputs():
     """Build fresh widgets for both the standalone and AiO nodes."""
     return {
@@ -50,7 +58,7 @@ class EasyUseAnimaInpaint:
                 "mask": ("MASK",),
                 **inpaint_inputs(),
             },
-            "optional": {"model_patch": ("MODEL_PATCH",)},
+            "optional": {"model_patch": ("MODEL_PATCH",), "edit_area": edit_area_input()},
         }
 
     def inpaint(self, model, vae, positive, negative, image, mask, **settings):

@@ -36,14 +36,16 @@ function controlIn(root, label) {
 function sectionByHeading(root, heading) {
   const title = findByText(root, `static:${heading}`);
   assert.ok(title?.parentElement, `missing section: ${heading}`);
-  assert.equal(title.tagName, "H3", `expected section heading for: ${heading}`);
+  assert.equal(title.tagName, heading === "Artist Mix" ? "SUMMARY" : "H3", `expected section heading for: ${heading}`);
   return title.parentElement;
 }
 
 function subsectionByHeading(root, heading) {
   const title = findByText(root, `static:${heading}`);
   assert.ok(title?.parentElement, `missing subsection: ${heading}`);
-  assert.equal(title.tagName, "H4", `expected subsection heading for: ${heading}`);
+  const collapsible = heading === "Optimization" || heading === "Anima Safe PAG" || heading.startsWith("DAVE (");
+  if (collapsible) assert.equal(title.parentElement.tagName, "DETAILS");
+  assert.equal(title.tagName, collapsible ? "SUMMARY" : "H4", `expected subsection heading for: ${heading}`);
   return title.parentElement;
 }
 

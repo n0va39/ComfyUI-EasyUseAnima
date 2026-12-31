@@ -54,19 +54,46 @@ def _prepare_mask(image, mask, grow, feather, invert_mask):
     return noise, alpha
 
 
+def _edit_window(noise, area):
+    """Keep context around the entire expanded mask, including disjoint strokes."""
+    if area == "full":
+        return slice(None), slice(None)
+    if area not in ("crop", "crop_detail"):
+        raise ValueError("Choose full, crop or crop_detail for the Anima edit area.")
+
+    def bounds(occupied):
+        indices = occupied.nonzero().flatten()
+        start, stop = int(indices[0]), int(indices[-1]) + 1
+        span = stop - start
+        extent = min(len(occupied), max(512, span + 2 * max(64, span // 4)))
+        origin = min(max(0, (start + stop - extent) // 2), len(occupied) - extent)
+        return slice(origin, origin + extent)
+
+    return bounds(noise[0].any(dim=1)), bounds(noise[0].any(dim=0))
+
+
 def inpaint_anima(
     model, vae, positive, negative, image, mask, *,
     seed=0, steps=24, cfg=4.0, sampler_name="euler", scheduler="simple",
-    denoise=0.8, grow=0, feather=0, invert_mask=False,
+    denoise=0.8, grow=0, feather=0, invert_mask=False, edit_area="full",
     model_patch=None, strength=1.0, start_percent=0.0, end_percent=1.0,
 ):
     """Return the original-size composite and the exact alpha used for it."""
     if not 0.01 <= denoise <= 1.0:
         raise ValueError("Set inpaint denoise between 0.01 and 1.")
     noise, alpha = _prepare_mask(image, mask, grow, feather, invert_mask)
-    height, width = image.shape[1:3]
+    rows, cols = _edit_window(noise, edit_area)
+    source = image[:, rows, cols, :3].movedim(-1, 1)
+    noise = noise[:, rows, cols]
+    original_size = source.shape[-2:]
+    if edit_area == "crop_detail" and max(original_size) < 1024:
+        scale = min(2.0, 1024 / max(original_size))
+        size = tuple(round(side * scale) for side in original_size)
+        source = F.interpolate(source, size=size, mode="bilinear", align_corners=False)
+        noise = F.interpolate(noise.unsqueeze(1), size=size, mode="nearest-exact").squeeze(1)
+    height, width = source.shape[-2:]
     padding = (0, -width % 32, 0, -height % 32)
-    pixels = F.pad(image[..., :3].movedim(-1, 1), padding, mode="replicate").movedim(1, -1)
+    pixels = F.pad(source, padding, mode="replicate").movedim(1, -1)
     noise = F.pad(noise, padding, mode="replicate")
 
     if model_patch is not None:
@@ -91,8 +118,12 @@ def inpaint_anima(
     if decoded.shape != pixels.shape:
         raise ValueError("Decoded size differs from the input. Connect the matching Anima VAE.")
     edited = decoded[:, :height, :width].to(image)
-    weight = alpha.unsqueeze(-1).to(image)
-    rgb = image[..., :3]
+    if edited.shape[1:3] != original_size:
+        edited = F.interpolate(
+            edited.movedim(-1, 1).float(), size=original_size, mode="bilinear", align_corners=False, antialias=True,
+        ).movedim(1, -1).to(image)
+    weight = alpha[:, rows, cols].unsqueeze(-1).to(image)
+    rgb = image[:, rows, cols, :3]
     result = image.clone()
-    result[..., :3] = torch.where(weight > 0, torch.lerp(rgb, edited, weight), rgb)
+    result[:, rows, cols, :3] = torch.where(weight > 0, torch.lerp(rgb, edited, weight), rgb)
     return result, alpha

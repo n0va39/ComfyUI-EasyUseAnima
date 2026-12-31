@@ -128,3 +128,43 @@ export function aioModelProfile(family = "anima") {
     // Saved foreign/future identities remain inspectable; no capability is assumed.
     || { family, label: String(family), capabilities: {} });
 }
+
+
+// Inspect only submitted links. Muted nodes and reroutes have already been resolved.
+export function aioImageInputIssue(output) {
+  const upstream = (link) => Array.isArray(link) ? output?.[link[0]] : null;
+  for (const node of Object.values(output ?? {})) {
+    const family = AIO_GENERATOR_MODEL_PROFILES[node?.class_type]?.family;
+    if (!family) continue;
+    const inputs = node.inputs ?? {};
+    const hook = upstream(inputs.aio_hook);
+    const model = upstream(inputs.easy_use_anima_input)?.inputs?.unet_name;
+    const filename = typeof model === "string" ? model.split(/[\\/]/).pop()?.toLowerCase() : "";
+    const snap = hook?.class_type === "EasyMossSnapRefHook"
+      && !(hook.inputs?.character_strength === 0 && hook.inputs?.style_strength === 0);
+    const drawing = inputs.line_art != null;
+    const regions = inputs.color_map != null;
+    if (drawing && regions) return "image.oneControl";
+    if (snap && (drawing || regions)) return "image.separate";
+    if (snap && (family !== "moss_image" || filename?.startsWith("moss_image_sft_"))) return "image.needBase";
+    if (drawing && filename?.startsWith("moss_image_base_")) return "image.needSft";
+    if (["EasyAnimaControlHook", "EasyAnimaSnapRefHook", "EasyAnimaIPAdapterHook"].includes(hook?.class_type)
+        && family !== "anima") return "image.needAnima";
+    if (hook?.class_type === "EasyAnimaControlHook" && hook.inputs?.stage === "first_pass"
+        && upstream(inputs.inpaint)?.inputs?.mode === "external") return "image.noFirstPass";
+    let s = inputs.generation_settings;
+    if (typeof s === "string") {
+      try { s = JSON.parse(s); } catch { continue; }
+    }
+    if (!s || Array.isArray(s)) continue;
+    const enc = s.moss_encoding ?? {};
+    const usingL32 = enc.layer && enc.layer !== "off";
+    const neg = (s.negpip?.mode ?? "off") !== "off";
+    const mix = s.artist_mix?.mode ?? "off";
+    if (family === "moss_image" && (((usingL32 || enc.prompt_weight) && neg)
+        || (enc.prompt_weight && !["off", "prompt"].includes(mix)))) return "info.mossConflict";
+    if (drawing && (neg || mix !== "off" || usingL32 || enc.prompt_weight)) return "image.lineConflict";
+    if (inputs.reference_image && mix !== "off") return "image.kreaConflict";
+  }
+  return "";
+}

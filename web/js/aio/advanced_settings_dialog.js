@@ -226,10 +226,15 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
       "Advanced generation options stay in a popup and are serialized as versioned settings."
     );
 
-    const makeSubsection = (title) => {
-      const section = document.createElement("div");
-      section.className = "easyuse-anima-aio-subsection";
-      section.append(Object.assign(document.createElement("h4"), { textContent: aioStaticText(title) }));
+    /** @param {string} title @param {boolean} [expanded] */
+    const makeSubsection = (title, expanded = undefined) => {
+      const folded = expanded !== undefined;
+      const section = folded ? document.createElement("details") : document.createElement("div");
+      section.className = "easyuse-anima-aio-subsection" + (folded ? " easyuse-anima-aio-fold" : "");
+      if (folded) Object.assign(section, { open: !!expanded });
+      section.append(Object.assign(document.createElement(folded ? "summary" : "h4"), {
+        textContent: aioStaticText(title),
+      }));
       return section;
     };
     const modelSettings = modelSettingsEditor?.create(settings);
@@ -267,11 +272,7 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
       const strength = field(conditioning, "MOSS Weight Strength", numberInput(saved.strength, "0.05"), "tip.mossStrength");
       strength.min = "0";
       strength.max = "4";
-      const warning = document.createElement("div");
-      warning.className = "easyuse-anima-aio-warning";
-      warning.setAttribute("aria-live", "polite");
-      conditioning.append(warning);
-      return { layer, weight, strength, warning };
+      return { layer, weight, strength };
     })() : null;
     body.append(conditioning);
 
@@ -289,7 +290,7 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     auraShift.max = String(GENERATOR_NUMERIC_LIMITS.auraFlowShift.max);
 
     const daveLabel = `DAVE (${profile.label})`;
-    const dave = makeSubsection(daveLabel);
+    const dave = makeSubsection(daveLabel, !!settings.model_patches.dave.enabled);
     const daveEnabled = field(dave, "Use DAVE", checkbox(settings.model_patches.dave.enabled), "tip.daveEnabled");
     const daveMask = field(dave, "Mask", textInput(settings.model_patches.dave.mask || "auto"), "tip.daveMask");
     const daveStrength = field(dave, "DAVE strength", numberInput(settings.model_patches.dave.strength ?? 0.30, "0.01"), "tip.daveStrength");
@@ -393,8 +394,8 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     detailEnabled.addEventListener("change", refreshDetail);
     refreshDetail();
 
-    const safePag = makeSubsection("Anima Safe PAG");
     const safePagSettings = settings.model_patches.safe_pag || DEFAULT_GENERATION_SETTINGS.model_patches.safe_pag;
+    const safePag = makeSubsection("Anima Safe PAG", !!safePagSettings.enabled);
     const safePagEnabled = field(safePag, "Use Safe PAG", checkbox(safePagSettings.enabled), "tip.safePagEnabled");
     const safePagStageScope = (
       safePagSettings.stage_scope
@@ -487,7 +488,10 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     safePagRescale.min = "0";
     safePagRescale.max = "1";
 
-    const kj = makeSubsection("Optimization");
+    const kj = makeSubsection("Optimization", !!(
+      settings.model_patches.kj.fp16_accumulation || settings.model_patches.kj.torch_compile.enabled
+      || settings.model_patches.kj.sage_attention !== "disabled"
+    ));
     const kjPatches = document.createElement("div");
     kj.append(kjPatches);
     const fp16Accum = field(kjPatches, "KJNodes FP16 accum", checkbox(settings.model_patches.kj.fp16_accumulation), "tip.kjFp16Accum");
@@ -669,9 +673,10 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     modelPatches.append(detail, dave, safePag, kj, modelWarning);
     body.append(modelPatches);
 
-    const artistMix = document.createElement("section");
-    artistMix.className = "easyuse-anima-aio-section full";
-    artistMix.append(Object.assign(document.createElement("h3"), { textContent: aioStaticText("Artist Mix") }));
+    const artistMix = document.createElement("details");
+    artistMix.className = "easyuse-anima-aio-section full easyuse-anima-aio-fold";
+    artistMix.open = !["off", "prompt_data"].includes(settings.artist_mix.mode);
+    artistMix.append(Object.assign(document.createElement("summary"), { textContent: aioStaticText("Artist Mix") }));
     const artistMode = field(
       artistMix,
       "Mode",
@@ -1065,10 +1070,9 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
           }
         }
       }
-      if (!capabilities.negpip || !capabilities.dave || !capabilities.safePag) {
-        modelWarning.hidden = false;
-        modelWarning.textContent = aioFormat("text.modelUnsupported", { model: profile.label });
-      }
+      dave.hidden = !capabilities.dave && !daveEnabled.checked;
+      safePag.hidden = !capabilities.safePag && !safePagEnabled.checked;
+      conditioning.hidden = !moss && !capabilities.negpip && negpipMode.value === "off";
     };
     const guardToggle = (control, dependencyKey, backend) => {
       if (control.checked && !optionalDependencyAvailable(dependencyKey)) {
@@ -1124,26 +1128,41 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     const apply = document.createElement("button");
     apply.className = "primary";
     apply.textContent = aioText("button.apply");
-    actions.append(cancel, apply);
-    if (moss) {
-      const refreshMoss = () => {
+    const imageWarning = document.createElement("div");
+    imageWarning.className = "easyuse-anima-aio-warning";
+    imageWarning.setAttribute("aria-live", "polite");
+    actions.append(imageWarning, cancel, apply);
+    const refreshConflicts = () => {
+      const linked = (name) => node.inputs?.some((input) => input.name === name && input.link != null);
+      const line = linked("line_art");
+      const mix = artistMode.value !== "off";
+      let issue = "";
+      if (moss) {
         moss.strength.disabled = !moss.weight.checked;
-        const conflict = (moss.layer.value !== "off" || moss.weight.checked) && negpipMode.value !== "off";
+        moss.strength.parentElement.hidden = !moss.weight.checked;
+        const encoded = moss.layer.value !== "off" || moss.weight.checked;
+        const neg = negpipMode.value !== "off";
         const mixConflict = moss.weight.checked && !["off", "prompt"].includes(artistMode.value);
-        apply.disabled = conflict || mixConflict;
-        moss.warning.hidden = !apply.disabled;
-        moss.warning.textContent = apply.disabled ? aioText("info.mossConflict") : "";
-      };
-      for (const control of [moss.layer, moss.weight, negpipMode, artistMode]) {
-        control.addEventListener("change", refreshMoss);
+        if ((encoded && neg) || mixConflict) issue = "info.mossConflict";
+        if (line && (encoded || neg || mix)) issue = "image.lineConflict";
       }
-      refreshMoss();
+      if (linked("reference_image") && mix) issue = "image.kreaConflict";
+      apply.disabled = !!issue;
+      imageWarning.hidden = !issue;
+      imageWarning.textContent = issue ? aioText(issue) : "";
+      if (issue && mix) artistMix.open = true;
+    };
+    for (const control of [moss?.layer, moss?.weight, negpipMode, artistMode]) {
+      control?.addEventListener("change", refreshConflicts);
     }
+    refreshConflicts();
     cancel.addEventListener("click", () => {
       recommendationClosed = true;
       backdrop.remove();
     });
     apply.addEventListener("click", () => {
+      refreshConflicts();
+      if (apply.disabled) return;
       refreshDetail();
       if (!detailWarning.hidden) {
         detailMore.open = true;

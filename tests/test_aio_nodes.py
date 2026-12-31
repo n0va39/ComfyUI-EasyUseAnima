@@ -412,7 +412,7 @@ class AIONodeContractTests(unittest.TestCase):
         )
         self.assertEqual(
             list(input_types["optional"]),
-            ["lora_stack", "aio_hook"],
+            ["lora_stack", "aio_hook", "reference_image"],
         )
 
     def test_generator_change_key_forces_only_nonfixed_seed_execution(self):

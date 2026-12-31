@@ -16,6 +16,8 @@ ComfyUI 한국어 화면에 표시되는 이름입니다. 노드 이름을 누�
 | 세 모델의 파일과 CLIP 유형 고르기 | [Easy Use Anima Input](anima-aio-generator.ko.md) |
 | Anima로 생성하고 확대·보정·저장 설정하기 | [AiO Generator (Anima)](anima-aio-generator.ko.md#anima) |
 | MOSS로 생성하고 L32나 문구 가중치 써 보기 | [AiO Generator (MOSS)](anima-aio-generator.ko.md#moss) |
+| 일반 KSampler에서 MOSS 레이어 선택 | [MOSS L32 텍스트 인코딩](moss-text-encode.ko.md) |
+| 일반 KSampler에서 문구만 강조하거나 L32와 함께 쓰기 | [MOSS 문구 가중치 + L32](moss-text-encode.ko.md#문구-가중치를-쓸-때) |
 | Turbo 기본 설정으로 Krea2 이미지 만들기 | [AiO Generator (Krea2)](anima-aio-generator.ko.md#krea2) |
 
 ## 프롬프트 작성과 재사용
@@ -38,11 +40,13 @@ ComfyUI 한국어 화면에 표시되는 이름입니다. 노드 이름을 누�
 
 | 하고 싶은 일 | 노드 |
 | --- | --- |
+| MOSS Base에서 인물·화풍 참조하기 | [MOSS SnapRef 훅](anima-aio-generator.ko.md#moss-snapref) |
 | Anima 생성 단계별로 인물·화풍 참조하기 | [Anima SnapRef 참조](easy-anima-snapref.ko.md) |
 | Anima 첫 생성에 IP-Adapter 이미지 적용하기 | [Easy Anima IP-Adapter 훅](anima-ipadapter-hook.ko.md) |
 | 선화·포즈·단색 영역 맵으로 구도 제어하기 | [Anima ControlNet (LLLite) · AiO 훅](easy-use-anima-control.ko.md) |
 | 외부 이미지나 1차·Highres 결과에서 일부만 다시 그리기 | [Anima AiO 인페인트 · Anima 인페인트](easy-use-anima-inpaint.ko.md) |
 | 머리카락, 옷, 배경의 묘사량 조절하기 | [Easy Use Detail Daemon](easy-use-detail-daemon.ko.md) |
+| Krea2 이미지 참조와 MOSS 선화·영역 맵 | [Krea2 Reference / MOSS Line Art](visual-reference.ko.md) |
 | Anima·MOSS에서 후반 네거티브 계산 줄이기 | [Easy Use CFG Cutoff / Hook](easy-use-cfg-cutoff.ko.md) |
 | 모델에 내장 Safe PAG 적용하기 | [Easy Anima Safe PAG](easy-anima-safe-pag.ko.md) |
 | 일반 문장과 작가 태그를 분리해서 혼합하기 | [Anima Artist Mix Conditioning](anima-artist-mix-conditioning.ko.md) |

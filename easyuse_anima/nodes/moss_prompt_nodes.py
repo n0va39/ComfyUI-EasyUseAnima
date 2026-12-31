@@ -207,6 +207,50 @@ class EasyUseKrea2PromptStudio(EasyUseMossPromptStudioAdvanced):
         return super().build(width, height, "[]", advanced_fields)
 
 
+class EasyUseKrea2ReferenceEncode:
+    DESCRIPTION = "Experimental. Read one picture with Qwen3-VL, then condition Krea2 on the caption states."
+    CATEGORY = "EasyUse Anima/Prompt"
+    FUNCTION = "encode"
+    RETURN_TYPES = ("CONDITIONING",)
+    RETURN_NAMES = ("positive",)
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "clip": ("CLIP",), "image": ("IMAGE",),
+            "text": ("STRING", {"multiline": True, "dynamicPrompts": False}),
+        }}
+
+    def encode(self, clip, image, text):
+        from ..aio.conditioning import krea_reference_context
+
+        return (krea_reference_context(clip, text, image),)
+
+
+class EasyUseMossLineartEncode:
+    DESCRIPTION = (
+        "Experimental. Encode both prompts with one SFT control drawing. "
+        "Load the line art control LoRA on MODEL separately. Use white lines on black."
+    )
+    CATEGORY = "EasyUse Anima/Prompt"
+    FUNCTION = "encode"
+    RETURN_TYPES = ("CONDITIONING", "CONDITIONING")
+    RETURN_NAMES = ("positive", "negative")
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "clip": ("CLIP",), "vae": ("VAE",), "image": ("IMAGE",),
+            "prompt": ("STRING", {"multiline": True, "dynamicPrompts": False}),
+            "negative_prompt": ("STRING", {"multiline": True, "dynamicPrompts": False}),
+        }}
+
+    def encode(self, clip, vae, image, prompt, negative_prompt):
+        from ..aio.conditioning import moss_lineart_pair
+
+        return moss_lineart_pair(clip, vae, prompt, negative_prompt, image)
+
+
 class EasyUsePromptEnhancerSettings:
     DESCRIPTION = (
         "Place between MOSS or Krea2 Prompt Studio and Easy Use Anima Input. "

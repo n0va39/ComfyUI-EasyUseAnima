@@ -21,8 +21,11 @@ from .nodes.image_nodes import (
 from .nodes.image_output_nodes import EasyUseAnimaImageMetadata, EasyUseAnimaSaveImage
 from .nodes.ipadapter_nodes import EasyAnimaIPAdapterHook
 from .nodes.lora_nodes import EasyUseAnimaLoraPreset
+from .nodes.moss_encoding_nodes import EasyUseMossL32TextEncode, EasyUseMossPromptWeight
 from .nodes.moss_prompt_nodes import (
     EasyUseKrea2PromptStudio,
+    EasyUseKrea2ReferenceEncode,
+    EasyUseMossLineartEncode,
     EasyUseMossPromptStudio,
     EasyUseMossPromptStudioAdvanced,
     EasyUsePromptEnhancerSettings,
@@ -49,7 +52,7 @@ from .nodes.regional_nodes import (
     EasyUseAnimaRegionalConditioning,
 )
 from .nodes.safe_pag_nodes import EasyAnimaSafePAG
-from .nodes.snapref_nodes import EasyAnimaSnapRefHook
+from .nodes.snapref_nodes import EasyAnimaSnapRefHook, EasyMossSnapRefHook
 from .nodes.wildcard_nodes import EasyUseAnimaWildcard, EasyUseAnimaWildcardLora
 
 NODE_CLASS_MAPPINGS = {
@@ -63,12 +66,17 @@ NODE_CLASS_MAPPINGS = {
     "EasyUseAnimaAIOInpaint": EasyUseAnimaAIOInpaint,
     "EasyUseAnimaInpaint": EasyUseAnimaInpaint,
     "EasyAnimaSnapRefHook": EasyAnimaSnapRefHook,
+    "EasyMossSnapRefHook": EasyMossSnapRefHook,
     "EasyUseAnima29BLoraStackLoader": EasyUseAnima29BLoraStackLoader,
     "EasyUseAnimaAIOGenerator": EasyUseAnimaAIOGenerator,
     "EasyUseMossAIOGenerator": EasyUseMossAIOGenerator,
+    "EasyUseMossL32TextEncode": EasyUseMossL32TextEncode,
+    "EasyUseMossPromptWeight": EasyUseMossPromptWeight,
     "EasyUseMossPromptStudio": EasyUseMossPromptStudio,
     "EasyUseMossPromptStudioAdvanced": EasyUseMossPromptStudioAdvanced,
     "EasyUseKrea2PromptStudio": EasyUseKrea2PromptStudio,
+    "EasyUseKrea2ReferenceEncode": EasyUseKrea2ReferenceEncode,
+    "EasyUseMossLineartEncode": EasyUseMossLineartEncode,
     "EasyUsePromptEnhancerSettings": EasyUsePromptEnhancerSettings,
     "EasyUseKrea2AIOGenerator": EasyUseKrea2AIOGenerator,
     "EasyUseAnimaAIOHookCombine": EasyUseAnimaAIOHookCombine,
@@ -107,12 +115,17 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "EasyUseAnimaAIOInpaint": "Anima AiO Inpaint",
     "EasyUseAnimaInpaint": "Easy Use Anima Inpaint",
     "EasyAnimaSnapRefHook": "Easy Anima SnapRef",
+    "EasyMossSnapRefHook": "Easy MOSS SnapRef Hook",
     "EasyUseAnima29BLoraStackLoader": "Anima 2.9B LoRA Stack Loader",
     "EasyUseAnimaAIOGenerator": "AiO Generator (Anima)",
     "EasyUseMossAIOGenerator": "AiO Generator (MOSS)",
+    "EasyUseMossL32TextEncode": "Easy Use MOSS L32 Text Encode",
+    "EasyUseMossPromptWeight": "Easy Use MOSS Prompt Weight + L32",
     "EasyUseMossPromptStudio": "MOSS Prompt Studio",
     "EasyUseMossPromptStudioAdvanced": "MOSS Prompt Studio Advanced",
     "EasyUseKrea2PromptStudio": "Krea2 Prompt Studio",
+    "EasyUseKrea2ReferenceEncode": "Easy Use Krea2 Reference Text Encode (Experimental)",
+    "EasyUseMossLineartEncode": "Easy Use MOSS Line Art Encode (Experimental)",
     "EasyUsePromptEnhancerSettings": "Prompt Enhancer Settings (PE)",
     "EasyUseKrea2AIOGenerator": "AiO Generator (Krea2)",
     "EasyUseAnimaAIOHookCombine": "Anima AiO Hook Combine",

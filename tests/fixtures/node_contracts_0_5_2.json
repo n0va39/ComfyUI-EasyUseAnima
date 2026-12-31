@@ -793,6 +793,17 @@
         {
           "entries": [
             {
+              "config": {
+                "default": "full"
+              },
+              "name": "edit_area",
+              "type": [
+                "full",
+                "crop",
+                "crop_detail"
+              ]
+            },
+            {
               "config": {},
               "name": "image",
               "type": "IMAGE"
@@ -990,6 +1001,17 @@
               "config": {},
               "name": "model_patch",
               "type": "MODEL_PATCH"
+            },
+            {
+              "config": {
+                "default": "full"
+              },
+              "name": "edit_area",
+              "type": [
+                "full",
+                "crop",
+                "crop_detail"
+              ]
             }
           ],
           "name": "optional"
@@ -1053,6 +1075,83 @@
               },
               "name": "image_4",
               "type": "IMAGE"
+            }
+          ],
+          "name": "optional"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "aio_hook"
+      ],
+      "return_types": [
+        "EASYUSE_ANIMA_AIO_HOOK"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/AiO/Extensions",
+      "class_name": "EasyMossSnapRefHook",
+      "display_name": "Easy MOSS SnapRef Hook",
+      "function": "build",
+      "id": "EasyMossSnapRefHook",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {
+                "lazy": true
+              },
+              "name": "image",
+              "type": "IMAGE"
+            },
+            {
+              "config": {},
+              "name": "adapter",
+              "type": [
+                "snapref_moss_v4.safetensors",
+                "snapref_moss_v4_fp8.safetensors"
+              ]
+            },
+            {
+              "config": {
+                "default": 1.0,
+                "max": 2.0,
+                "min": 0.0,
+                "step": 0.05
+              },
+              "name": "character_strength",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": 0.0,
+                "max": 2.0,
+                "min": 0.0,
+                "step": 0.05
+              },
+              "name": "style_strength",
+              "type": "FLOAT"
+            },
+            {
+              "config": {},
+              "name": "background",
+              "type": [
+                "keep",
+                "auto",
+                "remove"
+              ]
+            }
+          ],
+          "name": "required"
+        },
+        {
+          "entries": [
+            {
+              "config": {
+                "lazy": true
+              },
+              "name": "mask",
+              "type": "MASK"
             }
           ],
           "name": "optional"
@@ -1254,6 +1353,16 @@
               },
               "name": "aio_hook",
               "type": "EASYUSE_ANIMA_AIO_HOOK"
+            },
+            {
+              "config": {},
+              "name": "line_art",
+              "type": "IMAGE"
+            },
+            {
+              "config": {},
+              "name": "color_map",
+              "type": "IMAGE"
             }
           ],
           "name": "optional"
@@ -1269,6 +1378,115 @@
         "IMAGE",
         "LATENT",
         "STRING"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/Prompt",
+      "class_name": "EasyUseMossL32TextEncode",
+      "display_name": "Easy Use MOSS L32 Text Encode",
+      "function": "encode",
+      "id": "EasyUseMossL32TextEncode",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "clip",
+              "type": "CLIP"
+            },
+            {
+              "config": {
+                "default": "",
+                "dynamicPrompts": false,
+                "multiline": true
+              },
+              "name": "text",
+              "type": "STRING"
+            },
+            {
+              "config": {
+                "default": "L32 + α = 1.23"
+              },
+              "name": "layer",
+              "type": [
+                "Off",
+                "L32",
+                "L32 + α = 1.23"
+              ]
+            }
+          ],
+          "name": "required"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "positive"
+      ],
+      "return_types": [
+        "CONDITIONING"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/Prompt",
+      "class_name": "EasyUseMossPromptWeight",
+      "display_name": "Easy Use MOSS Prompt Weight + L32",
+      "function": "encode",
+      "id": "EasyUseMossPromptWeight",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "model",
+              "type": "MODEL"
+            },
+            {
+              "config": {},
+              "name": "clip",
+              "type": "CLIP"
+            },
+            {
+              "config": {
+                "default": "",
+                "dynamicPrompts": false,
+                "multiline": true
+              },
+              "name": "text",
+              "type": "STRING"
+            },
+            {
+              "config": {
+                "default": "Off"
+              },
+              "name": "layer",
+              "type": [
+                "Off",
+                "L32",
+                "L32 + α = 1.23"
+              ]
+            },
+            {
+              "config": {
+                "default": 1.0,
+                "max": 4.0,
+                "min": 0.0,
+                "step": 0.05
+              },
+              "name": "strength",
+              "type": "FLOAT"
+            }
+          ],
+          "name": "required"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "model",
+        "positive"
+      ],
+      "return_types": [
+        "MODEL",
+        "CONDITIONING"
       ]
     },
     {
@@ -1507,6 +1725,99 @@
     },
     {
       "category": "EasyUse Anima/Prompt",
+      "class_name": "EasyUseKrea2ReferenceEncode",
+      "display_name": "Easy Use Krea2 Reference Text Encode (Experimental)",
+      "function": "encode",
+      "id": "EasyUseKrea2ReferenceEncode",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "clip",
+              "type": "CLIP"
+            },
+            {
+              "config": {},
+              "name": "image",
+              "type": "IMAGE"
+            },
+            {
+              "config": {
+                "dynamicPrompts": false,
+                "multiline": true
+              },
+              "name": "text",
+              "type": "STRING"
+            }
+          ],
+          "name": "required"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "positive"
+      ],
+      "return_types": [
+        "CONDITIONING"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/Prompt",
+      "class_name": "EasyUseMossLineartEncode",
+      "display_name": "Easy Use MOSS Line Art Encode (Experimental)",
+      "function": "encode",
+      "id": "EasyUseMossLineartEncode",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "clip",
+              "type": "CLIP"
+            },
+            {
+              "config": {},
+              "name": "vae",
+              "type": "VAE"
+            },
+            {
+              "config": {},
+              "name": "image",
+              "type": "IMAGE"
+            },
+            {
+              "config": {
+                "dynamicPrompts": false,
+                "multiline": true
+              },
+              "name": "prompt",
+              "type": "STRING"
+            },
+            {
+              "config": {
+                "dynamicPrompts": false,
+                "multiline": true
+              },
+              "name": "negative_prompt",
+              "type": "STRING"
+            }
+          ],
+          "name": "required"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "positive",
+        "negative"
+      ],
+      "return_types": [
+        "CONDITIONING",
+        "CONDITIONING"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/Prompt",
       "class_name": "EasyUsePromptEnhancerSettings",
       "display_name": "Prompt Enhancer Settings (PE)",
       "function": "configure",
@@ -1641,6 +1952,11 @@
               },
               "name": "aio_hook",
               "type": "EASYUSE_ANIMA_AIO_HOOK"
+            },
+            {
+              "config": {},
+              "name": "reference_image",
+              "type": "IMAGE"
             }
           ],
           "name": "optional"

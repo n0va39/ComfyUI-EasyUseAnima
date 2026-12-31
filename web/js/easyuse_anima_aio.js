@@ -26,7 +26,7 @@ import { aioCreateProfileSettingsRuntime } from "./aio/profile_settings_runtime.
 import { aioCreateGeneratorPanelRuntime } from "./aio/generator_panel_runtime.js";
 import {
   AIO_GENERATOR_MODEL_PROFILES, AIO_MODEL_CAPABILITY_SPECS,
-  aioGeneratorModelProfile, aioModelProfile, aioUpdateModelCapabilities,
+  aioGeneratorModelProfile, aioModelProfile, aioUpdateModelCapabilities, aioImageInputIssue,
 } from "./aio/model_profiles.js";
 import { createAioSeedTransaction } from "./aio/executed_seed_runtime.js";
 import { aioCreateStageSettingsDialogs } from "./aio/stage_settings_dialogs.js";
@@ -247,7 +247,7 @@ const AIO_TEXT = {
     "dialog.input.title": "Easy Use Anima Input Settings",
     "dialog.input.subtitle": "Advanced resource options are saved internally with the workflow.",
     "dialog.sampler.title": "Sampler Details",
-    "dialog.sampler.subtitle": "Choose one of three sampler paths. Missing optional node packs are locked before queue execution.",
+    "dialog.sampler.subtitle": "Choose a sampler for this model. Unavailable modes show the required node pack.",
     "dialog.highres.title": "Highres Settings",
     "dialog.highres.subtitle": "Image scaling and Highres resampling settings are saved with the node.",
     "dialog.detailer.title": "Detailer Settings",
@@ -260,7 +260,7 @@ const AIO_TEXT = {
     "dialog.save.title": "Save Options",
     "dialog.save.subtitle": "EasyUse native output saves A1111 metadata and ComfyUI workflows in PNG, JPEG, and WebP.",
     "dialog.advanced.title": "Advanced Options",
-    "dialog.advanced.subtitle": "Advanced generation options stay in a popup and are serialized as versioned settings.",
+    "dialog.advanced.subtitle": "Adjust prompt encoding, detail and acceleration. Open a section to tune it.",
     "section.loaderOptions": "Loader Options",
     "section.baseParameters": "Base Parameters",
     "section.samplerBackend": "Sampler Backend",
@@ -421,6 +421,16 @@ const AIO_TEXT = {
     "tip.mossWeight": "Use (red coat:1.3), (fog:0.5) or [rain|snow:-1]. Each alternative adds one text encoding.",
     "tip.mossStrength": "0–4. At 0 phrase multipliers are neutral. Blend offsets still apply.",
     "info.mossConflict": "Turn off NegPip for L32 or prompt weights. With prompt weights, set Artist Mix to Off or Prompt.",
+    "image.oneControl": "Connect either line art or a region map to MOSS. Disconnect the other input.",
+    "image.separate": "Run SnapRef and drawing controls in separate MOSS passes. Disconnect one input.",
+    "image.needBase": "Select MOSS-Image Base in Input and connect SnapRef to MOSS AiO.",
+    "image.needSft": "Choose MOSS-Image SFT in Input for line art.",
+    "image.needAnima": "Connect this hook to Anima AiO.",
+    "image.noFirstPass": "External inpaint skips the first pass. Disconnect the first-pass hook or use model_patch on Inpaint.",
+    "image.lineConflict": "For line art, turn off L32, Prompt Weight, NegPip and Artist Mix.",
+    "image.kreaConflict": "Turn off Artist Mix or disconnect the Krea2 reference.",
+    "image.advanced": "Advanced",
+    "image.review": "Check AiO connections",
     "field.daveStages": "DAVE stages",
     "field.daveFirstPass": "First pass",
     "field.daveHighres": "Highres",
@@ -631,7 +641,7 @@ const AIO_TEXT = {
     "dialog.input.title": "Easy Use Anima Input 설정",
     "dialog.input.subtitle": "고급 리소스 옵션은 워크플로우 내부 설정으로 저장됩니다.",
     "dialog.sampler.title": "샘플러 상세 설정",
-    "dialog.sampler.subtitle": "세 가지 샘플러 경로 중 하나를 선택합니다. 없는 선택 의존성은 큐 실행 전에 잠깁니다.",
+    "dialog.sampler.subtitle": "모델에 맞는 샘플러를 고르세요. 사용할 수 없는 모드에는 필요한 노드 팩이 표시됩니다.",
     "dialog.highres.title": "Highres 설정",
     "dialog.highres.subtitle": "이미지 확대와 Highres 재샘플링 설정이 노드에 저장됩니다.",
     "dialog.detailer.title": "디테일러 설정",
@@ -644,7 +654,7 @@ const AIO_TEXT = {
     "dialog.save.title": "저장 옵션",
     "dialog.save.subtitle": "EasyUse 네이티브 출력은 PNG, JPEG, WebP에 A1111 메타데이터와 ComfyUI 워크플로우를 저장합니다.",
     "dialog.advanced.title": "고급 옵션",
-    "dialog.advanced.subtitle": "고급 생성 옵션은 팝업에서 관리되며 버전이 있는 설정으로 저장됩니다.",
+    "dialog.advanced.subtitle": "프롬프트 해석, 디테일, 가속 옵션을 조절합니다. 필요한 항목만 펼쳐 보세요.",
     "section.loaderOptions": "로드 옵션",
     "section.baseParameters": "기본 파라미터",
     "section.samplerBackend": "샘플러 백엔드",
@@ -805,6 +815,16 @@ const AIO_TEXT = {
     "tip.mossWeight": "(빨간 코트:1.3), (안개:0.5), [비|눈:-1]처럼 작성합니다. 혼합할 문장마다 인코딩합니다.",
     "tip.mossStrength": "0~4 범위입니다. 0이면 문구 가중치가 중립이 되며 대괄호 혼합 편향은 유지됩니다.",
     "info.mossConflict": "L32나 문구 가중치를 쓰려면 NegPip을 끄세요. 문구 가중치를 쓸 때는 Artist Mix를 off 또는 prompt로 설정하세요.",
+    "image.oneControl": "MOSS 선화와 영역 맵 중 하나만 연결하세요.",
+    "image.separate": "MOSS SnapRef와 선화·영역 맵은 따로 실행하세요. 한쪽 연결을 해제하세요.",
+    "image.needBase": "Input에서 MOSS-Image Base를 선택하고 SnapRef를 MOSS AiO에 연결하세요.",
+    "image.needSft": "선화는 Input에서 MOSS-Image SFT를 선택하세요.",
+    "image.needAnima": "이 훅은 Anima AiO에 연결하세요.",
+    "image.noFirstPass": "외부 이미지 인페인트는 첫 생성을 건너뜁니다. 첫 생성 전용 훅을 빼거나 인페인트의 model_patch를 사용하세요.",
+    "image.lineConflict": "선화 사용 중에는 L32, 문구 가중치, NegPip, Artist Mix를 끄세요.",
+    "image.kreaConflict": "Artist Mix를 끄거나 Krea2 참조 이미지를 분리하세요.",
+    "image.advanced": "심화",
+    "image.review": "AiO 연결 확인",
     "field.daveStages": "DAVE 적용 단계",
     "field.daveFirstPass": "1차 생성",
     "field.daveHighres": "Highres",
@@ -974,6 +994,16 @@ const AIO_TEXT = {
     "tip.mossWeight": "(赤いコート:1.3)、(霧:0.5)、[雨|雪:-1] のように記述します。混合する文ごとにエンコードします。",
     "tip.mossStrength": "0～4。0 でも角括弧の混合バイアスは適用されます。",
     "info.mossConflict": "L32 または重みを使う場合は NegPip をオフにしてください。重みを使う場合は Artist Mix を off または prompt にしてください。",
+    "image.oneControl": "MOSS の線画か領域マップの片方を外してください。",
+    "image.separate": "MOSS SnapRef と線画・領域マップは別々に実行してください。",
+    "image.needBase": "Input で MOSS-Image Base を選び、MOSS AiO に接続してください。",
+    "image.needSft": "線画には MOSS-Image SFT を選択してください。",
+    "image.needAnima": "このフックは Anima AiO に接続してください。",
+    "image.noFirstPass": "外部画像では初回生成が省略されます。フックを外すか Inpaint の model_patch を使ってください。",
+    "image.lineConflict": "線画では L32、重み、NegPip、Artist Mix をオフにしてください。",
+    "image.kreaConflict": "Artist Mix をオフにするか Krea2 の参照画像を外してください。",
+    "image.advanced": "詳細",
+    "image.review": "AiO の接続を確認",
     "label.seed": "シード",
     "label.steps": "ステップ",
     "label.cfg": "CFG",
@@ -1128,6 +1158,16 @@ const AIO_TEXT = {
     "tip.mossWeight": "例如 (红色外套:1.3)、(雾:0.5) 或 [雨|雪:-1]。混合时分别编码每个句子。",
     "tip.mossStrength": "范围为 0–4。设为 0 时短语权重无效，方括号混合偏置仍生效。",
     "info.mossConflict": "使用 L32 或短语权重时请关闭 NegPip。使用短语权重时请将 Artist Mix 设为 off 或 prompt。",
+    "image.oneControl": "MOSS 线稿和区域图只能连接一项。",
+    "image.separate": "请分开运行 MOSS SnapRef 和线稿或区域图。",
+    "image.needBase": "请在 Input 中选择 MOSS-Image Base，并连接 MOSS AiO。",
+    "image.needSft": "线稿请在 Input 中选择 MOSS-Image SFT。",
+    "image.needAnima": "请将此挂钩连接到 Anima AiO。",
+    "image.noFirstPass": "外部重绘跳过首轮生成。请断开首轮挂钩或使用重绘节点的 model_patch。",
+    "image.lineConflict": "使用线稿时请关闭 L32、提示词权重、NegPip 和 Artist Mix。",
+    "image.kreaConflict": "请关闭 Artist Mix 或断开 Krea2 参考图。",
+    "image.advanced": "高级",
+    "image.review": "检查 AiO 连接",
     "label.seed": "种子",
     "label.steps": "步数",
     "label.cfg": "CFG",
@@ -1351,6 +1391,14 @@ const AIO_TOOLTIP_TEXT = {
     "tip.spectrumCompat": "Compatibility policy for Spectrum patch behavior. Conservative is safest for mixed sampler setups.",
     "tip.correctionsEnabled": "Enables Spectrum advanced corrections such as DCW, SMC-CFG, CFG++, and FSG.",
     "tip.dcwMode": "Auto requires a calibrator. Spectrum may use manual DCW if it is unavailable.",
+    "text.xattnGain": "Strength",
+    "text.xattnBand": "Minimum σ",
+    "text.xattnNorm": "Normalization",
+    "text.xattnAmount": "Normalization strength",
+    "text.xattnNeutral": "1× (off)",
+    "text.xattnHint": "Try 1.5 for missing details. Higher values can also change framing. Set strength to 1 to turn it off.",
+    "text.spectrumAdapter": "Advanced can load its adapter even at zero weight.",
+    "text.spectrumAuto": "Auto DCW needs calibration weights.",
     "warning.dcwAutoWarmup": "Spectrum Advanced needs at least 7 warmup steps for Auto DCW. Applying or running will raise this value to 7.",
     "tip.dcwLambda": "DCW correction strength.",
     "tip.dcwBand": "Frequency band mask used by DCW correction.",
@@ -1475,7 +1523,7 @@ const AIO_TOOLTIP_TEXT = {
     "moss.stage.highres": "Highres",
     "moss.stage.detailer": "디테일러",
     "moss.stage.upscale": "업스케일",
-    "moss.prompt.routing": "일반 입력용입니다. MOSS Studio를 연결하면 Studio의 배치와 칸별 PE 선택을 우선합니다.",
+    "moss.prompt.routing": "MOSS Studio를 연결하면 그곳에서 선택한 박스와 PE 설정을 사용합니다.",
     "moss.prompt.mode": "프롬프트 모드",
     "moss.prompt.original": "원본 프롬프트",
     "moss.prompt.enhance": "텍스트 프롬프트 확장",
@@ -1523,6 +1571,14 @@ const AIO_TOOLTIP_TEXT = {
     "tip.spectrumCompat": "Spectrum patch 호환성 정책입니다. conservative가 혼합 샘플러 구성에서 가장 안전합니다.",
     "tip.correctionsEnabled": "DCW, SMC-CFG, CFG++, FSG 같은 Spectrum 고급 보정을 켭니다.",
     "tip.dcwMode": "Auto에는 자동 보정기가 필요합니다. 없으면 Spectrum이 수동 보정을 사용할 수 있습니다.",
+    "text.xattnGain": "강도",
+    "text.xattnBand": "최소 σ",
+    "text.xattnNorm": "정규화",
+    "text.xattnAmount": "정규화 강도",
+    "text.xattnNeutral": "1× (꺼짐)",
+    "text.xattnHint": "소품이 빠질 때 1.5부터 시도하세요. 값을 높이면 구도도 바뀔 수 있습니다. 1로 돌리면 꺼집니다.",
+    "text.spectrumAdapter": "Advanced는 강도 0에서도 어댑터를 불러올 수 있습니다.",
+    "text.spectrumAuto": "DCW 자동 보정에는 보정 파일이 필요합니다.",
     "warning.dcwAutoWarmup": "Spectrum 고급 샘플러의 DCW auto에는 웜업이 최소 7단계 필요합니다. 적용하거나 실행하면 7로 조정합니다.",
     "tip.dcwLambda": "DCW correction 강도입니다.",
     "tip.dcwBand": "DCW correction에 사용할 frequency band mask입니다.",
@@ -1697,6 +1753,14 @@ const AIO_TOOLTIP_TEXT = {
     "tip.spectrumCompat": "Spectrum patch の互換性ポリシーです。混在構成では conservative が最も安全です。",
     "tip.correctionsEnabled": "DCW、SMC-CFG、CFG++、FSG などの Spectrum 高度補正を有効化します。",
     "tip.dcwMode": "Auto には自動補正器が必要です。利用できない場合、Spectrum は手動補正を使用することがあります。",
+    "text.xattnGain": "強度",
+    "text.xattnBand": "最小 σ",
+    "text.xattnNorm": "正規化",
+    "text.xattnAmount": "正規化の強さ",
+    "text.xattnNeutral": "1× (オフ)",
+    "text.xattnHint": "小物が抜けるときは 1.5 を試してください。構図も変わることがあります。1 でオフになります。",
+    "text.spectrumAdapter": "Advanced は強度 0 でもアダプターを読み込む場合があります。",
+    "text.spectrumAuto": "自動 DCW には補正ファイルが必要です。",
     "warning.dcwAutoWarmup": "Spectrum Advanced の DCW auto ではウォームアップが最低 7 ステップ必要です。適用または実行時に 7 に調整します。",
     "tip.dcwLambda": "DCW correction の強度です。",
     "tip.dcwBand": "DCW correction で使う frequency band mask です。",
@@ -1861,6 +1925,14 @@ const AIO_TOOLTIP_TEXT = {
     "tip.spectrumCompat": "Spectrum patch 兼容策略。混合采样器配置中 conservative 最安全。",
     "tip.correctionsEnabled": "启用 DCW、SMC-CFG、CFG++、FSG 等 Spectrum 高级校正。",
     "tip.dcwMode": "Auto 需要自动校准器。不可用时，Spectrum 可能改用手动校正。",
+    "text.xattnGain": "强度",
+    "text.xattnBand": "最低 σ",
+    "text.xattnNorm": "归一化",
+    "text.xattnAmount": "归一化强度",
+    "text.xattnNeutral": "1× (关闭)",
+    "text.xattnHint": "遗漏物品时可尝试 1.5。更高的值也可能改变构图。设为 1 即可关闭。",
+    "text.spectrumAdapter": "即使强度为 0，Advanced 也可能加载适配器。",
+    "text.spectrumAuto": "自动 DCW 需要校准文件。",
     "warning.dcwAutoWarmup": "Spectrum 高级采样器的 DCW auto 至少需要 7 步预热。应用或运行时将调至 7 步。",
     "tip.dcwLambda": "DCW correction 强度。",
     "tip.dcwBand": "DCW correction 使用的 frequency band mask。",
@@ -2094,7 +2166,7 @@ const AIO_STATIC_TEXT_KEYS = {
   "Easy Use Anima Input Settings": "dialog.input.title",
   "Advanced resource options are saved internally with the workflow.": "dialog.input.subtitle",
   "Sampler Details": "dialog.sampler.title",
-  "Choose one of three sampler paths. Missing optional node packs are locked before queue execution.": "dialog.sampler.subtitle",
+  "Choose a sampler path for the selected model family. Unavailable paths show their required node pack.": "dialog.sampler.subtitle",
   "Highres Settings": "dialog.highres.title",
   "Image scaling, highres resampling, and Spectrum optimization are saved with the node.": "dialog.highres.subtitle",
   "Image scaling and Highres resampling settings are saved with the node.": "dialog.highres.subtitle",
@@ -2600,6 +2672,43 @@ function ensureStyle() {
       border-radius: 8px;
       font: 13px "Segoe UI", sans-serif;
     }
+    .easyuse-anima-aio-dialog:has(.easyuse-anima-aio-fold) {
+      height: auto;
+      max-height: min(940px, calc(100vh - 48px));
+    }
+    .easyuse-anima-aio-dialog:has(.easyuse-anima-aio-fold) .easyuse-anima-aio-body {
+      align-content: start;
+    }
+    .easyuse-anima-aio-dialog .easyuse-anima-aio-actions {
+      border-top: 1px solid #334049;
+      align-items: center;
+      padding-top: 12px;
+    }
+    .easyuse-anima-aio-dialog .easyuse-anima-aio-actions .easyuse-anima-aio-warning {
+      margin: 0 auto 0 0;
+    }
+    .easyuse-anima-aio-dialog .easyuse-anima-aio-actions button:disabled {
+      opacity: .48;
+      cursor: not-allowed;
+    }
+    .easyuse-anima-aio-dialog .easyuse-anima-aio-actions button,
+    .easyuse-anima-aio-dialog .easyuse-anima-aio-close {
+      flex: none;
+      white-space: nowrap;
+    }
+    .easyuse-anima-aio-dialog-alert .easyuse-anima-aio-body:empty,
+    .easyuse-anima-aio-dialog-alert .easyuse-anima-aio-close,
+    .easyuse-anima-aio-field[hidden] { display: none; }
+    .easyuse-anima-aio-dialog-alert header p {
+      color: #d3e1e9;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+    .easyuse-anima-aio-dialog p.easyuse-anima-aio-hint {
+      color: #aebfce;
+      line-height: 1.45;
+      margin: 12px 0;
+    }
     .easyuse-anima-aio-dialog.easyuse-anima-aio-dialog-compact {
       width: min(480px, calc(100vw - 48px));
       height: auto;
@@ -2687,6 +2796,18 @@ function ensureStyle() {
     }
     .easyuse-anima-aio-section .easyuse-anima-aio-node-stage-mini-header h3 {
       margin: 0;
+    }
+    details.easyuse-anima-aio-fold > summary {
+      cursor: pointer;
+      padding: 8px 2px;
+      color: var(--input-text, #dfedfa);
+      font-weight: 600;
+    }
+    details.easyuse-anima-aio-fold > summary::marker {
+      color: #83c9c1;
+    }
+    details.easyuse-anima-aio-fold[open] > summary {
+      margin-bottom: 6px;
     }
     .easyuse-anima-aio-subsection.hidden {
       display: none;
@@ -2983,9 +3104,9 @@ function ensureStyle() {
         transform: rotate(360deg);
       }
     }
-    .easyuse-anima-aio-node-profile-button {
+    .easyuse-anima-aio-node-card-actions .easyuse-anima-aio-node-profile-button {
       max-width: 76px;
-      min-width: 44px;
+      min-width: 52px;
       flex: 0 1 auto;
       overflow: hidden;
       padding-left: 7px;
@@ -2994,7 +3115,7 @@ function ensureStyle() {
     }
     .easyuse-anima-aio-node-main {
       display: grid;
-      grid-template-columns: 260px minmax(0, 1fr);
+      grid-template-columns: 278px minmax(0, 1fr);
       gap: 8px;
       flex: 1 1 0%;
       min-width: 0;
@@ -3035,6 +3156,12 @@ function ensureStyle() {
       justify-content: space-between;
       gap: 8px;
       margin: 0 0 8px;
+    }
+    .easyuse-anima-aio-node-card-actions .easyuse-anima-aio-advanced-button {
+      flex: none;
+      padding: 2px 6px;
+      color: #b7e4de;
+      border-color: #496363;
     }
     .easyuse-anima-aio-node-card-title {
       min-width: 0;
@@ -4826,9 +4953,17 @@ function installAioSeedRuntime() {
       owner: AIO_SEED_TRANSACTION_OWNER,
       queueHost: api,
       graphHost,
-      beforeQueue: () => aioSeedTransaction.captureQueue(
-        aioListAttachedGeneratorNodes(app.graph, isGeneratorGraphNode),
-      ),
+      beforeQueue: ({ args }) => {
+        const issue = aioImageInputIssue(args?.[1]?.output);
+        if (issue) {
+          const message = aioText(issue);
+          void generatorProfileDialogs.alert(message, "warn", aioText("image.review"));
+          throw new Error(message);
+        }
+        return aioSeedTransaction.captureQueue(
+          aioListAttachedGeneratorNodes(app.graph, isGeneratorGraphNode),
+        );
+      },
       afterQueue: (context) => aioSeedTransaction.acceptQueue(
         context.callbackState,
         context,

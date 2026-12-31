@@ -27,7 +27,9 @@ from ..prompt.data import (
 )
 from . import legacy_upscale as _upscale
 from .anima_edit import AnimaEdit
-from .conditioning import _aio_usdu_conditioning
+from .conditioning import (
+    _aio_usdu_conditioning, encode_generation_pair, validate_visual_connections, validate_visual_input,
+)
 from .first_pass_cache import (
     _aio_first_pass_cache_key,
     _get_aio_first_pass_cache,
@@ -90,7 +92,7 @@ from .model_profiles import (
     validate_aio_model_resources,
     validate_aio_model_settings,
 )
-from .moss_encoding import MossPositiveCLIP, active_moss_encoding, moss_weight_model
+from .moss_encoding import active_moss_encoding, moss_weight_model
 from .moss_features import prepare_moss_input
 from .negpip import (
     _aio_negpip_execution_prompts,
@@ -474,7 +476,7 @@ def _run_aio_generation_pipeline(
     lora_stack=None,
     workflow_prompt=None,
     extra_pnginfo=None,
-    unique_id=None, aio_hook=None, *, inpaint=None,
+    unique_id=None, aio_hook=None, *, inpaint=None, visual=None,
 ):
     if settings["mode"] != "txt2img":
         raise RuntimeError("[EasyUseAnima] AiO Generator draft currently supports txt2img only.")
@@ -485,6 +487,7 @@ def _run_aio_generation_pipeline(
     validate_aio_model_settings(settings, aio_hook=aio_hook)
     validate_aio_model_resources(family, context)
     generation_config, prepared_aio_hook = _aio_generation_config_from_dict(settings), prepare_aio_hook(aio_hook)
+    validate_visual_connections(settings, context, prepared_aio_hook, visual, edit)
     moss = active_moss_encoding(generation_config) if family == "moss_image" else None
     prompt_data, effective_lora_stack = _prepare_aio_prompt_loras(context["prompt_data"], lora_stack, normalize_prompt_data=_normalize_prompt_data)
     prompt_data, moss_prompt_metadata = prepare_moss_input(prompt_data, settings)
@@ -497,6 +500,8 @@ def _run_aio_generation_pipeline(
         metadata_prompt, metadata_negative_prompt, width, height,
     ) = _advanced_outputs_from_prompt_data(prompt_data)
     validate_aio_model_dimensions(family, width, height)
+    if visual is not None:
+        validate_visual_input(visual, settings, moss, width, height, effective_lora_stack)
     negative_prompt = _conditioning_negative_prompt(
         prompt_data, negative_prompt, quality_neg, use_anima_mod_guidance,
         use_negative_anima_mod_guidance, settings["mod_guidance"]["mode"],
@@ -510,7 +515,8 @@ def _run_aio_generation_pipeline(
     will_run_postprocess = _as_bool(settings["postprocess"].get("enabled"), False)
     cache_scope = str(unique_id or id(generator))
     hook_stages = {point.stage for hook in prepared_aio_hook for point in hook.points}
-    first_pass_cache_key = None if edit is None and AioStage.FIRST_PASS in hook_stages else _aio_first_pass_cache_key(
+    bypass_cache = visual is not None or (edit is None and AioStage.FIRST_PASS in hook_stages)
+    first_pass_cache_key = None if bypass_cache else _aio_first_pass_cache_key(
         cache_scope=cache_scope,
         context=context,
         prompt_data=prompt_data,
@@ -543,21 +549,11 @@ def _run_aio_generation_pipeline(
         try:
             model_lineage_base, clip = apply_aio_negpip(model_with_lora, clip, negpip_mode)
             execution_prompts = _aio_negpip_execution_prompts(positive_prompt, negative_prompt, negpip_mode)
-            execution_positive, negative_execution_prompt, _derived_negative_contribution = execution_prompts
             model_lineage_base = moss_weight_model(model_lineage_base, moss)
-            positive_clip = MossPositiveCLIP(clip, moss) if moss else clip
-            if family == "moss_image" and settings["artist_mix"]["mode"] == "off":
-                positive = _encode_with_comfy_clip(positive_clip, execution_positive)
-            else:
-                positive = _encode_prompt_data_positive_conditioning(
-                    positive_clip, prompt_data, positive_prompt,
-                    positive_execution_suffix=_derived_negative_contribution,
-                    **{f"artist_mix_{key}": settings["artist_mix"][key] for key in (
-                        "mode", "start_percent", "strength_scale", "style_gain", "rms_scale_cap",
-                        "exact_top_k", "cluster_count", "dominant_isolation", "dominant_threshold",
-                    )},
-                )
-            negative = _encode_with_comfy_clip(clip, negative_execution_prompt)
+            positive, negative = encode_generation_pair(
+                clip, vae, prompt_data, positive_prompt, execution_prompts, settings, moss, visual,
+                _encode_with_comfy_clip, _encode_prompt_data_positive_conditioning,
+            )
         except BaseException:
             if model_lineage_base is not model_with_lora:
                 _cleanup_aio_ephemeral_model(model_lineage_base, base_model)
@@ -635,6 +631,8 @@ def _run_aio_generation_pipeline(
     model_patches_by_stage = {stage: [] for stage in ("first_pass", "highres", "detailer", "upscale")}
     model_patches_by_stage["first_pass"] = list(stage_models.patch_ids("first_pass"))
     generation_state.metadata["model_patches_by_stage"] = model_patches_by_stage
+    if visual is not None:
+        generation_state.metadata["visual_reference"] = visual[0]
     if moss_prompt_metadata is not None:
         generation_state.metadata["moss_prompt"] = dict(moss_prompt_metadata, used_prompt=positive_prompt)
     if moss:

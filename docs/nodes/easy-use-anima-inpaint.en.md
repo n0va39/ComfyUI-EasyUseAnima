@@ -8,7 +8,7 @@ Paint the part of one image you want to change. To recolor a jacket, paint the j
 
 Keep the [Studio → Input → AiO](anima-aio-generator.en.md#anima) connections. Connect `inpaint` from **Anima AiO Inpaint** to `inpaint` on **AiO Generator (Anima)**. Disconnect this input to return to ordinary generation.
 
-- **Existing image** — Select `external` and connect the image and mask from **Load Image**. AiO edits the source in place of first-pass generation, then runs Highres and the remaining enabled stages.
+- **Existing image** — Select `external` and connect the image and mask from **Load Image**. AiO edits the source in place of first-pass generation, then runs Highres and the remaining enabled stages. Disconnect first-pass-only control hooks. Connect inpaint LLLite weights to the editor’s `model_patch`.
 - **Intermediate image** — Choose `capture_first_pass` or `capture_highres` and queue once. AiO returns a preview and stops at that stage. Keep Highres enabled to capture or resume a Highres result.
 - **Redraw** — On the inpaint node, open **Edit mask**, paint the area and click **Apply**. The mode changes to `inpaint`. Queue again. To use an external MASK instead, clear the strokes, connect a matching-size MASK and select `inpaint`. Use one mask source at a time.
 - **Proceed unchanged** — Select `continue` and queue again to resume with the captured image and latent. Processing starts after the captured stage. A Highres capture skips the Highres pass on resume.
@@ -20,6 +20,18 @@ Leave `edit_prompt` blank to use the Studio positive conditioning. Text entered 
 The server retains up to four captures in memory with a combined image and latent limit of 512 MiB. New captures evict the oldest entries as needed. Saved strokes and preview details cannot restore a missing source. Capture again after a server restart, eviction or node replacement. Save a separate image and use `external` for longer-term reuse.
 
 Keep the same editor and generator, model, LoRAs, Studio prompts, dimensions and first-pass sampling settings. Auto-changing generation seeds revert to the captured seed on resume. Highres captures also check Highres and model patch settings. If the source settings have changed, restore them or capture again.
+
+## Refine small details
+
+On either inpaint node, mask an eye or a hair ornament and set **edit_area** to `crop_detail`. If an object changes size or a hand moves, try `crop` or `full`.
+
+| Edit area | How it works |
+| --- | --- |
+| `full` (default) | Keep the whole image in view while editing the mask. |
+| `crop` | Edit a crop around the mask at the original resolution. |
+| `crop_detail` | Enlarge a crop by up to 2× when its long edge is below 1024 px, then shrink it back. |
+
+One crop covers all strokes. Growth and feathering use source pixels. The composite keeps the original dimensions and every pixel outside the applied mask.
 
 ## Edit with a standalone node
 

@@ -10,28 +10,28 @@ import {
 const strings = {
   en: {
     pe: "AiO rewrites the checked fields together for each scene or box. Studio keeps the originals.",
-    box: "BBox name",
+    box: "BBox name", restore: "Restore deleted box", hint: "Alt+click cycles overlaps · Shift+drag draws on top",
     draw: "Drag to draw a region", add: "+ Region", remove: "Delete", region: "Region",
     object: "Object", character: "Character", text: "Text", desc: "Describe this region",
     words: "Exact text to render, including line breaks", palette: "Colors (optional)", color: "Add color",
   },
   ko: {
     pe: "같은 장면이나 박스에서 체크한 칸을 모아 다듬습니다. Studio에는 원문이 남습니다.",
-    box: "BBox 이름",
+    box: "BBox 이름", restore: "삭제한 박스 복원", hint: "Alt+클릭으로 겹친 박스 선택 · Shift+드래그로 겹쳐 그리기",
     draw: "드래그해서 영역을 그리세요", add: "+ 영역", remove: "삭제", region: "영역",
     object: "사물", character: "인물", text: "글자", desc: "이 영역의 모습과 특징",
     words: "줄바꿈을 포함해 그림에 넣을 글자", palette: "색상 (선택)", color: "색상 추가",
   },
   ja: {
     pe: "同じシーンやボックスで選択した欄をまとめて書き換えます。原文は Studio に残ります。",
-    box: "BBox 名",
+    box: "BBox 名", restore: "削除した枠を復元", hint: "Alt+クリックで重なった枠を選択 · Shift+ドラッグで重ねて描画",
     draw: "ドラッグして領域を描画", add: "+ 領域", remove: "削除", region: "領域",
     object: "物体", character: "人物", text: "文字", desc: "この領域の説明",
     words: "改行を含めて描画する文字", palette: "配色（任意）", color: "色を追加",
   },
   zh: {
     pe: "AiO 会合并改写同一场景或区域中勾选的内容。Studio 保留原文。",
-    box: "BBox 名称",
+    box: "BBox 名称", restore: "恢复已删除的框", hint: "Alt+点击切换重叠区域 · Shift+拖动叠加绘制",
     draw: "拖动绘制区域", add: "+ 区域", remove: "删除", region: "区域",
     object: "物体", character: "人物", text: "文字", desc: "描述该区域",
     words: "要绘制的文字，保留换行", palette: "配色（可选）", color: "添加颜色",
@@ -50,6 +50,8 @@ const style = peStyle + `
 .eua-moss :is(button,select) {cursor:pointer; height:30px}
 .eua-moss button:hover:not(:disabled), .eua-moss button[aria-pressed=true] {background:#23598a; color:white}
 .eua-moss button:disabled {opacity:.45}
+.eua-moss .box-hint {font-size:11px; color:var(--descrip-text,#b5c5dc); text-align:center; overflow-wrap:anywhere}
+.eua-moss .restore-box {font-size:17px; padding:0 6px; color:#84dcb6}
 .eua-moss .stage {display:grid; place-items:center; grid-template: minmax(0,1fr) / minmax(0,1fr); flex:1; min-height:110px; contain:size; background:#15191f; border-radius:7px; overflow:hidden}
 .eua-moss canvas {width:auto; height:auto; max-width:100%; max-height:100%; touch-action:none; cursor:crosshair; outline:1px solid #657384; background:radial-gradient(#465163 1px,transparent 1px) center / 14px 14px #242b36}
 .eua-moss textarea {flex:1; resize:none; height:54px; box-sizing:border-box}
@@ -83,6 +85,16 @@ export function hideMossWidget(node, name) {
   return field;
 }
 
+// Sort the hits only. The saved array order determines output ordering and box numbers.
+function pickBox(boxes, point, active, cycle) {
+  const hits = boxes.map((box, index) => ({ box, index, area: box.width * box.height }))
+    .filter(item => maskContainsPoint(item.box, point))
+    .sort((a, b) => a.area - b.area || b.index - a.index);
+  if (!hits.length) return -1;
+  const current = cycle ? hits.findIndex(item => item.index === active) : -1;
+  return hits[(current + 1) % hits.length].index;
+}
+
 /** @param {any} node @param {any} [advanced] */
 export function createMossBoxes(node, advanced = null) {
   const colors = mossColors;
@@ -114,9 +126,15 @@ export function createMossBoxes(node, advanced = null) {
   const kind = element(tools, "select", t("region"));
   for (const key of ["object", "character", "text"]) kind.add(new Option(t(key), key));
   const remove = element(tools, "button", t("remove"));
+  const restore = element(tools, "button", t("restore"));
+  restore.className = "restore-box";
+  restore.textContent = "↶";
   const stage = element(root, "div");
   stage.className = "stage";
   const canvas = element(stage, "canvas", t("draw"));
+  const hint = element(root, "small");
+  hint.className = "box-hint";
+  hint.textContent = t("hint");
   const fields = element(root, "div");
   const desc = element(fields, advanced ? "input" : "textarea", t(advanced ? "box" : "desc"));
   if (advanced) desc.placeholder = t("box");
@@ -128,10 +146,16 @@ export function createMossBoxes(node, advanced = null) {
   const words = element(fields, "textarea", t("words"));
   const palette = element(root, "div");
 
+  const deleted = [];
   let boxes = [];
   let active = -1;
   let drawing = false;
   let drag = null;
+
+  function label(box, i) {
+    const name = (box.name || box.desc || box.text || "").trim().replace(/\s+/g, " ");
+    return [i + 1, t(box.type), name].filter(Boolean).join(" · ");
+  }
 
   function paint() {
     const w = widget("width").value;
@@ -148,40 +172,61 @@ export function createMossBoxes(node, advanced = null) {
       ctx.textAlign = "center";
       ctx.fillText(t("draw"), width / 2, height / 2, width * 0.9);
     }
-    boxes.forEach((box, i) => {
+    const size = Math.max(16, Math.min(54, Math.round(width * 12 / (canvas.clientWidth || 320))));
+    ctx.font = "bold " + size + "px system-ui";
+    function drawBox(box, i) {
       const rect = geometryToCanvasRect(box, width, height);
       const color = colors[i % colors.length];
-      ctx.fillStyle = color + "38";
+      ctx.fillStyle = color + "30";
       ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
-      ctx.lineWidth = i === active ? 4 : 2;
+      ctx.lineWidth = i === active ? 5 : 2;
       ctx.strokeStyle = i === active ? "#fff" : color;
       ctx.strokeRect(rect.x, rect.y, rect.width, rect.height);
+      const text = Array.from(label(box, i).slice(0, 48));
+      let badge = text.slice(0, 22).join("") + (text.length > 22 ? "…" : "");
+      const limit = Math.max(rect.width - 10, size * 2);
+      if (ctx.measureText(badge).width + 18 > limit) badge = (i + 1) + " · " + t(box.type);
+      if (ctx.measureText(badge).width + 18 > limit) badge = String(i + 1);
+      const badgeWidth = ctx.measureText(badge).width + 18;
+      const x = Math.max(0, Math.min(width - badgeWidth, rect.x + 4));
+      const y = Math.max(0, Math.min(height - size - 12, rect.y + 4));
       ctx.fillStyle = color;
-      ctx.fillRect(rect.x + 4, rect.y + 4, 44, 36);
+      ctx.fillRect(x, y, badgeWidth, size + 12);
       ctx.fillStyle = "#111827";
-      ctx.textAlign = "center";
-      ctx.fillText(String(i + 1), rect.x + 26, rect.y + 31);
-    });
+      ctx.textAlign = "left";
+      ctx.fillText(badge, x + 9, y + size + 3);
+    }
+    boxes.forEach((box, i) => { if (i !== active) drawBox(box, i); });
+    if (boxes[active]) drawBox(boxes[active], active);
     if (boxes[active]) drawMaskHandles(ctx, boxes[active], width, height);
   }
 
-  function commit() {
+  function commit(updateLinks = null) {
     const value = JSON.stringify(boxes);
     if (storage.value === value) return;
-    storage.value = value;
-    onStorageChange?.call(storage, value);
+    // One graph edit covers both widgets. A cancelled drag never enters the history.
+    node.graph?.beforeChange?.();
+    try {
+      updateLinks?.();
+      storage.value = value;
+      onStorageChange?.call(storage, value);
+    } finally {
+      node.graph?.afterChange?.();
+    }
     node.setDirtyCanvas(true, true);
   }
 
   function refresh() {
     const box = boxes[active];
     list.replaceChildren(...boxes.map((b, i) => new Option(
-      (i + 1) + " · " + (b.name || b.desc || b.text || t(b.type)), String(i),
+      label(b, i), String(i),
     )));
     if (!boxes.length) list.add(new Option(t("draw"), ""));
     list.selectedIndex = Math.max(0, active);
     list.disabled = kind.disabled = remove.disabled = !box;
     fields.hidden = palette.hidden = !box;
+    restore.hidden = !deleted.length;
+    hint.hidden = !boxes.length;
     add.setAttribute("aria-pressed", String(drawing));
     if (box) {
       kind.value = box.type;
@@ -213,9 +258,20 @@ export function createMossBoxes(node, advanced = null) {
   add.onclick = () => { drawing = !drawing; refresh(); };
   remove.onclick = () => {
     const [removed] = boxes.splice(active, 1);
-    advanced?.remove(removed.id);
+    const entry = { box: removed, index: active, links: [] };
+    deleted.push(entry);
+    if (deleted.length > 32) deleted.shift();
     active = Math.min(active, boxes.length - 1);
-    commit();
+    commit(() => { entry.links = advanced?.remove(removed.id) || []; });
+    refresh();
+  };
+  restore.onclick = () => {
+    const entry = deleted.pop();
+    if (!entry) return;
+    active = entry.index;
+    boxes.splice(active, 0, entry.box);
+    drawing = false;
+    commit(() => advanced?.restore(entry.box.id, entry.links));
     refresh();
   };
   desc.oninput = words.oninput = event => {
@@ -223,26 +279,27 @@ export function createMossBoxes(node, advanced = null) {
     if (advanced) box.name = desc.value;
     else box.desc = desc.value;
     box.text = words.value;
-    list.options[active].text = (active + 1) + " · " + (box.name || box.desc || box.text || t(box.type));
+    list.options[active].text = label(box, active);
+    paint();
     if (advanced && event.target === desc) advanced.rename(box);
+    if (advanced && event.target === words) advanced.select(boxes, box);
     commit();
   };
   root.addEventListener("pointerdown", e => e.stopPropagation());
   root.addEventListener("keydown", e => e.stopPropagation());
   canvas.onpointerdown = e => {
-    if (e.button !== 0 || drag) return;
+    if (e.button !== 0 || drag || !e.isPrimary) return;
     const start = canvasPoint(canvas, e);
     const force = drawing || e.shiftKey;
-    const handle = !force && boxes[active] && hitTestMaskHandle(boxes[active], start);
-    let hit = -1;
-    if (handle) hit = active;
-    else if (!force) {
-      hit = boxes.length - 1;
-      while (hit >= 0 && !maskContainsPoint(boxes[hit], start)) hit--;
+    const handle = !force && !e.altKey && boxes[active] && hitTestMaskHandle(boxes[active], start);
+    const hit = force ? -1 : handle ? active : pickBox(boxes, start, active, e.altKey);
+    if (e.altKey && !force) {
+      if (hit >= 0) { active = hit; refresh(); }
+      return;
     }
     const previous = active;
     active = hit < 0 ? boxes.length : hit;
-    drag = { start, handle, original: boxes[active], previous };
+    drag = { start, handle, original: boxes[active], previous, pointer: e.pointerId, x: e.clientX, y: e.clientY };
     canvas.setPointerCapture(e.pointerId);
     if (hit >= 0) refresh();
   };
@@ -254,6 +311,9 @@ export function createMossBoxes(node, advanced = null) {
       canvas.style.cursor = handle ? handle + "-resize" : over ? "move" : "crosshair";
       return;
     }
+    if (e.pointerId !== drag.pointer) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 3) return;
+    drag.moved = true;
     const { start, handle, original } = drag;
     const dx = p.x - start.x, dy = p.y - start.y;
     const shape = !original ? normalizeGeometry({
@@ -264,10 +324,10 @@ export function createMossBoxes(node, advanced = null) {
       : { ...shape, type: "object", desc: "", text: "", palette: [] };
     paint();
   };
-  canvas.onpointerup = canvas.onpointercancel = e => {
-    if (!drag) return;
+  canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
+    if (!drag || e.pointerId !== drag.pointer) return;
     const box = boxes[active];
-    if (e.type === "pointercancel" || !box || (!drag.original && Math.min(box.width, box.height) <= 0.01)) {
+    if (e.type !== "pointerup" || !box || (!drag.original && Math.min(box.width, box.height) <= 0.01)) {
       if (drag.original) boxes[active] = drag.original;
       else boxes.splice(active, 1);
       active = drag.previous;
@@ -278,13 +338,14 @@ export function createMossBoxes(node, advanced = null) {
         box.name = "";
         delete box.desc;
       }
-      commit();
+      if (drag.moved) commit();
     }
     drag = null;
     refresh();
   };
 
   function load() {
+    deleted.length = 0;
     boxes = JSON.parse(storage.value || "[]");
     active = boxes.length ? 0 : -1;
     drag = null;

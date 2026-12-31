@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import unittest
 from pathlib import Path
@@ -71,17 +72,17 @@ def load_dynamic():
         self.assertEqual(analyzer.render_json(first_report), analyzer.render_json(second_report))
         self.assertEqual(analyzer.render_text(first_report), analyzer.render_text(second_report))
 
-    def test_current_registration_module_shape_matches_recorded_baseline(self):
+    def test_registration_lists_only_node_imports_and_public_mappings(self):
         report = analyzer.analyze_path(ROOT / "easyuse_anima" / "registration.py")
 
         self.assertEqual(report["source"], "easyuse_anima/registration.py")
-        self.assertEqual(
-            report["git_blob_sha1"],
-            "33c7e06bd8d3458c4beb025f21091a679f2bb8b1",
-        )
+        source = (ROOT / "easyuse_anima" / "registration.py").read_text(encoding="utf-8")
+        data = source.encode("utf-8")
+        blob = b"blob %d\0" % len(data) + data
+        self.assertEqual(report["git_blob_sha1"], hashlib.sha1(blob).hexdigest())
         self.assertEqual(report["top_level"]["function_count"], 0)
         self.assertEqual(report["top_level"]["class_count"], 0)
-        self.assertEqual(report["line_count"], 143)
+        self.assertEqual(report["line_count"], len(source.splitlines()))
         self.assertEqual(
             [item["name"] for item in report["top_level"]["globals"]],
             [
@@ -90,7 +91,11 @@ def load_dynamic():
                 "__all__",
             ],
         )
-        self.assertEqual(len(report["imports"]), 41)
+        from easyuse_anima.registration import NODE_CLASS_MAPPINGS
+        self.assertCountEqual(
+            [item["name"] for item in report["imports"]],
+            [cls.__name__ for cls in NODE_CLASS_MAPPINGS.values()],
+        )
 
     def test_external_source_label_does_not_expose_parent_directories(self):
         label = analyzer._source_label(Path("Z:/private/user/data/example.py"))

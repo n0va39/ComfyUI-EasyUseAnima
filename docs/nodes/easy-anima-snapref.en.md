@@ -123,4 +123,4 @@ separately. Reference guidance adds an extra evaluation without a reference.
 We also recommend disabling prediction when using reference guidance or USDU
 tile batches of two or more. AiO leaves your settings unchanged.
 
-This hook is specific to Anima. MOSS uses a different node pack and adapter.
+This hook is specific to Anima. For MOSS Base use the separate [MOSS SnapRef hook](anima-aio-generator.en.md#moss-snapref).
