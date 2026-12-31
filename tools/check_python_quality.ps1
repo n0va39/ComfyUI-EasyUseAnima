@@ -95,11 +95,11 @@ try {
         throw "Python import boundary gate failed with exit code $importBoundaryExitCode."
     }
 
-    Write-Host "`n== Python size/complexity ratchet (G-05A) =="
+    Write-Host "`n== Python size review and ownership (G-05A) =="
     & $pythonCommand (Join-Path $PSScriptRoot "check_python_size_complexity.py")
     $sizeComplexityExitCode = $LASTEXITCODE
     if ($sizeComplexityExitCode -ne 0) {
-        throw "Python size/complexity ratchet failed with exit code $sizeComplexityExitCode."
+        throw "Python size review failed with exit code $sizeComplexityExitCode."
     }
 
     Write-Host "`n== Python file-disposition contract (PTC-01) =="

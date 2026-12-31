@@ -69,6 +69,14 @@ links current plans and historical records.
 - Keep `extra.easyuse_anima_workflow` metadata in release workflows current, including `workflow_id`, `language`, `kind`, `release_filename`, and `release_suffix`.
 - Before publishing or syncing, validate workflow JSON syntax, link integrity, and absence of local-only LoRA paths, temporary preview URLs, clipspace image references, or personal test filenames.
 
+### Reviewing Python changes
+
+Use the size report to spot modules that mix responsibilities or functions
+that are difficult to test. Keep related logic together. Extract a helper
+when it gives a behavior a clear owner or removes duplication. Line counts
+alone do not block a change. Keep ownership records valid when moving code.
+Import boundaries, public node sockets and saved workflow checks still apply.
+
 ## Compatibility Rules
 
 - Do not rely on the installed folder name for imports.
