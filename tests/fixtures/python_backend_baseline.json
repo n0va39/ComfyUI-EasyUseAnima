@@ -797,7 +797,7 @@
           {
             "branch": "body",
             "kind": "if",
-            "line": 72,
+            "line": 99,
             "type_checking": false
           }
         ],
@@ -806,7 +806,7 @@
         "conditional": true,
         "imported": ".anima_control:apply_anima_control",
         "kind": "static_from",
-        "line": 73,
+        "line": 100,
         "name": "apply_anima_control",
         "optional": false,
         "requested": ".anima_control",
@@ -28548,6 +28548,24 @@
       },
       {
         "alias": null,
+        "bound_name": "edit_area_input",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".anima_inpaint_nodes:edit_area_input",
+        "kind": "static_from",
+        "line": 5,
+        "name": "edit_area_input",
+        "optional": false,
+        "requested": ".anima_inpaint_nodes",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/anima_edit_nodes.py",
+        "target": "easyuse_anima/nodes/anima_inpaint_nodes.py"
+      },
+      {
+        "alias": null,
         "bound_name": "inpaint_inputs",
         "branch_context": [],
         "classification": "internal",
@@ -28573,7 +28591,7 @@
         "conditional": false,
         "imported": "..aio.anima_edit:EditPlan",
         "kind": "static_from",
-        "line": 47,
+        "line": 48,
         "name": "EditPlan",
         "optional": false,
         "requested": "..aio.anima_edit",
@@ -28609,7 +28627,7 @@
         "conditional": false,
         "imported": "..aio.anima_inpaint:inpaint_anima",
         "kind": "static_from",
-        "line": 57,
+        "line": 65,
         "name": "inpaint_anima",
         "optional": false,
         "requested": "..aio.anima_inpaint",
@@ -55129,21 +55147,37 @@
           },
           {
             "async": false,
-            "end_line": 98,
+            "end_line": 72,
             "kind": "function",
             "line": 57,
-            "loc": 42,
+            "loc": 16,
+            "qualified_name": "_edit_window"
+          },
+          {
+            "async": false,
+            "end_line": 70,
+            "kind": "function",
+            "line": 64,
+            "loc": 7,
+            "qualified_name": "_edit_window.bounds"
+          },
+          {
+            "async": false,
+            "end_line": 129,
+            "kind": "function",
+            "line": 75,
+            "loc": 55,
             "qualified_name": "inpaint_anima"
           }
         ],
         "is_package": false,
-        "loc": 98,
+        "loc": 129,
         "module": "easyuse_anima.aio.anima_inpaint",
-        "normalized_git_blob_sha1": "c320e9598f3bf64aa7197327c6ee609c239030de",
+        "normalized_git_blob_sha1": "ea0adf44087582d04269a7dda73da58bd614a99c",
         "path": "easyuse_anima/aio/anima_inpaint.py",
         "top_level": {
           "class_count": 0,
-          "function_count": 2,
+          "function_count": 3,
           "global_count": 0
         }
       },
@@ -66284,25 +66318,25 @@
         "functions": [
           {
             "async": false,
-            "end_line": 44,
+            "end_line": 45,
             "kind": "method",
             "line": 20,
-            "loc": 25,
+            "loc": 26,
             "qualified_name": "EasyUseAnimaAIOInpaint.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 49,
+            "end_line": 50,
             "kind": "method",
-            "line": 46,
+            "line": 47,
             "loc": 4,
             "qualified_name": "EasyUseAnimaAIOInpaint.build"
           }
         ],
         "is_package": false,
-        "loc": 49,
+        "loc": 50,
         "module": "easyuse_anima.nodes.anima_edit_nodes",
-        "normalized_git_blob_sha1": "046ccf81b88f12e3cd01a4b8263e71ae226b3485",
+        "normalized_git_blob_sha1": "5bb07318b15cd8fd7300a74c36ecfbd6353a34e8",
         "path": "easyuse_anima/nodes/anima_edit_nodes.py",
         "top_level": {
           "class_count": 1,
@@ -66314,37 +66348,45 @@
         "functions": [
           {
             "async": false,
-            "end_line": 24,
+            "end_line": 11,
             "kind": "function",
             "line": 6,
+            "loc": 6,
+            "qualified_name": "edit_area_input"
+          },
+          {
+            "async": false,
+            "end_line": 32,
+            "kind": "function",
+            "line": 14,
             "loc": 19,
             "qualified_name": "inpaint_inputs"
           },
           {
             "async": false,
-            "end_line": 54,
+            "end_line": 62,
             "kind": "method",
-            "line": 41,
+            "line": 49,
             "loc": 14,
             "qualified_name": "EasyUseAnimaInpaint.INPUT_TYPES"
           },
           {
             "async": false,
-            "end_line": 59,
+            "end_line": 67,
             "kind": "method",
-            "line": 56,
+            "line": 64,
             "loc": 4,
             "qualified_name": "EasyUseAnimaInpaint.inpaint"
           }
         ],
         "is_package": false,
-        "loc": 59,
+        "loc": 67,
         "module": "easyuse_anima.nodes.anima_inpaint_nodes",
-        "normalized_git_blob_sha1": "6708ba6ca030d34103e74f96183196bb72b853ad",
+        "normalized_git_blob_sha1": "6aee38e84020efcdbcc0b6fef93c52aa5754958b",
         "path": "easyuse_anima/nodes/anima_inpaint_nodes.py",
         "top_level": {
           "class_count": 1,
-          "function_count": 1,
+          "function_count": 2,
           "global_count": 0
         }
       },

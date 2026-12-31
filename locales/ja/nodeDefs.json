@@ -637,6 +637,10 @@
     "display_name": "Anima AiO インペイント",
     "description": "Anima AiO の inpaint に接続します。外部画像とマスクを使うか、初回生成または Highres の結果を取得して再実行で編集します。",
     "inputs": {
+      "edit_area": {
+        "name": "編集範囲",
+        "tooltip": "full は全体、crop はマスク周辺、crop_detail は小さい範囲を最大2倍に拡大して編集します。出力は元のサイズです。"
+      },
       "mode": {
         "name": "編集モード",
         "tooltip": "external は外部画像とマスクを使います。取得すると実行が終了します。プレビューが失効する前に inpaint で編集するか、continue で編集せずに続けます。"
@@ -713,6 +717,10 @@
     "display_name": "Anima インペイント",
     "description": "元画像 1 枚のマスク領域を Anima で描き直します。4 チャンネルの LLLite パッチは任意です。",
     "inputs": {
+      "edit_area": {
+        "name": "編集範囲",
+        "tooltip": "full は全体、crop はマスク周辺、crop_detail は小さい範囲を最大2倍に拡大して編集します。出力は元のサイズです。"
+      },
       "model": {
         "name": "model"
       },

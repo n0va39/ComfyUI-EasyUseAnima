@@ -637,6 +637,10 @@
     "display_name": "Anima AiO 인페인트",
     "description": "Anima AiO의 inpaint에 연결합니다. 외부 이미지와 마스크를 쓰거나 1차 생성 또는 Highres 결과를 캡처한 뒤 다시 실행해 편집합니다.",
     "inputs": {
+      "edit_area": {
+        "name": "편집 범위",
+        "tooltip": "full은 전체, crop은 마스크 주변, crop_detail은 작은 영역을 최대 2배 확대해 편집합니다. 출력 크기는 원본과 같습니다."
+      },
       "mode": {
         "name": "편집 모드",
         "tooltip": "external은 외부 이미지와 마스크를 사용합니다. 캡처하면 실행이 끝납니다. 미리보기가 만료되기 전에 inpaint로 편집하거나 continue로 편집 없이 이어가세요."
@@ -713,6 +717,10 @@
     "display_name": "Anima 인페인트",
     "description": "원본 이미지 한 장에서 마스크로 지정한 부분을 Anima로 다시 그립니다. 4채널 LLLite 패치는 선택 사항입니다.",
     "inputs": {
+      "edit_area": {
+        "name": "편집 범위",
+        "tooltip": "full은 전체, crop은 마스크 주변, crop_detail은 작은 영역을 최대 2배 확대해 편집합니다. 출력 크기는 원본과 같습니다."
+      },
       "model": {
         "name": "model"
       },

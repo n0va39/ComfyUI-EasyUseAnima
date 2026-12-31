@@ -116,6 +116,31 @@ class AnimaInpaintTests(unittest.TestCase):
             self.run_edit()
         self.encoder.encode.assert_not_called()
 
+    def test_crop_uses_expanded_mask_and_composites_at_source_coordinates(self):
+        self.image = torch.rand(1, 555, 745, 4)
+        self.mask = torch.zeros(1, 555, 745)
+        self.mask[0, 550, 741] = 1
+        for mode, side in (("crop", 512), ("crop_detail", 1024)):
+            with self.subTest(mode=mode):
+                self.decoder.decode.return_value = (torch.ones(1, side, side, 3),)
+                with patch.object(anima_control, "apply_anima_control", return_value="patched") as apply:
+                    result, alpha = self.run_edit(edit_area=mode, grow=2, model_patch="weights")
+                pixels = self.encoder.encode.call_args.args[1]
+                self.assertEqual(pixels.shape, (1, side, side, 3))
+                self.assertTrue(torch.equal(pixels, apply.call_args.args[2]))
+                self.assertEqual(apply.call_args.kwargs["mask"].shape, (1, side, side))
+                self.assertEqual(alpha.sum(), 25)
+                self.assertTrue(torch.equal(result[alpha == 0], self.image[alpha == 0]))
+                self.assertTrue(torch.equal(result[..., 3], self.image[..., 3]))
+                torch.testing.assert_close(result[0, 550, 741, :3], torch.ones(3))
+        self.mask[0, 0, 0] = 1
+        self.decoder.decode.return_value = (torch.ones(1, 576, 768, 3),)
+        result, alpha = self.run_edit(edit_area="crop")
+        self.assertEqual(alpha.sum(), 2)
+        self.assertTrue(torch.equal(result[alpha == 0], self.image[alpha == 0]))
+        with self.assertRaisesRegex(ValueError, "edit area"):
+            self.run_edit(edit_area="invalid")
+
     def test_mismatched_decode_is_not_resized(self):
         self.decoder.decode.return_value = (torch.ones(1, 32, 32, 3),)
         with self.assertRaisesRegex(ValueError, "matching Anima VAE"):

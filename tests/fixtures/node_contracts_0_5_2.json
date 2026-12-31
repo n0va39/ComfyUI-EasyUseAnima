@@ -793,6 +793,17 @@
         {
           "entries": [
             {
+              "config": {
+                "default": "full"
+              },
+              "name": "edit_area",
+              "type": [
+                "full",
+                "crop",
+                "crop_detail"
+              ]
+            },
+            {
               "config": {},
               "name": "image",
               "type": "IMAGE"
@@ -990,6 +1001,17 @@
               "config": {},
               "name": "model_patch",
               "type": "MODEL_PATCH"
+            },
+            {
+              "config": {
+                "default": "full"
+              },
+              "name": "edit_area",
+              "type": [
+                "full",
+                "crop",
+                "crop_detail"
+              ]
             }
           ],
           "name": "optional"

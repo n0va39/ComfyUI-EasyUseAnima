@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .anima_inpaint_nodes import inpaint_inputs
+from .anima_inpaint_nodes import edit_area_input, inpaint_inputs
 
 ANIMA_EDIT = "EASYUSE_ANIMA_EDIT"
 
@@ -36,6 +36,7 @@ class EasyUseAnimaAIOInpaint:
                 "snapshot": ("STRING", {"default": "", "multiline": True, "hidden": True}),
             },
             "optional": {
+                "edit_area": edit_area_input(),
                 "image": ("IMAGE", {"tooltip": "Original image for external mode."}),
                 "mask": ("MASK", {"tooltip": "White marks the area to redraw. Use this or the built-in brush."}),
                 "model_patch": ("MODEL_PATCH", {"tooltip": "Optional four-channel Anima LLLite inpaint patch."}),

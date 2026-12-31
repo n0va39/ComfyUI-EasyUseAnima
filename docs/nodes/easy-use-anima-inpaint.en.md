@@ -21,6 +21,18 @@ The server retains up to four captures in memory with a combined image and laten
 
 Keep the same editor and generator, model, LoRAs, Studio prompts, dimensions and first-pass sampling settings. Auto-changing generation seeds revert to the captured seed on resume. Highres captures also check Highres and model patch settings. If the source settings have changed, restore them or capture again.
 
+## Refine small details
+
+On either inpaint node, mask an eye or a hair ornament and set **edit_area** to `crop_detail`. If an object changes size or a hand moves, try `crop` or `full`.
+
+| Edit area | How it works |
+| --- | --- |
+| `full` (default) | Keep the whole image in view while editing the mask. |
+| `crop` | Edit a crop around the mask at the original resolution. |
+| `crop_detail` | Enlarge a crop by up to 2× when its long edge is below 1024 px, then shrink it back. |
+
+One crop covers all strokes. Growth and feathering use source pixels. The composite keeps the original dimensions and every pixel outside the applied mask.
+
 ## Edit with a standalone node
 
 **Easy Use Anima Inpaint** (`EasyUseAnimaInpaint`) · `EasyUse Anima/Image`

@@ -637,6 +637,10 @@
     "display_name": "Anima AiO 局部重繪",
     "description": "接到 Anima AiO 的 inpaint。可使用外部影像與遮罩，或擷取首次生成或 Highres 的結果，再次執行以編輯。",
     "inputs": {
+      "edit_area": {
+        "name": "编辑范围",
+        "tooltip": "full 处理整图，crop 处理蒙版周围，crop_detail 将小区域最多放大两倍再编辑。输出保持原始尺寸。"
+      },
       "mode": {
         "name": "編輯模式",
         "tooltip": "external 使用外部影像與遮罩。擷取後本次執行結束。預覽到期前可選 inpaint 編輯或選 continue 略過編輯並繼續。"
@@ -713,6 +717,10 @@
     "display_name": "Anima 局部重繪",
     "description": "用 Anima 重繪單張原圖的遮罩區域。可選用四通道 LLLite 補丁。",
     "inputs": {
+      "edit_area": {
+        "name": "编辑范围",
+        "tooltip": "full 处理整图，crop 处理蒙版周围，crop_detail 将小区域最多放大两倍再编辑。输出保持原始尺寸。"
+      },
       "model": {
         "name": "model"
       },
