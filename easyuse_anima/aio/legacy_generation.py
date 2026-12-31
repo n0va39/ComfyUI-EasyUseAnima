@@ -27,7 +27,9 @@ from ..prompt.data import (
 )
 from . import legacy_upscale as _upscale
 from .anima_edit import AnimaEdit
-from .conditioning import _aio_usdu_conditioning, encode_generation_pair, validate_visual_input
+from .conditioning import (
+    _aio_usdu_conditioning, encode_generation_pair, validate_visual_connections, validate_visual_input,
+)
 from .first_pass_cache import (
     _aio_first_pass_cache_key,
     _get_aio_first_pass_cache,
@@ -485,6 +487,7 @@ def _run_aio_generation_pipeline(
     validate_aio_model_settings(settings, aio_hook=aio_hook)
     validate_aio_model_resources(family, context)
     generation_config, prepared_aio_hook = _aio_generation_config_from_dict(settings), prepare_aio_hook(aio_hook)
+    validate_visual_connections(settings, context, prepared_aio_hook, visual, edit)
     moss = active_moss_encoding(generation_config) if family == "moss_image" else None
     prompt_data, effective_lora_stack = _prepare_aio_prompt_loras(context["prompt_data"], lora_stack, normalize_prompt_data=_normalize_prompt_data)
     prompt_data, moss_prompt_metadata = prepare_moss_input(prompt_data, settings)

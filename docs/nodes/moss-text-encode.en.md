@@ -10,7 +10,7 @@
 | Emphasize or soften phrases | Easy Use MOSS Prompt Weight + L32 | Default `Off` |
 | Phrase weights and L32 together | Easy Use MOSS Prompt Weight + L32 | `L32` or `L32 + α = 1.23` |
 
-**Already using AiO?** Keep the existing connections. In [AiO Generator (MOSS)](anima-aio-generator.en.md#moss), open **⋯ → Advanced Options → Conditioning**. Enable MossYume L32 and phrase weights independently. You can skip the standalone nodes.
+**Already using AiO?** Keep the existing connections. In [AiO Generator (MOSS)](anima-aio-generator.en.md#moss), open **Advanced → Conditioning**. Enable MossYume L32 and phrase weights independently. You can skip the standalone nodes.
 
 ## L32 only
 

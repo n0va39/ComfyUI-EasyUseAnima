@@ -8,7 +8,7 @@
 
 [Studio → Input → AiO](anima-aio-generator.ko.md#anima) 연결을 유지하고 **Anima AiO 인페인트**의 `inpaint`를 **AiO Generator (Anima)**의 `inpaint`에 연결하세요. 편집하지 않을 때는 이 연결을 끊습니다.
 
-- **이미 있는 그림**은 `external`을 선택하고 **Load Image**에서 원본과 마스크를 연결합니다. 1차 생성 대신 원본을 편집한 뒤 켜 둔 Highres와 후속 단계를 실행합니다.
+- **이미 있는 그림**은 `external`을 선택하고 **Load Image**에서 원본과 마스크를 연결합니다. 1차 생성 대신 원본을 편집한 뒤 켜 둔 Highres와 후속 단계를 실행합니다. 첫 생성에만 쓰는 ControlNet 훅은 빼고, 인페인트용 LLLite는 편집 노드의 `model_patch`에 연결하세요.
 - **생성 중간 그림**은 `capture_first_pass` 또는 `capture_highres`를 선택하고 한 번 실행합니다. 지정한 단계에서 AiO가 미리보기를 반환하고 멈춥니다. Highres 캡처와 재개에는 Highres를 켜 두세요.
 - **다시 그릴 때**는 인페인트 노드에서 **마스크 편집**을 열고 칠한 뒤 **적용**을 누릅니다. 모드가 `inpaint`로 바뀌면 다시 실행하세요. 외부 MASK를 쓰려면 칠한 획을 초기화하고 같은 크기의 MASK를 연결한 뒤 `inpaint`를 선택합니다. 두 방식은 함께 쓸 수 없습니다.
 - **그대로 진행**하려면 `continue`를 선택하고 다시 실행합니다. 캡처한 이미지와 잠재를 그대로 사용하고 해당 단계 다음부터 진행합니다. Highres까지 캡처했다면 Highres를 반복하지 않습니다.

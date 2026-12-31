@@ -55,7 +55,9 @@ Building your own graph? Connect the `EASYUSE_ANIMA_PROMPT_DATA` output of **Ani
 
 Drag blue box **1** in **MOSS Prompt Studio Advanced** to move Miku. Select orange box **2** to edit `HANA` below the canvas. That's where the lettering goes.
 
-This example turns on [L32 and phrase weights](docs/nodes/anima-aio-generator.en.md#moss-layer-selection-and-phrase-weights) in **AiO Generator (MOSS) → ⋯ → Advanced Options → Conditioning**. Try `(pink bouquet:1.25)` to emphasize the flowers. Both switches start off in a fresh node.
+This example turns on [L32 and phrase weights](docs/nodes/anima-aio-generator.en.md#moss-layer-selection-and-phrase-weights) in **AiO Generator (MOSS) → Advanced → Conditioning**. Try `(pink bouquet:1.25)` to emphasize the flowers. Both switches start off in a fresh node.
+
+Start with [Krea2 references or MOSS drawing controls](docs/nodes/visual-reference.en.md) to guide the composition. For a character or style reference on MOSS Base, use [SnapRef](docs/nodes/anima-aio-generator.en.md#moss-snapref).
 
 ## Krea2
 

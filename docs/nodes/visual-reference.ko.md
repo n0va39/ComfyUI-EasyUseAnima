@@ -29,4 +29,13 @@ Qwen3-VL 4B가 그림을 먼저 읽고, 그 뒤 문장에 해당하는 정보만
 - 영역 맵은 ComfyUI 기본 **MOSS-Image Color/Depth Control** 한 개에 기존 긍정·부정 조건, `VAE`, `color_map`을 연결합니다. 깊이 맵이나 적용 구간을 조절할 때도 이 노드를 사용하세요.
 - 각 노드의 `positive`와 `negative` 출력을 KSampler의 같은 이름 입력에 연결합니다.
 
-이미지 입력을 사용할 때는 Artist Mix, NegPip, MOSS L32와 문구 가중치를 끄세요. AiO는 LoRA의 모델 강도를 확인합니다. 파일이 선택한 제어 방식과 맞는지는 직접 확인해야 합니다.
+## 함께 쓸 때
+
+| 작업 | 함께 쓸 수 있는 기능 | 먼저 확인할 점 |
+| --- | --- | --- |
+| Krea2 참조 | Studio의 칸별 PE | 새 장면의 문장을 한 번 인코딩하므로 Artist Mix는 끄세요. |
+| MOSS SFT 선화 | 선화 제어 LoRA와 긍정·부정 프롬프트 | 이미지 토큰을 함께 사용합니다. **심화**에서 L32, 문구 가중치, NegPip, Artist Mix를 끄세요. |
+| MOSS 영역 맵 | L32와 문구 가중치 | 텍스트를 먼저 인코딩한 뒤 영역을 적용합니다. 선화와 동시에 연결하지 마세요. |
+| [MOSS SnapRef](anima-aio-generator.ko.md#moss-snapref) | Base의 첫 생성과 L32 | 선화·영역 맵과는 따로 실행합니다. 두 강도가 모두 0이면 참조를 건너뜁니다. |
+
+AiO는 기본 배포 파일명으로 Base·SFT와 두 제어 LoRA의 혼동을 확인합니다. 이름을 바꾼 파일이나 다른 체크포인트를 사용한다면 원본 모델과 제어 방식을 확인하세요.

@@ -5,7 +5,33 @@ async function moduleAt(path) {
   const source = readFileSync(new URL(path, import.meta.url), "utf8");
   return import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
 }
-const { AIO_GENERATOR_MODEL_PROFILES, aioGeneratorModelProfile, aioModelProfile, aioUpdateModelCapabilities } = await moduleAt("../web/js/aio/model_profiles.js");
+const { aioImageInputIssue, AIO_GENERATOR_MODEL_PROFILES, aioGeneratorModelProfile, aioModelProfile, aioUpdateModelCapabilities } = await moduleAt("../web/js/aio/model_profiles.js");
+{
+  const input = { unet_name: "moss/moss_image_sft_int8_convrot.safetensors" };
+  const generator = { easy_use_anima_input: ["1", 0], aio_hook: ["2", 0] };
+  const hook = { character_strength: 1, style_strength: 0 };
+  const output = {
+    1: { class_type: "EasyUseAnimaInput", inputs: input },
+    2: { class_type: "EasyMossSnapRefHook", inputs: hook },
+    3: { class_type: "EasyUseMossAIOGenerator", inputs: generator },
+  };
+  assert.equal(aioImageInputIssue(output), "image.needBase");
+  input.unet_name = "moss/moss_image_base_int8_convrot.safetensors";
+  assert.equal(aioImageInputIssue(output), "");
+  generator.color_map = ["4", 0];
+  assert.equal(aioImageInputIssue(output), "image.separate");
+  hook.character_strength = 0;
+  generator.generation_settings = JSON.stringify({ moss_encoding: { layer: "l32" } });
+  assert.equal(aioImageInputIssue(output), "");
+  generator.line_art = ["5", 0];
+  assert.equal(aioImageInputIssue(output), "image.oneControl");
+  delete generator.color_map;
+  input.unet_name = "moss_image_sft_bf16.safetensors";
+  assert.equal(aioImageInputIssue(output), "image.lineConflict");
+  generator.generation_settings = "{}";
+  assert.equal(aioImageInputIssue(output), "");
+}
+
 const {
   AIO_DEFAULT_GENERATION_SETTINGS,
   aioParseSettingsValue,

@@ -5,7 +5,7 @@
 Use this to separate strands of hair, bring out fabric folds or simplify a busy background.
 It needs no extra weights or external nodes.
 
-**In AiO**, open **⋯ → Model Patch / Optimization → Detail Daemon** next to the sampler.
+**In AiO**, open **Advanced → Model Patch / Optimization → Detail Daemon** next to the sampler.
 The amount appears when you enable it. It starts off and targets only the first pass.
 Open **Timing and stages** to select Highres, Detailer or Upscale (USDU) separately.
 

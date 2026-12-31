@@ -236,7 +236,7 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
     section.append(Object.assign(document.createElement("h4"), { textContent: aioStaticText(title) }));
     const controls = new Map();
     const boost = document.createElement("details");
-    boost.className = "easyuse-anima-aio-subsection";
+    boost.className = "easyuse-anima-aio-subsection easyuse-anima-aio-fold";
     boost.hidden = true;
     const summary = document.createElement("summary");
     summary.style.cursor = "pointer";
@@ -480,6 +480,21 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
     const cfgpp = field(corrections, "CFG++", checkbox(settings.sampler.dit_corrections.cfgpp));
     const cfgppLambda = field(corrections, "CFG++ lambda", numberInput(settings.sampler.dit_corrections.cfgpp_lambda, "0.1"));
     const fsg = field(corrections, "FSG", checkbox(settings.sampler.dit_corrections.fsg));
+    const showCorrections = () => {
+      const on = correctionsEnabled.checked;
+      for (const control of [dcwMode, smcCfg, cfgpp, fsg]) {
+        const row = control.closest?.(".easyuse-anima-aio-field");
+        if (row) row.hidden = !on;
+      }
+      for (const control of [dcwLambda, dcwBand]) {
+        control.parentElement.hidden = !on || dcwMode.value !== "manual";
+      }
+      smcAlpha.parentElement.hidden = smcLambda.parentElement.hidden = !on || !smcCfg.checked;
+      cfgppLambda.parentElement.hidden = !on || !cfgpp.checked;
+    };
+    for (const control of [correctionsEnabled, dcwMode, smcCfg, cfgpp]) {
+      control.addEventListener("change", showCorrections);
+    }
     spectrum.append(corrections);
     const spectrumExtra = createDynamicNodeInputEditor(
       "Detected Spectrum Inputs",
@@ -536,6 +551,7 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
       refreshSpectrumStatus();
       spd.classList.toggle("hidden", backend.value !== "spectrum_spd_speed");
       dcwWarmup.refresh();
+      showCorrections();
     };
     const refreshDependencyLocks = () => {
       profile = modelProfile(settings.model_family);

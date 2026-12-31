@@ -49,6 +49,57 @@ class ReferenceConditioningTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate(("moss_lineart", picture), settings, encoding, width, 32, loras)
 
+    def test_switching_between_moss_base_sft_and_reference_inputs(self):
+        settings = generation_normalization._normalize_aio_generation_settings("{}", model_family="moss_image")
+        base = {"resource_info": {"unet_name": "moss/moss_image_base_int8_convrot.safetensors"}}
+        sft = {"resource_info": {"unet_name": "moss/moss_image_sft_int8_convrot.safetensors"}}
+        snap = SimpleNamespace(hook_id="easyuse_anima.moss_snapref")
+        check = conditioning.validate_visual_connections
+        check(settings, base, [snap], None, None)
+        check(settings, sft, [], ("moss_lineart", object()), None)
+        with self.assertRaisesRegex(ValueError, "MOSS-Image Base"):
+            check(settings, sft, [snap], None, None)
+        with self.assertRaisesRegex(ValueError, "SFT"):
+            check(settings, base, [], ("moss_lineart", object()), None)
+        with self.assertRaisesRegex(ValueError, "separate"):
+            check(settings, base, [snap], ("moss_regions", object()), None)
+        image = torch.zeros(1, 64, 64, 3)
+        with self.assertRaisesRegex(ValueError, "other MOSS control"):
+            conditioning.validate_visual_input(("moss_lineart", image), settings, None, 64, 64, [
+                ("moss/moss_image_color_depth_control.safetensors", 1.0, 0.0),
+            ])
+
+    def test_region_map_adds_to_the_encoded_pair_and_keeps_the_l32_adapter(self):
+        settings = generation_normalization._normalize_aio_generation_settings("{}", model_family="moss_image")
+        image = torch.zeros(1, 64, 64, 3)
+        stack = [("moss_image_color_depth_control.safetensors", 1.0, 0)]
+        options = object()
+        visual = ("moss_regions", image)
+        conditioning.validate_visual_input(visual, settings, options, 64, 64, stack)
+        host = Mock(return_value=("with regions", "negative with regions"))
+        module = SimpleNamespace(MOSSImageControl=SimpleNamespace(execute=host))
+        text = Mock(side_effect=["L32 positive", "plain negative"])
+        with patch.dict(sys.modules, {"comfy_extras.nodes_moss_image": module}):
+            pair = conditioning.encode_generation_pair(
+                "clip", "vae", {}, "train", ("train", "blur", ""), settings, options, visual, text, None,
+            )
+        self.assertIsInstance(text.call_args_list[0].args[0], moss.MossPositiveCLIP)
+        self.assertEqual(text.call_args_list[1].args, ("clip", "blur"))
+        self.assertEqual(host.call_args.kwargs["positive"], "L32 positive")
+        self.assertEqual(host.call_args.kwargs["negative"], "plain negative")
+        self.assertEqual(pair, ("with regions", "negative with regions"))
+
+    def test_external_image_edit_skips_first_pass_but_capture_still_accepts_control(self):
+        check = conditioning.validate_visual_connections
+        control = SimpleNamespace(
+            hook_id="easyuse_anima.control", points=[SimpleNamespace(stage=SimpleNamespace(value="first_pass"))],
+        )
+        edit = SimpleNamespace(plan=SimpleNamespace(mode="external"))
+        with self.assertRaisesRegex(ValueError, "model_patch"):
+            check({"model_family": "anima"}, {}, [control], None, edit)
+        edit.plan.mode = "capture_first_pass"
+        check({"model_family": "anima"}, {}, [control], None, edit)
+
     def test_lineart_uses_both_prompts_and_same_rgb(self):
         host = Mock(side_effect=[("positive",), ("negative",)])
         module = SimpleNamespace(TextEncodeMOSSImageEdit=SimpleNamespace(execute=host))

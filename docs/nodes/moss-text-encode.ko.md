@@ -10,7 +10,7 @@
 | 문구만 강조하거나 약화 | MOSS 문구 가중치 + L32 | 기본값 `Off` |
 | 문구 가중치와 L32 함께 적용 | MOSS 문구 가중치 + L32 | `L32` 또는 `L32 + α = 1.23` |
 
-**AiO를 쓰고 있다면** 기존 연결을 유지하고 [AiO Generator (MOSS)](anima-aio-generator.ko.md#moss)에서 **⋯ → 고급 옵션 → Conditioning**을 여세요. 여기서 MossYume L32와 문구 가중치를 따로 켭니다. 독립 노드를 추가할 필요가 없습니다.
+**AiO를 쓰고 있다면** 기존 연결을 유지하고 [AiO Generator (MOSS)](anima-aio-generator.ko.md#moss)에서 **심화 → 컨디셔닝**을 여세요. 여기서 MossYume L32와 문구 가중치를 따로 켭니다. 독립 노드를 추가할 필요가 없습니다.
 
 ## L32만 쓸 때
 

@@ -1530,7 +1530,8 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     const samplerHeader = makeCardHeader(aioText("title.sampler"), [
       profileButton,
       makeIconButton("⚙", () => openSamplerSettings(node), "tip.samplerDetails"),
-      makeIconButton("⋯", () => openAdvancedSettings(node), "tip.advancedOptions"),
+      makeButton(aioText("image.advanced"), () => openAdvancedSettings(node),
+        "easyuse-anima-aio-advanced-button", "tip.advancedOptions"),
       saveIcon,
     ]);
     const settingsScroll = document.createElement("div");
@@ -2273,8 +2274,8 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     node.serialize_widgets = true;
     suppressGeneratorDefaultPreview(node, { markDirty: false });
     node.minWidth = Math.max(Number(node.minWidth) || 0, GENERATOR_NODE_MIN_WIDTH);
-    if (Array.isArray(node.size)) {
-      node.size[0] = Math.max(Number(node.size[0]) || 0, GENERATOR_NODE_DEFAULT_WIDTH);
+    if (node.size && Number(node.size[0]) < GENERATOR_NODE_MIN_WIDTH) {
+      node.size[0] = GENERATOR_NODE_DEFAULT_WIDTH;
     }
     if (!node.__easyuseAnimaGeneratorPanelEl) {
       const panel = document.createElement("div");

@@ -55,7 +55,9 @@
 
 **MOSS 프롬프트 스튜디오 고급**에서 파란 1번 박스를 끌어 미쿠의 위치를 바꿔 보세요. 주황 2번 박스를 선택하면 아래에 `HANA`가 보입니다. 표지판에 넣을 문구는 이 칸에 적으세요.
 
-이 예제에서는 **AiO Generator (MOSS) → ⋯ → 고급 옵션 → Conditioning**에서 [L32와 문구 가중치](docs/nodes/anima-aio-generator.ko.md#moss의-l32와-문구-가중치)를 켜 두었습니다. `(pink bouquet:1.25)`처럼 가중치를 주면 분홍 꽃다발을 강조할 수 있습니다. 두 옵션은 새 노드에서 기본으로 꺼져 있습니다.
+이 예제에서는 **AiO Generator (MOSS) → 심화 → 컨디셔닝**에서 [L32와 문구 가중치](docs/nodes/anima-aio-generator.ko.md#moss의-l32와-문구-가중치)를 켜 두었습니다. `(pink bouquet:1.25)`처럼 가중치를 주면 분홍 꽃다발을 강조할 수 있습니다. 두 옵션은 새 노드에서 기본으로 꺼져 있습니다.
+
+그림을 참고하려면 [Krea2 참조와 MOSS 선화·영역 맵](docs/nodes/visual-reference.ko.md)을 보세요. MOSS Base에서 인물이나 화풍을 참고할 때는 [SnapRef](docs/nodes/anima-aio-generator.ko.md#moss-snapref)를 사용합니다.
 
 ## Krea2
 

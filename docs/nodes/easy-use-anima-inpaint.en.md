@@ -8,7 +8,7 @@ Paint the part of one image you want to change. To recolor a jacket, paint the j
 
 Keep the [Studio → Input → AiO](anima-aio-generator.en.md#anima) connections. Connect `inpaint` from **Anima AiO Inpaint** to `inpaint` on **AiO Generator (Anima)**. Disconnect this input to return to ordinary generation.
 
-- **Existing image** — Select `external` and connect the image and mask from **Load Image**. AiO edits the source in place of first-pass generation, then runs Highres and the remaining enabled stages.
+- **Existing image** — Select `external` and connect the image and mask from **Load Image**. AiO edits the source in place of first-pass generation, then runs Highres and the remaining enabled stages. Disconnect first-pass-only control hooks. Connect inpaint LLLite weights to the editor’s `model_patch`.
 - **Intermediate image** — Choose `capture_first_pass` or `capture_highres` and queue once. AiO returns a preview and stops at that stage. Keep Highres enabled to capture or resume a Highres result.
 - **Redraw** — On the inpaint node, open **Edit mask**, paint the area and click **Apply**. The mode changes to `inpaint`. Queue again. To use an external MASK instead, clear the strokes, connect a matching-size MASK and select `inpaint`. Use one mask source at a time.
 - **Proceed unchanged** — Select `continue` and queue again to resume with the captured image and latent. Processing starts after the captured stage. A Highres capture skips the Highres pass on resume.

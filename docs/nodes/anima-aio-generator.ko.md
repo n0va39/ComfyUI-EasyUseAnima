@@ -55,7 +55,7 @@ diffusion model, Qwen3.5 9B text encoder, CLIP type `moss_image`, FLUX.2 VAE를
 
 일반 KSampler라면 [독립 노드 연결도](moss-text-encode.ko.md)를 참고하세요.
 
-`AiO Generator (MOSS)`의 **⋯ → 고급 옵션 → Conditioning**에서 켭니다.
+`AiO Generator (MOSS)`의 **심화 → 컨디셔닝**에서 켭니다.
 두 기능은 기본으로 꺼져 있습니다. 기존 워크플로우와 네거티브 인코딩은 그대로 유지됩니다.
 [MOSS-Image 모델 파일](https://huggingface.co/Comfy-Org/MOSS-Image) 외에
 추가 가중치나 KJNodes, MossYume 설치가 필요 없습니다. 검증한 코어는 ComfyUI v0.50.0입니다.
@@ -104,7 +104,7 @@ MOSS 자연어의 개행·인용문과 JSON은 Anima 태그 정리로 재작성�
 
 ### MOSS SnapRef
 
-MOSS-Image **Base**의 1차 생성에 참조 한 장을 적용합니다. SFT와 가속 조합의 결과는 아직 확인하지 않았습니다.
+MOSS-Image **Base**의 1차 생성에 참조 한 장을 적용합니다. Input에서 Base를 선택하세요. SFT에서는 사용할 수 없습니다. [선화와 영역 맵](visual-reference.ko.md)은 별도 패스에서 사용하세요.
 
 1. [SnapRef Moss 노드 폴더](https://github.com/ArcAnima/SnapRef/tree/main/comfyui_nodes/snapref_moss)를 `ComfyUI/custom_nodes/snapref_moss`에 설치하세요. [v4 어댑터](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-v4) 두 파일 중 하나를 `models/snapref_moss/`에 넣고 재시작합니다. Anima용 어댑터와는 별도입니다.
 2. **이미지 로드 → MOSS SnapRef 훅 → AiO Generator (MOSS)의 `aio_hook`** 순서로 연결합니다. 추가 훅은 하나입니다. 어댑터에서 설치한 파일을 선택합니다. 마스크를 연결하면 흰 부분은 참조에서 제외됩니다.
@@ -246,7 +246,7 @@ SPD를 재사용하지 않고 일반 KSampler 경로로 실행합니다. Highres
 Sampler Details는 `/object_info`에서 발견한 추가 입력을 `Detected inputs`로
 표시하고, 노드팩 tooltip이 있으면 해당 tooltip을 우선 표시합니다.
 
-머리카락이나 옷의 묘사를 더하고 싶다면 **⋯ → 모델 패치 / 최적화 → Detail Daemon**을
+머리카락이나 옷의 묘사를 더하고 싶다면 **심화 → 모델 패치 / 최적화 → Detail Daemon**을
 켜세요. Anima·MOSS는 0.10, Krea2는 0.25에서 시작합니다. 기본 적용 대상은 1차 생성입니다.
 같은 시드에서 먼저 강도만 바꿔 보세요. [적용 단계와 단독 사용법](easy-use-detail-daemon.ko.md)
 
@@ -266,6 +266,8 @@ Detailer Settings는 Face/Eye 같은 처리 블럭을 탭으로 보여줍니다.
 ### Anima에서 소품이 빠질 때
 
 샘플러 **⚙ → 모드**에서 `spectrum_mod_guidance_advanced`를 고른 뒤 **XAttn Boost**를 펼치세요. 설치된 Spectrum 고급 샘플러가 이 입력을 제공할 때만 나타납니다. 강도 **1**은 꺼짐입니다. 작은 머리 장식이나 손에 든 물건이 빠진다면 같은 시드로 **1.5**를 시도하세요. 초반에 텍스트의 영향을 높여 구도나 색도 바뀔 수 있습니다. 최소 σ와 정규화는 우선 설치된 샘플러의 기본값을 사용하세요.
+
+Mod Guidance의 기본 어댑터를 이미 설치했다면 기본 선택을 유지하세요. Spectrum Advanced에서 파일 이름을 직접 고르면 `loras` 목록에서 찾습니다. DCW의 강도와 대역은 보정을 켜고 `manual`을 선택해야 보입니다.
 
 일반 워크플로우에서는 [Spectrum 팩](https://github.com/sorryhyun/ComfyUI-Spectrum-KSampler)의 **KSampler (Spectrum + Mod Guidance Advanced)** 한 개로 KSampler를 교체합니다. MODEL, CLIP, 긍정·부정 조건, LATENT를 연결하고 `xattn_boost`를 조절합니다. 출력 LATENT를 VAE Decode로 보냅니다. 별도 MODEL 패치는 필요 없습니다.
 

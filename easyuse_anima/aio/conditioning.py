@@ -133,6 +133,40 @@ def moss_lineart_pair(clip, vae, positive, negative, image):
     )
 
 
+def validate_visual_connections(settings, context, hooks, visual, edit):
+    """Reject incompatible branches before prompt enhancement or resource loading."""
+    family = settings.get("model_family", "anima")
+    ids = [hook.hook_id for hook in hooks]
+    snap = ids.count("easyuse_anima.moss_snapref")
+    if snap > 1:
+        raise ValueError("Use one MOSS SnapRef hook. A second reader would replace the first.")
+    if snap and family != "moss_image":
+        raise ValueError("Connect MOSS SnapRef to AiO Generator (MOSS) with MOSS-Image Base.")
+    anima_hooks = {"easyuse_anima.snapref", "easyuse_anima.control", "easyuse_anima.ipadapter"}
+    if family != "anima" and anima_hooks.intersection(ids):
+        raise ValueError("Connect the Anima reference or ControlNet hook to AiO Generator (Anima).")
+    if edit is not None and edit.plan.mode == "external":
+        for hook in hooks:
+            if hook.hook_id in anima_hooks and all(p.stage.value == "first_pass" for p in hook.points):
+                raise ValueError("External inpaint skips first-pass hooks. Disconnect the hook or use the editor's model_patch.")
+    if not snap and visual is None:
+        return
+    name = str(context.get("resource_info", {}).get("unet_name", "")).replace("\\", "/").split("/")[-1].lower()
+    if snap and name.startswith("moss_image_sft_"):
+        raise ValueError("MOSS SnapRef v4 needs MOSS-Image Base. Switch the Input checkpoint or disconnect SnapRef.")
+    if visual is None:
+        return
+    kind = visual[0]
+    if snap:
+        raise ValueError("Use MOSS SnapRef and drawing controls in separate passes. Disconnect one image source.")
+    if kind == "moss_lineart" and name.startswith("moss_image_base_"):
+        raise ValueError("Choose MOSS-Image SFT for the line art control LoRA.")
+    if kind != "moss_regions" and (
+        settings["artist_mix"]["mode"] != "off" or settings["negpip"]["mode"] != "off"
+    ):
+        raise ValueError("Turn off Artist Mix and NegPip for caption references or line art.")
+
+
 def validate_visual_input(visual, settings, moss, width, height, loras):
     from ..lora.prompt_syntax import _lora_stack_signature
 
@@ -141,12 +175,18 @@ def validate_visual_input(visual, settings, moss, width, height, loras):
     family = settings["model_family"]
     if (family, kind) not in (("krea2", "krea2_context"), ("moss_image", "moss_lineart"), ("moss_image", "moss_regions")):
         raise ValueError("The reference type and generator do not match.")
-    if settings["artist_mix"]["mode"] != "off" or moss or settings["negpip"]["mode"] != "off":
-        raise ValueError("Disable Artist Mix, NegPip and MOSS L32/weights before using a visual reference.")
+    if kind == "moss_lineart" and moss:
+        raise ValueError("Disable MOSS L32 and prompt weighting for line art. They require plain text tokens.")
     if family == "moss_image":
         if tuple(image.shape[1:3]) != (height, width):
             raise ValueError("Match the MOSS control image to the Studio width and height.")
-        if not any(row["strength_model"] for row in _lora_stack_signature(loras, active_only=True)):
+        active = {row["name"].replace("\\", "/").split("/")[-1].lower()
+                  for row in _lora_stack_signature(loras, active_only=True) if row["strength_model"]}
+        wrong = ("moss_image_color_depth_control.safetensors" if kind == "moss_lineart"
+                 else "moss_image_sft_lineart_control_lora.safetensors")
+        if wrong in active:
+            raise ValueError(f"Remove {wrong} from the stack. It belongs to the other MOSS control input.")
+        if not active:
             raise ValueError("Connect the matching MOSS control LoRA to lora_stack at nonzero model strength.")
 
 
@@ -155,18 +195,10 @@ def encode_generation_pair(
     encode_text, encode_positive,
 ):
     positive_text, negative_text, suffix = execution_prompts
-    if visual is not None:
+    if visual is not None and visual[0] != "moss_regions":
         kind, image = visual
         if kind == "moss_lineart":
             return moss_lineart_pair(clip, vae, positive_text, negative_text, image)
-        if kind == "moss_regions":
-            from comfy_extras.nodes_moss_image import MOSSImageControl  # type: ignore
-
-            pair = MOSSImageControl.execute(
-                positive=encode_text(clip, positive_text), negative=encode_text(clip, negative_text),
-                vae=vae, color_map=_reference_rgb(image),
-            )
-            return pair[0], pair[1]
         return krea_reference_context(clip, positive_text, image), encode_text(clip, negative_text)
 
     positive_clip = MossPositiveCLIP(clip, moss) if moss else clip
@@ -180,7 +212,16 @@ def encode_generation_pair(
                 "exact_top_k", "cluster_count", "dominant_isolation", "dominant_threshold",
             )},
         )
-    return positive, encode_text(clip, negative_text)
+    negative = encode_text(clip, negative_text)
+    if visual is not None:
+        # Region conditioning augments the finished text pair, including L32 and weights.
+        from comfy_extras.nodes_moss_image import MOSSImageControl  # type: ignore
+
+        pair = MOSSImageControl.execute(
+            positive=positive, negative=negative, vae=vae, color_map=_reference_rgb(visual[1]),
+        )
+        return pair[0], pair[1]
+    return positive, negative
 
 
 def _aio_prompt_data_fields_for_usdu(

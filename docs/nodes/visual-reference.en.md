@@ -29,4 +29,13 @@ Choose **one** input. Match the Studio resolution, with both dimensions divisibl
 - For regions, connect your existing positive and negative conditioning, `VAE` and `color_map` to one built-in **MOSS-Image Color/Depth Control**. Use this node for depth and timing controls too.
 - Send the two outputs to KSampler’s `positive` and `negative`.
 
-Turn off Artist Mix, NegPip, MOSS L32 and phrase weighting when using these image inputs. AiO checks for a nonzero model strength. Check that the selected file matches your input.
+## Combining options
+
+| Task | Works with | What to check |
+| --- | --- | --- |
+| Krea2 reference | Per-field PE in Studio | Turn Artist Mix off. The reference path encodes a single scene caption. |
+| MOSS SFT line art | Line art control LoRA and both prompts | This path uses image tokens. In **Advanced**, turn off L32, phrase weighting, NegPip and Artist Mix. |
+| MOSS region map | L32 and phrase weighting | Regions are added after text encoding. Disconnect line art. |
+| [MOSS SnapRef](anima-aio-generator.en.md#moss-snapref) | Base first pass and L32 | Use drawing controls in a separate pass. Set both strengths to zero to skip the reference. |
+
+AiO recognizes the standard Base, SFT and control LoRA filenames. Check the underlying model and control type if you use renamed or custom files.
