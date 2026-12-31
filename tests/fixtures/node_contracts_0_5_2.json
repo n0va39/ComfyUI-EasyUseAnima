@@ -1254,6 +1254,16 @@
               },
               "name": "aio_hook",
               "type": "EASYUSE_ANIMA_AIO_HOOK"
+            },
+            {
+              "config": {},
+              "name": "line_art",
+              "type": "IMAGE"
+            },
+            {
+              "config": {},
+              "name": "color_map",
+              "type": "IMAGE"
             }
           ],
           "name": "optional"
@@ -1507,6 +1517,99 @@
     },
     {
       "category": "EasyUse Anima/Prompt",
+      "class_name": "EasyUseKrea2ReferenceEncode",
+      "display_name": "Easy Use Krea2 Reference Text Encode (Experimental)",
+      "function": "encode",
+      "id": "EasyUseKrea2ReferenceEncode",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "clip",
+              "type": "CLIP"
+            },
+            {
+              "config": {},
+              "name": "image",
+              "type": "IMAGE"
+            },
+            {
+              "config": {
+                "dynamicPrompts": false,
+                "multiline": true
+              },
+              "name": "text",
+              "type": "STRING"
+            }
+          ],
+          "name": "required"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "positive"
+      ],
+      "return_types": [
+        "CONDITIONING"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/Prompt",
+      "class_name": "EasyUseMossLineartEncode",
+      "display_name": "Easy Use MOSS Line Art Encode (Experimental)",
+      "function": "encode",
+      "id": "EasyUseMossLineartEncode",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {},
+              "name": "clip",
+              "type": "CLIP"
+            },
+            {
+              "config": {},
+              "name": "vae",
+              "type": "VAE"
+            },
+            {
+              "config": {},
+              "name": "image",
+              "type": "IMAGE"
+            },
+            {
+              "config": {
+                "dynamicPrompts": false,
+                "multiline": true
+              },
+              "name": "prompt",
+              "type": "STRING"
+            },
+            {
+              "config": {
+                "dynamicPrompts": false,
+                "multiline": true
+              },
+              "name": "negative_prompt",
+              "type": "STRING"
+            }
+          ],
+          "name": "required"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "positive",
+        "negative"
+      ],
+      "return_types": [
+        "CONDITIONING",
+        "CONDITIONING"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/Prompt",
       "class_name": "EasyUsePromptEnhancerSettings",
       "display_name": "Prompt Enhancer Settings (PE)",
       "function": "configure",
@@ -1641,6 +1744,11 @@
               },
               "name": "aio_hook",
               "type": "EASYUSE_ANIMA_AIO_HOOK"
+            },
+            {
+              "config": {},
+              "name": "reference_image",
+              "type": "IMAGE"
             }
           ],
           "name": "optional"

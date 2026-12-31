@@ -257,6 +257,17 @@ class EasyUseAnimaAIOGenerator:
                         "tooltip": "Optional explicit AiO extension hook. See docs/extensions/aio-hooks.en.md.",
                     },
                 ),
+                **({"reference_image": ("IMAGE", {
+                    "tooltip": "Experimental. One visual reference for the Krea2 caption.",
+                })} if cls.MODEL_FAMILY == "krea2" else {}),
+                **({
+                    "line_art": ("IMAGE", {
+                        "tooltip": "Experimental. White lines on black, with the SFT line art control LoRA.",
+                    }),
+                    "color_map": ("IMAGE", {
+                        "tooltip": "Experimental. Flat region IDs with the MOSS color/depth control adapter.",
+                    }),
+                } if cls.MODEL_FAMILY == "moss_image" else {}),
                 **({"inpaint": (ANIMA_EDIT, {
                     "forceInput": True,
                     "tooltip": "Connect Anima AiO Inpaint to edit an image or capture an intermediate pass.",
@@ -280,7 +291,7 @@ class EasyUseAnimaAIOGenerator:
         inpaint=None,
         **kwargs,
     ):
-        if inpaint is not None:
+        if inpaint is not None or any(kwargs.get(name) is not None for name in ("reference_image", "line_art", "color_map")):
             return float("nan")
         settings = _normalize_aio_generation_settings(
             generation_settings, model_family=cls.MODEL_FAMILY,
@@ -314,7 +325,19 @@ class EasyUseAnimaAIOGenerator:
         unique_id=None,
         aio_hook=None,
         inpaint=None,
+        reference_image=None,
+        line_art=None,
+        color_map=None,
     ):
+        if line_art is not None and color_map is not None:
+            raise ValueError("Connect either a line drawing or a color map for one MOSS pass.")
+        visual = None
+        if color_map is not None:
+            visual = ("moss_regions", color_map)
+        elif line_art is not None:
+            visual = ("moss_lineart", line_art)
+        elif reference_image is not None:
+            visual = ("krea2_context", reference_image)
         context = _require_easy_use_anima_input(easy_use_anima_input)
         settings = _normalize_aio_generation_settings(
             generation_settings, model_family=self.MODEL_FAMILY,
@@ -343,6 +366,7 @@ class EasyUseAnimaAIOGenerator:
                 unique_id,
                 aio_hook,
                 **({"inpaint": inpaint} if inpaint is not None else {}),
+                **({"visual": visual} if visual is not None else {}),
             )
             payload_factory = getattr(seed_execution, "ui_payload", None)
             seed_payload = (

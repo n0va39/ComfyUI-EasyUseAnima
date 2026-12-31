@@ -33,6 +33,127 @@ def _encode_with_comfy_clip(clip, text: str):
     return helper(clip, text)
 
 
+def _reference_rgb(image):
+    if image is None or image.ndim != 4 or image.shape[0] != 1 or image.shape[-1] not in (3, 4):
+        raise ValueError("Choose a single RGB reference with Image From Batch.")
+    if min(image.shape[1:3]) < 32:
+        raise ValueError("Use an image at least 32 pixels wide and high.")
+    return image[..., :3]
+
+
+def krea_reference_context(clip, text, image):
+    """Keep only the caption states after one reference in the Krea2 user turn."""
+    import torch.nn.functional as F  # pyright: ignore[reportMissingImports]
+    from comfy.text_encoders.krea2 import KREA2_TEMPLATE  # type: ignore
+    from comfy.text_encoders.qwen_vl import smart_resize  # type: ignore
+
+    if not text.strip() or "<|" in text:
+        raise ValueError("Enter a nonempty Krea2 caption without chat control tokens.")
+    image = _reference_rgb(image)
+    height, width = image.shape[1:3]
+    if max(height, width) > 512:
+        ratio = 512 / max(height, width)
+        size = (round(height * ratio), round(width * ratio))
+        if min(size) < 32:
+            raise ValueError("Crop the reference to a less extreme aspect ratio.")
+        image = F.interpolate(image.movedim(-1, 1), size=size, mode="area").movedim(1, -1)
+    template = KREA2_TEMPLATE.replace("{}", "<|vision_start|><|image_pad|><|vision_end|>{}")
+    tokens = clip.tokenize(text, images=[image], llama_template=template)
+    rows = tokens.get("qwen3vl_4b", ())
+    if len(rows) != 1:
+        raise ValueError("Connect a Krea2 Qwen3-VL 4B text encoder.")
+    ids = [pair[0] for pair in rows[0]]
+    blocks = [i for i, token in enumerate(ids) if isinstance(token, dict) and token.get("type") == "image"]
+    if len(blocks) != 1:
+        raise ValueError("Krea2 did not encode a single reference.")
+    index = blocks[0]
+    if ids[index - 4:index] != [151644, 872, 198, 151652] or ids[index + 1:index + 2] != [151653]:
+        raise ValueError("Unsupported Krea2 image template.")
+    tail = len(ids) - index - 2
+    grid_h, grid_w = smart_resize(*image.shape[1:3], 32, 3136, 12845056)
+    expected = grid_h * grid_w // 1024 + 2 + tail
+    frames = []
+    for tensor, info in clip.encode_from_tokens_scheduled(tokens):
+        if tail <= 0 or tuple(tensor.shape) != (1, expected, 30720):
+            raise ValueError("Unexpected Krea2 reference token count. Check the encoder and checkpoint.")
+        meta = info.copy()
+        mask = meta.get("attention_mask")
+        if mask is not None:
+            if mask.shape != tensor.shape[:2]:
+                raise ValueError("Krea2 reference attention mask does not match the token count.")
+            meta["attention_mask"] = mask[:, -tail:].clone()
+        frames.append([tensor[:, -tail:].clone(), meta])
+    if not frames:
+        raise ValueError("The Krea2 encoder returned no conditioning.")
+    return frames
+
+
+def moss_lineart_pair(clip, vae, positive, negative, image):
+    """Send the same drawing and VAE through both native MOSS edit encoders."""
+    from comfy_extras.nodes_moss_image import TextEncodeMOSSImageEdit  # type: ignore
+
+    image = _reference_rgb(image)
+    if any(dim % 16 for dim in image.shape[1:3]):
+        raise ValueError("Resize MOSS line art to multiples of 16 pixels.")
+    return tuple(
+        TextEncodeMOSSImageEdit.execute(
+            clip=clip, vae=vae, prompt=prompt, images={"image_1": image},
+            edit_format="ai-toolkit", image_strength=1.0,
+        )[0]
+        for prompt in (positive, negative)
+    )
+
+
+def validate_visual_input(visual, settings, moss, width, height, loras):
+    from ..lora.prompt_syntax import _lora_stack_signature
+
+    kind, image = visual
+    _reference_rgb(image)
+    family = settings["model_family"]
+    if (family, kind) not in (("krea2", "krea2_context"), ("moss_image", "moss_lineart"), ("moss_image", "moss_regions")):
+        raise ValueError("The reference type and generator do not match.")
+    if settings["artist_mix"]["mode"] != "off" or moss or settings["negpip"]["mode"] != "off":
+        raise ValueError("Disable Artist Mix, NegPip and MOSS L32/weights before using a visual reference.")
+    if family == "moss_image":
+        if tuple(image.shape[1:3]) != (height, width):
+            raise ValueError("Match the MOSS control image to the Studio width and height.")
+        if not any(row["strength_model"] for row in _lora_stack_signature(loras, active_only=True)):
+            raise ValueError("Connect the matching MOSS control LoRA to lora_stack at nonzero model strength.")
+
+
+def encode_generation_pair(
+    clip, vae, prompt_data, positive_prompt, execution_prompts, settings, moss, visual,
+    encode_text, encode_positive,
+):
+    positive_text, negative_text, suffix = execution_prompts
+    if visual is not None:
+        kind, image = visual
+        if kind == "moss_lineart":
+            return moss_lineart_pair(clip, vae, positive_text, negative_text, image)
+        if kind == "moss_regions":
+            from comfy_extras.nodes_moss_image import MOSSImageControl  # type: ignore
+
+            pair = MOSSImageControl.execute(
+                positive=encode_text(clip, positive_text), negative=encode_text(clip, negative_text),
+                vae=vae, color_map=_reference_rgb(image),
+            )
+            return pair[0], pair[1]
+        return krea_reference_context(clip, positive_text, image), encode_text(clip, negative_text)
+
+    positive_clip = MossPositiveCLIP(clip, moss) if moss else clip
+    if settings.get("model_family") == "moss_image" and settings["artist_mix"]["mode"] == "off":
+        positive = encode_text(positive_clip, positive_text)
+    else:
+        positive = encode_positive(
+            positive_clip, prompt_data, positive_prompt, positive_execution_suffix=suffix,
+            **{f"artist_mix_{key}": settings["artist_mix"][key] for key in (
+                "mode", "start_percent", "strength_scale", "style_gain", "rms_scale_cap",
+                "exact_top_k", "cluster_count", "dominant_isolation", "dominant_threshold",
+            )},
+        )
+    return positive, encode_text(clip, negative_text)
+
+
 def _aio_prompt_data_fields_for_usdu(
     prompt_data: str | dict | None,
 ) -> list[AdvancedField]:

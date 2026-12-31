@@ -43,6 +43,7 @@ Search for the names below in ComfyUI. Linked names open the guide or an example
 | Guide composition with line art, poses or region maps | [Easy Anima ControlNet (LLLite) and AiO Hook](easy-use-anima-control.en.md) |
 | Redraw part of an image or a first-pass or Highres result | [Anima AiO Inpaint and Easy Use Anima Inpaint](easy-use-anima-inpaint.en.md) |
 | Adjust detail in hair, fabric and scenery | [Easy Use Detail Daemon](easy-use-detail-daemon.en.md) |
+| Use Krea2 references or MOSS line art and region maps | [Krea2 Reference / MOSS Line Art](visual-reference.en.md) |
 | Reduce late negative predictions on Anima and MOSS | [Easy Use CFG Cutoff / Hook](easy-use-cfg-cutoff.en.md) |
 | Apply built-in Safe PAG to the model | [Easy Anima Safe PAG](easy-anima-safe-pag.en.md) |
 | Mix artist tags separately from the main prompt | [Anima Artist Mix Conditioning](anima-artist-mix-conditioning.en.md) |
