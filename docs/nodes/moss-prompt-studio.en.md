@@ -33,7 +33,11 @@ Each positive field accepts a literal caption or MOSS tags. Only tag fields are 
 3. Drag in the lower left to draw an **Object** and describe it as `A red lighthouse on a cliff`. Draw a **Text** box at the top. Enter `Bold blue capitals` as the description and `HARBOR` in the text field. The text field preserves commas, spaces and line breaks.
 4. Choose **Character** for a person. Optionally pick a color and click the adjacent `+` to add it. Click a swatch to remove it. Each box accepts up to five colors.
 
-Drag the inside of a box to move it or its edges and corners to resize it. Click **+ Region** before drawing, or hold Shift and drag, to start inside another box. Use the numbered list to select an obscured box. **Delete** removes only the selected box.
+Drag the inside of a box to move it or its edges and corners to resize it. Click **+ Region** before drawing, or hold Shift and drag, to start inside another box. Click an overlap to select the smallest box. **Alt+click** the same spot to cycle through the others. On touch screens, pick a box from the numbered list.
+
+In Advanced, select a box to see its linked prompts. **+2** means the second positive field and **−1** the first negative field. Click a field name to jump to it. The labels show PE, empty and disabled fields. A box without an active description is omitted unless it has lettering to render.
+
+Use **↶** next to **Delete** to restore boxes one at a time, most recent first. This brings back position, colors, lettering and links to fields that still exist. Reopening the workflow clears this history.
 
 ## Prompt handling
 
