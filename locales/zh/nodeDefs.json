@@ -1495,6 +1495,38 @@
       }
     }
   },
+  "EasyMossSnapRefHook": {
+    "display_name": "MOSS SnapRef 钩子",
+    "description": "在 MOSS-Image Base 首次采样时参考一张图片。需要专用 SnapRef Moss v4。两个强度都为 0 时跳过。",
+    "inputs": {
+      "image": {
+        "name": "参考图"
+      },
+      "adapter": {
+        "name": "适配器",
+        "tooltip": "models/snapref_moss/"
+      },
+      "character_strength": {
+        "name": "人物强度"
+      },
+      "style_strength": {
+        "name": "画风强度"
+      },
+      "background": {
+        "name": "背景",
+        "tooltip": "人物参考的背景可保留 (keep)、自动移除 (auto) 或要求移除 (remove)。"
+      },
+      "mask": {
+        "name": "排除遮罩",
+        "tooltip": "白色区域排除在参考之外。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook"
+      }
+    }
+  },
   "EasyAnimaSnapRefHook": {
     "display_name": "Anima SnapRef 参考",
     "description": "在选定的 Anima 采样阶段应用人物或画风参考。请连接到 AiO 的 aio_hook。使用参考时需要 Anima 版 SnapRef 节点包和适配器。",

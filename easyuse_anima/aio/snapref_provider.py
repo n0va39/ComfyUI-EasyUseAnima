@@ -17,6 +17,11 @@ def _node(name: str) -> Any:
     lookup = resolve_comfy_host_helper("_find_comfy_node_mapping_class", lambda _: None)
     node = lookup(name)
     if node is None:
+        if name == "SnapRefMossAdvanced":
+            raise RuntimeError(
+                "Missing SnapRefMossAdvanced. Install ArcAnima/SnapRef's comfyui_nodes/snapref_moss "
+                "in custom_nodes/snapref_moss and restart ComfyUI, or disconnect the MOSS SnapRef hook."
+            )
         raise RuntimeError(
             f"Missing {name}. Install ArcAnima/SnapRef for Anima in custom_nodes/snapref "
             "and restart ComfyUI, or disable Easy Anima SnapRef."
@@ -99,15 +104,34 @@ def apply_snapref(request: SnapRefRequest, model, clip, vae):
     if request.two_characters:
         args["two_characters"] = True
 
+    return _apply_provider(node_id, args, "loras")
+
+
+def apply_moss_snapref(model, vae, image, mask, adapter, character_strength, style_strength, background):
+    """Delegate the reference to the public IMAGE/MASK node, without loading the Anima pack."""
+    both = character_strength > 0 and style_strength > 0
+    args = {
+        "model": model, "vae": vae, "image_1": image, "adapter": adapter, "background": background,
+        "mode": "Character & Style" if both else ("Character" if character_strength else "Style"),
+        "strength": 1.0 if both else max(character_strength, style_strength), "fidelity": 1.0,
+    }
+    if both:
+        args.update(style_share=-1.0, character_strength=character_strength, style_strength=style_strength)
+    if mask is not None:
+        args["mask_1"] = mask
+    return _apply_provider("SnapRefMossAdvanced", args, "snapref_moss")
+
+
+def _apply_provider(node_id, args, folder):
     provider = _node(node_id)
     schema = provider.INPUT_TYPES()
     declared = {**schema.get("required", {}), **schema.get("optional", {})}
     missing = args.keys() - declared.keys()
     if missing or getattr(provider, "RETURN_TYPES", None) != ("MODEL",):
         detail = ", ".join(sorted(missing)) or "MODEL output"
-        raise RuntimeError(f"Incompatible {node_id} ({detail}). Check the installed Anima SnapRef node pack.")
-    if request.adapter not in declared["adapter"][0]:
-        raise ValueError(f"SnapRef: select an installed adapter from models/loras ({request.adapter}).")
+        raise RuntimeError(f"Incompatible {node_id} ({detail}). Check the installed SnapRef node pack.")
+    if args["adapter"] not in declared["adapter"][0]:
+        raise ValueError(f"SnapRef: select an installed adapter from models/{folder} ({args['adapter']}).")
     # New widgets with defaults need no EasyUse change. Check the callable, not a version pin.
     apply = getattr(provider(), getattr(provider, "FUNCTION", ""), None)
     if not callable(apply):

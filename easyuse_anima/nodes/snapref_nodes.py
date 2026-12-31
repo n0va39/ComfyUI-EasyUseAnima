@@ -1,4 +1,4 @@
-"""Optional SnapRef references for selected Anima sampling stages."""
+"""Optional SnapRef references for Anima and MOSS-Image sampling."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from ..aio.hooks import (
     AioStagePhase,
 )
 from ..aio.snapref import SNAPREF_HOOK_ID, SnapRefRequest, parse_snapref
-from ..aio.snapref_provider import apply_snapref, image_changes
+from ..aio.snapref_provider import apply_moss_snapref, apply_snapref, image_changes
 
 
 @dataclass
@@ -113,4 +113,89 @@ class EasyAnimaSnapRefHook:
         return (_SnapRefHook(request) if request else None,)
 
 
-__all__ = ("EasyAnimaSnapRefHook",)
+@dataclass(frozen=True)
+class _MossRefHook:
+    image: object = field(repr=False)
+    mask: object = field(repr=False)
+    adapter: str
+    character_strength: float
+    style_strength: float
+    background: str
+
+    def describe(self):
+        return AioHookDescriptor(
+            hook_id="easyuse_anima.moss_snapref", hook_version="1.0.0",
+            points=frozenset({AioHookPoint(AioStage.FIRST_PASS, AioStagePhase.BEFORE)}),
+            fingerprint=None,
+        )
+
+    def create_session(self, context):
+        return _MossRefSession(self)
+
+
+@dataclass
+class _MossRefSession(AioHookSessionBase):
+    ref: _MossRefHook
+
+    def before_stage(self, event):
+        if event.request.settings.get("model_family") != "moss_image":
+            raise ValueError("MOSS SnapRef requires AiO Generator (MOSS) with MOSS-Image Base.")
+        if event.state.model is None or event.state.vae is None:
+            raise ValueError("MOSS SnapRef needs the first pass MODEL and VAE.")
+        ref = self.ref
+        model = apply_moss_snapref(
+            event.state.model, event.state.vae, ref.image, ref.mask, ref.adapter,
+            ref.character_strength, ref.style_strength, ref.background,
+        )
+        return AioHookPatch(model=model, metadata={
+            "adapter": ref.adapter, "character_strength": ref.character_strength,
+            "style_strength": ref.style_strength, "background": ref.background,
+        })
+
+
+_MOSS_ADAPTERS = ("snapref_moss_v4.safetensors", "snapref_moss_v4_fp8.safetensors")
+
+
+class EasyMossSnapRefHook:
+    DESCRIPTION = (
+        "Connect one reference to the MOSS-Image Base first pass. Requires SnapRef Moss v4. "
+        "Set both strengths to zero to skip the reference. Use the external Advanced node outside AiO."
+    )
+    RETURN_TYPES = (EASYUSE_ANIMA_AIO_HOOK_TYPE,)
+    RETURN_NAMES = ("aio_hook",)
+    CATEGORY = "EasyUse Anima/AiO/Extensions"
+    FUNCTION = "build"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "image": ("IMAGE", {"lazy": True, "tooltip": "Use one reference image."}),
+                "adapter": (list(_MOSS_ADAPTERS), {"tooltip": "Install the selected file in models/snapref_moss."}),
+                "character_strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 2.0, "step": 0.05}),
+                "style_strength": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 2.0, "step": 0.05}),
+                "background": (["keep", "auto", "remove"], {
+                    "tooltip": "Character only. Keep the background, try to remove it or require removal."
+                }),
+            },
+            "optional": {"mask": ("MASK", {"lazy": True, "tooltip": "White excludes reference pixels."})},
+        }
+
+    def check_lazy_status(self, character_strength, style_strength, **inputs):
+        if character_strength == style_strength == 0:
+            return []
+        return [name for name in ("image", "mask") if name in inputs and inputs[name] is None]
+
+    def build(self, adapter, character_strength, style_strength, background, image=None, mask=None):
+        if not (0 <= character_strength <= 2 and 0 <= style_strength <= 2):
+            raise ValueError("Set MOSS SnapRef character and style strength between 0 and 2.")
+        if character_strength == style_strength == 0:
+            return (None,)
+        if adapter not in _MOSS_ADAPTERS or background not in ("keep", "auto", "remove"):
+            raise ValueError("Choose a SnapRef Moss v4 adapter and background mode.")
+        if image is None or image.shape[0] != 1 or (mask is not None and mask.shape[0] != 1):
+            raise ValueError("Use a single MOSS reference image and at most one mask.")
+        return (_MossRefHook(image, mask, adapter, character_strength, style_strength, background),)
+
+
+__all__ = ("EasyAnimaSnapRefHook", "EasyMossSnapRefHook")

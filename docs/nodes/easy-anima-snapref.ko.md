@@ -119,4 +119,4 @@ DiT Spectrum Patch에서 SnapRef가 양·음 조건을 나눠 처리하면 이�
 배치가 2 이상인 경우에도 예측을 끄는 편을 권장합니다. AiO는 이 설정을 자동으로
 바꾸지 않습니다.
 
-SnapRef 연동은 Anima 전용입니다. MOSS는 별도 노드팩과 어댑터를 사용합니다.
+이 노드는 Anima 전용입니다. MOSS Base는 별도 팩과 [MOSS SnapRef 훅](anima-aio-generator.ko.md#moss-snapref)을 사용하세요.

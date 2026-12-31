@@ -38,6 +38,7 @@ Search for the names below in ComfyUI. Linked names open the guide or an example
 
 | Task | Node |
 | --- | --- |
+| Reference a character or style in MOSS Base | [Easy MOSS SnapRef Hook](anima-aio-generator.en.md#moss-snapref) |
 | Use character and style references at selected Anima stages | [Easy Anima SnapRef](easy-anima-snapref.en.md) |
 | Use IP-Adapter for the first Anima pass | [Easy Anima IP-Adapter Hook](anima-ipadapter-hook.en.md) |
 | Guide composition with line art, poses or region maps | [Easy Anima ControlNet (LLLite) and AiO Hook](easy-use-anima-control.en.md) |

@@ -101,6 +101,16 @@ The model's advertised 4K-token context is separate from the text-generation out
 Future reference-image generation and GIF features are not advertised as currently supported.
 [Official MOSS feature and Layout guide](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md).
 
+### MOSS SnapRef
+
+Use one reference in the first pass of MOSS-Image **Base**. Results with SFT or acceleration are unverified.
+
+1. Install the [SnapRef Moss node folder](https://github.com/ArcAnima/SnapRef/tree/main/comfyui_nodes/snapref_moss) in `ComfyUI/custom_nodes/snapref_moss`. Put one [v4 adapter](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-v4) in `models/snapref_moss/` and restart. Anima uses its own adapter.
+2. Connect **Load Image → Easy MOSS SnapRef Hook → AiO Generator (MOSS) `aio_hook`**. This adds one hook. Choose the file you installed. Optional white mask pixels exclude parts of the reference.
+3. Start with character 1 and style 0 for character only. Use 0 and 1 for style only. Raise both for a shared reference or set both to zero to skip it. The default keeps the background. For character cutouts, use a mask or check the provider's automatic removal requirements.
+
+In a regular workflow use one **SnapRef Moss (Advanced)** from the official pack. Connect MODEL, VAE and `image_1`, select the adapter and send the output MODEL to KSampler's `model`. Use this node for mixing several images too.
+
 ## Krea2
 
 Krea2 uses a Krea2 diffusion model, Qwen3-VL 4B encoder, CLIP type `krea2` and
@@ -113,7 +123,7 @@ contract. RAW needs its own steps, CFG and shift settings.
 
 Start with the built-in KSampler. Check [optional packs and model files](#required-node-packs) before adding Highres, SAM3 Detailer, USDU or ResShift.
 
-- **Reference images** through the SnapRef and IP-Adapter hooks are specific to Anima.
+- **Reference images** on MOSS Base use the [MOSS SnapRef hook](#moss-snapref).
 - **Spectrum acceleration** requires a matching model patch in your Spectrum installation. Krea2 acceleration is experimental. Both models can run without it.
 - **MOSS Studio** uses per-field PE and skips full-prompt expansion and Layout JSON in [MOSS model features](#moss-model-features).
 
@@ -123,7 +133,7 @@ Start with the built-in KSampler. Check [optional packs and model files](#requir
 MOSS/Krea2 support txt2img, core LoRA loading, Artist Mix, Highres, SAM3 Detailer,
 USDU/ResShift Upscale, KJ SageAttention/FP16 accumulation, generic
 AiO hooks, preview, postprocessing and saving. Optional features require their
-external nodes and local weights. The IP-Adapter and SnapRef hooks are specific to Anima.
+external nodes and local weights. Easy Anima SnapRef and the Anima IP-Adapter hook are specific to Anima.
 KJ Torch Compile can be selected for all three models; Anima also offers
 Anima Block Compile. Compilation defaults to off and explicit saved tuning is preserved.
 MOSS INT8/ConvRot attention and fused-linear kernels on ComfyUI v0.42.1 have

@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from types import SimpleNamespace
 from dataclasses import replace
 from unittest.mock import patch
 
@@ -11,7 +12,7 @@ from easyuse_anima.aio.generation_pipeline import GenerationState
 from easyuse_anima.aio.hooks import (
     AioHookExecutionError, AioHookRun, aio_hook_change_token, combine_aio_hooks, prepare_aio_hook,
 )
-from easyuse_anima.nodes.snapref_nodes import EasyAnimaSnapRefHook
+from easyuse_anima.nodes.snapref_nodes import EasyAnimaSnapRefHook, EasyMossSnapRefHook
 from easyuse_anima.registration import NODE_CLASS_MAPPINGS
 from tests.test_aio_hook_runtime import _FirstPassStage, _sampling_request
 
@@ -87,6 +88,65 @@ class SnapRefTests(unittest.TestCase):
         data = state.extensions["hook_data"]["easyuse_anima.snapref#0"]
         self.assertNotIn("pixels:", json.dumps(data))
         return name, params, data
+
+    def test_moss_delegates_to_the_image_node_with_no_clip_or_saved_pixels(self):
+        name = "SnapRefMossAdvanced"
+        adapter = "snapref_moss_v4_fp8.safetensors"
+        image = SimpleNamespace(shape=(1, 96, 64, 3))
+        mask = SimpleNamespace(shape=(1, 96, 64))
+        node = EasyMossSnapRefHook()
+        self.assertEqual(node.check_lazy_status(0, 0, image=None, mask=None), [])
+        self.assertEqual(node.build(adapter, 0, 0, "keep"), (None,))
+        self.assertEqual(node.check_lazy_status(1, 0, image=None), ["image"])
+        with self.assertRaisesRegex(ValueError, "single MOSS"):
+            node.build(adapter, 1, 0, "keep", SimpleNamespace(shape=(2, 96, 64, 3)))
+
+        calls = self.calls
+
+        class MossProvider:
+            RETURN_TYPES = ("MODEL",)
+            FUNCTION = "apply"
+
+            @classmethod
+            def INPUT_TYPES(cls):
+                return {"required": {"adapter": ([adapter],), **dict.fromkeys(
+                    "model vae image_1 strength fidelity background".split(), ()
+                )}, "optional": dict.fromkeys(
+                    "mask_1 mode style_share character_strength style_strength".split(), ()
+                )}
+
+            def apply(self, model, vae, image_1, **kw):
+                calls.append((model, vae, image_1, kw))
+                return ("reference-model",)
+
+        request = _sampling_request()
+        moss = replace(request, config=replace(request.config, model_family="moss_image"))
+
+        def sample(req, hook):
+            state = GenerationState(None, None, 64, 96)
+            with AioHookRun(prepare_aio_hook(hook), req, state, "test", None) as run:
+                actual = run.run_stage(_FirstPassStage([]), req, state, {})
+            self.assertEqual(actual.resources.model, "reference-model")
+            self.assertNotIn("image_1", json.dumps(state.extensions["hook_data"]))
+
+        hook, = node.build(adapter, 1.2, 0.3, "keep", image, mask)
+        self.assertEqual(aio_hook_change_token(hook), (False, None))
+        with self.assertRaisesRegex(AioHookExecutionError, "MOSS-Image Base"):
+            sample(request, hook)
+        with self.assertRaisesRegex(AioHookExecutionError, "SnapRefMossAdvanced"):
+            sample(moss, hook)
+        self.providers[name] = MossProvider
+        sample(moss, hook)
+        model, vae, received, args = calls[-1]
+        self.assertEqual((model, vae), ("sample-model", "vae"))
+        self.assertIs(received, image)
+        self.assertIs(args["mask_1"], mask)
+        self.assertEqual(args["mode"], "Character & Style")
+        self.assertEqual((args["style_share"], args["character_strength"], args["style_strength"]), (-1, 1.2, 0.3))
+        for char, style, mode in [(0.7, 0, "Character"), (0, 0.6, "Style")]:
+            sample(moss, node.build(adapter, char, style, "keep", image)[0])
+            self.assertEqual(calls[-1][-1]["mode"], mode)
+            self.assertEqual(calls[-1][-1]["strength"], char or style)
 
     def test_disabled_and_zero_weights_do_not_resolve_provider(self):
         self.assertIs(NODE_CLASS_MAPPINGS["EasyAnimaSnapRefHook"], EasyAnimaSnapRefHook)

@@ -100,6 +100,16 @@ MOSS 자연어의 개행·인용문과 JSON은 Anima 태그 정리로 재작성�
 참조 이미지 생성·GIF 등 향후 모델 기능은 현재 지원으로 표시하지 않습니다.
 [MOSS 공식 기능·Layout 가이드](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md)
 
+### MOSS SnapRef
+
+MOSS-Image **Base**의 1차 생성에 참조 한 장을 적용합니다. SFT와 가속 조합의 결과는 아직 확인하지 않았습니다.
+
+1. [SnapRef Moss 노드 폴더](https://github.com/ArcAnima/SnapRef/tree/main/comfyui_nodes/snapref_moss)를 `ComfyUI/custom_nodes/snapref_moss`에 설치하세요. [v4 어댑터](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-v4) 두 파일 중 하나를 `models/snapref_moss/`에 넣고 재시작합니다. Anima용 어댑터와는 별도입니다.
+2. **이미지 로드 → MOSS SnapRef 훅 → AiO Generator (MOSS)의 `aio_hook`** 순서로 연결합니다. 추가 훅은 하나입니다. 어댑터에서 설치한 파일을 선택합니다. 마스크를 연결하면 흰 부분은 참조에서 제외됩니다.
+3. 인물만 참조하려면 인물 강도 1, 화풍 강도 0으로 시작하세요. 화풍만 보려면 0과 1로 바꿉니다. 둘 다 쓰려면 두 강도를 올리고, 둘 다 0이면 참조를 건너뜁니다. 배경은 기본적으로 유지합니다. 인물의 배경을 제거할 때는 마스크를 쓰거나 원본 팩의 자동 분리 요건을 확인하세요.
+
+일반 워크플로우에서는 공식 팩의 **SnapRef Moss (Advanced)** 한 개에 MODEL, VAE, `image_1`과 선택한 어댑터를 넣고 출력 MODEL을 KSampler의 `model`에 연결합니다. 여러 장을 섞을 때도 이 노드를 사용합니다.
+
 ## Krea2
 
 Krea2는 Input에서 Krea2 diffusion model, Qwen3-VL 4B encoder, CLIP type `krea2`,
@@ -112,7 +122,7 @@ FLUX mu로 적용됩니다. RAW 모델은 별도의 steps·CFG·shift 설정이 
 
 첫 실행은 기본 KSampler로 충분합니다. Highres, SAM3 Detailer, USDU와 ResShift를 추가할 때는 [필요한 노드팩과 모델](#필요-노드팩)을 먼저 확인하세요.
 
-- **참조 이미지**를 쓰는 SnapRef와 IP-Adapter 훅은 Anima 전용입니다.
+- **참조 이미지**는 MOSS Base에서 [MOSS SnapRef 훅](#moss-snapref)으로 연결하세요.
 - **Spectrum 가속**은 설치한 Spectrum에 해당 모델 패치가 있어야 합니다. Krea2 가속은 실험 기능입니다. 두 모델 모두 Spectrum 없이도 생성할 수 있습니다.
 - **MOSS Studio**에서는 칸별 PE가 우선합니다. [MOSS 전용 설정](#moss-전용-설정)의 전체 문장 확장과 Layout JSON은 건너뜁니다.
 
@@ -122,7 +132,7 @@ FLUX mu로 적용됩니다. RAW 모델은 별도의 steps·CFG·shift 설정이 
 MOSS/Krea2는 txt2img, 코어 LoRA 로딩, Artist Mix, Highres, SAM3 Detailer,
 USDU/ResShift Upscale, KJ SageAttention·FP16 accumulation,
 일반 AiO hook, 미리보기·후처리·저장을 지원합니다. 선택 기능의 외부 노드와
-로컬 모델은 별도로 필요합니다. Anima IP-Adapter와 SnapRef hook은 Anima 전용입니다.
+로컬 모델은 별도로 필요합니다. Anima IP-Adapter와 Easy Anima SnapRef는 Anima 전용입니다.
 Torch Compile은 세 모델에서 KJ 제공자를 선택할 수 있고, Anima에서는
 Anima Block Compile도 선택할 수 있습니다. 컴파일은 기본 off이며 저장된 튜닝은 유지합니다.
 ComfyUI v0.42.1의 MOSS INT8/ConvRot attention·fused-linear 커널은 Spectrum을 꺼도

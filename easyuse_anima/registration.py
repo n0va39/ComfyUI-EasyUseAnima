@@ -49,7 +49,7 @@ from .nodes.regional_nodes import (
     EasyUseAnimaRegionalConditioning,
 )
 from .nodes.safe_pag_nodes import EasyAnimaSafePAG
-from .nodes.snapref_nodes import EasyAnimaSnapRefHook
+from .nodes.snapref_nodes import EasyAnimaSnapRefHook, EasyMossSnapRefHook
 from .nodes.wildcard_nodes import EasyUseAnimaWildcard, EasyUseAnimaWildcardLora
 
 NODE_CLASS_MAPPINGS = {
@@ -63,6 +63,7 @@ NODE_CLASS_MAPPINGS = {
     "EasyUseAnimaAIOInpaint": EasyUseAnimaAIOInpaint,
     "EasyUseAnimaInpaint": EasyUseAnimaInpaint,
     "EasyAnimaSnapRefHook": EasyAnimaSnapRefHook,
+    "EasyMossSnapRefHook": EasyMossSnapRefHook,
     "EasyUseAnima29BLoraStackLoader": EasyUseAnima29BLoraStackLoader,
     "EasyUseAnimaAIOGenerator": EasyUseAnimaAIOGenerator,
     "EasyUseMossAIOGenerator": EasyUseMossAIOGenerator,
@@ -107,6 +108,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "EasyUseAnimaAIOInpaint": "Anima AiO Inpaint",
     "EasyUseAnimaInpaint": "Easy Use Anima Inpaint",
     "EasyAnimaSnapRefHook": "Easy Anima SnapRef",
+    "EasyMossSnapRefHook": "Easy MOSS SnapRef Hook",
     "EasyUseAnima29BLoraStackLoader": "Anima 2.9B LoRA Stack Loader",
     "EasyUseAnimaAIOGenerator": "AiO Generator (Anima)",
     "EasyUseMossAIOGenerator": "AiO Generator (MOSS)",

@@ -1089,6 +1089,83 @@
       ]
     },
     {
+      "category": "EasyUse Anima/AiO/Extensions",
+      "class_name": "EasyMossSnapRefHook",
+      "display_name": "Easy MOSS SnapRef Hook",
+      "function": "build",
+      "id": "EasyMossSnapRefHook",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {
+                "lazy": true
+              },
+              "name": "image",
+              "type": "IMAGE"
+            },
+            {
+              "config": {},
+              "name": "adapter",
+              "type": [
+                "snapref_moss_v4.safetensors",
+                "snapref_moss_v4_fp8.safetensors"
+              ]
+            },
+            {
+              "config": {
+                "default": 1.0,
+                "max": 2.0,
+                "min": 0.0,
+                "step": 0.05
+              },
+              "name": "character_strength",
+              "type": "FLOAT"
+            },
+            {
+              "config": {
+                "default": 0.0,
+                "max": 2.0,
+                "min": 0.0,
+                "step": 0.05
+              },
+              "name": "style_strength",
+              "type": "FLOAT"
+            },
+            {
+              "config": {},
+              "name": "background",
+              "type": [
+                "keep",
+                "auto",
+                "remove"
+              ]
+            }
+          ],
+          "name": "required"
+        },
+        {
+          "entries": [
+            {
+              "config": {
+                "lazy": true
+              },
+              "name": "mask",
+              "type": "MASK"
+            }
+          ],
+          "name": "optional"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "aio_hook"
+      ],
+      "return_types": [
+        "EASYUSE_ANIMA_AIO_HOOK"
+      ]
+    },
+    {
       "category": "EasyUse Anima/LoRA",
       "class_name": "EasyUseAnima29BLoraStackLoader",
       "display_name": "Anima 2.9B LoRA Stack Loader",

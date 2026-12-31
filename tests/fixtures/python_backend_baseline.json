@@ -35562,6 +35562,24 @@
       },
       {
         "alias": null,
+        "bound_name": "apply_moss_snapref",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..aio.snapref_provider:apply_moss_snapref",
+        "kind": "static_from",
+        "line": 20,
+        "name": "apply_moss_snapref",
+        "optional": false,
+        "requested": "..aio.snapref_provider",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/nodes/snapref_nodes.py",
+        "target": "easyuse_anima/aio/snapref_provider.py"
+      },
+      {
+        "alias": null,
         "bound_name": "apply_snapref",
         "branch_context": [],
         "classification": "internal",
@@ -45793,6 +45811,24 @@
         "kind": "static_from",
         "line": 52,
         "name": "EasyAnimaSnapRefHook",
+        "optional": false,
+        "requested": ".nodes.snapref_nodes",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/registration.py",
+        "target": "easyuse_anima/nodes/snapref_nodes.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "EasyMossSnapRefHook",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".nodes.snapref_nodes:EasyMossSnapRefHook",
+        "kind": "static_from",
+        "line": 52,
+        "name": "EasyMossSnapRefHook",
         "optional": false,
         "requested": ".nodes.snapref_nodes",
         "role": "ordinary",
@@ -61236,77 +61272,93 @@
         "functions": [
           {
             "async": false,
-            "end_line": 24,
+            "end_line": 29,
             "kind": "function",
             "line": 16,
-            "loc": 9,
+            "loc": 14,
             "qualified_name": "_node"
           },
           {
             "async": false,
-            "end_line": 29,
+            "end_line": 34,
             "kind": "function",
-            "line": 27,
+            "line": 32,
             "loc": 3,
             "qualified_name": "_input_files"
           },
           {
             "async": false,
-            "end_line": 41,
+            "end_line": 46,
             "kind": "function",
-            "line": 32,
+            "line": 37,
             "loc": 10,
             "qualified_name": "image_changes"
           },
           {
             "async": false,
-            "end_line": 47,
+            "end_line": 52,
             "kind": "function",
-            "line": 44,
+            "line": 49,
             "loc": 4,
             "qualified_name": "_image"
           },
           {
             "async": false,
-            "end_line": 58,
+            "end_line": 63,
             "kind": "function",
-            "line": 50,
+            "line": 55,
             "loc": 9,
             "qualified_name": "_simple"
           },
           {
             "async": false,
-            "end_line": 70,
+            "end_line": 75,
             "kind": "function",
-            "line": 61,
+            "line": 66,
             "loc": 10,
             "qualified_name": "_advanced"
           },
           {
             "async": false,
-            "end_line": 82,
+            "end_line": 87,
             "kind": "function",
-            "line": 73,
+            "line": 78,
             "loc": 10,
             "qualified_name": "_mix"
           },
           {
             "async": false,
+            "end_line": 107,
+            "kind": "function",
+            "line": 90,
+            "loc": 18,
+            "qualified_name": "apply_snapref"
+          },
+          {
+            "async": false,
             "end_line": 122,
             "kind": "function",
-            "line": 85,
-            "loc": 38,
-            "qualified_name": "apply_snapref"
+            "line": 110,
+            "loc": 13,
+            "qualified_name": "apply_moss_snapref"
+          },
+          {
+            "async": false,
+            "end_line": 146,
+            "kind": "function",
+            "line": 125,
+            "loc": 22,
+            "qualified_name": "_apply_provider"
           }
         ],
         "is_package": false,
-        "loc": 122,
+        "loc": 146,
         "module": "easyuse_anima.aio.snapref_provider",
-        "normalized_git_blob_sha1": "2be92d6302ef97325c18789fa80fd1bc3383987e",
+        "normalized_git_blob_sha1": "0680f029df1faee593ea2f8dbe68abf08cf1e0d3",
         "path": "easyuse_anima/aio/snapref_provider.py",
         "top_level": {
           "class_count": 0,
-          "function_count": 8,
+          "function_count": 10,
           "global_count": 2
         }
       },
@@ -67747,17 +67799,65 @@
             "line": 111,
             "loc": 3,
             "qualified_name": "EasyAnimaSnapRefHook.build"
+          },
+          {
+            "async": false,
+            "end_line": 130,
+            "kind": "method",
+            "line": 125,
+            "loc": 6,
+            "qualified_name": "_MossRefHook.describe"
+          },
+          {
+            "async": false,
+            "end_line": 133,
+            "kind": "method",
+            "line": 132,
+            "loc": 2,
+            "qualified_name": "_MossRefHook.create_session"
+          },
+          {
+            "async": false,
+            "end_line": 153,
+            "kind": "method",
+            "line": 140,
+            "loc": 14,
+            "qualified_name": "_MossRefSession.before_stage"
+          },
+          {
+            "async": false,
+            "end_line": 182,
+            "kind": "method",
+            "line": 169,
+            "loc": 14,
+            "qualified_name": "EasyMossSnapRefHook.INPUT_TYPES"
+          },
+          {
+            "async": false,
+            "end_line": 187,
+            "kind": "method",
+            "line": 184,
+            "loc": 4,
+            "qualified_name": "EasyMossSnapRefHook.check_lazy_status"
+          },
+          {
+            "async": false,
+            "end_line": 198,
+            "kind": "method",
+            "line": 189,
+            "loc": 10,
+            "qualified_name": "EasyMossSnapRefHook.build"
           }
         ],
         "is_package": false,
-        "loc": 116,
+        "loc": 201,
         "module": "easyuse_anima.nodes.snapref_nodes",
-        "normalized_git_blob_sha1": "47c551e97b0aa36e8e5150dcf3cccb1290a7b904",
+        "normalized_git_blob_sha1": "5532d16991343a0581cd48e0224367cf1f41139d",
         "path": "easyuse_anima/nodes/snapref_nodes.py",
         "top_level": {
-          "class_count": 3,
+          "class_count": 6,
           "function_count": 0,
-          "global_count": 1
+          "global_count": 2
         }
       },
       {
@@ -70122,9 +70222,9 @@
       {
         "functions": [],
         "is_package": false,
-        "loc": 143,
+        "loc": 145,
         "module": "easyuse_anima.registration",
-        "normalized_git_blob_sha1": "33c7e06bd8d3458c4beb025f21091a679f2bb8b1",
+        "normalized_git_blob_sha1": "2b7180aeb0a99de6592bdfcb33d2b39a29913621",
         "path": "easyuse_anima/registration.py",
         "top_level": {
           "class_count": 0,
@@ -88567,6 +88667,33 @@
         "scope": "<module>"
       },
       {
+        "callee": "dataclass",
+        "column": 1,
+        "context": "decorator:_MossRefHook",
+        "kind": "import_time_call",
+        "line": 116,
+        "module": "easyuse_anima/nodes/snapref_nodes.py",
+        "scope": "<module>"
+      },
+      {
+        "callee": "field",
+        "column": 20,
+        "context": "assign:image",
+        "kind": "import_time_call",
+        "line": 118,
+        "module": "easyuse_anima/nodes/snapref_nodes.py",
+        "scope": "_MossRefHook"
+      },
+      {
+        "callee": "field",
+        "column": 19,
+        "context": "assign:mask",
+        "kind": "import_time_call",
+        "line": 119,
+        "module": "easyuse_anima/nodes/snapref_nodes.py",
+        "scope": "_MossRefHook"
+      },
+      {
         "callee": "uuid.UUID",
         "column": 23,
         "context": "assign:PROFILE_ID_NAMESPACE",
@@ -89544,13 +89671,13 @@
       },
       {
         "kind": "dict",
-        "line": 99,
+        "line": 100,
         "module": "easyuse_anima/registration.py",
         "name": "NODE_DISPLAY_NAME_MAPPINGS"
       },
       {
         "kind": "list",
-        "line": 143,
+        "line": 145,
         "module": "easyuse_anima/registration.py",
         "name": "__all__"
       },

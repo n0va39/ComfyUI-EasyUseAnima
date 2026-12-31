@@ -1510,6 +1510,38 @@
       }
     }
   },
+  "EasyMossSnapRefHook": {
+    "display_name": "MOSS SnapRef 훅",
+    "description": "MOSS-Image Base의 1차 생성에 참조 이미지 한 장을 적용합니다. 전용 SnapRef Moss v4가 필요합니다. 두 강도가 모두 0이면 건너뜁니다.",
+    "inputs": {
+      "image": {
+        "name": "참조 이미지"
+      },
+      "adapter": {
+        "name": "어댑터",
+        "tooltip": "models/snapref_moss/"
+      },
+      "character_strength": {
+        "name": "인물 강도"
+      },
+      "style_strength": {
+        "name": "화풍 강도"
+      },
+      "background": {
+        "name": "배경",
+        "tooltip": "인물 참조의 배경을 유지(keep), 자동 분리(auto)하거나 분리 필수(remove)로 설정합니다."
+      },
+      "mask": {
+        "name": "제외 마스크",
+        "tooltip": "흰 부분은 참조에서 제외합니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook"
+      }
+    }
+  },
   "EasyAnimaSnapRefHook": {
     "display_name": "Anima SnapRef 참조",
     "description": "선택한 Anima 샘플링 단계에 인물이나 화풍을 적용합니다. AiO의 aio_hook에 연결하세요. 참조를 사용하려면 Anima용 SnapRef 노드팩과 어댑터가 필요합니다.",

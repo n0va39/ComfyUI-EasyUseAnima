@@ -38,6 +38,7 @@ ComfyUI 한국어 화면에 표시되는 이름입니다. 노드 이름을 누�
 
 | 하고 싶은 일 | 노드 |
 | --- | --- |
+| MOSS Base에서 인물·화풍 참조하기 | [MOSS SnapRef 훅](anima-aio-generator.ko.md#moss-snapref) |
 | Anima 생성 단계별로 인물·화풍 참조하기 | [Anima SnapRef 참조](easy-anima-snapref.ko.md) |
 | Anima 첫 생성에 IP-Adapter 이미지 적용하기 | [Easy Anima IP-Adapter 훅](anima-ipadapter-hook.ko.md) |
 | 선화·포즈·단색 영역 맵으로 구도 제어하기 | [Anima ControlNet (LLLite) · AiO 훅](easy-use-anima-control.ko.md) |
