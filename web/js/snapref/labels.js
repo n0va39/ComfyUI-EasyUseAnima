@@ -4,6 +4,7 @@ const labels = {
   enabled: ["Enabled", "사용", "有効", "启用"],
   stages: ["Stages", "적용 단계", "適用先", "应用阶段"],
   first_pass: ["First pass", "1차", "初回", "首轮"],
+  inpaint: ["Inpaint", "인페인트", "インペイント", "局部重绘"],
   highres: ["Highres", "Highres", "Highres", "Highres"],
   detailer: ["Detailer", "Detailer", "Detailer", "Detailer"],
   upscale: ["USDU", "USDU", "USDU", "USDU"],

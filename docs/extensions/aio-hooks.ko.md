@@ -15,7 +15,7 @@ AiO Hook은 다른 커스텀 노드팩이 `AiO Generator (Anima)`의 명시적�
 | --- | --- |
 | 소켓 타입 | `EASYUSE_ANIMA_AIO_HOOK` |
 | 공개 import | `easyuse_anima.extensions.aio` |
-| 샘플링 지점 | `first_pass/before`, `highres/before`, `detailer/before`, `upscale/before` |
+| 샘플링 지점 | `first_pass/before`, `inpaint/before`, `highres/before`, `detailer/before`, `upscale/before` |
 | 이미지 처리 지점 | `postprocess/before`, `postprocess/after` |
 | 반환 patch | 단계별 `MODEL`, 1차 샘플러 설정, 같은 shape의 `IMAGE`, JSON-safe metadata |
 | 조합 순서 | before: A → B, core, after: B → A |
@@ -27,6 +27,10 @@ AiO Hook은 다른 커스텀 노드팩이 `AiO Generator (Anima)`의 명시적�
 `BEFORE`를 호출합니다. Detailer와 USDU는 검출 결과나 타일 수와 관계없이
 해당 단계에서 한 번만 호출합니다. RTX VSR과 ResShift에서는 모델 hook을
 건너뜁니다. `BEFORE`와 `AFTER`를 모두 지원하는 단계는 `POSTPROCESS`입니다.
+
+`INPAINT/BEFORE`는 Anima에서 외부 그림이나 캡처한 그림의 마스크를 다시 그릴 때
+한 번 호출합니다. 이벤트는 편집 원본과 크기를 제공합니다. 편집기는 반환받은
+MODEL에 인페인트용 LLLite를 적용합니다. 캡처와 `continue`는 이 지점을 건너뜁니다.
 
 ## 최소 구현
 

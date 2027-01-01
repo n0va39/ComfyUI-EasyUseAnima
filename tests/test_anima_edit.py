@@ -9,7 +9,10 @@ import torch
 
 from easyuse_anima.aio import anima_edit as edit
 from easyuse_anima.aio.generation_pipeline import GenerationState
+from easyuse_anima.aio.hooks import AioHookRun, prepare_aio_hook
 from easyuse_anima.nodes.anima_edit_nodes import EasyUseAnimaAIOInpaint
+from easyuse_anima.nodes.snapref_nodes import EasyAnimaSnapRefHook
+from tests.test_aio_hook_runtime import _sampling_request
 
 
 class AnimaEditTests(unittest.TestCase):
@@ -26,7 +29,7 @@ class AnimaEditTests(unittest.TestCase):
         self.request = SimpleNamespace(
             prompts=SimpleNamespace(positive_prompt="base", negative_prompt="negative"),
             conditioning=SimpleNamespace(positive="pos", negative="neg"),
-            resources=SimpleNamespace(clip="clip", vae="vae"),
+            resources=SimpleNamespace(model="model", clip="clip", vae="vae"),
         )
 
     def plan(self, mode, data=None, key="first", owner="gen", **options):
@@ -47,10 +50,10 @@ class AnimaEditTests(unittest.TestCase):
         prev = self.state.image.clone()
         self.state.image.zero_()
         skip = self.plan("continue", data)
-        skip.resume(self.state, self.request, None, None, None)
+        skip.restore(self.state)
         torch.testing.assert_close(self.state.image, prev)
         self.state.image.zero_()
-        skip.resume(self.state, self.request, None, None, None)
+        skip.restore(self.state)
         torch.testing.assert_close(self.state.image, prev)
         self.assertEqual(self.state.metadata["inpaint"]["source"], "first_pass")
 
@@ -85,7 +88,8 @@ class AnimaEditTests(unittest.TestCase):
         painter = self.plan("inpaint", data, edit_prompt="coat", seed=22)
         with patch("easyuse_anima.aio.anima_inpaint.inpaint_anima", return_value=(self.state.image, None)) as op:
             encoder = Mock(return_value="edited")
-            painter.resume(self.state, self.request, "model", lambda *_: "latent", encoder)
+            painter.restore(self.state)
+            edit.AnimaInpaintStage(painter, lambda *_: "latent", encoder).run(self.request, self.state)
         encoder.assert_called_once_with("clip", "coat")
         args = op.call_args.args
         self.assertEqual(args[:4], ("model", "vae", "edited", "neg"))
@@ -107,9 +111,37 @@ class AnimaEditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "IMAGE"):
             self.plan("external")
 
+    def test_snapref_model_reaches_external_and_captured_edits_with_lllite(self):
+        request = _sampling_request()
+        hook, = EasyAnimaSnapRefHook().build("{}", image_1=object())
+        for source in ("external", "first_pass", "highres"):
+            with self.subTest(source=source):
+                weights = object()
+                params = dict(mask=torch.ones(1, 32, 64), model_patch=weights)
+                if source == "external":
+                    painter = self.plan("external", image=self.state.image, **params)
+                else:
+                    painter = self.plan("inpaint", self.capture(source), **params)
+                state = GenerationState(None, None, 128, 128)
+                painter.restore(state)
+                self.assertEqual((state.width, state.height), (64, 32))
+                stage = edit.AnimaInpaintStage(painter, lambda *_: "edited", Mock())
+                with (
+                    patch("easyuse_anima.nodes.snapref_nodes.apply_snapref", return_value="reference") as ref,
+                    patch("easyuse_anima.aio.anima_inpaint.inpaint_anima", return_value=(state.image, None)) as paint,
+                    AioHookRun(prepare_aio_hook(hook), request, state, "edit", None) as run,
+                ):
+                    run.run_stage(stage, request, state, {})
+                ref.assert_called_once()
+                self.assertEqual(paint.call_args.args[0], "reference")
+                self.assertIs(paint.call_args.kwargs["model_patch"], weights)
+                self.assertEqual(state.extensions["hook_data"]["easyuse_anima.snapref#0"]["inpaint"], "applied")
+                self.assertEqual(request.resources.model, "sample-model")
+
     def test_external_patch_is_excluded_from_metadata(self):
         plan = self.plan("external", image=self.state.image, mask=torch.ones(1, 32, 64), model_patch=object())
         with patch("easyuse_anima.aio.anima_inpaint.inpaint_anima", return_value=(self.state.image, None)):
-            plan.resume(self.state, self.request, "model", lambda *_: "latent", None)
+            plan.restore(self.state)
+            edit.AnimaInpaintStage(plan, lambda *_: "latent", Mock()).run(self.request, self.state)
         self.assertTrue(self.state.metadata["inpaint"]["lllite"])
         self.assertNotIn("model_patch", json.dumps(self.state.metadata))

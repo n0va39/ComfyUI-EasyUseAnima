@@ -235,7 +235,8 @@ class AioHookRuntimeTests(unittest.TestCase):
         self.assertEqual(EASYUSE_ANIMA_AIO_HOOK_TYPE, "EASYUSE_ANIMA_AIO_HOOK")
         self.assertEqual(
             list(AioStage),
-            [AioStage.FIRST_PASS, AioStage.HIGHRES, AioStage.DETAILER, AioStage.UPSCALE, AioStage.POSTPROCESS],
+            [AioStage.FIRST_PASS, AioStage.INPAINT, AioStage.HIGHRES, AioStage.DETAILER, AioStage.UPSCALE,
+             AioStage.POSTPROCESS],
         )
         self.assertEqual(chain.definitions, (first, second))
         input_types = EasyUseAnimaAIOHookCombine.INPUT_TYPES()

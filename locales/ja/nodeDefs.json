@@ -703,7 +703,7 @@
       },
       "model_patch": {
         "name": "model_patch",
-        "tooltip": "必要に応じて 4 チャンネルの Anima LLLite インペイントパッチを接続します。"
+        "tooltip": "キャラクターの変更には ModelPatchLoader で kohya Inpainting v2 または Kawai Inpaint（4 チャンネル Anima LLLite）を接続します。"
       }
     },
     "outputs": {
@@ -783,7 +783,7 @@
       },
       "model_patch": {
         "name": "model_patch",
-        "tooltip": "必要に応じて 4 チャンネルの Anima LLLite インペイントパッチを接続します。"
+        "tooltip": "キャラクターの変更には ModelPatchLoader で kohya Inpainting v2 または Kawai Inpaint（4 チャンネル Anima LLLite）を接続します。"
       }
     },
     "outputs": {

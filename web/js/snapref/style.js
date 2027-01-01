@@ -67,7 +67,9 @@ export function ensureSnapRefStyle() {
     .easyuse-anima-snapref .sr-name {
       flex:1; color:var(--accent); font-weight:600; font-size:12px;
     }
-    .easyuse-anima-snapref .sr-stages { flex-wrap:wrap; justify-content:space-between; }
+    .easyuse-anima-snapref .sr-line.sr-stages {
+      display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); row-gap:8px;
+    }
     .easyuse-anima-snapref .sr-line.sr-stages > * { flex:none; }
     .easyuse-anima-snapref .sr-card {
       display:grid; grid-template-columns:80px 1fr; gap:10px; padding:7px;

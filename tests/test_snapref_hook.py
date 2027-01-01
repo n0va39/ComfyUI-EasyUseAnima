@@ -221,10 +221,29 @@ class SnapRefTests(unittest.TestCase):
         with self.assertNoLogs("ComfyUI-EasyUseAnima", "WARNING"):
             self.assertEqual(plans["first_pass"].signature, plan({}, "first_pass").signature)
 
+    def test_inpaint_uses_source_patches_and_its_own_reference_selection(self):
+        settings = {"model_patches": {
+            "safe_pag": {"enabled": True},
+            "dave": {"enabled": True, "stage_scope": {"first_pass": True, "highres": False}},
+        }}
+        for source in ("first_pass", "highres"):
+            for enabled in (True, False):
+                with self.subTest(source=source, reference=enabled):
+                    hook = self.build({"image_1": object()}, stage_scope={
+                        "first_pass": not enabled, "highres": not enabled, "inpaint": enabled,
+                    })
+                    plan = model_preparation._stage_model_planner(prepare_aio_hook(hook), inpaint_source=source)
+                    patch_ids = plan(settings, "inpaint").patch_ids
+                    self.assertEqual("safe_pag" in patch_ids, not enabled)
+                    self.assertEqual("dave" in patch_ids, source == "first_pass")
+
     def test_stage_defaults_partial_selection_and_all_off(self):
         source = {"image_1": object()}
         default = self.build(source)
-        self.assertEqual({p.stage.value for p in default.describe().points}, {"first_pass", "highres"})
+        self.assertEqual({p.stage.value for p in default.describe().points},
+                         {"first_pass", "inpaint", "highres", "detailer", "upscale"})
+        paint = self.build(source, stage_scope={"first_pass": False, "highres": False, "inpaint": True})
+        self.assertEqual({p.stage.value for p in paint.describe().points}, {"inpaint"})
         edited = self.build(source, stage_scope={"highres": False, "detailer": True})
         self.assertEqual({p.stage.value for p in edited.describe().points}, {"first_pass", "detailer"})
         self.assertIsNone(self.build(stage_scope={"first_pass": False, "highres": False}))
