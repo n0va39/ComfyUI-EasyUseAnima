@@ -4,7 +4,7 @@
 
 꽃이 핀 전동차에 앉아 있는 미쿠를 그려 볼게요. 모델에 맞는 예제 하나만 열면 됩니다.
 
-**[그림 가이드와 예제 한 번에 받기](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.10.0/EasyUse-Anima-1.10.0-Guides.zip)** · ZIP을 풀고 `EasyUse-Anima.ko.html`을 여세요. 예제만 필요하면 아래에서 JSON 하나를 받으세요.
+**[그림 가이드와 예제 한 번에 받기](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.11.0/EasyUse-Anima-1.11.0-Guides.zip)** · ZIP을 풀고 `EasyUse-Anima.ko.html`을 여세요. 예제만 필요하면 아래에서 JSON 하나를 받으세요.
 
 | 해 볼 일 | 사용법 | 워크플로우 |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ SAM3 디테일러는 ComfyUI 내장 SAM3와 Impact Pack을 사용합니다. [기
 
 ## EasyUse API 접속
 
-로컬 ComfyUI는 127.0.0.1, localhost, IPv6 loopback 주소로 사용하면 추가 로그인이 필요 없습니다. 원격·프록시 사용은 시작 환경의 EASYUSE_ANIMA_API_TOKEN과 HTTP Basic 인증이 필요합니다. 사용자 이름은 easyuse, 비밀번호는 지정한 토큰입니다. 브라우저에서는 먼저 같은 ComfyUI 주소의 /easyuse_anima/settings를 열어 인증한 뒤 돌아오세요. 원격 연결에는 HTTPS를 사용합니다. [접속 설정과 범위](docs/api-access.md)를 참고하세요.
+로컬 ComfyUI는 127.0.0.1, localhost, IPv6 loopback 주소로 사용하면 추가 로그인이 필요 없습니다. 원격·프록시 사용은 시작 환경의 EASYUSE_ANIMA_API_TOKEN과 HTTP Basic 인증이 필요합니다. 사용자 이름은 easyuse, 비밀번호는 지정한 토큰입니다. 브라우저에서는 먼저 같은 ComfyUI 주소의 /api/easyuse_anima/settings를 열어 인증한 뒤 돌아오세요. 원격 연결에는 HTTPS를 사용합니다. [접속 설정과 범위](docs/api-access.md)를 참고하세요.
 
 ## NAIA 연결 설정
 

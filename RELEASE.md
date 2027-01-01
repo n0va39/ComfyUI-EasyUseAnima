@@ -1,5 +1,42 @@
 # Release Notes
 
+## 1.11.0
+
+### Edit a region or use a reference
+
+- [Anima inpainting](docs/nodes/easy-use-anima-inpaint.en.md) accepts an existing
+  image and mask or a capture from the first pass or Highres. Paint over the
+  area to change, then run again. Crop modes let small edits use more pixels.
+  Apply Anima LLLite with an AiO hook or a standalone MODEL patch.
+- [MOSS and Krea2 references](docs/nodes/visual-reference.en.md) are optional.
+  MOSS Base takes one SnapRef image. Use the matching control LoRA for SFT
+  line art or a region map. Choose one control at a time. Krea2 can use one
+  image with a new caption. Reference images can carry background details
+  into the new scene.
+- [MOSS text encoding](docs/nodes/moss-text-encode.en.md) now works outside
+  AiO with standalone L32 and phrase weighting nodes.
+
+### Studio and sampling
+
+- In MOSS Studio, Alt-click to cycle through overlapping boxes, Shift-drag
+  to draw across another box, jump to linked text or undo a deletion.
+- MOSS and Krea2 Prompt Enhancer now reads checked fields for the same target
+  together. This can change results for existing prompts. Unchecked text is
+  preserved. Edit the instruction between Studio and Input.
+- Open Advanced for Detail Daemon on all three generators. Anima also offers
+  XAttn Boost in the Spectrum Advanced sampler settings. Anima and MOSS
+  support CFG Cutoff. Active stages stay visible when other controls fold.
+
+### Fixed
+
+- AiO explains incompatible inputs before sampling. Disconnect unused controls
+  or turn off the conflicting setting to continue.
+
+### Update
+
+Restart ComfyUI and hard-refresh your browser after updating. Install optional
+providers and weights only for the controls you use.
+
 ## 1.10.0
 
 ### Prompt studios and local enhancement

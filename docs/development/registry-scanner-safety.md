@@ -17,9 +17,11 @@ updating a release branch that will be scanned by Registry automation.
   execute response text.
 - Mutable web settings must not grant network permission. NAIA host/port
   selections require the independent immutable startup allowlist at transport.
-- The only environment read is bootstrap's non-secret
-  `EASYUSE_ANIMA_NAIA_ENDPOINTS` policy. No runtime re-read, credential discovery,
-  web-writable policy file, or automatic settings-to-allowlist migration is used.
+- Bootstrap reads the operator's `EASYUSE_ANIMA_NAIA_ENDPOINTS` policy and
+  optional `EASYUSE_ANIMA_API_TOKEN` for remote API authentication at startup.
+  Neither value can be changed through web settings. The Basic authentication
+  handler decodes the credentials for comparison and never executes them.
+  See [API access](../api-access.md).
 - Do not deserialize model data with direct `torch.load`, pickle, marshal, or
   another executable object format. Route model resources through ComfyUI's
   inventoried loaders and their safe-loading contract.
