@@ -1,0 +1,8 @@
+EasyUse Anima 1.11.1 adds SnapRef to masked edits in Anima AiO.
+
+Changes:
+1. Use a character or style reference while editing an external image or a captured first pass or Highres result. Connect a four-channel LLLite inpaint patch to the editor to guide the same edit.
+2. New Easy Anima SnapRef nodes follow all enabled sampling stages. Select individual stages to limit where the reference applies.
+
+Action required:
+Restart ComfyUI and hard-refresh the browser. In workflows saved with the previous four stage switches, enable Inpaint on Easy Anima SnapRef to use it during a masked edit.

@@ -78,7 +78,7 @@ const input = (control, value) => {
 };
 assert.equal(settings().mode, "char");
 assert.equal(settings().adapter, "snapref_v3.safetensors");
-const defaultStages = { first_pass: true, highres: true, detailer: false, upscale: false };
+const defaultStages = { first_pass: true, inpaint: true, highres: true, detailer: true, upscale: true };
 assert.deepEqual(settings().stage_scope, defaultStages);
 for (const [key, value] of Object.entries(defaultStages)) assert.equal(stage(key).checked, value);
 assert.match(find(".sr-stages").title, /RTX VSR.*ResShift/);
@@ -86,12 +86,14 @@ const apiJSON = JSON.stringify({ references: [{ file: "face.png" }], stage_scope
 node.widgets[0].value = apiJSON;
 node.widgets[0].callback(apiJSON);
 assert.equal(field("file").value, "face.png", "API imports must refresh the mounted panel");
-assert.deepEqual(settings().stage_scope, { ...defaultStages, highres: false });
+assert.deepEqual(settings().stage_scope, {
+  first_pass: true, inpaint: false, highres: false, detailer: false, upscale: false,
+});
 assert.equal(stage("highres").checked, false);
 change(stage("first_pass"), false);
 assert.ok(find(".sr-status").textContent, "All stages off should indicate the inactive reference");
 assert.equal(settings().references[0].file, "face.png");
-change(stage("detailer"), true);
+change(stage("inpaint"), true);
 assert.equal(find(".sr-status").textContent, "");
 node.widgets[0].callback("{}");
 assert.deepEqual(settings().stage_scope, defaultStages, "Reset must not reuse the previous stage scope");
@@ -145,9 +147,10 @@ assert.equal(find('[data-reference="1"]').querySelector('[data-field="file"]'), 
 const serialized = {};
 node.onSerialize(serialized);
 assert.deepEqual(serialized.widgets_values, [node.widgets[0].value]);
-const selected = { first_pass: false, highres: true, detailer: true, upscale: true };
+const selected = { first_pass: false, inpaint: true, highres: true, detailer: true, upscale: true };
 assert.deepEqual(JSON.parse(serialized.widgets_values[0]).stage_scope, selected);
 change(stage("highres"), false);
+change(stage("inpaint"), false);
 node.onConfigure(serialized);
 for (const [key, value] of Object.entries(selected)) assert.equal(stage(key).checked, value);
 node.inputs[0].link = null;

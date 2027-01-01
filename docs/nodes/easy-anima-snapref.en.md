@@ -28,15 +28,16 @@ disconnected can run without the SnapRef pack.
 ## Choose the stages
 
 Basic, Advanced and Mix share the same stage selection. Selecting a stage in
-SnapRef leaves it off if it is disabled in AiO. Clear all four selections to
+SnapRef leaves it off if it is disabled in AiO. Clear all selections to
 generate without references.
 
 | Stage | Default | When to use it |
 | --- | --- | --- |
 | First pass | On | Apply the reference while creating the initial image. |
+| Inpaint | On | [Redraw a mask](easy-use-anima-inpaint.en.md) in an external image or a captured result. |
 | Highres | On | Keep the reference during the second sampling pass at a higher resolution. |
-| Detailer | Off | Guide redrawing of a local area such as the face. |
-| USDU | Off | Guide tile sampling in Ultimate SD Upscale. This setting has no effect on RTX VSR or ResShift. |
+| Detailer | On | Guide redrawing of a local area such as the face. |
+| USDU | On | Guide tile sampling in Ultimate SD Upscale. This setting has no effect on RTX VSR or ResShift. |
 
 To introduce a reference only at higher resolution, select **Highres** alone
 and enable Highres in AiO. If the reference composition repeats inside a crop
@@ -97,9 +98,10 @@ to slightly different pixel values.
 ## Save and reuse
 
 The workflow stores references and stage selections on the SnapRef node
-separately from the AiO profile. Missing stage settings in older workflows use
-the defaults above. To retain first-pass-only behavior, clear **Highres** and
-save the workflow. When moving it, keep the input files with their original
+separately from the AiO profile. Saved four-stage selections keep their values.
+Enable **Inpaint** on an existing node to use the reference in the mask.
+To apply the reference only during generation, leave **First pass** selected
+and clear the other stages. When moving a workflow, keep the input files with their original
 names or reconnect the upstream image nodes.
 
 The hook runs after the usual LoRAs and leaves each stage's sampler settings

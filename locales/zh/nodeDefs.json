@@ -703,7 +703,7 @@
       },
       "model_patch": {
         "name": "model_patch",
-        "tooltip": "可選用四通道 Anima LLLite 局部重繪補丁。"
+        "tooltip": "更換角色時，請使用 ModelPatchLoader 連接 kohya Inpainting v2 或 Kawai Inpaint（四通道 Anima LLLite）。"
       }
     },
     "outputs": {
@@ -783,7 +783,7 @@
       },
       "model_patch": {
         "name": "model_patch",
-        "tooltip": "可選用四通道 Anima LLLite 局部重繪補丁。"
+        "tooltip": "更換角色時，請使用 ModelPatchLoader 連接 kohya Inpainting v2 或 Kawai Inpaint（四通道 Anima LLLite）。"
       }
     },
     "outputs": {

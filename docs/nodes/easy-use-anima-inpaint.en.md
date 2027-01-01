@@ -15,6 +15,15 @@ Keep the [Studio → Input → AiO](anima-aio-generator.en.md#anima) connections
 
 Leave `edit_prompt` blank to use the Studio positive conditioning. Text entered here replaces the entire positive prompt for the edit only. The negative conditioning stays the same. Try changes here and in the edit node's `seed` while keeping Studio unchanged. Each retry starts from the original capture.
 
+### Replace a character from a reference
+
+1. Pick [kohya Inpainting v2 or Kawai Inpaint](easy-use-anima-control.en.md) in **ModelPatchLoader**. Put the selected file in `models/model_patches` and connect the loader to `model_patch` on **Anima AiO Inpaint**.
+2. Add the reference to [Easy Anima SnapRef](easy-anima-snapref.en.md), choose **Character** and connect `aio_hook` to the generator. Enable **Inpaint**. To introduce the character only during the edit, select **Inpaint** alone.
+3. Mask the character and leave room for the new hairstyle. Keep objects such as a bouquet outside the mask. Describe the scene and expression in `edit_prompt`. Leave out the original name, hair color and outfit.
+4. If the original hairstyle persists, try increasing the editor's `denoise` up to 1.0. This can also change the pose. Reduce `feather` for double edges. If the whole image looks soft, check the edit with Highres and later passes disabled.
+
+For a standalone edit, connect the original Anima **SnapRef** node's `MODEL` to `model` on **Easy Use Anima Inpaint**. Connect one **ModelPatchLoader** as above. Leave `model_patch` empty if the same LLLite weights are already applied upstream.
+
 ### When to capture again
 
 The server retains up to four captures in memory with a combined image and latent limit of 512 MiB. New captures evict the oldest entries as needed. Saved strokes and preview details cannot restore a missing source. Capture again after a server restart, eviction or node replacement. Save a separate image and use `external` for longer-term reuse.

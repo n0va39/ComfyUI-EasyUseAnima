@@ -1,6 +1,6 @@
 # EasyUse Anima
 
-**[한영 가이드와 예제 ZIP / Download both guides and all six examples](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.11.0/EasyUse-Anima-1.11.0-Guides.zip)**
+**[한영 가이드와 예제 ZIP / Download both guides and all six examples](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.11.1/EasyUse-Anima-1.11.1-Guides.zip)**
 
 [한국어로 시작하기](../README.ko.md) · [Start in English](../README.en.md) · [예제 JSON / Example workflows](example_workflows/README.md)
 
