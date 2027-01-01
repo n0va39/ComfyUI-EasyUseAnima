@@ -50,8 +50,9 @@ ComfyUI 한국어 화면에 표시되는 이름입니다. 노드 이름을 누�
 | Anima·MOSS에서 후반 네거티브 계산 줄이기 | [Easy Use CFG Cutoff / Hook](easy-use-cfg-cutoff.ko.md) |
 | 모델에 내장 Safe PAG 적용하기 | [Easy Anima Safe PAG](easy-anima-safe-pag.ko.md) |
 | 일반 문장과 작가 태그를 분리해서 혼합하기 | [Anima Artist Mix Conditioning](anima-artist-mix-conditioning.ko.md) |
-| 번호가 붙은 마스크에 프롬프트 배정하기 | [Anima 프롬프트 스튜디오 Regional](../example_workflows/EasyUse_Anima_regional_prompt_release_ko.json) |
-| 마스크별 설명을 KSampler용 컨디셔닝으로 바꾸기 | [Anima Regional Conditioning](../example_workflows/EasyUse_Anima_regional_prompt_release_ko.json) |
+| 번호가 붙은 마스크에 프롬프트 배정하기 | [Anima 프롬프트 스튜디오 Regional](anima-regional.ko.md) |
+| 마스크별 설명을 KSampler용 컨디셔닝으로 바꾸기 | [Anima Regional Conditioning](anima-regional.ko.md) |
+| 영역 맵과 인페인트 마스크 출력하기 | [Anima Regional Map](anima-regional.ko.md) |
 
 ## 크기 조절과 저장
 

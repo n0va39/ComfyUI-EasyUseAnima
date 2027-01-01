@@ -21,6 +21,7 @@ from ..prompt.advanced import (
     normalize_seed,
 )
 from ..prompt.correction import _prompt_translation_change_key
+from ..prompt.data import PROMPT_DATA_TYPE
 from ..prompt.regional import (
     REGIONAL_CONFIG_WORKFLOW_PROPERTY,
     REGIONAL_FIELDS_WORKFLOW_PROPERTY,
@@ -33,6 +34,7 @@ from ..prompt.regional import (
     _regional_config_json,
     _regional_fields_json,
 )
+from ..prompt.regional_data import regional_outputs
 from ..seed.compatibility import _scrub_reserved_wildcard_next_seed
 from ..settings.service import resolve_metadata_filter_words
 from ..wildcard.seed import next_seed
@@ -87,7 +89,7 @@ class EasyUseAnimaPromptStudioRegional:
     DESCRIPTION = (
         "Regional Prompt Studio that stores numbered user masks and applies selected "
         "positive prompt fields only inside those masks. Connect regional_prompt_data "
-        "to Anima Regional Conditioning to create KSampler-ready conditionings."
+        "to Regional Conditioning or send prompt_data to Anima Input."
     )
     OUTPUT_TOOLTIPS = (
         "Metadata positive prompt with global and mask-scoped prompt fields included.",
@@ -95,6 +97,7 @@ class EasyUseAnimaPromptStudioRegional:
         "Selected latent width used by the mask editor canvas.",
         "Selected latent height used by the mask editor canvas.",
         "Bundled regional prompt, mask, and model-patch data for Anima Regional Conditioning.",
+        "Scene and regional data for Easy Use Anima Input or Anima Prompt Data Conditioning.",
     )
 
     @classmethod
@@ -165,6 +168,7 @@ class EasyUseAnimaPromptStudioRegional:
         "INT",
         "INT",
         REGIONAL_PROMPT_DATA_TYPE,
+        PROMPT_DATA_TYPE,
     )
     RETURN_NAMES = (
         "metadata_prompt",
@@ -172,6 +176,7 @@ class EasyUseAnimaPromptStudioRegional:
         "width",
         "height",
         "regional_prompt_data",
+        "prompt_data",
     )
     FUNCTION = "build"
     CATEGORY = "EasyUse Anima/Prompt"
@@ -344,6 +349,7 @@ class EasyUseAnimaPromptStudioRegional:
             )
             effective_fields = _translate_prompt_fields(effective_fields)
             ui_updates: dict[str, Any] = {
+                "executed_texts": {f["id"]: f["text"] for f in effective_fields},
                 "wildcard_mode": wildcard_mode_label,
                 "wildcard_execution_seed": seed_execution.execution_seed,
                 "wildcard_seed": seed_execution.next_seed,
@@ -368,23 +374,16 @@ class EasyUseAnimaPromptStudioRegional:
                 metadata_updates,
             )
 
-            (
-                _positive_prompt,
-                _negative_prompt,
-                metadata_prompt,
-                metadata_negative_prompt,
-                regional_prompt_data,
-            ) = _build_regional_outputs(effective_fields, config, width, height)
+            regional_prompt_data = _build_regional_outputs(effective_fields, config, width, height)[-1]
+            result = regional_outputs(
+                regional_prompt_data, effective_fields, saved_fields, effective_field_inputs,
+                (resolution_bucket, resolution_size, resolution_custom_width, resolution_custom_height),
+                (wildcard_mode_label, seed_execution.execution_seed, wildcard_effective_seed_control), ui_updates,
+            )
 
             return {
                 "ui": self._ui(fields_json, config_json, effective_field_inputs, ui_updates),
-                "result": (
-                    metadata_prompt,
-                    metadata_negative_prompt,
-                    width,
-                    height,
-                    regional_prompt_data,
-                ),
+                "result": result,
             }
 
 
@@ -420,7 +419,7 @@ class EasyUseAnimaRegionalConditioning:
                 }),
                 "set_cond_area": (["mask bounds", "default"], {
                     "default": "mask bounds",
-                    "tooltip": "mask bounds mirrors ComfyUI ConditioningSetMask area behavior.",
+                    "tooltip": "Area mode for legacy masks. Regional Canvas always uses the full frame.",
                 }),
             },
         }

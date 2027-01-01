@@ -4,7 +4,7 @@
   "inventory_owner": {
     "path": "tests/fixtures/python_backend_baseline.json",
     "expected_baseline_files": 195,
-    "expected_target_files": 234
+    "expected_target_files": 237
   },
   "linked_contracts": {
     "compatibility_registry": "docs/architecture/python-compatibility-shims.md",
@@ -3029,6 +3029,11 @@
           "owner_group": "nodes"
         },
         {
+          "path": "easyuse_anima/nodes/regional_map.py",
+          "role": "regional-map-node-adapter",
+          "owner_group": "nodes"
+        },
+        {
           "path": "easyuse_anima/nodes/regional_nodes.py",
           "role": "regional-node-schema-adapter",
           "owner_group": "nodes"
@@ -3037,6 +3042,7 @@
       "direct_contracts": [
         "tests/test_node_contracts.py",
         "tests/test_prompt_studio_regional.py",
+        "tests/test_regional_canvas.py",
         "tests/test_workflows.py"
       ],
       "compatibility_registry_key": null,
@@ -3619,11 +3625,22 @@
           "path": "easyuse_anima/prompt/regional_builder.py",
           "role": "regional-prompt-output-builder",
           "owner_group": "prompt"
+        },
+        {
+          "path": "easyuse_anima/prompt/regional_canvas.py",
+          "role": "regional-layer-renderer",
+          "owner_group": "prompt"
+        },
+        {
+          "path": "easyuse_anima/prompt/regional_data.py",
+          "role": "regional-prompt-data-adapter",
+          "owner_group": "prompt"
         }
       ],
       "direct_contracts": [
         "tests/test_prompt_corrector.py",
         "tests/test_prompt_studio_regional.py",
+        "tests/test_regional_canvas.py",
         "tests/test_workflows.py"
       ],
       "compatibility_registry_key": null,

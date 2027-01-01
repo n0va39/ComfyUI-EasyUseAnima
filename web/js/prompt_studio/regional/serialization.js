@@ -15,7 +15,8 @@ export function normalizeRegionalFieldsString(value) {
 }
 
 export function normalizeRegionalConfigString(value, resolution = null) {
-  return JSON.stringify(normalizeRegionalConfig(value, resolution));
+  const config = normalizeRegionalConfig(value, resolution);
+  return ("invalidSource" in config && config.invalidSource) || JSON.stringify(config);
 }
 
 export function serializedRegionalValue(serialized, name, resolution = null) {

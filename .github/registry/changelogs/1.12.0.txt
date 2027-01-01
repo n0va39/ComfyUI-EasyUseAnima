@@ -1,0 +1,8 @@
+EasyUse Anima 1.12.0 adds a shared region editor for Anima Regional and MOSS Prompt Studio.
+
+Changes:
+1. Draw Anima masks or MOSS boxes, assign one prompt to several areas and preview the linked text. Tag fields support highlighting and autocomplete. Connect Anima Regional Map to reuse a mask or a color layout in another node.
+2. Hover over unavailable tools and AiO settings to see what limits them. Changing a conflicting setting updates the other controls in the open dialog.
+
+Action required:
+Restart ComfyUI and hard-refresh your browser. Existing Anima mask workflows keep their original behavior until you apply edits in Edit regions. Save a copy first if you want to keep the old mode.

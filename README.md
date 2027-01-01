@@ -8,7 +8,7 @@ Edit prompts and generate images in ComfyUI with EasyUse Anima. Choose a model b
 
 ![From left to right, Hatsune Miku on a flower-filled train, generated with Anima, MOSS and Krea2](docs/assets/images/guide/cover.jpg)
 
-**[미쿠 예제 6개와 한영 가이드 받기 / Download the illustrated guides and six workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.11.1/EasyUse-Anima-1.11.1-Guides.zip)** · ZIP · 5.2 MB
+**[한영 가이드와 예제 10개 받기 / Download the illustrated guides and ten workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.12.0/EasyUse-Anima-1.12.0-Guides.zip)** · ZIP
 
 | Model | 한국어 | English |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Edit the prompt in Studio, select your files in Input, then run the generator fo
 | Start | [설치와 모델 선택](README.ko.md#설치) | [Installation and model files](README.en.md#installation) |
 | Workflows | [예제 모음](docs/example_workflows/README.md) | [Example workflows](docs/example_workflows/README.md) |
 | Nodes | [기능별로 노드 찾기](docs/nodes/README.ko.md) | [Find a node by task](docs/nodes/README.en.md) |
-| Prompts | [자동완성](docs/autocomplete-csv.ko.md) · [와일드카드](docs/wildcards.ko.md) · [NAIA](README.ko.md#naia-연결-설정) | [Autocomplete](docs/autocomplete-csv.en.md) · [Wildcards](docs/wildcards.en.md) · [NAIA](README.en.md#naia-connection-setup) |
+| Prompts | [리전 캔버스](docs/nodes/anima-regional.ko.md) · [자동완성](docs/autocomplete-csv.ko.md) · [와일드카드](docs/wildcards.ko.md) · [NAIA](README.ko.md#naia-연결-설정) | [Regional Canvas](docs/nodes/anima-regional.en.md) · [Autocomplete](docs/autocomplete-csv.en.md) · [Wildcards](docs/wildcards.en.md) · [NAIA](README.en.md#naia-connection-setup) |
 | Anima | [LoRA 프리셋](docs/nodes/anima-lora-preset.ko.md) · [인물과 화풍 참조](docs/nodes/easy-anima-snapref.ko.md) | [LoRA presets](docs/nodes/anima-lora-preset.en.md) · [Character and style references](docs/nodes/easy-anima-snapref.en.md) |
 
 If your installation omits images or examples, open the [GitHub guides](https://github.com/n0va39/ComfyUI-EasyUseAnima#readme). 설치 폴더에 그림과 예제가 없으면 GitHub에서 열어 주세요.

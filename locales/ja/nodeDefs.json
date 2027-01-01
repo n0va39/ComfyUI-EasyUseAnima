@@ -912,7 +912,7 @@
   },
   "EasyUseAnimaPromptStudioRegional": {
     "display_name": "Anima プロンプトスタジオ Regional",
-    "description": "番号付きユーザーマスクに特定のポジティブプロンプトフィールドを適用する Regional Prompt Studio です。Regional prompt data は Anima Regional Conditioning ノードで KSampler 用 CONDITIONING に変換します。",
+    "description": "共通プロンプトと領域ごとのタグを編集します。キャンバスに図形やブラシで描き、Anima Input または Regional Conditioning に接続します。",
     "inputs": {
       "regional_fields": {
         "name": "Regional フィールド",
@@ -971,6 +971,10 @@
       "4": {
         "name": "Regional プロンプトデータ",
         "tooltip": "Bundled regional prompt, mask, and model-patch data for Anima Regional Conditioning."
+      },
+      "5": {
+        "name": "prompt_data",
+        "tooltip": "Easy Use Anima Input または Anima Prompt Data Conditioning に渡す共通・領域プロンプト。"
       }
     }
   },
@@ -992,7 +996,7 @@
       },
       "set_cond_area": {
         "name": "Conditioning area",
-        "tooltip": "mask bounds mirrors ComfyUI ConditioningSetMask area behavior."
+        "tooltip": "従来のマスクの計算範囲を指定します。キャンバスでは常に画面全体で計算します。"
       }
     },
     "outputs": {
@@ -1003,6 +1007,34 @@
       "1": {
         "name": "ネガティブ",
         "tooltip": "Negative CONDITIONING encoded from the bundled negative prompt."
+      }
+    }
+  },
+  "EasyUseAnimaRegionalMap": {
+    "display_name": "Anima Regional Map",
+    "description": "表示中の領域から LLLite 用の色分け画像とインペイント用マスクを作成します。",
+    "inputs": {
+      "regional_prompt_data": {
+        "name": "Regional プロンプトデータ",
+        "tooltip": "Anima Prompt Studio Regional から渡される専用 Regional プロンプトデータです。"
+      },
+      "background": {
+        "name": "背景",
+        "tooltip": "Sen-sou exp v3 は白、toyxyz 4335 は黒。"
+      },
+      "mask_id": {
+        "name": "マスク番号",
+        "tooltip": "0 は表示中の全領域。番号は mask 出力のみに適用されます。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "image",
+        "tooltip": "3 チャンネル領域 LLLite 用の RGB 画像。"
+      },
+      "1": {
+        "name": "mask",
+        "tooltip": "選択領域の見える部分のみが白いマスク。"
       }
     }
   },

@@ -4454,14 +4454,16 @@
         "metadata_negative_prompt",
         "width",
         "height",
-        "regional_prompt_data"
+        "regional_prompt_data",
+        "prompt_data"
       ],
       "return_types": [
         "STRING",
         "STRING",
         "INT",
         "INT",
-        "EASYUSE_ANIMA_REGIONAL_PROMPT_DATA"
+        "EASYUSE_ANIMA_REGIONAL_PROMPT_DATA",
+        "EASYUSE_ANIMA_PROMPT_DATA"
       ]
     },
     {
@@ -4517,6 +4519,53 @@
       "return_types": [
         "CONDITIONING",
         "CONDITIONING"
+      ]
+    },
+    {
+      "category": "EasyUse Anima/Prompt",
+      "class_name": "EasyUseAnimaRegionalMap",
+      "display_name": "Anima Regional Map",
+      "function": "render",
+      "id": "EasyUseAnimaRegionalMap",
+      "input_sections": [
+        {
+          "entries": [
+            {
+              "config": {
+                "forceInput": true
+              },
+              "name": "regional_prompt_data",
+              "type": "EASYUSE_ANIMA_REGIONAL_PROMPT_DATA"
+            },
+            {
+              "config": {},
+              "name": "background",
+              "type": [
+                "white",
+                "black"
+              ]
+            },
+            {
+              "config": {
+                "default": 0,
+                "max": 9007199254740991,
+                "min": 0
+              },
+              "name": "mask_id",
+              "type": "INT"
+            }
+          ],
+          "name": "required"
+        }
+      ],
+      "output_node": false,
+      "return_names": [
+        "image",
+        "mask"
+      ],
+      "return_types": [
+        "IMAGE",
+        "MASK"
       ]
     },
     {
