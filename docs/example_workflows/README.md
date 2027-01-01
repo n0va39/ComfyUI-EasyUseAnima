@@ -1,6 +1,6 @@
 # Example workflows / 예제 워크플로우
 
-**[미쿠 예제 6개와 오프라인 가이드 / Download all six Miku workflows and offline guides](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.11.1/EasyUse-Anima-1.11.1-Guides.zip)**
+**[예제 10개와 오프라인 가이드 / Download all ten workflows and offline guides](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.12.0/EasyUse-Anima-1.12.0-Guides.zip)**
 
 **[한국어 사용법](../../README.ko.md) · [English guide](../../README.en.md)**
 
@@ -21,6 +21,13 @@ Open a JSON link, choose **Download raw file** and drop the file into ComfyUI. R
 All three examples show a preview with saving off. Only the scene field uses PE in MOSS and Krea2.
 
 [예제 그림 안내 / Illustration credits](../assets/images/guide/README.md)
+
+## 영역 편집 / Edit regions
+
+| Model | 한국어 | English |
+| --- | --- | --- |
+| Anima | [두 인물의 마스크](EasyUse_Anima_Regional_Studio_release_ko.json) · [사용법](../nodes/anima-regional.ko.md) | [Two masks](EasyUse_Anima_Regional_Studio_release_en.json) · [Guide](../nodes/anima-regional.en.md) |
+| MOSS | [두 인물의 박스](EasyUse_Anima_MOSS_BBox_Studio_release_ko.json) · [사용법](../nodes/moss-prompt-studio.ko.md) | [Two boxes](EasyUse_Anima_MOSS_BBox_Studio_release_en.json) · [Guide](../nodes/moss-prompt-studio.en.md) |
 
 ## More workflows / 다른 예제
 

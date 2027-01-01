@@ -192,6 +192,13 @@ def validate_visual_input(visual, settings, moss, width, height, loras):
             raise ValueError("Connect the matching MOSS control LoRA to lora_stack at nonzero model strength.")
 
 
+def artist_encoding_options(settings):
+    return {f"artist_mix_{key}": settings["artist_mix"][key] for key in (
+        "mode", "start_percent", "strength_scale", "style_gain", "rms_scale_cap",
+        "exact_top_k", "cluster_count", "dominant_isolation", "dominant_threshold",
+    )}
+
+
 def encode_generation_pair(
     clip, vae, prompt_data, positive_prompt, execution_prompts, settings, moss, visual,
     encode_text, encode_positive,
@@ -209,10 +216,7 @@ def encode_generation_pair(
     else:
         positive = encode_positive(
             positive_clip, prompt_data, positive_prompt, positive_execution_suffix=suffix,
-            **{f"artist_mix_{key}": settings["artist_mix"][key] for key in (
-                "mode", "start_percent", "strength_scale", "style_gain", "rms_scale_cap",
-                "exact_top_k", "cluster_count", "dominant_isolation", "dominant_threshold",
-            )},
+            **artist_encoding_options(settings),
         )
     negative = encode_text(clip, negative_text)
     if visual is not None:

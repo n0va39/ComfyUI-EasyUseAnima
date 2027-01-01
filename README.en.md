@@ -4,7 +4,7 @@
 
 Hatsune Miku sits by a train window, a bouquet in her lap. Pick the example for your model and try one change.
 
-**[Download the illustrated guides and workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.11.1/EasyUse-Anima-1.11.1-Guides.zip)** · Extract the ZIP and open `EasyUse-Anima.en.html`. For a single workflow, choose a JSON file below.
+**[Download the illustrated guides and workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.12.0/EasyUse-Anima-1.12.0-Guides.zip)** · Extract the ZIP and open `EasyUse-Anima.en.html`. For a single workflow, choose a JSON file below.
 
 | Try this | Guide | Workflow |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Under `ComfyUI/models/`, use `diffusion_models/` for `unet_name`, `vae/` for `va
 
 ## Anima
 
-[Open Anima example](docs/example_workflows/EasyUse_Anima_First_Image_release_en.json) · [Prompt Studio Advanced v2](docs/nodes/anima-prompt-studio-advanced.en.md)
+[Open Anima example](docs/example_workflows/EasyUse_Anima_First_Image_release_en.json) · [Prompt Studio Advanced v2](docs/nodes/anima-prompt-studio-advanced.en.md) · [Regional Canvas](docs/nodes/anima-regional.en.md)
 
 ![Anima Studio with flower tags beside Miku on a sunlit train](docs/assets/images/guide/anima-en.jpg)
 

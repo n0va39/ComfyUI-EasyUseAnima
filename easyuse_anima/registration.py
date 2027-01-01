@@ -47,6 +47,7 @@ from .nodes.prompt_nodes import (
     EasyUseAnimaPromptCorrectorSimple,
     EasyUseAnimaPromptStudio,
 )
+from .nodes.regional_map import EasyUseAnimaRegionalMap
 from .nodes.regional_nodes import (
     EasyUseAnimaPromptStudioRegional,
     EasyUseAnimaRegionalConditioning,
@@ -100,6 +101,7 @@ NODE_CLASS_MAPPINGS = {
     "EasyUseAnimaPromptStudioAdvancedV2": EasyUseAnimaPromptStudioAdvancedV2,
     "EasyUseAnimaPromptStudioRegional": EasyUseAnimaPromptStudioRegional,
     "EasyUseAnimaRegionalConditioning": EasyUseAnimaRegionalConditioning,
+    "EasyUseAnimaRegionalMap": EasyUseAnimaRegionalMap,
     "EasyUseAnimaWildcard": EasyUseAnimaWildcard,
     "EasyUseAnimaWildcardLora": EasyUseAnimaWildcardLora,
 }
@@ -149,6 +151,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "EasyUseAnimaPromptStudioAdvancedV2": "Anima Prompt Studio Advanced v2",
     "EasyUseAnimaPromptStudioRegional": "Anima Prompt Studio Regional",
     "EasyUseAnimaRegionalConditioning": "Anima Regional Conditioning",
+    "EasyUseAnimaRegionalMap": "Anima Regional Map",
     "EasyUseAnimaWildcard": "Anima Wildcard",
     "EasyUseAnimaWildcardLora": "Anima Wildcard LoRA",
 }

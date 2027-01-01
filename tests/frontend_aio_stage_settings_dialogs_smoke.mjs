@@ -512,12 +512,12 @@ for (const [backend, active, inherit, expected] of [
   assert.equal(control(dialog, "Sampler").value, "custom_sampler");
   assert.equal(control(dialog, "Scheduler").value, "custom_scheduler");
   assert.equal(control(dialog, "Denoise").value, "0.44");
-  assert.equal(control(dialog, "CFG").parentElement.style.display, "none");
-  assert.equal(control(dialog, "Sampler").parentElement.style.display, "none");
-  assert.equal(control(dialog, "Scheduler").parentElement.style.display, "none");
-  assert.equal(control(dialog, "Spectrum patch").disabled, false);
+  assert.equal(control(dialog, "CFG").disabled, true);
+  assert.equal(control(dialog, "Sampler").disabled, true);
+  assert.equal(control(dialog, "Scheduler").disabled, true);
+  assert.equal(control(dialog, "Spectrum patch").disabled, true);
   assert.equal(control(dialog, "Spectrum patch").checked, false);
-  assert.equal(control(dialog, "Use corrections").disabled, false);
+  assert.equal(control(dialog, "Use corrections").disabled, true);
   assert.equal(control(dialog, "Use corrections").checked, false);
   const warnings = findAll(dialog.body, (element) => element.classList.contains("easyuse-anima-aio-warning"));
   const spdWarning = warnings.find((element) => element.textContent === "text:text.highresSpdManualRequired");
@@ -536,9 +536,9 @@ for (const [backend, active, inherit, expected] of [
   const inheritSampler = control(dialog, "Follow main sampler");
   inheritSampler.checked = false;
   inheritSampler.emit("change");
-  assert.equal(control(dialog, "CFG").parentElement.style.display, "");
-  assert.equal(control(dialog, "Sampler").parentElement.style.display, "");
-  assert.equal(control(dialog, "Scheduler").parentElement.style.display, "");
+  assert.equal(control(dialog, "CFG").disabled, false);
+  assert.equal(control(dialog, "Sampler").disabled, false);
+  assert.equal(control(dialog, "Scheduler").disabled, false);
   assert.equal(spdWarning.textContent, "");
   assert.equal(spdWarning.hidden, true);
 
@@ -631,7 +631,8 @@ for (const [backend, active, inherit, expected] of [
     new Set(fixture.choiceCalls.map(({ dependencyKey, inputName }) => `${dependencyKey}:${inputName}`)),
     new Set(["upscaleModelLoader:model_name", "resShiftLoader:student_name"]),
   );
-  assert.equal(resshiftOption.disabled, false, "Missing backend remains selectable for an explicit notice");
+  assert.equal(resshiftOption.disabled, true, "Missing backend is locked until installed");
+  assert.match(resshiftOption.title, /ComfyUI-ResShift/);
   assert.ok(resshiftOption.textContent.includes("ComfyUI-ResShift"));
   assert.equal(control(dialog, "Enable upscale").checked, false, "Missing selected backend must disable upscale");
   assert.deepEqual(
@@ -649,9 +650,9 @@ for (const [backend, active, inherit, expected] of [
   assert.ok(sectionByHeading(dialog, "USDU Upscale").classList.contains("hidden"));
   assert.ok(sectionByHeading(dialog, "USDU Sampler").classList.contains("hidden"));
   assert.ok(!sectionByHeading(dialog, "ResShift Upscale").classList.contains("hidden"));
-  assert.equal(control(dialog, "Auto tile target").parentElement.style.display, "none");
-  assert.equal(control(dialog, "Tile width").parentElement.style.display, "");
-  assert.equal(control(dialog, "CFG").parentElement.style.display, "");
+  assert.equal(control(dialog, "Auto tile target").disabled, true);
+  assert.equal(control(dialog, "Tile width").disabled, false);
+  assert.equal(control(dialog, "CFG").disabled, false);
   assert.equal(control(dialog, "Scale by").value, "2.5");
   assert.equal(control(dialog, "USDU prompt").value, "no_general");
   assert.equal(control(dialog, "Auto tile size").checked, false);
@@ -682,16 +683,23 @@ for (const [backend, active, inherit, expected] of [
   const autoTile = control(dialog, "Auto tile size");
   autoTile.checked = true;
   autoTile.emit("change");
-  assert.equal(control(dialog, "Auto tile target").parentElement.style.display, "");
-  assert.equal(control(dialog, "Auto tile min").parentElement.style.display, "");
-  assert.equal(control(dialog, "Auto tile max").parentElement.style.display, "");
-  assert.equal(control(dialog, "Tile width").parentElement.style.display, "none");
+  assert.equal(control(dialog, "Auto tile target").disabled, false);
+  assert.equal(control(dialog, "Auto tile min").disabled, false);
+  assert.equal(control(dialog, "Auto tile max").disabled, false);
+  assert.equal(control(dialog, "Tile width").disabled, true);
+  assert.match(control(dialog, "Tile width").title, /lock.manualTile/);
+  autoTile.checked = false;
+  autoTile.emit("change");
+  assert.equal(control(dialog, "Tile width").disabled, false);
+  assert.equal(control(dialog, "Auto tile min").disabled, true);
+  autoTile.checked = true;
+  autoTile.emit("change");
   const inheritSampler = control(dialog, "Follow main sampler");
   inheritSampler.checked = true;
   inheritSampler.emit("change");
-  assert.equal(control(dialog, "CFG").parentElement.style.display, "none");
-  assert.equal(control(dialog, "Sampler").parentElement.style.display, "none");
-  assert.equal(control(dialog, "Scheduler").parentElement.style.display, "none");
+  assert.equal(control(dialog, "CFG").disabled, true);
+  assert.equal(control(dialog, "Sampler").disabled, true);
+  assert.equal(control(dialog, "Scheduler").disabled, true);
 
   control(dialog, "Scale by").value = "5";
   control(dialog, "Steps").value = "2000";

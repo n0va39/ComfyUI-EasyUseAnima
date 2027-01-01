@@ -3,9 +3,8 @@
 const dependencyControlState = new WeakMap();
 
 /**
- * Keep a dependency-gated primary control interactive so an explicit user
- * attempt can be explained, while visually marking it as unavailable.
- * Dependent detail controls should still use their native disabled state.
+ * Missing providers must not require a failed click to discover the reason.
+ * Callers explicitly opt into permitting the removal of a saved choice.
  *
  * @param {any} control
  * @param {boolean} missing
@@ -23,7 +22,8 @@ export function aioMarkMissingDependencyControl(control, missing, message = "") 
     });
   }
   const original = dependencyControlState.get(control);
-  control.disabled = false;
+  control.removeAttribute?.("data-eua-reason");
+  control.disabled = missing;
   if (typeof control.setAttribute === "function") {
     control.setAttribute("aria-disabled", missing ? "true" : "false");
   }

@@ -94,6 +94,7 @@ const regionalRuntimeUrl = dataModule("../web/js/prompt_studio/regional/runtime.
   "../wildcard_seed_history.js": wildcardSeedHistoryUrl,
 });
 const fieldEditorUrl = dataModule("../web/js/prompt_studio/regional/field_editor.js", {
+  "./canvas_editor.js": "data:text/javascript,export function canvasLauncher(){} export function openRegionalCanvas(){} export function regionalTargets(){}",
   "./constants.js": constantsUrl,
   "./resolution.js": resolutionUrl,
   "./schema.js": schemaUrl,
@@ -296,6 +297,16 @@ assert(
   regionalDirtyCount === 1,
   "Regional history publication did not dirty the workflow once",
 );
+
+regionalRuntime.writeRegionalConfig(guardedNode, { version: 2, masks: [], next_mask_id: 5 });
+regionalRuntime.writeRegionalFields(guardedNode, [{ id: "p1", text: "__sky__", mask_ids: [4] }]);
+regionalRuntime.applyRegionalExecutedInputs(guardedNode, {
+  prompt_studio_regional: [{ ...executedPayload.prompt_studio_regional[0], executed_texts: { p1: "blue sky" } }],
+});
+assert(guardedNode.__easyuseAnimaRegionalLastTexts.p1 === "blue sky", "Lost the last evaluated text");
+assert(guardedNode.__easyuseAnimaRegionalConfig.version === 2, "Old execution reverted the canvas");
+assert(guardedNode.__easyuseAnimaRegionalFields[0].text === "__sky__", "Executed STRING replaced source");
+assert(guardedNode.__easyuseAnimaRegionalFields[0].mask_ids[0] === 4, "Execution reset assignments");
 
 function ConditioningNodeType() {}
 const conditioningReturn = Symbol("conditioning");

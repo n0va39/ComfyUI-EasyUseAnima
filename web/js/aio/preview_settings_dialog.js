@@ -86,8 +86,10 @@ export function aioCreatePreviewSettingsDialog(dependencies) {
     );
     feedCount.min = "1";
     feedCount.max = "100";
+    const feedHint = feedCount.title;
     const syncFeedCount = () => {
       feedCount.disabled = !imageFeed.checked;
+      feedCount.title = imageFeed.checked ? feedHint : text("lock.optional");
     };
     imageFeed.addEventListener("change", syncFeedCount);
     syncFeedCount();

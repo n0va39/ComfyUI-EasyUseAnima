@@ -14,6 +14,8 @@ import {
   highlightTokensForText,
 } from "../highlight_revision.js";
 import { PROMPT_STUDIO_VARIANT_FIELD_LABELS } from "./constants.js";
+import { applyPromptStudioTextStyle, readPromptStudioAppearance } from "../settings.js";
+import { DEFAULT_SECTION_COLORS, SECTION_STYLES as STUDIO_STYLES } from "../constants.js";
 import { applyPromptStudioColorSettings } from "../utils.js";
 import { registerExternalAutocompleteInput } from "../../autocomplete/entry_lifecycle.js";
 
@@ -225,32 +227,10 @@ const PROMPT_STUDIO_COMMON_TEXT = {
   },
 };
 
-const SECTION_STYLES = {
-  quality: { label: "Quality", color: "#facc15", background: "rgba(202, 138, 4, 0.18)", weight: 700 },
-  safety: { label: "Rating", color: "#38bdf8", background: "rgba(2, 132, 199, 0.18)", weight: 600 },
-  year: { label: "Year", color: "#2dd4bf", background: "rgba(13, 148, 136, 0.18)", weight: 600 },
-  count: { label: "Count", color: "#60a5fa", background: "rgba(37, 99, 235, 0.18)", weight: 700 },
-  character: { label: "Character", color: "#f472b6", background: "rgba(219, 39, 119, 0.18)", weight: 700 },
-  artist: { label: "Artist", color: "#a78bfa", background: "rgba(124, 58, 237, 0.18)", weight: 700 },
-  artist_unknown: { label: "Unregistered artist", color: "#f87171", background: "transparent", underline: true, weight: 400 },
-  copyright: { label: "Copyright", color: "#fb923c", background: "rgba(234, 88, 12, 0.18)", weight: 700 },
-  meta: { label: "Meta", color: "#94a3b8", background: "rgba(100, 116, 139, 0.18)", weight: 600 },
-  general: { label: "Trained tag", color: "#4ade80", background: "rgba(22, 163, 74, 0.16)", weight: 600 },
-  natural: { label: "Natural language", color: "#cbd5e1", background: "rgba(71, 85, 105, 0.16)", weight: 400 },
-  translation: { label: "Translation marker", color: "#22d3ee", background: "rgba(8, 145, 178, 0.22)", weight: 700 },
-  wildcard: { label: "Wildcard", color: "#c084fc", background: "rgba(126, 34, 206, 0.24)", weight: 700 },
-  comment: { label: "Comment", color: "#9ca3af", background: "rgba(156, 163, 175, 0.14)", weight: 400 },
-  syntax: { label: "Syntax error", color: "#f87171", background: "transparent", underline: true, weight: 400 },
-  unknown: { label: "Unknown", color: "#cbd5e1", background: "transparent", underline: true, weight: 400 },
-};
-const DEFAULT_SECTION_COLORS = Object.fromEntries(
-  Object.entries(SECTION_STYLES).map(([key, { color, background }]) => [key, { color, background }]),
-);
-
+const SECTION_STYLES = structuredClone(STUDIO_STYLES);
 const PROMPT_STUDIO_COMMON_SETTINGS = {
   renderRevision: 0,
-  weightSyntaxUnderline: false,
-  trainedTagTooltip: true,
+  ...readPromptStudioAppearance({}),
 };
 const AUTOCOMPLETE_TOOLTIP_SECTIONS = new Set([
   "quality",
@@ -552,6 +532,9 @@ export function ensurePromptStudioVariantStyle() {
       margin-top: 5px;
       color: rgba(148, 163, 184, 0.82);
       font-size: 11px;
+    }
+    .easyuse-anima-regional-assignment.has-targets {
+      grid-template-columns: minmax(0,1fr);
     }
     .easyuse-anima-regional-mask-button {
       box-sizing: border-box;
@@ -967,10 +950,7 @@ function debounce(fn, delay = 180) {
 
 function applyPromptStudioCommonSettings(settings) {
   PROMPT_STUDIO_COMMON_SETTINGS.renderRevision += 1;
-  PROMPT_STUDIO_COMMON_SETTINGS.weightSyntaxUnderline =
-    settings?.["prompt_studio.weight_syntax_underline"] === "true";
-  PROMPT_STUDIO_COMMON_SETTINGS.trainedTagTooltip =
-    settings?.["prompt_studio.trained_tag_tooltip"] !== "false";
+  Object.assign(PROMPT_STUDIO_COMMON_SETTINGS, readPromptStudioAppearance(settings));
   if (!PROMPT_STUDIO_COMMON_SETTINGS.trainedTagTooltip) {
     hidePromptStudioTrainedTagTooltip();
   }
@@ -985,9 +965,10 @@ function refreshPromptStudioCommonHighlightInputs() {
 }
 
 async function loadPromptStudioCommonSettings() {
+  const revision = PROMPT_STUDIO_COMMON_SETTINGS.renderRevision;
   try {
     const settings = await easyuseAnimaGetSettings({ fallback: null });
-    if (settings) {
+    if (settings && revision === PROMPT_STUDIO_COMMON_SETTINGS.renderRevision) {
       applyPromptStudioCommonSettings(settings);
       refreshPromptStudioCommonHighlightInputs();
     }
@@ -1040,10 +1021,11 @@ function tokenStyle(token) {
     `color: ${style.color}`,
     `opacity: ${opacity}`,
   ];
-  if (style.background && style.background !== "transparent") {
+  if (style.background && style.background !== "transparent"
+      && (token?.section !== "comment" || PROMPT_STUDIO_COMMON_SETTINGS.commentEmphasis)) {
     rules.push(`background: ${style.background}`, "border-radius: 3px");
   }
-  if (style.underline && !token?.weighted) {
+  if (style.underline && PROMPT_STUDIO_COMMON_SETTINGS.typoIndicator && !token?.weighted) {
     rules.push(
       "text-decoration-line: underline",
       "text-decoration-style: wavy",
@@ -1277,6 +1259,7 @@ export function updatePromptStudioFieldHighlight(node, field, textarea, tokens =
   textarea.__easyuseAnimaHighlightRefresh = (force = false) => {
     updatePromptStudioFieldHighlight(node, field, textarea, null, force, namespace);
   };
+  applyPromptStudioTextStyle(textarea, PROMPT_STUDIO_COMMON_SETTINGS);
   const overlay = ensureHighlightOverlay(textarea);
   if (!overlay) {
     return;
@@ -1311,13 +1294,14 @@ export function schedulePromptStudioFieldHighlight(node, field, textarea, { name
     updatePromptStudioFieldHighlight(node, field, textarea, state.tokens, false, namespace);
     return;
   }
-  if (state.pendingText === text) {
+  if (state.pendingText === text && state.pendingInput === textarea) {
     updatePromptStudioFieldHighlight(node, field, textarea, state.tokens, false, namespace);
     return;
   }
 
   const seq = ++state.seq;
   state.pendingText = text;
+  state.pendingInput = textarea;
   const request = { sequence: seq, text };
   updatePromptStudioFieldHighlight(node, field, textarea, state.tokens, false, namespace);
   classifyPrompt(text)
@@ -1347,7 +1331,8 @@ export function schedulePromptStudioFieldHighlight(node, field, textarea, { name
       updatePromptStudioFieldHighlight(node, field, textarea, [], false, namespace);
     })
     .finally(() => {
-      if (state.pendingText === text) {
+      if (state.seq === seq) {
+        state.pendingInput = null;
         state.pendingText = null;
       }
     });
@@ -1394,7 +1379,7 @@ export function registerPromptStudioTextarea(node, field, textarea, options = {}
     debounceMs = 180,
   } = options;
   const updateFieldHighlight = debounce(() => {
-    schedulePromptStudioFieldHighlight(node, field, textarea, { namespace });
+    if (textarea.isConnected) schedulePromptStudioFieldHighlight(node, field, textarea, { namespace });
   }, debounceMs);
   const rememberResizeStart = () => {
     textarea.__easyuseAnimaPromptStudioResizeStartHeight = textareaCurrentHeight(textarea);
@@ -1417,6 +1402,7 @@ export function registerPromptStudioTextarea(node, field, textarea, options = {}
   textarea.addEventListener("pointerup", captureManualResize);
   textarea.addEventListener("input", () => {
     onInput?.(textarea);
+    updatePromptStudioFieldHighlight(node, field, textarea, null, false, namespace);
     updateFieldHighlight();
   });
   textarea.addEventListener("change", () => {

@@ -444,6 +444,7 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
     if (!capabilities.modGuidance) {
       for (const control of modGuidance.querySelectorAll("input, select, textarea, button")) {
         control.disabled = true;
+        control.title = aioFormat("lock.model", { model: profile.label });
       }
     }
 
@@ -568,7 +569,7 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
         const dependencyKey = AIO_BACKEND_DEPENDENCIES[option.value];
         const pack = optionalDependencyPack(dependencyKey);
         const missing = !!dependencyKey && !optionalDependencyAvailable(dependencyKey);
-        option.disabled = false;
+        option.disabled = missing;
         option.textContent = missing ? `${option.value} (${pack} missing)` : option.value;
         option.classList?.toggle("easyuse-anima-aio-missing-option", missing);
         option.title = missing
@@ -589,7 +590,11 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
       });
       aioMarkMissingDependencyControl(spectrumPatchEnabled, (locked || spectrumPatchMissing) && !canDisable,
         locked ? modelWarning.textContent : spectrumPatchMessage);
-      aioMarkMissingDependencyControl(correctionsEnabled, spectrumPatchMissing, spectrumPatchMessage);
+      const correctionMissing = !optionalDependencyAvailable("spectrumPatch");
+      const correctionMessage = !capabilities.ditCorrections
+        ? aioFormat("text.modelCorrectionsUnsupported", { model: profile.label })
+        : aioFormat("warning.optionalDependencyMissing", { backend: "Spectrum Patch", pack: optionalDependencyPack("spectrumPatch") });
+      aioMarkMissingDependencyControl(correctionsEnabled, !capabilities.ditCorrections || correctionMissing, correctionMessage);
       const spectrumInputDependency = backend.value === "comfy_ksampler" ? spectrumPatchKey : "spectrumAdvanced";
       const correctionInputDependency = backend.value === "comfy_ksampler" ? "spectrumCorrections" : "spectrumAdvanced";
       const spectrumControls = [
@@ -627,18 +632,18 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
       }
       dependencyWarning.hidden = messages.length === 0;
       dependencyWarning.textContent = messages.join(" ");
-      spectrumCompat.disabled = locked;
+      spectrumCompat.disabled = locked || spectrumPatchMissing;
       spectrumCompat.title = nodeInputTooltip(spectrumInputDependency, "compat_policy") || aioText("tip.spectrumCompat");
-      if (locked) {
+      if (locked || spectrumPatchMissing) {
         for (const control of spectrum.querySelectorAll("input, select, textarea, button")) {
           control.disabled = control !== spectrumPatchEnabled || !canDisable;
-          control.title = control === spectrumPatchEnabled ? modelWarning.textContent : reason;
+          control.title = !locked ? spectrumPatchMessage : control === spectrumPatchEnabled ? modelWarning.textContent : reason;
         }
       }
-      if (!capabilities.ditCorrections) {
+      if (!capabilities.ditCorrections || correctionMissing) {
         for (const control of corrections.querySelectorAll("input, select, textarea, button")) {
           control.disabled = true;
-          control.title = aioFormat("text.modelCorrectionsUnsupported", { model: profile.label });
+          control.title = correctionMessage;
         }
       }
       refreshBackendDetails();

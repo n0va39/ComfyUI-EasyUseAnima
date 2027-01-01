@@ -85,6 +85,58 @@ def _regional_artist_prompt(fields: list[RegionalField]) -> str:
     )
 
 
+def _mask_assignments(
+    masks: list, enabled_mask_ids: set[int], mask_positive_fields: list[tuple[RegionalField, list[int]]],
+    all_artist_prompt: str, *, canvas: bool,
+):
+    assignments: list[dict[str, Any]] = []
+    mask_prompts: list[dict[str, Any]] = []
+    for field, mask_ids in mask_positive_fields:
+        field_id = str(field.get("id") or "")
+        valid_mask_ids = [mask_id for mask_id in mask_ids if mask_id in enabled_mask_ids]
+        missing_mask_ids = [mask_id for mask_id in mask_ids if mask_id not in enabled_mask_ids]
+        assignments.append({
+            "field_id": field_id,
+            "mask_ids": mask_ids,
+            "valid_mask_ids": valid_mask_ids,
+            "missing_mask_ids": missing_mask_ids,
+        })
+        if canvas:
+            continue
+        mask_prompts.append({
+            "field_id": field_id,
+            "type": str(field.get("type") or "general"),
+            "label": str(field.get("label") or ""),
+            "text": str(field.get("text") or ""),
+            "prompt": _regional_field_prompt(field, all_artist_prompt),
+            "mask_ids": mask_ids,
+            "valid_mask_ids": valid_mask_ids,
+            "missing_mask_ids": missing_mask_ids,
+        })
+
+    if canvas:
+        # A shared field is authored once. Compose it with each layer's own
+        # fields before CLIP encoding so they cannot compete at the same pixel.
+        groups: dict[str, dict[str, Any]] = {}
+        for mask in masks:
+            mid = mask["mask_id"]
+            if mid not in enabled_mask_ids:
+                continue
+            local = [field for field, ids in mask_positive_fields if mid in ids and str(field.get("text", "")).strip()]
+            if not local:
+                continue
+            text = _correct_advanced_field_sequence(
+                local, include_quality=True, artist_overrides=_regional_artist_prompt(local), force_pin_triggers=True,
+            )
+            if text:
+                group = groups.setdefault(text, {
+                    "field_id": str(local[0]["id"]), "prompt": text, "valid_mask_ids": [],
+                })
+                group["valid_mask_ids"].append(mid)
+        mask_prompts = list(groups.values())
+    return assignments, mask_prompts
+
+
 def _build_regional_outputs(
     fields: list[RegionalField],
     config: dict[str, Any],
@@ -135,34 +187,14 @@ def _build_regional_outputs(
         for mask in masks
         if isinstance(mask, dict) and _as_bool(mask.get("enabled"), True)
     }
-    assignments: list[dict[str, Any]] = []
-    mask_prompts: list[dict[str, Any]] = []
-    for field, mask_ids in mask_positive_fields:
-        field_id = str(field.get("id") or "")
-        valid_mask_ids = [mask_id for mask_id in mask_ids if mask_id in enabled_mask_ids]
-        missing_mask_ids = [mask_id for mask_id in mask_ids if mask_id not in enabled_mask_ids]
-        prompt = _regional_field_prompt(field, all_artist_prompt)
-        assignments.append({
-            "field_id": field_id,
-            "mask_ids": mask_ids,
-            "valid_mask_ids": valid_mask_ids,
-            "missing_mask_ids": missing_mask_ids,
-        })
-        mask_prompts.append({
-            "field_id": field_id,
-            "type": str(field.get("type") or "general"),
-            "label": str(field.get("label") or ""),
-            "text": str(field.get("text") or ""),
-            "prompt": prompt,
-            "mask_ids": mask_ids,
-            "valid_mask_ids": valid_mask_ids,
-            "missing_mask_ids": missing_mask_ids,
-        })
-
+    version = config.get("version", REGIONAL_CONFIG_VERSION)
+    assignments, mask_prompts = _mask_assignments(
+        masks, enabled_mask_ids, mask_positive_fields, all_artist_prompt, canvas=version == 2,
+    )
     regional_enabled = any(entry["valid_mask_ids"] for entry in mask_prompts)
     regional_prompt_data = {
         **config,
-        "version": REGIONAL_CONFIG_VERSION,
+        "version": version,
         "schema": REGIONAL_PROMPT_BUNDLE_SCHEMA,
         "canvas": {
             "width": int(width),
@@ -180,7 +212,7 @@ def _build_regional_outputs(
         "assignments": assignments,
     }
     model_patch_data = {
-        "version": REGIONAL_CONFIG_VERSION,
+        "version": version,
         "regional_attention": {
             "enabled": regional_enabled,
             "assignments": assignments,
@@ -202,7 +234,7 @@ def _build_regional_outputs(
         "artist_mix": config.get("artist_mix") if isinstance(config.get("artist_mix"), dict) else {},
         "compatibility": {
             "schema": REGIONAL_PROMPT_DATA_SCHEMA,
-            "version": REGIONAL_CONFIG_VERSION,
+            "version": version,
             "mask_scoped_prompts": True,
         },
     }

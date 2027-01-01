@@ -912,7 +912,7 @@
   },
   "EasyUseAnimaPromptStudioRegional": {
     "display_name": "Anima 提示詞工作室 Regional",
-    "description": "將指定正向提示詞欄位套用到編號使用者遮罩的 Regional Prompt Studio。Regional 提示詞資料由 Anima Regional Conditioning 節點轉換為 KSampler 用 CONDITIONING。",
+    "description": "编辑全局提示词和分区标签。在画布上使用图形和画笔绘制区域，连接 Anima Input 或 Regional Conditioning。",
     "inputs": {
       "regional_fields": {
         "name": "Regional 欄位",
@@ -971,6 +971,10 @@
       "4": {
         "name": "Regional 提示詞資料",
         "tooltip": "Bundled regional prompt, mask, and model-patch data for Anima Regional Conditioning."
+      },
+      "5": {
+        "name": "prompt_data",
+        "tooltip": "发送至 Easy Use Anima Input 或 Anima Prompt Data Conditioning 的全局和区域提示词。"
       }
     }
   },
@@ -992,7 +996,7 @@
       },
       "set_cond_area": {
         "name": "Conditioning area",
-        "tooltip": "mask bounds mirrors ComfyUI ConditioningSetMask area behavior."
+        "tooltip": "设置旧版蒙版的计算范围。区域画布始终在整个画面上计算。"
       }
     },
     "outputs": {
@@ -1003,6 +1007,34 @@
       "1": {
         "name": "負向",
         "tooltip": "Negative CONDITIONING encoded from the bundled negative prompt."
+      }
+    }
+  },
+  "EasyUseAnimaRegionalMap": {
+    "display_name": "Anima Regional Map",
+    "description": "根据可见区域生成 LLLite 色块图和重绘蒙版。",
+    "inputs": {
+      "regional_prompt_data": {
+        "name": "Regional 提示詞資料",
+        "tooltip": "從 Anima Prompt Studio Regional 傳遞的專用 Regional 提示資料。"
+      },
+      "background": {
+        "name": "背景",
+        "tooltip": "Sen-sou exp v3 使用白色，toyxyz 4335 使用黑色。"
+      },
+      "mask_id": {
+        "name": "蒙版编号",
+        "tooltip": "0 选择全部可见区域。编号仅影响 mask 输出。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "image",
+        "tooltip": "供三通道区域 LLLite 使用的 RGB 图。"
+      },
+      "1": {
+        "name": "mask",
+        "tooltip": "仅选择区域可见部分为白色的蒙版。"
       }
     }
   },

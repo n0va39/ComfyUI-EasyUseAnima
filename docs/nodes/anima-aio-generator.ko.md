@@ -4,6 +4,8 @@
 
 **Studio → Easy Use Anima Input → AiO Generator** 순서로 연결하세요. Studio의 첫 출력 `EASYUSE_ANIMA_PROMPT_DATA`를 사용합니다. 세 모델 모두 Input을 함께 쓰고 생성 노드는 모델에 맞춰 고릅니다.
 
+회색 설정 위에 마우스를 올리면 현재 모델의 제한과 해제 조건이 표시됩니다. 충돌하는 설정을 바꾸면 같은 창에서 반대쪽도 갱신됩니다. 예를 들어 MOSS에서 NegPip을 쓰려면 L32와 문구 가중치를 모두 끄세요. 반대로 NegPip을 끄면 다른 제한이 없는 항목은 즉시 풀립니다. MOSS Studio를 연결한 경우 PE와 박스는 Studio에서 설정합니다.
+
 | Studio | Input의 `clip_type` | 생성 노드 | 예제 |
 | --- | --- | --- | --- |
 | [Anima 프롬프트 스튜디오 고급 v2](anima-prompt-studio-advanced.ko.md) | `qwen_image` | [AiO Generator (Anima)](#anima) | [Anima JSON](../example_workflows/EasyUse_Anima_First_Image_release_ko.json) |

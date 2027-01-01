@@ -367,6 +367,7 @@ function createFixture({
 
   const openAdvancedSettings = advancedDialogModule.aioCreateAdvancedSettingsDialog({
     document,
+    conditioningLocks: modelProfilesModule.aioConditioningLocks,
     modelSettingsEditor: {
       create: (settings) => mossSettingsModule.aioCreateMossSettingsSection({
         document,
@@ -863,13 +864,15 @@ function createFixture({
   );
 
   assert.equal(control.value, "turbo", "Missing PPM must preserve workflow intent");
-  assert.equal(control.disabled, false, "Missing PPM must remain an editable choice");
-  assert.equal(control.title, message);
+  assert.equal(control.disabled, false, "Saved mode remains switchable to off");
+  assert.match(control.title, /ppmNegPip.*lock.offOnly/);
   assert.equal(status.hidden, false);
   assert.equal(status.textContent, message);
 
   control.value = "off";
   control.emit("change");
+  assert.equal(control.disabled, true, "Missing PPM prevents re-enabling NegPip");
+  // Even synthetic changes to a disabled field must not silently rewrite it.
   control.value = "turbo";
   control.emit("change");
   assert.equal(control.value, "turbo", "Dependency warning must not silently reset Turbo");
@@ -1554,6 +1557,80 @@ for (const family of ["moss_image", "krea2"]) {
     { layer: "l32_1_23", prompt_weight: true, strength: 0, extra: "preserved" });
   assert.equal(open().strength.value, "0");
 }
+for (const ppmNegPip of [true, false]) {
+  const settings = settingsModule.aioGenerationDefaultsForFamily("moss_image");
+  const fixture = createFixture({ settings, available: { ppmNegPip }, deferLoads: true });
+  fixture.openAdvancedSettings(fixture.node);
+  const dialog = fixture.dialogs[0];
+  const section = sectionByHeading(dialog.body, "Conditioning");
+  const layer = controlIn(section, "MossYume L32");
+  const neg = controlIn(section, "NegPip");
+  const weight = controlIn(section, "MOSS Prompt Weight");
+  const strength = controlIn(section, "MOSS Weight Strength");
+  const mode = find(dialog.body, e => e.getAttribute?.("data-moss-setting") === "prompt.mode");
+  const artist = controlIn(sectionByHeading(dialog.body, "Artist Mix"), "Mode");
+  const option = (c, value) => c.options.find(o => o.value === value);
+  const change = (c, value) => {
+    assert.equal(c.disabled, false, "A lock must leave a path to resolve the conflict");
+    if (typeof value === "boolean") c.checked = value;
+    else c.value = value;
+    c.emit("change");
+  };
+  change(layer, "l32");
+  assert.equal(neg.disabled, true);
+  fixture.resolveLoads();
+  await flushPromises();
+  assert.equal(neg.disabled, true, "Late capability discovery must not override L32");
+  change(weight, true);
+  change(layer, "off");
+  assert.equal(neg.disabled, true, "Weight still blocks NegPip");
+  assert.equal(option(artist, "average").disabled, true);
+  assert.equal(option(artist, "prompt").disabled, false);
+  change(weight, false);
+  assert.equal(option(artist, "average").disabled, false);
+  assert.equal(strength.disabled, true);
+  assert.equal(neg.disabled, !ppmNegPip, "Release the last blocker while respecting dependencies");
+  if (ppmNegPip) {
+    change(neg, "on");
+    assert.ok(layer.disabled && weight.disabled && option(mode, "layout").disabled);
+    change(neg, "off");
+    assert.ok(!layer.disabled && !weight.disabled && !option(mode, "layout").disabled);
+  }
+  change(artist, "average");
+  assert.ok(weight.disabled && mode.disabled);
+  change(artist, "prompt");
+  assert.ok(!weight.disabled && mode.disabled);
+  change(artist, "off");
+  change(mode, "layout");
+  assert.ok(artist.disabled && neg.disabled);
+  change(mode, "original");
+  assert.equal(artist.disabled, false);
+  assert.equal(neg.disabled, !ppmNegPip);
+}
+{
+  const settings = settingsModule.aioGenerationDefaultsForFamily("moss_image");
+  settings.negpip.mode = "turbo";
+  const fixture = createFixture({ settings });
+  const boxes = { name: "regions", value: '[{"id":"m1","type":"character"}]' };
+  const fields = { name: "advanced_fields", value: '[{"targets":["m1"],"text":"Blue"}]' };
+  const studio = { type: "EasyUseMossPromptStudioAdvanced", widgets: [boxes, fields] };
+  const input = { inputs: [{ name: "EASYUSE_ANIMA_PROMPT_DATA" }], getInputNode: () => studio };
+  fixture.node.inputs = [{ name: "easy_use_anima_input" }];
+  fixture.node.getInputNode = () => input;
+  fixture.openAdvancedSettings(fixture.node);
+  await flushPromises();
+  const dialog = fixture.dialogs[0];
+  const neg = controlIn(sectionByHeading(dialog.body, "Conditioning"), "NegPip");
+  const turbo = neg.options.find(o => o.value === "turbo");
+  const apply = action(dialog, "button.apply");
+  assert.ok(turbo.disabled && !neg.disabled && apply.disabled);
+  neg.value = "on";
+  neg.emit("change");
+  assert.equal(apply.disabled, false);
+  fields.value = '[{"targets":["scene"],"text":"Blue"}]';
+  neg.emit("change");
+  assert.equal(turbo.disabled, false, "An empty box does not produce a layout");
+}
 console.log("AiO Advanced settings dialog smoke passed.");
 
 function advertiseOptimizations(family, compileProviders, extraFeatures = {}) {
@@ -1583,7 +1660,7 @@ const compileProviders = [
   assert.equal(controlIn(torch, "Compile provider").disabled, true);
   assert.equal(button.disabled, true);
   assert.ok(controlIn(torch, "Compile provider").title.includes("text.modelTorchCompileUnsupported"));
-  assert.ok(controlIn(dave, "Mask").title.includes("text.modelUnsupported"));
+  assert.ok(controlIn(dave, "Mask").title.includes("lock.model"));
   assert.equal(status.getAttribute("data-state"), "unsupported");
   advertiseOptimizations("moss_image", compileProviders);
   fixture.resolveLoads();

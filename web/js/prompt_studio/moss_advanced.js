@@ -1,5 +1,8 @@
 // @ts-check
 
+import { attachMossArea, boxChoices } from "./area/moss.js";
+import { renderTargets as targetControls } from "./area/controls.js";
+import { detachTarget, restoreTarget, setTarget } from "./area/targets.js";
 import { easyuseAnimaText } from "../easyuse_anima_i18n.js";
 import { createAdvancedFieldElement, remeasureAdvancedTextareaHeightsForWidth } from "./advanced_fields_ui.js";
 import {
@@ -105,33 +108,17 @@ export function mountCaptionStudio(node) {
       else markActive();
     },
     remove(id) {
-      const assignments = [];
-      for (const field of fields) {
-        const index = field.targets.indexOf(id);
-        if (index < 0) continue;
-        assignments.push({ id: field.id, index });
-        field.targets.splice(index, 1);
-      }
+      const assignments = detachTarget(fields, id);
       save();
       return assignments;
     },
     restore(id, assignments) {
-      // Keep edits made since deletion, including new targets and removed fields.
-      for (const entry of assignments) {
-        const field = fields.find(item => item.id === entry.id);
-        if (field && !field.targets.includes(id)) field.targets.splice(entry.index, 0, id);
-      }
+      restoreTarget(fields, id, assignments);
       save();
     },
-    rename(box) {
-      const i = boxes.indexOf(box);
-      const text = boxLabel(box, i);
-      for (const row of targets.values()) {
-        const label = row.children[i + 1];
-        label.title = label.lastElementChild.textContent = text;
-      }
-    },
+    rename() { renderTargets(); },
   }) : null;
+  const launcher = layout ? attachMossArea(node, boxEditor, load) : null;
   let targetCount = 0;
 
   function save() {
@@ -183,46 +170,18 @@ export function mountCaptionStudio(node) {
     }
   }
 
-  function boxLabel(box, index) {
-    return "BBox " + (index + 1) + (box.name ? " · " + box.name : "");
-  }
-
-  function refreshAssignment(field, row, hint) {
-    hint.hidden = field.targets.length > 0;
-    const name = row.parentElement.querySelector("input[type=text]");
-    name.placeholder = field.targets.length === 1 && field.targets[0] === "scene" ? t("sceneName") : t("name");
-  }
-
   function renderTargets() {
     if (!layout) return;
     targetCount = boxes.length;
-    const choices = [{ id: "scene", label: t("scene"), color: "#c3cddc" },
-      ...boxes.map((box, i) => ({
-        id: box.id, color: mossColors[i % mossColors.length],
-        label: boxLabel(box, i),
-      }))];
+    const choices = boxChoices(boxes, mossColors);
     for (const [field, row] of targets) {
-      row.replaceChildren();
-      const hint = element("small", "", t("none"));
-      for (const choice of choices) {
-        const label = element("label");
-        label.style.setProperty("--box", choice.color);
-        label.title = choice.label;
-        const toggle = element("input");
-        toggle.type = "checkbox";
-        toggle.value = choice.id;
-        toggle.checked = field.targets.includes(choice.id);
-        toggle.onchange = () => {
-          if (toggle.checked) field.targets.push(choice.id);
-          else field.targets = field.targets.filter(id => id !== choice.id);
-          refreshAssignment(field, row, hint);
-          save();
-        };
-        label.append(toggle, element("span", "", choice.label));
-        row.append(label);
-      }
-      refreshAssignment(field, row, hint);
-      row.append(hint);
+      const name = row.parentElement.querySelector("input[type=text]");
+      name.placeholder = field.targets.length === 1 && field.targets[0] === "scene" ? t("sceneName") : t("name");
+      targetControls(row, field, choices, (id, checked) => {
+        setTarget(field, id, checked, choices);
+        save();
+        renderTargets();
+      });
     }
     markActive();
   }
@@ -318,7 +277,7 @@ export function mountCaptionStudio(node) {
       boxEditor?.paint();
       node.setDirtyCanvas(true, true);
     });
-    editor.replaceChildren(element("style", "", style), bar, ...(boxEditor ? [boxEditor.root, links] : []), panes);
+    editor.replaceChildren(element("style", "", style), bar, ...(boxEditor ? [launcher, boxEditor.root, links] : []), panes);
     renderFields();
     observeAdvancedEditorWidth(node, {
       remeasureAdvancedTextareaHeightsForWidth: () => remeasureAdvancedTextareaHeightsForWidth(node, {

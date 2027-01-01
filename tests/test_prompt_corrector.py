@@ -1525,10 +1525,10 @@ class PromptBuilderTests(unittest.TestCase):
         prompt_data = result["result"][0]
         self.assertIsInstance(prompt_data, dict)
         self.assertEqual(len(result["result"]), 1)
-        self.assertEqual(PromptData.__optional_keys__, frozenset({"lora"}))
+        self.assertEqual(PromptData.__optional_keys__, frozenset({"lora", "regional"}))
         self.assertEqual(
             frozenset(prompt_data),
-            PromptData.__required_keys__ | PromptData.__optional_keys__,
+            PromptData.__required_keys__ | {"lora"},
         )
         self.assertEqual(
             PromptDataOutputs.__required_keys__,
