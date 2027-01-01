@@ -4,7 +4,7 @@
 
 Hatsune Miku sits by a train window, a bouquet in her lap. Pick the example for your model and try one change.
 
-**[Download the illustrated guides and workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.10.0/EasyUse-Anima-1.10.0-Guides.zip)** · Extract the ZIP and open `EasyUse-Anima.en.html`. For a single workflow, choose a JSON file below.
+**[Download the illustrated guides and workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.11.0/EasyUse-Anima-1.11.0-Guides.zip)** · Extract the ZIP and open `EasyUse-Anima.en.html`. For a single workflow, choose a JSON file below.
 
 | Try this | Guide | Workflow |
 | --- | --- | --- |
@@ -200,7 +200,7 @@ The SAM3 detailer uses built-in SAM3 and Impact Pack. See [requirements by featu
 
 ## EasyUse API access
 
-Local ComfyUI at a loopback address needs no extra login. Remote or proxy access requires EASYUSE_ANIMA_API_TOKEN at startup and HTTP Basic authentication with username easyuse. First visit /easyuse_anima/settings on the same ComfyUI origin to authenticate in the browser, then return to ComfyUI. Use HTTPS for remote access. See [API access setup and scope](docs/api-access.md).
+Local ComfyUI at a loopback address needs no extra login. Remote or proxy access requires EASYUSE_ANIMA_API_TOKEN at startup and HTTP Basic authentication with username easyuse. First visit /api/easyuse_anima/settings on the same ComfyUI origin to authenticate in the browser, then return to ComfyUI. Use HTTPS for remote access. See [API access setup and scope](docs/api-access.md).
 
 ## NAIA connection setup
 

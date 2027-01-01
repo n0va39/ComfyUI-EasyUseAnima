@@ -1,0 +1,10 @@
+EasyUse Anima 1.11.0 adds masked editing in Anima and image references in MOSS and Krea2.
+
+Changes:
+1. Paint over part of an existing image or pause AiO after the first pass or Highres. Crop around the mask to redraw small details. Use Anima LLLite through an AiO hook or a standalone model patch.
+2. In MOSS Studio, Alt-click to cycle through overlapping boxes. Jump to linked text fields and undo a deletion. Use SnapRef with Base, line art with SFT, or a region map. Standalone encoders support L32 and phrase weights.
+3. In Krea2, connect a reference image and describe the new scene. In both studios, PE rewrites selected fields for the same subject together. Unchecked text stays intact.
+4. Open Advanced for Detail Daemon. Anima also offers XAttn Boost with a compatible Spectrum Advanced sampler. Anima and MOSS support CFG Cutoff.
+
+Action required:
+Restart ComfyUI and hard-refresh your browser. PE can change results in saved workflows with several checked fields. Optional reference and control models are installed separately.
