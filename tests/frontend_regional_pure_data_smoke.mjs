@@ -34,6 +34,29 @@ const geometry = await import(maskGeometryUrl);
 const resolution = await import(resolutionUrl);
 const schema = await import(schemaUrl);
 const serialization = await import(serializationUrl);
+const targets = await import(dataModule("../web/js/prompt_studio/area/targets.js"));
+
+{
+  const masks = [{ id: 2 }, { id: 1 }];
+  const field = { mask_ids: [], pane: "positive" };
+  targets.setTarget(field, 2, true, masks);
+  targets.setTarget(field, 1, true, masks);
+  targets.setTarget(field, 2, false, masks);
+  targets.setTarget(field, 1, false, masks);
+  assert(JSON.stringify(field.mask_ids) === "[1]", "Removing the last local target must never broadcast text");
+  targets.setTarget(field, targets.SCENE, true, masks);
+  assert(!field.mask_ids.length, "Explicit scene selection must retain Anima's empty global array");
+  field.pane = "negative";
+  targets.setTarget(field, 1, true, masks);
+  assert(!field.mask_ids.length, "Anima negative prompts must stay global");
+  const fields = [{ id: "a", targets: ["scene", "m1", "m2"] }, { id: "b", targets: ["m1"] }];
+  const removed = targets.detachTarget(fields, "m1");
+  assert(!targets.targetIds(fields[1]).length, "MOSS must omit an unassigned field");
+  targets.restoreTarget(fields, "m1", removed);
+  assert(fields[0].targets.join() === "scene,m1,m2" && fields[1].targets.join() === "m1",
+    "Restoring a MOSS box must restore all shared links in place");
+  assert(targets.targetLock(fields[1], "m1", [], true) === "basic", "MOSS basic prompts have fixed targets");
+}
 
 assert(constants.REGIONAL_WIDGET_INDEX.regional_config === 1, "Regional widget order changed");
 assert(constants.PROMPT_STUDIO_VARIANT_FIELD_TYPES.join(",") === "quality,artist,trigger,general", "Regional field type order changed");
@@ -148,4 +171,46 @@ assert(
   "Regional config save/reload normalization changed",
 );
 
+const model = await import(dataModule("../web/js/prompt_studio/regional/canvas_model.js"));
+const scene = [{ id: "scene", text: "blue sky", mask_ids: [] }, { id: "orphan", text: "hat", mask_ids: [1] }];
+const base = schema.createDefaultRegionalConfig();
+const draft = model.canvasDraft(base, scene);
+const unusedLegacyStrokes = [{ unused: true }];
+const legacy = { ...base, masks: [{ mask_id: 4, strokes: unusedLegacyStrokes }] };
+assert(!model.canvasDraft(legacy, scene).state.masks[0].strokes.length, "Legacy strokes were activated");
+assert(legacy.masks[0].strokes === unusedLegacyStrokes, "Legacy source changed");
+const { state } = draft;
+draft.remember();
+model.addLayer(state, "Region");
+assert(state.selected === 2 && state.fields.at(-1).mask_ids[0] === 2, "Reused a missing assignment");
+assert(!base.masks.length && scene.length === 2, "Draft mutated source");
+draft.remember();
+state.masks[0].strokes.push({ size: 0.2, erase: false, points: [[0.2, 0.3], [0.6, 0.6]] });
+const canvas = { ...base, version: 2, masks: state.masks };
+const saved = serialization.normalizeRegionalConfigString(canvas);
+const reopened = schema.normalizeRegionalConfig(saved, { width: 896, height: 1152 });
+assert(reopened.version === 2 && reopened.masks[0].geometry === null, "Brush-only layer became a rectangle");
+assert(reopened.canvas.height === 1152 && reopened.masks[0].strokes[0].points[1][0] === 0.6, "Stroke did not scale");
+assert(serialization.normalizeRegionalConfigString(saved) === saved, "Canvas does not round trip");
+draft.undo();
+assert(!state.masks[0].strokes.length && draft.canRedo, "Undo lost its independent snapshot");
+draft.redo();
+const translated = model.moveLayer(state.masks[0], 0.9, -1);
+assert(translated.strokes[0].points[0].join(",") === "0.6,0", "Move deformed the stroke");
+assert(model.shapeFromDrag("ellipse", [1, 1], [1, 1]).x === 0.99, "Edge drag overflowed the canvas");
+draft.remember();
+model.addLayer(state, "Region", model.shapeFromDrag("rect", [0, 0], [0.5, 1]));
+state.fields[0].mask_ids = [2, 3];
+model.removeLayer(state, 2);
+assert(state.fields[0].mask_ids.join() === "3", "Shared assignment not preserved");
+assert(state.fields[2].mask_ids.join() === "2", "Removed layer leaked to global");
+assert(scene[0].mask_ids.length === 0, "Draft reassigned an original field");
+assert(model.layerColors([{ color: "#ffffff" }, { color: "#ffffff" }], "#ffffff").join()
+  === "#4288d2,#8511a5", "Duplicate map colors changed");
+for (const source of [
+  "{bad", '{"version":3}', '{"version":2,"masks":[{"mask_id":1},{"mask_id":1}]}',
+  '{"version":2,"masks":[{"mask_id":1,"strokes":[{"size":0.1,"points":[[0,-1]]}]}]}',
+]) {
+  assert(serialization.normalizeRegionalConfigString(source) === source, "Bad canvas was silently replaced");
+}
 console.log("Regional pure data smoke passed.");

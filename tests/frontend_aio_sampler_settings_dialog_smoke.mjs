@@ -969,12 +969,13 @@ for (const testCase of [
   fixture.resolveLoads();
   await flushPromises();
 
-  assert.equal(advancedOption.disabled, false, "Missing backends must remain selectable for an explicit notice");
+  assert.equal(advancedOption.disabled, true, "Missing providers cannot be selected");
+  assert.match(advancedOption.title, /pack:spectrumAdvanced/);
   assert.equal(advancedOption.textContent, "spectrum_mod_guidance_advanced (pack:spectrumAdvanced missing)");
   assert.equal(backend.value, "comfy_ksampler", "Missing selected backend must fall back to Comfy KSampler");
-  assert.equal(controlIn(spectrum, "Use Spectrum patch").disabled, false);
+  assert.equal(controlIn(spectrum, "Use Spectrum patch").disabled, true);
   assert.equal(controlIn(spectrum, "Use Spectrum patch").checked, false);
-  assert.equal(controlIn(corrections, "Use corrections").disabled, false);
+  assert.equal(controlIn(corrections, "Use corrections").disabled, true);
   assert.equal(controlIn(corrections, "Use corrections").checked, false);
   assert.equal(
     warningIn(dialog).textContent,

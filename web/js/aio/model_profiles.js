@@ -130,6 +130,37 @@ export function aioModelProfile(family = "anima") {
 }
 
 
+// Resolve the whole draft on each change. Reasons describe what prevents
+// enabling an option, not whether a previously saved value may be disabled.
+export function aioConditioningLocks({ family, layer, weight, negpip, artist, line, reference, promptMode }) {
+  const moss = family === "moss_image";
+  const encoded = moss && (layer !== "off" || weight);
+  const neg = negpip !== "off";
+  const mix = artist !== "off";
+  const fixedMix = !["off", "prompt"].includes(artist);
+  const layout = moss && promptMode === "layout";
+  const routed = layout || (moss && promptMode === "enhance");
+  const condition = line ? "image.lineConflict" : "";
+  const blockEncoding = condition || (neg ? "lock.negpip" : "");
+  const blockArtist = condition || (reference ? "image.kreaConflict" : routed ? "lock.mossRouting" : "");
+  let issue = "";
+  if (moss && ((encoded && neg) || (weight && fixedMix))) issue = "info.mossConflict";
+  if ((routed && mix) || (layout && neg)) issue = "lock.mossRouting";
+  if (line && (neg || mix || encoded)) issue = "image.lineConflict";
+  if (reference && mix) issue = "image.kreaConflict";
+  return {
+    issue,
+    layer: blockEncoding,
+    weight: blockEncoding || (fixedMix ? "lock.artist" : ""),
+    strength: weight ? "" : "lock.strength",
+    negpip: condition || (layout ? "lock.mossRouting" : encoded ? "lock.encoding" : ""),
+    artist: blockArtist,
+    artistRestricted: moss && weight ? "lock.weight" : "",
+    prompt: mix ? "lock.mossRouting" : "",
+    layout: neg ? "lock.mossRouting" : "",
+  };
+}
+
 // Inspect only submitted links. Muted nodes and reroutes have already been resolved.
 export function aioImageInputIssue(output) {
   const upstream = (link) => Array.isArray(link) ? output?.[link[0]] : null;
@@ -158,13 +189,14 @@ export function aioImageInputIssue(output) {
     }
     if (!s || Array.isArray(s)) continue;
     const enc = s.moss_encoding ?? {};
-    const usingL32 = enc.layer && enc.layer !== "off";
-    const neg = (s.negpip?.mode ?? "off") !== "off";
-    const mix = s.artist_mix?.mode ?? "off";
-    if (family === "moss_image" && (((usingL32 || enc.prompt_weight) && neg)
-        || (enc.prompt_weight && !["off", "prompt"].includes(mix)))) return "info.mossConflict";
-    if (drawing && (neg || mix !== "off" || usingL32 || enc.prompt_weight)) return "image.lineConflict";
-    if (inputs.reference_image && mix !== "off") return "image.kreaConflict";
+    const { issue } = aioConditioningLocks({
+      family, layer: enc.layer || "off", weight: !!enc.prompt_weight,
+      negpip: s.negpip?.mode ?? "off", artist: s.artist_mix?.mode ?? "off",
+      line: drawing, reference: inputs.reference_image != null,
+      // The runtime owns prompt routing for Studio inputs.
+      promptMode: "original",
+    });
+    if (issue) return issue;
   }
   return "";
 }

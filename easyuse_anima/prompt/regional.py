@@ -52,6 +52,7 @@ from .regional_builder import (
 from .regional_builder import (
     _regional_union_mask_for_ids as _regional_union_mask_for_ids,
 )
+from .regional_canvas import validate_layers
 
 REGIONAL_FIELDS_WORKFLOW_PROPERTY = "easyuse_anima_regional_fields"
 REGIONAL_CONFIG_WORKFLOW_PROPERTY = "easyuse_anima_regional_config"
@@ -220,12 +221,19 @@ def _normalize_regional_config(
     if isinstance(value, str):
         try:
             raw = json.loads(value or "{}")
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as exc:
+            if value.strip():
+                raise ValueError("Invalid regional_config. Restore the saved canvas before generating.") from exc
             raw = {}
-    if not isinstance(raw, dict):
+    if raw is None and value is None:
         raw = {}
+    if not isinstance(raw, dict) or raw.get("version", 1) not in (1, 2):
+        raise ValueError("Unsupported regional_config. Restore the saved canvas before generating.")
 
     config = _regional_default_config(width, height)
+    if raw.get("version") == 2:
+        validate_layers(raw.get("masks"))
+        config["version"] = 2
     for key in ("artist_mix", "conditioning_settings", "regional_settings"):
         if isinstance(raw.get(key), dict):
             config[key] = raw[key]
@@ -245,6 +253,8 @@ def _normalize_regional_config(
         mask = _normalize_regional_mask(item, index + 1)
         if mask is None or mask["mask_id"] in used_ids:
             continue
+        if config["version"] == 2 and item.get("geometry") is None:
+            mask["geometry"] = None
         used_ids.add(mask["mask_id"])
         masks.append(mask)
     next_mask_id = max(_as_int(raw.get("next_mask_id"), 1), max(used_ids, default=0) + 1)

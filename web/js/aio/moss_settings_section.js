@@ -104,6 +104,7 @@ export function aioCreateMossSettingsSection(dependencies, settings) {
 
   return {
     element: section,
+    promptMode, enhance, layout,
     apply(next) {
       const selected = mergeDefaults(bank, next.model_settings?.moss_image || {});
       Object.assign(selected.slg, {

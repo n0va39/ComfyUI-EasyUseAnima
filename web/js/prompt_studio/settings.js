@@ -27,42 +27,49 @@ const PROMPT_STUDIO_SETTINGS = {
   naiaGeneralAboveAutoToggle: false,
 };
 
-function applyPromptStudioTextStyle(input) {
+/** @param {HTMLElement} input @param {ReturnType<typeof readPromptStudioAppearance>} [settings] */
+function applyPromptStudioTextStyle(input, settings = PROMPT_STUDIO_SETTINGS) {
   if (!(input instanceof HTMLElement)) {
     return;
   }
-  const nextFamily = (PROMPT_STUDIO_SETTINGS.fontOverride && PROMPT_STUDIO_SETTINGS.fontFamily)
-    ? PROMPT_STUDIO_SETTINGS.fontFamily
+  const nextFamily = (settings.fontOverride && settings.fontFamily)
+    ? settings.fontFamily
     : PROMPT_STUDIO_FONT_FAMILY;
   if (input.style.fontFamily !== nextFamily) {
     input.style.fontFamily = nextFamily;
   }
-  if (!PROMPT_STUDIO_SETTINGS.fontOverride) {
+  if (!settings.fontOverride) {
     if (input.dataset.easyuseAnimaPromptTextOverride === "true") {
       input.style.fontSize = "";
       delete input.dataset.easyuseAnimaPromptTextOverride;
     }
     return;
   }
-  const nextSize = `${PROMPT_STUDIO_SETTINGS.fontSize}px`;
+  const nextSize = `${settings.fontSize}px`;
   if (input.style.fontSize !== nextSize) {
     input.style.fontSize = nextSize;
   }
   input.dataset.easyuseAnimaPromptTextOverride = "true";
 }
 
+export function readPromptStudioAppearance(settings) {
+  return {
+    typoIndicator: settings?.["prompt_studio.typo_indicator"] !== "false",
+    weightSyntaxUnderline: settings?.["prompt_studio.weight_syntax_underline"] === "true",
+    commentEmphasis: settings?.["prompt_studio.comment_italic"] !== "false",
+    trainedTagTooltip: settings?.["prompt_studio.trained_tag_tooltip"] !== "false",
+    fontOverride: settings?.["prompt_studio.font_override"] === "true",
+    fontFamily: normalizePromptStudioFontFamily(settings?.["prompt_studio.font_family"]),
+    fontSize: normalizePromptStudioFontSize(settings?.["prompt_studio.font_size"]),
+  };
+}
+
 function applyPromptStudioSettings(settings, { hideTrainedTagTooltip = null } = {}) {
   PROMPT_STUDIO_SETTINGS.renderRevision += 1;
-  PROMPT_STUDIO_SETTINGS.typoIndicator = settings?.["prompt_studio.typo_indicator"] !== "false";
-  PROMPT_STUDIO_SETTINGS.weightSyntaxUnderline = settings?.["prompt_studio.weight_syntax_underline"] === "true";
-  PROMPT_STUDIO_SETTINGS.commentEmphasis = settings?.["prompt_studio.comment_italic"] !== "false";
-  PROMPT_STUDIO_SETTINGS.trainedTagTooltip = settings?.["prompt_studio.trained_tag_tooltip"] !== "false";
+  Object.assign(PROMPT_STUDIO_SETTINGS, readPromptStudioAppearance(settings));
   if (!PROMPT_STUDIO_SETTINGS.trainedTagTooltip) {
     hideTrainedTagTooltip?.();
   }
-  PROMPT_STUDIO_SETTINGS.fontOverride = settings?.["prompt_studio.font_override"] === "true";
-  PROMPT_STUDIO_SETTINGS.fontFamily = normalizePromptStudioFontFamily(settings?.["prompt_studio.font_family"]);
-  PROMPT_STUDIO_SETTINGS.fontSize = normalizePromptStudioFontSize(settings?.["prompt_studio.font_size"]);
   if (PROMPT_STUDIO_SETTINGS.fontOverride) {
     document.documentElement?.style?.setProperty(
       "--easyuse-anima-prompt-studio-font-size",

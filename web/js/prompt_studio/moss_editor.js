@@ -1,5 +1,6 @@
 // @ts-check
 
+import { attachMossArea } from "./area/moss.js";
 import { easyuseAnimaText } from "../easyuse_anima_i18n.js";
 import { canvasPoint, drawMaskHandles } from "./regional/mask_editor.js";
 import {
@@ -96,10 +97,10 @@ function pickBox(boxes, point, active, cycle) {
 }
 
 /** @param {any} node @param {any} [advanced] */
-export function createMossBoxes(node, advanced = null) {
+export function createMossBoxes(node, advanced = null, draft = null) {
   const colors = mossColors;
   const widget = name => node.widgets.find(item => item.name === name);
-  const storage = hideMossWidget(node, "regions");
+  const storage = draft?.storage || hideMossWidget(node, "regions");
   const onStorageChange = storage.callback;
 
   const t = key => easyuseAnimaText(strings, key);
@@ -166,6 +167,7 @@ export function createMossBoxes(node, advanced = null) {
     const ctx = canvas.getContext("2d");
     const { width, height } = canvas;
     ctx.clearRect(0, 0, width, height);
+    if (draft?.reference.image) ctx.drawImage(draft.reference.image, 0, 0, width, height);
     ctx.font = "bold 26px system-ui";
     if (!boxes.length) {
       ctx.fillStyle = "#c8d4e3";
@@ -177,8 +179,10 @@ export function createMossBoxes(node, advanced = null) {
     function drawBox(box, i) {
       const rect = geometryToCanvasRect(box, width, height);
       const color = colors[i % colors.length];
-      ctx.fillStyle = color + "30";
+      ctx.fillStyle = color;
+      ctx.globalAlpha = draft?.reference.opacity ?? (48 / 255);
       ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+      ctx.globalAlpha = 1;
       ctx.lineWidth = i === active ? 5 : 2;
       ctx.strokeStyle = i === active ? "#fff" : color;
       ctx.strokeRect(rect.x, rect.y, rect.width, rect.height);
@@ -204,6 +208,13 @@ export function createMossBoxes(node, advanced = null) {
   function commit(updateLinks = null) {
     const value = JSON.stringify(boxes);
     if (storage.value === value) return;
+    if (draft) {
+      draft.record();
+      updateLinks?.();
+      storage.value = value;
+      draft.changed();
+      return;
+    }
     // One graph edit covers both widgets. A cancelled drag never enters the history.
     node.graph?.beforeChange?.();
     try {
@@ -224,6 +235,7 @@ export function createMossBoxes(node, advanced = null) {
     if (!boxes.length) list.add(new Option(t("draw"), ""));
     list.selectedIndex = Math.max(0, active);
     list.disabled = kind.disabled = remove.disabled = !box;
+    if (draft?.fixed) desc.hidden = true;
     fields.hidden = palette.hidden = !box;
     restore.hidden = !deleted.length;
     hint.hidden = !boxes.length;
@@ -286,7 +298,7 @@ export function createMossBoxes(node, advanced = null) {
     commit();
   };
   root.addEventListener("pointerdown", e => e.stopPropagation());
-  root.addEventListener("keydown", e => e.stopPropagation());
+  if (!draft) root.addEventListener("keydown", e => e.stopPropagation());
   canvas.onpointerdown = e => {
     if (e.button !== 0 || drag || !e.isPrimary) return;
     const start = canvasPoint(canvas, e);
@@ -347,12 +359,13 @@ export function createMossBoxes(node, advanced = null) {
   function load() {
     deleted.length = 0;
     boxes = JSON.parse(storage.value || "[]");
-    active = boxes.length ? 0 : -1;
+    active = boxes.findIndex(box => box.id && box.id === draft?.selected());
+    if (active < 0) active = boxes.length ? 0 : -1;
     drag = null;
     drawing = false;
     refresh();
   }
-  for (const name of ["width", "height", "regions"]) {
+  if (!draft) for (const name of ["width", "height", "regions"]) {
     const field = widget(name);
     const original = field.callback;
     field.callback = function (value, ...args) {
@@ -361,12 +374,34 @@ export function createMossBoxes(node, advanced = null) {
       else load();
     };
   }
-  return { root, load, paint };
+  return {
+    root, load, paint,
+    select(id) {
+      const index = advanced ? boxes.findIndex(b => b.id === id) : id;
+      if (boxes[index]) { active = index; drawing = false; refresh(); }
+    },
+    split() {
+      for (const x of [0, 0.5]) boxes.push({
+        x, y: 0, width: 0.5, height: 1, type: "character", text: "", palette: [], name: "", id: advanced.nextId(),
+      });
+      active = boxes.length - 2;
+      drawing = false;
+      commit();
+      refresh();
+    },
+    get dragging() { return !!drag; },
+    get selectedIndex() { return active; },
+    createDraft: (hooks, session) => createMossBoxes(node, hooks, session),
+    colors, peCheckbox,
+  };
 }
 
 /** @param {any} node */
 export function mountMossEditor(node) {
-  const { root, load } = createMossBoxes(node);
+  const boxes = createMossBoxes(node);
+  const { root, load } = boxes;
+  const launcher = attachMossArea(node, boxes, load, true);
+  root.prepend(launcher);
   const onConfigure = node.onConfigure;
   node.onConfigure = function (...args) {
     onConfigure?.apply(this, args);

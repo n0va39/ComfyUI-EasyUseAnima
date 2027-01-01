@@ -1999,6 +1999,19 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
             },
         )
 
+    def test_regional_conditioning_only_enters_uncached_first_pass(self):
+        for hit in (False, True):
+            with self.subTest(cache_hit=hit):
+                result = self._execute_case(
+                    upscale_enabled=False, intermediate_preview=False, unique_id="regional",
+                    highres_enabled=True, cache_hit=hit, regional=True, negpip_mode="turbo",
+                )
+                positives = [text for kind, text in result["execution_prompts"] if kind == "positive"]
+                expected = ["positive, (negative:-1)"]
+                if not hit:
+                    expected.append("positive, red hair, (negative:-1)")
+                self.assertEqual(positives, expected)
+
     def test_negpip_on_routes_one_model_clip_pair_and_preserves_cfg_metadata_cleanup(self):
         execution = self._execute_case(
             upscale_enabled=False,
@@ -2205,6 +2218,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
         negative_only: bool = False,
         fit: bool | None = None,
         cache_hit: bool = False,
+        regional: bool = False,
     ) -> dict:
         trace = trace_sink if trace_sink is not None else []
         execution_prompts: list[tuple[str, str]] = []
@@ -2221,6 +2235,14 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
             "resource_info": {"unet_name": "model.safetensors"},
             "input_settings": {"schema": "input-settings"},
         }
+        if regional:
+            context["prompt_data"].update(width=64, height=96, regional={
+                "version": 2, "regional_enabled": True,
+                "masks": [{"mask_id": 3, "geometry": {
+                    "type": "rect", "x": 0, "y": 0, "width": 0.5, "height": 1,
+                }}],
+                "mask_prompts": [{"valid_mask_ids": [3], "prompt": "red hair"}],
+            })
         if cache_hit:
             context["resource_info"]["vae_name"] = "vae.safetensors"
         settings = {
@@ -2432,7 +2454,16 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 part for part in (text, suffix) if part
             )
             execution_prompts.append(("positive", effective_text))
+            if regional:
+                return [[effective_text, {}]]
             return "positive-conditioning"
+
+        def sample(*args):
+            trace.append("sample")
+            if regional:
+                self.assertTrue(args[2][0][1]["default"])
+                self.assertEqual(tuple(args[2][1][1]["mask"].shape), (1, 96, 64))
+            return "sampled-latent"
 
         def encode_negative(source_clip, text):
             trace.append("encode_negative")
@@ -2472,6 +2503,8 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
             height,
             *args,
         ):
+            if regional:
+                self.assertEqual(positive, [["positive, (negative:-1)", {}]])
             trace.append(
                 f"run_highres:{model.name}" if custom_stage_models else "run_highres"
             )
@@ -2601,7 +2634,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 _aio_first_pass_cache_key=cache_key,
                 _get_aio_first_pass_cache=phase("get_cache", ("sampled-latent", "decoded-image") if cache_hit else None),
                 _generate_empty_latent_with_comfy=phase("empty_latent", "empty-latent"),
-                _sample_latent_with_aio_backend=phase("sample", "sampled-latent"),
+                _sample_latent_with_aio_backend=sample,
                 _decode_latent_with_comfy=phase("decode", "decoded-image"),
                 _resize_image_to_size_if_needed=phase(
                     "resize_first_pass",

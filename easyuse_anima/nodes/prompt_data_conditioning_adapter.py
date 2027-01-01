@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 from typing import Any
 
 from ..prompt.artist_mix import (
@@ -23,6 +24,7 @@ from ..prompt.conditioning import (
     _resolve_anima_mod_guidance_enabled,
 )
 from ..prompt.data import _advanced_outputs_from_prompt_data, _normalize_prompt_data
+from ..prompt.regional_data import encode_regional_prompt_data
 
 _Adapter = Callable[..., Any]
 
@@ -66,7 +68,8 @@ def _apply_prompt_data_conditioning(
     negative_prompt = _conditioning_negative_prompt(
         prompt_data, negative_prompt, quality_neg, use_anima_mod_guidance, use_negative_anima_mod_guidance, mode,
     )
-    positive = encode_prompt_data_positive_conditioning(
+    encode_scene = partial(
+        encode_prompt_data_positive_conditioning,
         clip,
         prompt_data,
         positive_prompt,
@@ -80,6 +83,7 @@ def _apply_prompt_data_conditioning(
         artist_mix_dominant_isolation=artist_mix_dominant_isolation,
         artist_mix_dominant_threshold=artist_mix_dominant_threshold,
     )
+    positive = encode_scene()
     negative = encode_with_comfy_clip(clip, negative_prompt)
     latent_image = generate_empty_latent_with_comfy(width, height)
     profile = _normalize_anima_mod_guidance_profile(mod_w_profile)
@@ -97,6 +101,7 @@ def _apply_prompt_data_conditioning(
             profile,
         )
 
+    positive = encode_regional_prompt_data(prompt_data, positive, encode_scene, partial(encode_with_comfy_clip, clip))
     return (patched_model, positive, negative, latent_image)
 
 

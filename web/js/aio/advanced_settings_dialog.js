@@ -60,6 +60,7 @@
  * @property {AioAdvancedDialogDependencyAdapter} dependencyAdapter
  * @property {AioAdvancedDialogRecommendationAdapter} recommendationAdapter
  * @property {{create: (settings: any) => any}} [modelSettingsEditor]
+ * @property {(values:any) => any} conditioningLocks
  */
 
 const DAVE_STAGE_IDS = Object.freeze([
@@ -176,6 +177,7 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     dependencyAdapter,
     recommendationAdapter,
     modelSettingsEditor,
+    conditioningLocks,
   } = dependencies;
   const {
     createDialog,
@@ -857,10 +859,20 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
       }
       refreshSageDetails();
     };
-    const setControlsDisabled = (controls, disabled) => {
+    const originalTitles = new WeakMap();
+    const setLock = (control, reason, allowOff = false) => {
+      if (!originalTitles.has(control)) originalTitles.set(control, control.title || "");
+      control.disabled = !!reason && !allowOff;
+      const text = allowOff && reason ? reason + " " + aioText("lock.offOnly") : reason;
+      control.title = text || originalTitles.get(control);
+      control.setAttribute("aria-disabled", String(control.disabled));
+      if (text) control.setAttribute("data-eua-reason", text);
+      else control.removeAttribute?.("data-eua-reason");
+    };
+    const setControlsDisabled = (controls, disabled, reason) => {
       for (const control of controls) {
         if (control) {
-          control.disabled = disabled;
+          setLock(control, disabled ? reason : "");
         }
       }
     };
@@ -874,7 +886,6 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
         backend: `NegPip ${mode}`,
         pack: optionalDependencyPack("ppmNegPip"),
       });
-      aioMarkMissingDependencyControl(negpipMode, missing, missingMessage);
       negpipWarning.hidden = !missing && mode !== "turbo";
       negpipWarning.textContent = missing
         ? missingMessage
@@ -913,12 +924,12 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
         daveHighres,
         daveDetailer,
         daveUpscale,
-      ], daveMissing);
+      ], daveMissing, aioFormat("warning.optionalDependencyMissing", { backend: daveLabel, pack: optionalDependencyPack("dave") }));
       const daveMessage = aioFormat("warning.optionalDependencyMissing", {
         backend: daveLabel,
         pack: optionalDependencyPack("dave"),
       });
-      aioMarkMissingDependencyControl(daveEnabled, daveMissing, daveMessage);
+      setLock(daveEnabled, daveMissing ? daveMessage : "", daveEnabled.checked);
       // Dependency discovery must not change a saved DAVE selection.
       if (daveMissing) {
         messages.push(aioFormat("warning.optionalDependencyMissing", {
@@ -942,7 +953,7 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
         safePagEnd,
         safePagRescale,
         safePagRescaleMode,
-      ], safePagMissing);
+      ], safePagMissing, aioFormat("warning.optionalDependencyMissing", { backend: "Anima Safe PAG", pack: optionalDependencyPack("safePag") }));
       const safePagMessage = aioFormat("warning.optionalDependencyMissing", {
         backend: "Anima Safe PAG",
         pack: optionalDependencyPack("safePag"),
@@ -982,7 +993,7 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
         sageHighres,
         sageDetailer,
         sageUpscale,
-      ], kjSageMissing);
+      ], kjSageMissing, aioFormat("warning.optionalDependencyMissing", { backend: "SageAttention", pack: optionalDependencyPack("kjSage") }));
       const kjSageMessage = aioFormat("warning.optionalDependencyMissing", {
         backend: "SageAttention",
         pack: optionalDependencyPack("kjSage"),
@@ -1017,12 +1028,14 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
         torchCompileCache,
         torchCompileDebug,
         torchCompileDisableVram,
-      ], kjCompileMissing || !useKj);
+      ], kjCompileMissing || !useKj, kjCompileMissing
+        ? aioFormat("warning.optionalDependencyMissing", { backend: "Torch Compile", pack: optionalDependencyPack(compileDependencyKey()) })
+        : aioText("info.animaBlockCompile"));
       const kjCompileMessage = aioFormat("warning.optionalDependencyMissing", {
         backend: "Torch Compile",
         pack: optionalDependencyPack(compileDependencyKey()),
       });
-      aioMarkMissingDependencyControl(torchCompileEnabled, kjCompileMissing, kjCompileMessage);
+      setLock(torchCompileEnabled, kjCompileMissing ? kjCompileMessage : "", torchCompileEnabled.checked);
       if (!compileProviderSpec() || compileProviderSpec().status === "incompatible") {
         torchCompileEnabled.disabled = true;
       }
@@ -1054,25 +1067,21 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
         refreshTorchDetails();
         const message = aioFormat("text.modelTorchCompileUnsupported", { model: profile.label });
         for (const control of torch.querySelectorAll("input, select, textarea, button")) {
-          control.disabled = true;
-          control.title = message;
+          setLock(control, message);
         }
         showTorchRecommendationStatus("unsupported", [message]);
         torchCapabilityWarning = true;
       }
       if (!capabilities.dave) daveEnabled.checked = !!settings.model_patches.dave.enabled;
       if (!capabilities.safePag) safePagEnabled.checked = !!settings.model_patches.safe_pag.enabled;
-      for (const [capability, section] of [["negpip", conditioning], ["dave", dave], ["safePag", safePag], ["kj", kjPatches], ["artistMix", artistMix]]) {
+      for (const [capability, section] of [["dave", dave], ["safePag", safePag], ["kj", kjPatches], ["artistMix", artistMix]]) {
         if (!capabilities[capability]) {
           for (const control of section.querySelectorAll("input, select, textarea, button")) {
-            control.disabled = true;
-            control.title = aioFormat("text.modelUnsupported", { model: profile.label });
+            setLock(control, aioFormat("lock.model", { model: profile.label }));
           }
         }
       }
-      dave.hidden = !capabilities.dave && !daveEnabled.checked;
-      safePag.hidden = !capabilities.safePag && !safePagEnabled.checked;
-      conditioning.hidden = !moss && !capabilities.negpip && negpipMode.value === "off";
+      refreshConflicts();
     };
     const guardToggle = (control, dependencyKey, backend) => {
       if (control.checked && !optionalDependencyAvailable(dependencyKey)) {
@@ -1117,12 +1126,6 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     refreshSageDetails();
     refreshTorchDetails();
     refreshNegPipDependency();
-    refreshAdvancedDependencyLocks();
-    loadGeneratorOptionalDependencies().then(() => {
-      refreshNegPipDependency();
-      refreshAdvancedDependencyLocks();
-    });
-
     const cancel = document.createElement("button");
     cancel.textContent = aioText("button.cancel");
     const apply = document.createElement("button");
@@ -1132,30 +1135,128 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     imageWarning.className = "easyuse-anima-aio-warning";
     imageWarning.setAttribute("aria-live", "polite");
     actions.append(imageWarning, cancel, apply);
-    const refreshConflicts = () => {
-      const linked = (name) => node.inputs?.some((input) => input.name === name && input.link != null);
-      const line = linked("line_art");
-      const mix = artistMode.value !== "off";
-      let issue = "";
-      if (moss) {
-        moss.strength.disabled = !moss.weight.checked;
-        moss.strength.parentElement.hidden = !moss.weight.checked;
-        const encoded = moss.layer.value !== "off" || moss.weight.checked;
-        const neg = negpipMode.value !== "off";
-        const mixConflict = moss.weight.checked && !["off", "prompt"].includes(artistMode.value);
-        if ((encoded && neg) || mixConflict) issue = "info.mossConflict";
-        if (line && (encoded || neg || mix)) issue = "image.lineConflict";
+    const originalOptions = new WeakMap();
+    const restrictOptions = (control, block) => {
+      for (const option of Array.from(control.options || [])) {
+        if (!originalOptions.has(option)) originalOptions.set(option, option.title || "");
+        const reason = block(option.value);
+        option.disabled = !!reason;
+        option.title = reason || originalOptions.get(option);
       }
-      if (linked("reference_image") && mix) issue = "image.kreaConflict";
-      apply.disabled = !!issue;
-      imageWarning.hidden = !issue;
-      imageWarning.textContent = issue ? aioText(issue) : "";
-      if (issue && mix) artistMix.open = true;
     };
-    for (const control of [moss?.layer, moss?.weight, negpipMode, artistMode]) {
+    const linked = name => node.inputs?.some(input => input.name === name && input.link != null);
+    const source = (owner, name) => {
+      const slot = owner?.inputs?.findIndex(input => input.name?.toLowerCase() === name);
+      let upstream = slot >= 0 ? owner.getInputNode?.(slot) : null;
+      const visited = new Set();
+      while (upstream && !visited.has(upstream)) {
+        visited.add(upstream);
+        const type = upstream.comfyClass || upstream.type;
+        if (type === "Reroute") upstream = upstream.getInputNode?.(0);
+        else if (type === "EasyUsePromptEnhancerSettings") {
+          const index = upstream.inputs.findIndex(input => input.name?.toLowerCase() === name);
+          upstream = index >= 0 ? upstream.getInputNode?.(index) : null;
+        } else return upstream.mode === 2 || upstream.mode === 4 ? null : upstream;
+      }
+      return null;
+    };
+    // Turbo appends negative text to the positive prompt. That would leave
+    // trailing text after the native MOSS layout JSON. Empty advanced boxes
+    // without captions or lettering do not create layout items.
+    function usesStudioLayout(studio, type) {
+      const value = key => studio.widgets?.find(w => w.name === key)?.value;
+      try {
+        const boxes = JSON.parse(value("regions") || "[]");
+        if (!boxes.length || !Array.isArray(boxes)) return false;
+        if (type === "EasyUseMossPromptStudio") return true;
+        if (boxes.some(b => b.type === "text" && b.text)) return true;
+        const ids = new Set(boxes.map(b => b.id));
+        return JSON.parse(value("advanced_fields") || "[]").some(f =>
+          f.enabled !== false && f.text?.trim() && f.targets?.some(id => ids.has(id)));
+      } catch {
+        // Leave malformed upstream data to Studio's own validation.
+        return false;
+      }
+    }
+    function readLinks() {
+      const input = source(node, "easy_use_anima_input");
+      const studio = source(input, "easyuse_anima_prompt_data");
+      const type = studio?.comfyClass || studio?.type;
+      const routed = !!moss && ["EasyUseMossPromptStudio", "EasyUseMossPromptStudioAdvanced"].includes(type);
+      return {
+        line: !!linked("line_art"),
+        reference: !!linked("reference_image"),
+        studio: routed,
+        studioLayout: routed && usesStudioLayout(studio, type),
+      };
+    }
+    let lastLinks = "";
+    function refreshConflicts() {
+      const links = readLinks();
+      lastLinks = JSON.stringify(links);
+      const mode = modelSettings?.promptMode;
+      const layer = moss?.layer.value || "off";
+      const weight = !!moss?.weight.checked;
+      const neg = negpipMode.value !== "off";
+      const mix = artistMode.value !== "off";
+      const rules = conditioningLocks({
+        ...links, family: profile.family, layer, weight,
+        negpip: negpipMode.value, artist: artistMode.value,
+        promptMode: links.studio ? "original" : mode?.value,
+      });
+      const reason = key => key ? aioText(key) : "";
+      const unsupported = aioFormat("lock.model", { model: profile.label });
+      const negReason = !capabilities.negpip ? unsupported : reason(rules.negpip)
+        || (!optionalDependencyAvailable("ppmNegPip")
+          ? aioFormat("warning.optionalDependencyMissing", { backend: "NegPip", pack: optionalDependencyPack("ppmNegPip") })
+          : "");
+      // A conflicting saved value must still offer a path to Off. Rebuild
+      // from current values, never from the previous disabled state.
+      setLock(negpipMode, negReason, capabilities.negpip && neg);
+      const turboReason = links.studioLayout ? aioText("lock.studioTurbo") : "";
+      restrictOptions(negpipMode, value => value !== "off" && (negReason || (value === "turbo" && turboReason)));
+      if (moss) {
+        setLock(moss.layer, reason(rules.layer), layer !== "off");
+        restrictOptions(moss.layer, value => value !== "off" && reason(rules.layer));
+        setLock(moss.weight, reason(rules.weight), weight);
+        setLock(moss.strength, reason(rules.strength || rules.weight));
+      }
+      const artistReason = capabilities.artistMix ? reason(rules.artist) : unsupported;
+      setLock(artistMode, artistReason, capabilities.artistMix && mix);
+      restrictOptions(artistMode, value => value !== "off" &&
+        (artistReason || (value !== "prompt" && reason(rules.artistRestricted))));
+      for (const control of [artistStart, artistStrength]) setLock(control, artistReason);
+      if (mode) {
+        const promptReason = reason(links.studio ? "lock.studio" : rules.prompt);
+        setLock(mode, promptReason, !links.studio && mode.value !== "original");
+        restrictOptions(mode, value => value !== "original" &&
+          (promptReason || (value === "layout" && reason(rules.layout))));
+        for (const group of [modelSettings.enhance, modelSettings.layout]) {
+          for (const c of group.querySelectorAll("input,select,textarea")) setLock(c, promptReason);
+        }
+      }
+      const issue = reason(rules.issue) || (negpipMode.value === "turbo" ? turboReason : "");
+      setLock(apply, issue);
+      imageWarning.hidden = !issue;
+      imageWarning.textContent = issue;
+      if (issue && mix) artistMix.open = true;
+    }
+    for (const control of [moss?.layer, moss?.weight, negpipMode, artistMode, modelSettings?.promptMode]) {
       control?.addEventListener("change", refreshConflicts);
     }
-    refreshConflicts();
+    refreshAdvancedDependencyLocks();
+    loadGeneratorOptionalDependencies().then(() => {
+      if (backdrop.isConnected === false) return;
+      refreshNegPipDependency();
+      refreshAdvancedDependencyLocks();
+    });
+    // Connections may also change via graph history or another view.
+    if (backdrop.isConnected) {
+      const linksTimer = setInterval(() => {
+        if (!backdrop.isConnected) return clearInterval(linksTimer);
+        if (lastLinks !== JSON.stringify(readLinks())) refreshConflicts();
+      }, 300);
+    }
     cancel.addEventListener("click", () => {
       recommendationClosed = true;
       backdrop.remove();

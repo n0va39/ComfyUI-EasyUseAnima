@@ -4,6 +4,8 @@
 
 Connect **Studio → Easy Use Anima Input → AiO Generator**. Use Studio's first output, `EASYUSE_ANIMA_PROMPT_DATA`. All three models use the same Input node. Match the generator to your model.
 
+Hover over a gray control to see the model restriction or the setting that unlocks it. Conflicting options update in both directions in the open dialog. For example, switch off both L32 and Prompt Weight to use NegPip in MOSS. Switching off NegPip releases each option that has no other restriction. With MOSS Studio connected, set PE and boxes in Studio.
+
 | Studio | Input `clip_type` | Generator | Example |
 | --- | --- | --- | --- |
 | [Anima Prompt Studio Advanced v2](anima-prompt-studio-advanced.en.md) | `qwen_image` | [AiO Generator (Anima)](#anima) | [Anima JSON](../example_workflows/EasyUse_Anima_First_Image_release_en.json) |
