@@ -4,7 +4,7 @@
 
 Hatsune Miku sits by a train window, a bouquet in her lap. Pick the example for your model and try one change.
 
-**[Download the illustrated guides and workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.10.0/EasyUse-Anima-1.10.0-Guides.zip)** · Extract the ZIP and open `EasyUse-Anima.en.html`. For a single workflow, choose a JSON file below.
+**[Download the illustrated guides and workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.11.0/EasyUse-Anima-1.11.0-Guides.zip)** · Extract the ZIP and open `EasyUse-Anima.en.html`. For a single workflow, choose a JSON file below.
 
 | Try this | Guide | Workflow |
 | --- | --- | --- |
@@ -55,7 +55,9 @@ Building your own graph? Connect the `EASYUSE_ANIMA_PROMPT_DATA` output of **Ani
 
 Drag blue box **1** in **MOSS Prompt Studio Advanced** to move Miku. Select orange box **2** to edit `HANA` below the canvas. That's where the lettering goes.
 
-This example turns on [L32 and phrase weights](docs/nodes/anima-aio-generator.en.md#moss-layer-selection-and-phrase-weights) in **AiO Generator (MOSS) → ⋯ → Advanced Options → Conditioning**. Try `(pink bouquet:1.25)` to emphasize the flowers. Both switches start off in a fresh node.
+This example turns on [L32 and phrase weights](docs/nodes/anima-aio-generator.en.md#moss-layer-selection-and-phrase-weights) in **AiO Generator (MOSS) → Advanced → Conditioning**. Try `(pink bouquet:1.25)` to emphasize the flowers. Both switches start off in a fresh node.
+
+Start with [Krea2 references or MOSS drawing controls](docs/nodes/visual-reference.en.md) to guide the composition. For a character or style reference on MOSS Base, use [SnapRef](docs/nodes/anima-aio-generator.en.md#moss-snapref).
 
 ## Krea2
 
@@ -84,6 +86,8 @@ This example turns on [L32 and phrase weights](docs/nodes/anima-aio-generator.en
 | --- | --- |
 | Reuse LoRAs and trigger words | [Anima LoRA Preset](docs/nodes/anima-lora-preset.en.md) `LORA_STACK` → AiO `lora_stack` |
 | Use character or style references with Anima | [Easy Anima SnapRef](docs/nodes/easy-anima-snapref.en.md) → `aio_hook` |
+| Guide Anima with line art, poses or region maps | [Easy Anima ControlNet Hook (LLLite)](docs/nodes/easy-use-anima-control.en.md) → `aio_hook` |
+| Redraw part of an image or an intermediate result | [Anima AiO Inpaint](docs/nodes/easy-use-anima-inpaint.en.md) → `inpaint` |
 | Enlarge an image, refine a face or save files | Highres, Detailer and Save in [AiO Generator](docs/nodes/anima-aio-generator.en.md) |
 | Mix artist tags separately | Start with `prompt` or `average` in [Anima Artist Mix Conditioning](docs/nodes/anima-artist-mix-conditioning.en.md) |
 | Use my own tags | [Autocomplete CSV](docs/autocomplete-csv.en.md) · [Wildcards](docs/wildcards.en.md) |
@@ -196,7 +200,7 @@ The SAM3 detailer uses built-in SAM3 and Impact Pack. See [requirements by featu
 
 ## EasyUse API access
 
-Local ComfyUI at a loopback address needs no extra login. Remote or proxy access requires EASYUSE_ANIMA_API_TOKEN at startup and HTTP Basic authentication with username easyuse. First visit /easyuse_anima/settings on the same ComfyUI origin to authenticate in the browser, then return to ComfyUI. Use HTTPS for remote access. See [API access setup and scope](docs/api-access.md).
+Local ComfyUI at a loopback address needs no extra login. Remote or proxy access requires EASYUSE_ANIMA_API_TOKEN at startup and HTTP Basic authentication with username easyuse. First visit /api/easyuse_anima/settings on the same ComfyUI origin to authenticate in the browser, then return to ComfyUI. Use HTTPS for remote access. See [API access setup and scope](docs/api-access.md).
 
 ## NAIA connection setup
 

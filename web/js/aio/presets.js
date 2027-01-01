@@ -64,13 +64,16 @@ function normalProfile(defaultSettings) {
   setSamplingOptimizations(settings, false);
   setKjOptimizations(settings, false);
 
-  // DAVE and Safe PAG can intentionally change the generated result. They are
+  // Creative patches can intentionally change the generated result. They are
   // separate model-patch choices, not universal speed/quality optimizations.
   if (settings.model_patches?.dave) {
     settings.model_patches.dave.enabled = false;
   }
   if (settings.model_patches?.safe_pag) {
     settings.model_patches.safe_pag.enabled = false;
+  }
+  if (settings.model_patches?.detail_daemon) {
+    settings.model_patches.detail_daemon.enabled = false;
   }
   return settings;
 }

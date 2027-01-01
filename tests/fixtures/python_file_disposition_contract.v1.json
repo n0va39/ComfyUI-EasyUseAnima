@@ -4,7 +4,7 @@
   "inventory_owner": {
     "path": "tests/fixtures/python_backend_baseline.json",
     "expected_baseline_files": 195,
-    "expected_target_files": 223
+    "expected_target_files": 234
   },
   "linked_contracts": {
     "compatibility_registry": "docs/architecture/python-compatibility-shims.md",
@@ -796,11 +796,17 @@
           "path": "easyuse_anima/aio/snapref_provider.py",
           "role": "aio-reference-provider",
           "owner_group": "aio"
+        },
+        {
+          "path": "easyuse_anima/aio/anima_control.py",
+          "role": "aio-hook-runtime",
+          "owner_group": "aio"
         }
       ],
       "direct_contracts": [
         "tests/test_aio_hook_runtime.py",
         "tests/test_aio_ipadapter_hook.py",
+        "tests/test_anima_control.py",
         "tests/test_snapref_hook.py"
       ],
       "compatibility_registry_key": null,
@@ -875,12 +881,24 @@
           "path": "easyuse_anima/aio/resshift_loader.py",
           "role": "aio-safe-resshift-model-loader",
           "owner_group": "aio"
+        },
+        {
+          "path": "easyuse_anima/aio/anima_edit.py",
+          "role": "aio-edit-session",
+          "owner_group": "aio"
+        },
+        {
+          "path": "easyuse_anima/aio/anima_inpaint.py",
+          "role": "aio-inpaint-sampling",
+          "owner_group": "aio"
         }
       ],
       "direct_contracts": [
         "tests/test_aio_legacy_generation.py",
         "tests/test_aio_nodes.py",
         "tests/test_aio_stage_pipeline_contract.py",
+        "tests/test_anima_edit.py",
+        "tests/test_anima_inpaint.py",
         "tests/test_resshift_loader.py"
       ],
       "compatibility_registry_key": null,
@@ -928,6 +946,16 @@
           "owner_group": "aio"
         },
         {
+          "path": "easyuse_anima/aio/cfg_cutoff.py",
+          "role": "aio-feature-module",
+          "owner_group": "aio"
+        },
+        {
+          "path": "easyuse_anima/aio/detail_daemon.py",
+          "role": "aio-feature-module",
+          "owner_group": "aio"
+        },
+        {
           "path": "easyuse_anima/aio/safe_pag.py",
           "role": "aio-safe-pag-engine",
           "owner_group": "aio"
@@ -935,6 +963,8 @@
       ],
       "direct_contracts": [
         "tests/test_aio_optimization.py",
+        "tests/test_cfg_cutoff.py",
+        "tests/test_detail_daemon.py",
         "tests/test_lora_prompt_syntax.py",
         "tests/test_native_safe_pag.py"
       ],
@@ -2664,11 +2694,17 @@
           "path": "easyuse_anima/nodes/snapref_nodes.py",
           "role": "comfyui-node-adapter",
           "owner_group": "nodes"
+        },
+        {
+          "path": "easyuse_anima/nodes/anima_control_nodes.py",
+          "role": "comfyui-node-adapter",
+          "owner_group": "nodes"
         }
       ],
       "direct_contracts": [
         "tests/test_aio_hook_runtime.py",
         "tests/test_aio_ipadapter_hook.py",
+        "tests/test_anima_control.py",
         "tests/test_node_contracts.py",
         "tests/test_snapref_hook.py"
       ],
@@ -2682,19 +2718,34 @@
       "path": "easyuse_anima/nodes/aio_nodes.py",
       "role": "comfyui-node-adapter",
       "owner_group": "nodes",
-      "disposition": "cohesive_retain",
+      "disposition": "split",
       "status": "complete",
       "targets": [
         {
           "path": "easyuse_anima/nodes/aio_nodes.py",
           "role": "comfyui-node-adapter",
           "owner_group": "nodes"
+        },
+        {
+          "path": "easyuse_anima/nodes/anima_edit_nodes.py",
+          "role": "comfyui-node-adapter",
+          "owner_group": "nodes"
+        },
+        {
+          "path": "easyuse_anima/nodes/anima_inpaint_nodes.py",
+          "role": "comfyui-node-adapter",
+          "owner_group": "nodes"
         }
       ],
-      "direct_contracts": [],
+      "direct_contracts": [
+        "tests/test_aio_nodes.py",
+        "tests/test_anima_edit.py",
+        "tests/test_anima_inpaint.py",
+        "tests/test_node_contracts.py"
+      ],
       "compatibility_registry_key": null,
-      "task_id": null,
-      "rollback_unit": null,
+      "task_id": "ANIMA-EDIT",
+      "rollback_unit": "Revert the optional Anima edit input and the dedicated edit and inpaint adapters together.",
       "replacement_owner": null,
       "size_exception_verdicts": []
     },
@@ -2944,12 +2995,18 @@
           "owner_group": "nodes"
         },
         {
+          "path": "easyuse_anima/nodes/moss_encoding_nodes.py",
+          "role": "comfyui-node-adapter",
+          "owner_group": "nodes"
+        },
+        {
           "path": "easyuse_anima/nodes/moss_prompt_nodes.py",
           "role": "comfyui-node-adapter",
           "owner_group": "nodes"
         }
       ],
       "direct_contracts": [
+        "tests/test_aio_conditioning.py",
         "tests/test_moss_prompt_studio.py",
         "tests/test_prompt_corrector.py"
       ],
@@ -3594,12 +3651,24 @@
           "owner_group": "nodes"
         },
         {
+          "path": "easyuse_anima/nodes/cfg_cutoff_nodes.py",
+          "role": "node-adapter",
+          "owner_group": "nodes"
+        },
+        {
+          "path": "easyuse_anima/nodes/detail_daemon_nodes.py",
+          "role": "node-adapter",
+          "owner_group": "nodes"
+        },
+        {
           "path": "easyuse_anima/nodes/safe_pag_nodes.py",
           "role": "node-adapter",
           "owner_group": "nodes"
         }
       ],
       "direct_contracts": [
+        "tests/test_cfg_cutoff.py",
+        "tests/test_detail_daemon.py",
         "tests/test_native_safe_pag.py"
       ],
       "compatibility_registry_key": null,

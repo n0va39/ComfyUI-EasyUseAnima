@@ -57,7 +57,7 @@ export function aioCreateMossSettingsSection(dependencies, settings) {
     control(slgDetails, `slg.stage_scope.${id}`, `moss.stage.${id}`, checkbox(bank.slg.stage_scope[id])),
   ]));
 
-  note(section, "moss.prompt.routing");
+  note(section, "moss.prompt.routing").className = "easyuse-anima-aio-hint";
   const promptMode = control(section, "prompt.mode", "moss.prompt.mode",
     modeSelect(bank.prompt.mode, "moss.prompt", ["original", "enhance", "layout"]));
   const enhance = document.createElement("div");

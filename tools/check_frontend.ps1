@@ -54,6 +54,11 @@ try {
         throw "Prompt Studio scroll refresh smoke failed with exit code $LASTEXITCODE."
     }
 
+    & node "tests\frontend_anima_inpaint_smoke.mjs"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Anima inpaint mask editor smoke failed with exit code $LASTEXITCODE."
+    }
+
     & node "tests\frontend_aio_profile_core_smoke.mjs"
     if ($LASTEXITCODE -ne 0) {
         throw "Frontend AiO profile core smoke failed with exit code $LASTEXITCODE."
@@ -232,6 +237,11 @@ try {
     & node "tests\frontend_prompt_studio_classic_values_smoke.mjs"
     if ($LASTEXITCODE -ne 0) {
         throw "Frontend Prompt Studio Classic/Extend executed values smoke failed with exit code $LASTEXITCODE."
+    }
+
+    & node "tests\frontend_pe_samples_smoke.mjs"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Frontend PE instruction samples smoke failed with exit code $LASTEXITCODE."
     }
 
     & node "tests\frontend_prompt_studio_resolution_orientation_smoke.mjs"

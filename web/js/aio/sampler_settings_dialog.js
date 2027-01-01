@@ -72,6 +72,13 @@
  * @property {AioSamplerDialogDependencyAdapter} dependencyAdapter
  */
 
+const XATTN_FIELDS = new Map([
+  ["xattn_boost", "text.xattnGain"],
+  ["xattn_boost_band", "text.xattnBand"],
+  ["xattn_boost_renorm", "text.xattnNorm"],
+  ["xattn_boost_renorm_frac", "text.xattnAmount"],
+]);
+
 const SPECTRUM_ADVANCED_KNOWN_INPUTS = new Set([
   "model",
   "clip",
@@ -228,6 +235,23 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
     section.className = "easyuse-anima-aio-subsection";
     section.append(Object.assign(document.createElement("h4"), { textContent: aioStaticText(title) }));
     const controls = new Map();
+    const boost = document.createElement("details");
+    boost.className = "easyuse-anima-aio-subsection easyuse-anima-aio-fold";
+    boost.hidden = true;
+    const summary = document.createElement("summary");
+    summary.style.cursor = "pointer";
+    function refreshBoost() {
+      const gain = controls.get("xattn_boost");
+      if (!gain) return;
+      const enabled = Number(gain.value) > 1;
+      summary.textContent = "XAttn Boost · " + (enabled ? gain.value + "×" : aioText("text.xattnNeutral"));
+      for (const [name, control] of controls) {
+        if (name === "xattn_boost" || !XATTN_FIELDS.has(name)) continue;
+        const raw = name === "xattn_boost_renorm_frac" && controls.get("xattn_boost_renorm")?.value === "off";
+        control.parentElement.hidden = !enabled || raw;
+        control.parentElement.style.display = !enabled || raw ? "none" : "";
+      }
+    }
     const currentValues = new Map(
       values && typeof values === "object" && !Array.isArray(values)
         ? Object.entries(values)
@@ -238,6 +262,8 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
         currentValues.set(name, valueFromNodeInputControl(control));
       }
       controls.clear();
+      boost.hidden = true;
+      boost.replaceChildren(summary);
       section.replaceChildren(Object.assign(document.createElement("h4"), { textContent: aioStaticText(title) }));
       if (!optionalDependenciesLoaded() || !optionalDependencyAvailable(dependencyKey)) {
         section.classList.add("hidden");
@@ -250,6 +276,12 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
         return;
       }
       section.classList.remove("hidden");
+      const supportsBoost = dependencyKey === "spectrumAdvanced" && !!inputMap.xattn_boost;
+      if (supportsBoost) {
+        const tip = document.createElement("p");
+        tip.textContent = aioText("text.xattnHint");
+        boost.append(tip);
+      }
       for (const name of dynamicNames) {
         const spec = inputMap[name];
         const control = nodeInputControlForSpec(spec, currentValues.get(name));
@@ -257,17 +289,35 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
           continue;
         }
         controls.set(name, control);
-        field(section, name, control);
+        if (supportsBoost && XATTN_FIELDS.has(name)) {
+          field(boost, aioText(XATTN_FIELDS.get(name)), control);
+          const options = spec[1] || {};
+          for (const key of ["min", "max", "step"]) {
+            if (Number.isFinite(options[key])) control[key] = String(options[key]);
+          }
+          control.addEventListener("change", () => {
+            if (control.type === "number") {
+              const value = control.value === "" ? options.default : Number(control.value);
+              control.value = String(Math.max(options.min ?? -Infinity, Math.min(options.max ?? Infinity, value)));
+            }
+            refreshBoost();
+          });
+          control.addEventListener("input", refreshBoost);
+        } else field(section, name, control);
         applyTooltipText(control, nodeInputTooltip(dependencyKey, name));
       }
-      if (!controls.size) {
+      if (supportsBoost && controls.has("xattn_boost")) {
+        boost.hidden = false;
+        refreshBoost();
+      }
+      if (section.children.length === 1) {
         section.classList.add("hidden");
       }
     };
     render();
     loadGeneratorOptionalDependencies().then(render);
     return {
-      section,
+      section, boost,
       values() {
         const output = new Map(currentValues);
         for (const [name, control] of controls.entries()) {
@@ -430,6 +480,21 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
     const cfgpp = field(corrections, "CFG++", checkbox(settings.sampler.dit_corrections.cfgpp));
     const cfgppLambda = field(corrections, "CFG++ lambda", numberInput(settings.sampler.dit_corrections.cfgpp_lambda, "0.1"));
     const fsg = field(corrections, "FSG", checkbox(settings.sampler.dit_corrections.fsg));
+    const showCorrections = () => {
+      const on = correctionsEnabled.checked;
+      for (const control of [dcwMode, smcCfg, cfgpp, fsg]) {
+        const row = control.closest?.(".easyuse-anima-aio-field");
+        if (row) row.hidden = !on;
+      }
+      for (const control of [dcwLambda, dcwBand]) {
+        control.parentElement.hidden = !on || dcwMode.value !== "manual";
+      }
+      smcAlpha.parentElement.hidden = smcLambda.parentElement.hidden = !on || !smcCfg.checked;
+      cfgppLambda.parentElement.hidden = !on || !cfgpp.checked;
+    };
+    for (const control of [correctionsEnabled, dcwMode, smcCfg, cfgpp]) {
+      control.addEventListener("change", showCorrections);
+    }
     spectrum.append(corrections);
     const spectrumExtra = createDynamicNodeInputEditor(
       "Detected Spectrum Inputs",
@@ -437,7 +502,9 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
       SPECTRUM_ADVANCED_KNOWN_INPUTS,
       settings.sampler.spectrum_extra || {},
     );
-    if (profile.family === "anima") spectrum.append(spectrumExtra.section);
+    if (profile.family === "anima") {
+      spectrum.append(spectrumExtra.boost, spectrumExtra.section);
+    }
 
     const spd = makeSubsection("Spectrum + SPD / SPEED");
     const spdScale = field(spd, "Scale", numberInput(settings.sampler.spd.scale, "0.05"));
@@ -454,6 +521,24 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
     sampler.append(backendDetails);
     body.append(base, sampler);
 
+    const status = document.createElement("div");
+    status.className = "easyuse-anima-aio-spectrum-status";
+    status.style.cssText = "font-size:12px;line-height:1.55;padding:6px 0;overflow-wrap:anywhere";
+    if (profile.family === "anima") sampler.append(status);
+    const refreshSpectrumStatus = () => {
+      const advanced = backend.value === "spectrum_mod_guidance_advanced";
+      status.hidden = !advanced;
+      if (!advanced) return;
+      const mod = modMode.value === "disabled" || modProfile.value === "off"
+        ? "off" : modMode.value === "prompt_data" ? "prompt_data" : modProfile.value;
+      const dcw = correctionsEnabled.checked ? dcwMode.value : "off";
+      const parts = ["Mod Guidance · " + mod, "DCW · " + dcw, aioText("text.spectrumAdapter")];
+      if (dcw === "auto") parts.push(aioText("text.spectrumAuto"));
+      status.textContent = parts.join("   /   ");
+    };
+    for (const control of [modMode, modProfile, dcwMode]) {
+      control.addEventListener("change", refreshSpectrumStatus);
+    }
     const refreshBackendDetails = () => {
       const isComfy = backend.value === "comfy_ksampler";
       const isSpectrumAdvanced = backend.value === "spectrum_mod_guidance_advanced";
@@ -461,8 +546,12 @@ export function aioCreateSamplerSettingsDialog(dependencies) {
       spectrumPatchEnabled.parentElement.style.display = isComfy ? "" : "none";
       spectrumCompat.parentElement.style.display = isComfy ? "" : "none";
       modAdvanced.style.display = isSpectrumAdvanced ? "" : "none";
+      spectrumExtra.boost.style.display = isSpectrumAdvanced ? "" : "none";
+      spectrumExtra.section.style.display = isSpectrumAdvanced ? "" : "none";
+      refreshSpectrumStatus();
       spd.classList.toggle("hidden", backend.value !== "spectrum_spd_speed");
       dcwWarmup.refresh();
+      showCorrections();
     };
     const refreshDependencyLocks = () => {
       profile = modelProfile(settings.model_family);

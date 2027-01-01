@@ -18,21 +18,25 @@ import { guardAdvancedEditorNativeControlEvent } from "./wheel.js";
 
 const strings = {
   en: {
+    links: "Linked prompts", unlinked: "No prompt linked", empty: "Empty", off: "Off", lettering: "Only lettering will be used", skipped: "Not sent · add a description",
     scene: "Scene", name: "Field name", add: "+ Prompt", none: "Not applied",
     caption: "Caption", tags: "Tags", target: "Apply to", description: "Enter a prompt",
     neg: "Negative prompt", format: "Prompt format", sceneName: "Whole scene",
   },
   ko: {
+    links: "연결된 칸", unlinked: "연결된 칸 없음", empty: "빈 칸", off: "꺼짐", lettering: "표시 글자만 적용", skipped: "출력 제외 · 설명을 연결하세요",
     scene: "전체 장면", name: "칸 이름", add: "+ 프롬프트", none: "적용 안 됨",
     caption: "문장", tags: "태그", target: "적용 대상", description: "프롬프트를 입력하세요",
     neg: "네거티브 프롬프트", format: "입력 형식", sceneName: "전체 장면",
   },
   ja: {
+    links: "適用欄", unlinked: "適用欄なし", empty: "空欄", off: "オフ", lettering: "文字のみ適用", skipped: "出力対象外 · 説明を追加してください",
     scene: "全体", name: "欄の名前", add: "+ プロンプト", none: "未適用",
     caption: "文章", tags: "タグ", target: "適用先", description: "プロンプトを入力",
     neg: "ネガティブプロンプト", format: "入力形式", sceneName: "シーン全体",
   },
   zh: {
+    links: "关联提示词", unlinked: "未关联提示词", empty: "空白", off: "已关闭", lettering: "仅应用文字", skipped: "不输出 · 请添加描述",
     scene: "全局", name: "提示词栏名称", add: "+ 提示词", none: "未应用",
     caption: "描述", tags: "标签", target: "应用于", description: "输入提示词",
     neg: "负面提示词", format: "输入格式", sceneName: "整个场景",
@@ -58,6 +62,13 @@ const style = peStyle + `
 .eua-moss-targets label span {max-width:18em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .eua-moss-targets input {margin:0; accent-color:var(--box); cursor:pointer}
 .eua-moss-targets label.active {box-shadow:inset 0 -2px var(--box)}
+.eua-moss-advanced .box-links {display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:0 0 8px; font:12px system-ui}
+.eua-moss-advanced .box-links[hidden] {display:none}
+.eua-moss-advanced .box-links button {cursor:pointer; color:inherit; font:inherit; padding:3px 7px; max-width:min(100%,240px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:#64748b20; border:1px solid #64748b80; border-radius:6px}
+.eua-moss-advanced .box-links button:hover {border-color:currentColor}
+.eua-moss-advanced .box-links button.enhance {color:#7cdec2; background:#15423f}
+.eua-moss-advanced .box-links small {color:#ffbf75; font-size:12px}
+.eua-moss-advanced .easyuse-anima-advanced-field.linked {box-shadow:inset 3px 0 var(--box)}
 .eua-moss-targets small {color:#ffbf75; font-size:12px}
 `;
 
@@ -78,6 +89,7 @@ export function mountCaptionStudio(node) {
   const editor = setAdvancedEditorElement(node, element("div", "easyuse-anima-advanced-editor eua-moss-advanced"));
   const panes = element("div", "easyuse-anima-advanced-panes");
   const targets = new Map();
+  const links = element("div", "box-links");
   let boxes = [];
   let active;
   let fields = [];
@@ -93,7 +105,22 @@ export function mountCaptionStudio(node) {
       else markActive();
     },
     remove(id) {
-      for (const field of fields) field.targets = field.targets.filter(target => target !== id);
+      const assignments = [];
+      for (const field of fields) {
+        const index = field.targets.indexOf(id);
+        if (index < 0) continue;
+        assignments.push({ id: field.id, index });
+        field.targets.splice(index, 1);
+      }
+      save();
+      return assignments;
+    },
+    restore(id, assignments) {
+      // Keep edits made since deletion, including new targets and removed fields.
+      for (const entry of assignments) {
+        const field = fields.find(item => item.id === entry.id);
+        if (field && !field.targets.includes(id)) field.targets.splice(entry.index, 0, id);
+      }
       save();
     },
     rename(box) {
@@ -108,6 +135,7 @@ export function mountCaptionStudio(node) {
   let targetCount = 0;
 
   function save() {
+    updateLinks();
     const value = JSON.stringify(fields);
     if (storage.value === value) return;
     storage.value = value;
@@ -115,7 +143,41 @@ export function mountCaptionStudio(node) {
     node.setDirtyCanvas(true, true);
   }
 
+  function updateLinks() {
+    if (!layout) return;
+    links.hidden = !active;
+    if (!active) return;
+    const children = [];
+    const counts = { positive: 0, negative: 0 };
+    let applied = false;
+    for (const [field, row] of targets) {
+      const n = ++counts[field.pane];
+      const block = row.closest(".easyuse-anima-advanced-field");
+      const assigned = field.targets.includes(active.id);
+      block.classList.toggle("linked", assigned);
+      if (!assigned) continue;
+      block.style.setProperty("--box", mossColors[boxes.indexOf(active) % mossColors.length]);
+      const sign = field.pane === "negative" ? "−" : "+";
+      const status = field.enabled === false ? t("off") : !field.text.trim() ? t("empty") : "";
+      const name = field.label.trim() || field.text.trim().slice(0, 22);
+      const caption = [sign + n, name, field.pe ? "PE" : "", status].filter(Boolean).join(" · ");
+      const button = element("button", field.pe && !status ? "enhance" : "", caption);
+      button.type = "button";
+      button.title = caption + "\n" + field.text;
+      button.onclick = () => {
+        block.scrollIntoView({ block: "nearest" });
+        block.querySelector("textarea").focus({ preventScroll: true });
+      };
+      children.push(button);
+      if (!status) applied = true;
+    }
+    const title = element("span", "", children.length ? t("links") : t("unlinked"));
+    if (!applied) children.push(element("small", "", active.type === "text" && active.text ? t("lettering") : t("skipped")));
+    links.replaceChildren(title, ...children);
+  }
+
   function markActive() {
+    updateLinks();
     for (const input of panes.querySelectorAll(".eua-moss-targets input")) {
       input.parentElement.classList.toggle("active", input.value === active?.id);
     }
@@ -256,7 +318,7 @@ export function mountCaptionStudio(node) {
       boxEditor?.paint();
       node.setDirtyCanvas(true, true);
     });
-    editor.replaceChildren(element("style", "", style), bar, ...(boxEditor ? [boxEditor.root] : []), panes);
+    editor.replaceChildren(element("style", "", style), bar, ...(boxEditor ? [boxEditor.root, links] : []), panes);
     renderFields();
     observeAdvancedEditorWidth(node, {
       remeasureAdvancedTextareaHeightsForWidth: () => remeasureAdvancedTextareaHeightsForWidth(node, {

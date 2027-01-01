@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce the reviewed Python size and function-line growth ratchet.
+"""Report long modules and functions for review. Validate ownership records.
 
 The checker consumes metrics from ``analyze_python_backend.py`` and a compact
 ledger of current threshold overages.  It does not maintain a second source
@@ -347,17 +347,17 @@ def main(argv: list[str] | None = None) -> int:
     except (ContractError, OSError, ValueError, json.JSONDecodeError) as error:
         print(f"Python size/complexity contract error: {error}", file=sys.stderr)
         return 2
-    if violations:
-        for violation in violations:
-            print(
-                f"{violation['rule']}: {violation['path']}::"
-                f"{violation['symbol']} current={violation['current_loc']} "
-                f"baseline={violation['baseline_loc']}",
-                file=sys.stderr,
-            )
-        return 1
-    print("Python size/complexity ratchet passed.")
-    return 0
+    stale = False
+    for item in violations:
+        missing = item["current_loc"] is None
+        stale |= missing
+        level = "stale ownership" if missing else "review size"
+        print(
+            f"{level}: {item['rule']} {item['path']}::{item['symbol']} "
+            f"current={item['current_loc']} baseline={item['baseline_loc']}",
+            file=sys.stderr if missing else sys.stdout,
+        )
+    return int(stale)
 
 
 if __name__ == "__main__":

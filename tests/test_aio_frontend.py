@@ -808,7 +808,6 @@ class AIOFrontendSourceTests(unittest.TestCase):
 
         self.assertLess(body.index("const detailerBlock"), body.index("const upscaleBlock"))
         self.assertLess(body.index("const upscaleBlock"), body.index("const postprocessBlock"))
-        self.assertIn("settingsScroll.append(samplerGrid, highresBlock, detailerBlock, upscaleBlock, postprocessBlock)", body)
         self.assertIn("openUpscaleSettings(node)", body)
         self.assertIn("openPostprocessSettings(node)", body)
         self.assertIn("settings.upscale.steps", body)

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "baseline_commit": "a0b0dc1f599fcf01ec0f25fc75a23f7524f165ab",
   "inventory": {
-    "expected_files": 234,
+    "expected_files": 241,
     "manual_matrix_source": "tests/fixtures/python_test_ownership_contract.v1.json",
     "patterns": [
       "tests/**/*.json",
@@ -745,6 +745,18 @@
       "execution_mode": "node-smoke",
       "generated": false,
       "kind": "test",
+      "owner": "tests/frontend_anima_inpaint_smoke.mjs",
+      "path": "tests/frontend_anima_inpaint_smoke.mjs",
+      "production_groups": [
+        "aio",
+        "nodes"
+      ],
+      "purpose": "Anima inpaint preview selection and brush editor behavior."
+    },
+    {
+      "execution_mode": "node-smoke",
+      "generated": false,
+      "kind": "test",
       "owner": "tests/frontend_autocomplete_data_adapter_smoke.mjs",
       "path": "tests/frontend_autocomplete_data_adapter_smoke.mjs",
       "production_groups": [
@@ -970,6 +982,17 @@
         "profiles"
       ],
       "purpose": "Deterministic Node smoke contract for frontend lora preset profile mutations smoke."
+    },
+    {
+      "execution_mode": "node-smoke",
+      "generated": false,
+      "kind": "test",
+      "owner": "tests/frontend_pe_samples_smoke.mjs",
+      "path": "tests/frontend_pe_samples_smoke.mjs",
+      "production_groups": [
+        "prompt"
+      ],
+      "purpose": "Check PE sample preview, cancellation, editable text and linked inputs."
     },
     {
       "execution_mode": "node-smoke",
@@ -1719,6 +1742,42 @@
       "execution_mode": "unittest",
       "generated": false,
       "kind": "test",
+      "owner": "tests/test_anima_control.py",
+      "path": "tests/test_anima_control.py",
+      "production_groups": [
+        "aio",
+        "nodes"
+      ],
+      "purpose": "Anima LLLite input validation and stage-local MODEL patch composition."
+    },
+    {
+      "execution_mode": "unittest",
+      "generated": false,
+      "kind": "test",
+      "owner": "tests/test_anima_edit.py",
+      "path": "tests/test_anima_edit.py",
+      "production_groups": [
+        "aio",
+        "nodes"
+      ],
+      "purpose": "AiO edit capture, checkpoint ownership and continuation."
+    },
+    {
+      "execution_mode": "unittest",
+      "generated": false,
+      "kind": "test",
+      "owner": "tests/test_anima_inpaint.py",
+      "path": "tests/test_anima_inpaint.py",
+      "production_groups": [
+        "aio",
+        "nodes"
+      ],
+      "purpose": "Masked sampling, latent alignment and preservation of unselected pixels."
+    },
+    {
+      "execution_mode": "unittest",
+      "generated": false,
+      "kind": "test",
       "owner": "tests/test_api_contract.py",
       "path": "tests/test_api_contract.py",
       "production_groups": [
@@ -1786,6 +1845,18 @@
       "execution_mode": "unittest",
       "generated": false,
       "kind": "test",
+      "owner": "tests/test_cfg_cutoff.py",
+      "path": "tests/test_cfg_cutoff.py",
+      "production_groups": [
+        "aio",
+        "nodes"
+      ],
+      "purpose": "Sigma-based CFG override, scalar guider validation, bypass, duplicate prevention and first-pass hook contract."
+    },
+    {
+      "execution_mode": "unittest",
+      "generated": false,
+      "kind": "test",
       "owner": "tests/test_civitai_lookup_nodes.py",
       "path": "tests/test_civitai_lookup_nodes.py",
       "production_groups": [
@@ -1840,6 +1911,18 @@
         "autocomplete"
       ],
       "purpose": "Custom CSV catalog confinement, selection, reload and safe status errors."
+    },
+    {
+      "path": "tests/test_detail_daemon.py",
+      "kind": "test",
+      "owner": "tests/test_detail_daemon.py",
+      "production_groups": [
+        "aio",
+        "nodes"
+      ],
+      "purpose": "Detail Daemon sigma adjustment, isolated model patch, stage selection and cache identity for #836.",
+      "execution_mode": "unittest",
+      "generated": false
     },
     {
       "execution_mode": "unittest",

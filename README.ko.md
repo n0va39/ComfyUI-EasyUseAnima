@@ -4,7 +4,7 @@
 
 꽃이 핀 전동차에 앉아 있는 미쿠를 그려 볼게요. 모델에 맞는 예제 하나만 열면 됩니다.
 
-**[그림 가이드와 예제 한 번에 받기](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.10.0/EasyUse-Anima-1.10.0-Guides.zip)** · ZIP을 풀고 `EasyUse-Anima.ko.html`을 여세요. 예제만 필요하면 아래에서 JSON 하나를 받으세요.
+**[그림 가이드와 예제 한 번에 받기](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.11.0/EasyUse-Anima-1.11.0-Guides.zip)** · ZIP을 풀고 `EasyUse-Anima.ko.html`을 여세요. 예제만 필요하면 아래에서 JSON 하나를 받으세요.
 
 | 해 볼 일 | 사용법 | 워크플로우 |
 | --- | --- | --- |
@@ -55,7 +55,9 @@
 
 **MOSS 프롬프트 스튜디오 고급**에서 파란 1번 박스를 끌어 미쿠의 위치를 바꿔 보세요. 주황 2번 박스를 선택하면 아래에 `HANA`가 보입니다. 표지판에 넣을 문구는 이 칸에 적으세요.
 
-이 예제에서는 **AiO Generator (MOSS) → ⋯ → 고급 옵션 → Conditioning**에서 [L32와 문구 가중치](docs/nodes/anima-aio-generator.ko.md#moss의-l32와-문구-가중치)를 켜 두었습니다. `(pink bouquet:1.25)`처럼 가중치를 주면 분홍 꽃다발을 강조할 수 있습니다. 두 옵션은 새 노드에서 기본으로 꺼져 있습니다.
+이 예제에서는 **AiO Generator (MOSS) → 심화 → 컨디셔닝**에서 [L32와 문구 가중치](docs/nodes/anima-aio-generator.ko.md#moss의-l32와-문구-가중치)를 켜 두었습니다. `(pink bouquet:1.25)`처럼 가중치를 주면 분홍 꽃다발을 강조할 수 있습니다. 두 옵션은 새 노드에서 기본으로 꺼져 있습니다.
+
+그림을 참고하려면 [Krea2 참조와 MOSS 선화·영역 맵](docs/nodes/visual-reference.ko.md)을 보세요. MOSS Base에서 인물이나 화풍을 참고할 때는 [SnapRef](docs/nodes/anima-aio-generator.ko.md#moss-snapref)를 사용합니다.
 
 ## Krea2
 
@@ -84,6 +86,8 @@
 | --- | --- |
 | 자주 쓰는 LoRA와 트리거를 한 번에 불러오기 | [Anima LoRA 프리셋](docs/nodes/anima-lora-preset.ko.md)의 `LORA_STACK` → AiO의 `lora_stack` |
 | Anima에서 인물이나 화풍 참조하기 | [Anima SnapRef 참조](docs/nodes/easy-anima-snapref.ko.md) → `aio_hook` |
+| 선화·포즈·영역 맵으로 Anima 구도 잡기 | [Anima ControlNet 훅 (LLLite)](docs/nodes/easy-use-anima-control.ko.md) → `aio_hook` |
+| 이미지나 중간 결과에서 일부만 다시 그리기 | [Anima AiO 인페인트](docs/nodes/easy-use-anima-inpaint.ko.md) → `inpaint` |
 | 크기 키우기, 얼굴 보정, 파일 저장 | [AiO Generator](docs/nodes/anima-aio-generator.ko.md)의 Highres, Detailer, 저장 옵션 |
 | 작가 태그를 따로 섞기 | [Anima Artist Mix Conditioning](docs/nodes/anima-artist-mix-conditioning.ko.md)에서 `prompt`나 `average`부터 써 보세요 |
 | 직접 만든 태그 목록 쓰기 | [자동완성 CSV](docs/autocomplete-csv.ko.md) · [와일드카드](docs/wildcards.ko.md) |
@@ -195,7 +199,7 @@ SAM3 디테일러는 ComfyUI 내장 SAM3와 Impact Pack을 사용합니다. [기
 
 ## EasyUse API 접속
 
-로컬 ComfyUI는 127.0.0.1, localhost, IPv6 loopback 주소로 사용하면 추가 로그인이 필요 없습니다. 원격·프록시 사용은 시작 환경의 EASYUSE_ANIMA_API_TOKEN과 HTTP Basic 인증이 필요합니다. 사용자 이름은 easyuse, 비밀번호는 지정한 토큰입니다. 브라우저에서는 먼저 같은 ComfyUI 주소의 /easyuse_anima/settings를 열어 인증한 뒤 돌아오세요. 원격 연결에는 HTTPS를 사용합니다. [접속 설정과 범위](docs/api-access.md)를 참고하세요.
+로컬 ComfyUI는 127.0.0.1, localhost, IPv6 loopback 주소로 사용하면 추가 로그인이 필요 없습니다. 원격·프록시 사용은 시작 환경의 EASYUSE_ANIMA_API_TOKEN과 HTTP Basic 인증이 필요합니다. 사용자 이름은 easyuse, 비밀번호는 지정한 토큰입니다. 브라우저에서는 먼저 같은 ComfyUI 주소의 /api/easyuse_anima/settings를 열어 인증한 뒤 돌아오세요. 원격 연결에는 HTTPS를 사용합니다. [접속 설정과 범위](docs/api-access.md)를 참고하세요.
 
 ## NAIA 연결 설정
 
