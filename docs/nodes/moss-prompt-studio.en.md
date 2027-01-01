@@ -6,6 +6,12 @@ Use **MOSS Prompt Studio** for a scene with a description on each box. Choose **
 
 [Open example](../example_workflows/EasyUse_Anima_MOSS_PE_release_en.json) · [Choose model files](anima-aio-generator.en.md#moss) · [Per-field PE](prompt-enhancer.en.md)
 
+Choose **Edit regions** to edit boxes and prompts in the same window as [Anima Regional](anima-regional.en.md). **Selected region** filters fields by box. **All prompts** includes the scene and every box. Check the raw text in **Preview**, then choose **Apply** to save to the node or **Cancel** to discard edits.
+
+Basic uses one description per box. In Advanced, check several colored targets to share a field. Fields without targets are skipped. Choose **Tags** on a positive field for highlighting and autocomplete. MOSS uses rectangular boxes. Hover over a gray tool for the reason it is unavailable.
+
+In the [two-character example](../example_workflows/EasyUse_Anima_MOSS_BBox_Studio_release_en.json), swap the targets of the blue and red hair fields. MOSS treats boxes as layout guidance and may reverse the subjects. It can help to describe the first person as being on the left and the second on the right in the scene, then keep each box description short. Turn off NegPip Turbo when using boxes.
+
 ![Miku in box 1 on the left and a HANA sign in box 2 on the right](../assets/images/guide/moss-en.jpg)
 
 Select box 2 and edit `HANA` below the canvas. Describe the color and shape in the **Destination sign** prompt field.

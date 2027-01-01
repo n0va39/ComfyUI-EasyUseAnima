@@ -878,6 +878,32 @@ for (const family of ["anima", "moss_image", "krea2"]) {
 }
 
 {
+  let ready;
+  let missing = false;
+  const stages = createFixture({
+    status: () => missing ? "missing" : "unknown",
+    pack: () => "Impact Pack",
+    upscaleBackendMissingPacks: () => missing ? ["Upscaler"] : [],
+    load: () => new Promise(resolve => { ready = resolve; }),
+  });
+  const node = createOwnerTestNode(stages, stages.defaultSettings);
+  node.settings.upscale.enabled = false;
+  node.settings.detailer.enabled = false;
+  stages.runtime.ensurePanel(node);
+  const panel = node.__easyuseAnimaGeneratorPanelEl;
+  const control = key => findByAttribute(panel, "data-aio-focus-key", key);
+  const detailer = control("detailer.enabled");
+  const upscale = control("upscale.enabled");
+  missing = true;
+  ready();
+  await Promise.resolve();
+  assert.equal(detailer, control("detailer.enabled"), "Pack discovery must not replace the panel");
+  assert.ok(detailer.disabled && upscale.disabled);
+  assert.match(detailer.title, /Impact Pack/);
+  assert.match(upscale.title, /Upscaler/);
+}
+
+{
   const notifications = [];
   let status = "unknown";
   let resolveLookup;

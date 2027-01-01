@@ -115,7 +115,7 @@ function closeGeneratorInfoTooltipOwner(document) {
  * @property {any} document
  * @property {any} window
  * @property {any} rtxVsr
- * @property {{status: (key: string) => string, load: (options?: Record<string, any>) => Promise<any>, notifyMissing: (name: string, keys: string[]) => boolean}} dependencyAdapter
+ * @property {{status: (key: string) => string, pack?: (key:string) => string, upscaleBackendMissingPacks?: (backend:string) => string[], load: (options?: Record<string, any>) => Promise<any>, notifyMissing: (name: string, keys: string[]) => boolean}} dependencyAdapter
  * @property {(callback: (...args: any[]) => any) => any} requestAnimationFrame
  * @property {(frame: any) => void} cancelAnimationFrame
  * @property {number} panelMinHeight
@@ -1806,6 +1806,15 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     }
     highresBlock.append(highresBody);
 
+    function lockStageToggle(control, backend, missing) {
+      if (!missing.length) return;
+      const reason = aioFormat("warning.optionalDependencyMissing", {
+        backend, pack: [...new Set(missing)].join(", "),
+      });
+      control.disabled = !control.checked;
+      control.title = control.checked ? reason + " " + aioText("lock.offOnly") : reason;
+      control.setAttribute("data-eua-reason", control.title);
+    }
     const detailerBlock = document.createElement("div");
     detailerBlock.className = "easyuse-anima-aio-node-stage-block";
     const detailerEnabled = createDomSettingsCheckboxControl(
@@ -1964,8 +1973,7 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     const upscaleBlock = document.createElement("div");
     upscaleBlock.className = "easyuse-anima-aio-node-stage-block";
     const isVsr = settings.upscale.backend === "rtx_vsr";
-    // Only user actions request a dependency check. A saved workflow stays
-    // editable while the pack is unavailable, without a dialog on every render.
+    const missingUpscale = backend => dependencyAdapter.upscaleBackendMissingPacks?.(backend) || [];
     const commitUpscaleChoice = async (control, enabled, backend) => {
       if (enabled && backend === "rtx_vsr") {
         const status = dependencyAdapter.status("rtxVsr");
@@ -2008,11 +2016,13 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     ));
     const upscaleBody = document.createElement("div");
     upscaleBody.className = "easyuse-anima-aio-node-stage-body";
+    let backendOptions = [];
     if (settings.upscale.enabled) {
       const backend = applyGeneratorControlFocusKey(
         selectInput(["usdu", "resshift", { value: "rtx_vsr", label: rtxVsr.label }], settings.upscale.backend || "usdu"),
         { focusKey: "upscale.backend" },
       );
+      backendOptions = Array.from(backend.options || []);
       backend.addEventListener("change", () => {
         void commitUpscaleChoice(backend, true, backend.value);
       });
@@ -2258,6 +2268,23 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
 
     main.append(samplerCard, previewCard);
     panel.append(main);
+    // Discovery must not rebuild a panel while its inputs are being edited.
+    const updateStageLocks = () => {
+      if (!isGeneratorPanelLifecycleCurrent(node, lifecycleState) || main.parentElement !== panel) return;
+      lockStageToggle(detailerEnabled, "Detailer", ["impactDetailer", "impactMaskToSegs"]
+        .filter(key => dependencyAdapter.pack && dependencyAdapter.status(key) === "missing")
+        .map(key => dependencyAdapter.pack(key)));
+      lockStageToggle(upscaleEnabled, settings.upscale.backend, missingUpscale(settings.upscale.backend));
+      for (const option of backendOptions) {
+        const packs = missingUpscale(option.value);
+        if (!packs.length) continue;
+        option.disabled = true;
+        option.title = aioFormat("warning.optionalDependencyMissing", { backend: option.value, pack: packs.join(", ") });
+      }
+    };
+    if (dependencyAdapter.pack && dependencyAdapter.status("impactDetailer") === "unknown") {
+      dependencyAdapter.load().then(updateStageLocks);
+    } else updateStageLocks();
     stopGeneratorControlPropagation(panel);
     updateGeneratorDomSummary(node);
     refreshGeneratorSeedButtons(node);

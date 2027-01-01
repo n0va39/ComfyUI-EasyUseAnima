@@ -184,6 +184,7 @@ class PromptDataBase(TypedDict):
 
 class PromptData(PromptDataBase, total=False):
     lora: PromptDataLora
+    regional: dict[str, JsonValue]
 
 
 PromptDataRead: TypeAlias = Mapping[str, object]

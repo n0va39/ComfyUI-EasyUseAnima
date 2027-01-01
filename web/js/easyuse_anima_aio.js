@@ -26,7 +26,7 @@ import { aioCreateProfileSettingsRuntime } from "./aio/profile_settings_runtime.
 import { aioCreateGeneratorPanelRuntime } from "./aio/generator_panel_runtime.js";
 import {
   AIO_GENERATOR_MODEL_PROFILES, AIO_MODEL_CAPABILITY_SPECS,
-  aioGeneratorModelProfile, aioModelProfile, aioUpdateModelCapabilities, aioImageInputIssue,
+  aioGeneratorModelProfile, aioModelProfile, aioUpdateModelCapabilities, aioImageInputIssue, aioConditioningLocks,
 } from "./aio/model_profiles.js";
 import { createAioSeedTransaction } from "./aio/executed_seed_runtime.js";
 import { aioCreateStageSettingsDialogs } from "./aio/stage_settings_dialogs.js";
@@ -41,6 +41,7 @@ import {
   createAioTorchCompileRecommendationClient,
 } from "./aio/torch_compile_recommendation.js";
 import { aioMarkMissingDependencyControl } from "./aio/dependency_controls.js";
+import { installAvailabilityHints } from "./ui/availability.js";
 import { aioCreateNativePreviewRuntime } from "./aio/native_preview_runtime.js";
 import { aioInstallJpegWorkflowImport } from "./aio/jpeg_workflow_import.js";
 import {
@@ -421,6 +422,20 @@ const AIO_TEXT = {
     "tip.mossWeight": "Use (red coat:1.3), (fog:0.5) or [rain|snow:-1]. Each alternative adds one text encoding.",
     "tip.mossStrength": "0–4. At 0 phrase multipliers are neutral. Blend offsets still apply.",
     "info.mossConflict": "Turn off NegPip for L32 or prompt weights. With prompt weights, set Artist Mix to Off or Prompt.",
+    "lock.negpip": "MOSS · Turn off NegPip to use L32 or Prompt Weight.",
+    "lock.encoding": "MOSS · Turn off both L32 and Prompt Weight to use NegPip.",
+    "lock.artist": "MOSS · Set Artist Mix to off or prompt to use Prompt Weight.",
+    "lock.weight": "MOSS · Only off and prompt are available while Prompt Weight is on.",
+    "lock.strength": "Enable MOSS Prompt Weight to adjust its strength.",
+    "lock.inherit": "Turn off Follow main sampler to edit these settings.",
+    "lock.manualTile": "Turn off Auto tile size to set tile dimensions.",
+    "lock.autoTile": "Enable Auto tile size to adjust the automatic range.",
+    "lock.mossRouting": "MOSS · Enhancement and Layout require Artist Mix off. Layout also requires NegPip off.",
+    "lock.studio": "MOSS Studio controls prompt routing. Edit PE and boxes in Studio.",
+    "lock.studioTurbo": "MOSS Studio uses layout JSON for active boxes. Switch NegPip Turbo to On or Off to preserve the layout.",
+    "lock.model": "{model} does not support this feature with the current provider.",
+    "lock.offOnly": "The saved option can only be turned off.",
+    "lock.optional": "This setting requires the parent option to be enabled.",
     "image.oneControl": "Connect either line art or a region map to MOSS. Disconnect the other input.",
     "image.separate": "Run SnapRef and drawing controls in separate MOSS passes. Disconnect one input.",
     "image.needBase": "Select MOSS-Image Base in Input and connect SnapRef to MOSS AiO.",
@@ -815,6 +830,20 @@ const AIO_TEXT = {
     "tip.mossWeight": "(빨간 코트:1.3), (안개:0.5), [비|눈:-1]처럼 작성합니다. 혼합할 문장마다 인코딩합니다.",
     "tip.mossStrength": "0~4 범위입니다. 0이면 문구 가중치가 중립이 되며 대괄호 혼합 편향은 유지됩니다.",
     "info.mossConflict": "L32나 문구 가중치를 쓰려면 NegPip을 끄세요. 문구 가중치를 쓸 때는 Artist Mix를 off 또는 prompt로 설정하세요.",
+    "lock.negpip": "MOSS에서 NegPip을 끄면 L32와 문구 가중치를 사용할 수 있습니다.",
+    "lock.encoding": "MOSS에서 L32와 문구 가중치를 모두 끄면 NegPip을 사용할 수 있습니다.",
+    "lock.artist": "MOSS 문구 가중치를 사용하려면 Artist Mix를 off 또는 prompt로 설정하세요.",
+    "lock.weight": "MOSS 문구 가중치가 켜져 있어 Artist Mix는 off와 prompt만 선택할 수 있습니다.",
+    "lock.strength": "MOSS 문구 가중치를 켜면 강도를 조절할 수 있습니다.",
+    "lock.inherit": "메인 샘플러 따르기를 끄면 이 값을 직접 설정할 수 있습니다.",
+    "lock.manualTile": "자동 타일 크기를 끄면 너비와 높이를 직접 설정할 수 있습니다.",
+    "lock.autoTile": "자동 타일 크기를 켜면 목표 크기와 범위를 조절할 수 있습니다.",
+    "lock.mossRouting": "MOSS 확장·Layout 모드는 Artist Mix를 꺼야 합니다. Layout은 NegPip도 꺼야 합니다.",
+    "lock.studio": "MOSS Studio가 연결되어 있습니다. PE와 박스는 Studio에서 설정하세요.",
+    "lock.studioTurbo": "MOSS Studio의 박스 배치를 유지하려면 NegPip에서 켜기 또는 끄기를 선택하세요. Turbo는 사용할 수 없습니다.",
+    "lock.model": "현재 {model} 모델과 제공 노드 조합에서는 이 기능을 지원하지 않습니다.",
+    "lock.offOnly": "저장된 설정은 끄기만 가능합니다.",
+    "lock.optional": "상위 기능을 먼저 켜야 사용할 수 있습니다.",
     "image.oneControl": "MOSS 선화와 영역 맵 중 하나만 연결하세요.",
     "image.separate": "MOSS SnapRef와 선화·영역 맵은 따로 실행하세요. 한쪽 연결을 해제하세요.",
     "image.needBase": "Input에서 MOSS-Image Base를 선택하고 SnapRef를 MOSS AiO에 연결하세요.",
@@ -994,6 +1023,20 @@ const AIO_TEXT = {
     "tip.mossWeight": "(赤いコート:1.3)、(霧:0.5)、[雨|雪:-1] のように記述します。混合する文ごとにエンコードします。",
     "tip.mossStrength": "0～4。0 でも角括弧の混合バイアスは適用されます。",
     "info.mossConflict": "L32 または重みを使う場合は NegPip をオフにしてください。重みを使う場合は Artist Mix を off または prompt にしてください。",
+    "lock.negpip": "MOSS では NegPip をオフにすると L32 と重みが使えます。",
+    "lock.encoding": "MOSS では L32 と重みを両方オフにすると NegPip が使えます。",
+    "lock.artist": "MOSS の重みを使うには Artist Mix を off または prompt にします。",
+    "lock.weight": "MOSS の重みが有効な間は off と prompt のみ使用できます。",
+    "lock.strength": "MOSS の重みをオンにすると強度を調整できます。",
+    "lock.inherit": "メインサンプラーの継承をオフにすると変更できます。",
+    "lock.manualTile": "自動タイルサイズをオフにすると幅と高さを指定できます。",
+    "lock.autoTile": "自動タイルサイズをオンにすると範囲を調整できます。",
+    "lock.mossRouting": "MOSS 拡張と Layout は Artist Mix をオフにします。Layout では NegPip もオフにします。",
+    "lock.studio": "MOSS Studio で PE と枠を設定してください。",
+    "lock.studioTurbo": "MOSS Studio の枠を使う場合はレイアウトを保持するため、NegPip を Turbo からオンまたはオフに変更してください。",
+    "lock.model": "現在の {model} とプロバイダーの組み合わせでは使用できません。",
+    "lock.offOnly": "保存した設定はオフにのみ変更できます。",
+    "lock.optional": "上位の設定を有効にしてください。",
     "image.oneControl": "MOSS の線画か領域マップの片方を外してください。",
     "image.separate": "MOSS SnapRef と線画・領域マップは別々に実行してください。",
     "image.needBase": "Input で MOSS-Image Base を選び、MOSS AiO に接続してください。",
@@ -1158,6 +1201,20 @@ const AIO_TEXT = {
     "tip.mossWeight": "例如 (红色外套:1.3)、(雾:0.5) 或 [雨|雪:-1]。混合时分别编码每个句子。",
     "tip.mossStrength": "范围为 0–4。设为 0 时短语权重无效，方括号混合偏置仍生效。",
     "info.mossConflict": "使用 L32 或短语权重时请关闭 NegPip。使用短语权重时请将 Artist Mix 设为 off 或 prompt。",
+    "lock.negpip": "MOSS 关闭 NegPip 后可使用 L32 和提示词权重。",
+    "lock.encoding": "MOSS 关闭 L32 和提示词权重后可使用 NegPip。",
+    "lock.artist": "将 Artist Mix 设为 off 或 prompt 后可使用 MOSS 提示词权重。",
+    "lock.weight": "MOSS 提示词权重开启时只支持 off 和 prompt。",
+    "lock.strength": "开启 MOSS 提示词权重后可调整强度。",
+    "lock.inherit": "关闭跟随主采样器后可自行设置。",
+    "lock.manualTile": "关闭自动分块大小后可设置宽度和高度。",
+    "lock.autoTile": "开启自动分块大小后可设置范围。",
+    "lock.mossRouting": "MOSS 增强和 Layout 需要关闭 Artist Mix，Layout 还需要关闭 NegPip。",
+    "lock.studio": "请在已连接的 MOSS Studio 中设置 PE 和框。",
+    "lock.studioTurbo": "使用 MOSS Studio 区域框时，请将 NegPip 从 Turbo 切换为开启或关闭以保留布局。",
+    "lock.model": "当前 {model} 和提供节点的组合不支持此功能。",
+    "lock.offOnly": "已保存的设置只能关闭。",
+    "lock.optional": "请先开启上级功能。",
     "image.oneControl": "MOSS 线稿和区域图只能连接一项。",
     "image.separate": "请分开运行 MOSS SnapRef 和线稿或区域图。",
     "image.needBase": "请在 Input 中选择 MOSS-Image Base，并连接 MOSS AiO。",
@@ -2643,6 +2700,7 @@ function writeSettings(node, widget, value, markDirty = true) {
 }
 
 function ensureStyle() {
+  installAvailabilityHints();
   if (document.getElementById("easyuse-anima-aio-style")) {
     return;
   }
@@ -4617,6 +4675,7 @@ const openSaveSettings = aioCreateSaveSettingsDialog({
 
 const openAdvancedSettings = aioCreateAdvancedSettingsDialog({
   document,
+  conditioningLocks: aioConditioningLocks,
   modelSettingsEditor: {
     create: (settings) => aioCreateMossSettingsSection({
       document,
@@ -4734,6 +4793,8 @@ const generatorPanelRuntime = aioCreateGeneratorPanelRuntime({
   rtxVsr: AIO_OPTIONAL_DEPENDENCY_SPECS.rtxVsr,
   dependencyAdapter: {
     status: optionalDependencyStatus,
+    pack: optionalDependencyPack,
+    upscaleBackendMissingPacks,
     notifyMissing: notifyGeneratorMissingDependencies,
     load: loadGeneratorOptionalDependencies,
   },

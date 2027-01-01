@@ -50,8 +50,9 @@ Search for the names below in ComfyUI. Linked names open the guide or an example
 | Reduce late negative predictions on Anima and MOSS | [Easy Use CFG Cutoff / Hook](easy-use-cfg-cutoff.en.md) |
 | Apply built-in Safe PAG to the model | [Easy Anima Safe PAG](easy-anima-safe-pag.en.md) |
 | Mix artist tags separately from the main prompt | [Anima Artist Mix Conditioning](anima-artist-mix-conditioning.en.md) |
-| Assign prompt fields to numbered masks | [Anima Prompt Studio Regional](../example_workflows/EasyUse_Anima_regional_prompt_release_ko.json) (Korean JSON) |
-| Send the masked prompts to KSampler | [Anima Regional Conditioning](../example_workflows/EasyUse_Anima_regional_prompt_release_ko.json) (Korean JSON) |
+| Assign prompt fields to numbered masks | [Anima Prompt Studio Regional](anima-regional.en.md) |
+| Send the masked prompts to KSampler | [Anima Regional Conditioning](anima-regional.en.md) |
+| Export a layout map and an inpaint mask | [Anima Regional Map](anima-regional.en.md) |
 
 ## Resize and save
 

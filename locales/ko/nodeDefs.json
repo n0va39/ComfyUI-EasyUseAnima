@@ -927,7 +927,7 @@
   },
   "EasyUseAnimaPromptStudioRegional": {
     "display_name": "Anima 프롬프트 스튜디오 Regional",
-    "description": "번호가 있는 사용자 마스크에 특정 긍정 프롬프트 필드를 적용하는 Regional Prompt Studio입니다. Regional 프롬프트 데이터는 Anima Regional Conditioning 노드에서 KSampler용 CONDITIONING으로 변환합니다.",
+    "description": "공통 프롬프트와 영역별 태그를 편집합니다. Regional Canvas에서 도형과 브러시로 영역을 그리고 Anima Input 또는 Regional Conditioning에 연결하세요.",
     "inputs": {
       "regional_fields": {
         "name": "Regional 필드",
@@ -986,6 +986,10 @@
       "4": {
         "name": "Regional 프롬프트 데이터",
         "tooltip": "Anima Regional Conditioning 노드가 읽는 bundled Regional 프롬프트, 마스크, 모델 패치 데이터입니다."
+      },
+      "5": {
+        "name": "prompt_data",
+        "tooltip": "Easy Use Anima Input 또는 Anima Prompt Data Conditioning에 전달하는 공통 및 영역별 프롬프트입니다."
       }
     }
   },
@@ -1007,7 +1011,7 @@
       },
       "set_cond_area": {
         "name": "컨디셔닝 영역",
-        "tooltip": "mask bounds는 ComfyUI ConditioningSetMask의 mask bounds 동작과 맞춥니다."
+        "tooltip": "기존 마스크의 계산 범위를 정합니다. 리전 캔버스는 항상 전체 화면에서 계산합니다."
       }
     },
     "outputs": {
@@ -1018,6 +1022,34 @@
       "1": {
         "name": "부정",
         "tooltip": "bundled 부정 프롬프트에서 인코딩한 부정 CONDITIONING입니다."
+      }
+    }
+  },
+  "EasyUseAnimaRegionalMap": {
+    "display_name": "Anima Regional Map",
+    "description": "현재 보이는 영역으로 LLLite용 단색 맵과 인페인트용 마스크를 만듭니다.",
+    "inputs": {
+      "regional_prompt_data": {
+        "name": "Regional 프롬프트 데이터",
+        "tooltip": "Anima Prompt Studio Regional에서 전달되는 전용 Regional 프롬프트 데이터입니다."
+      },
+      "background": {
+        "name": "배경",
+        "tooltip": "Sen-sou exp v3은 흰색, toyxyz 4335는 검정입니다."
+      },
+      "mask_id": {
+        "name": "마스크 번호",
+        "tooltip": "0은 보이는 전체 영역입니다. 번호는 mask 출력에만 적용됩니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "image",
+        "tooltip": "3채널 영역 LLLite용 RGB 이미지입니다."
+      },
+      "1": {
+        "name": "mask",
+        "tooltip": "선택한 영역의 보이는 부분만 흰색인 마스크입니다."
       }
     }
   },

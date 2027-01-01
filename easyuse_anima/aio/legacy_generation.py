@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import random
+from dataclasses import replace
 from functools import partial
 from typing import Any, cast
 
@@ -25,10 +26,15 @@ from ..prompt.data import (
     _advanced_outputs_from_prompt_data,
     _prompt_data_json_safe,
 )
+from ..prompt.regional_data import encode_regional_prompt_data
 from . import legacy_upscale as _upscale
 from .anima_edit import AnimaEdit, AnimaInpaintStage
 from .conditioning import (
-    _aio_usdu_conditioning, encode_generation_pair, validate_visual_connections, validate_visual_input,
+    _aio_usdu_conditioning,
+    artist_encoding_options,
+    encode_generation_pair,
+    validate_visual_connections,
+    validate_visual_input,
 )
 from .first_pass_cache import (
     _aio_first_pass_cache_key,
@@ -469,6 +475,21 @@ def _run_aio_normalized_legacy_generation(
     )
 
 
+def _regional_first_request(request: GenerationRequest, settings, suffix: str) -> GenerationRequest:
+    """Apply masks only to the first sampler. Later passes reuse the original pair."""
+    clip = request.resources.clip
+    prompts = request.prompts
+    scene = partial(
+        _encode_prompt_data_positive_conditioning, clip, prompts.prompt_data,
+        prompts.positive_prompt, **artist_encoding_options(settings),
+    )
+    positive = encode_regional_prompt_data(
+        prompts.prompt_data, request.conditioning.positive, scene,
+        partial(_encode_with_comfy_clip, clip), suffix=suffix,
+    )
+    return replace(request, conditioning=ConditioningBundle(positive, request.conditioning.negative))
+
+
 def _run_aio_generation_pipeline(
     generator,
     context: dict[str, Any],
@@ -490,6 +511,8 @@ def _run_aio_generation_pipeline(
     validate_visual_connections(settings, context, prepared_aio_hook, visual, edit)
     moss = active_moss_encoding(generation_config) if family == "moss_image" else None
     prompt_data, effective_lora_stack = _prepare_aio_prompt_loras(context["prompt_data"], lora_stack, normalize_prompt_data=_normalize_prompt_data)
+    if prompt_data.get("regional") and family != "anima":
+        raise ValueError("Regional Studio requires AiO Generator (Anima).")
     prompt_data, moss_prompt_metadata = prepare_moss_input(prompt_data, settings)
     prompt_data, pe_resources = enhance_prompt_data(
         generator, context, family, prompt_data, _load_aio_resources_from_input_context,
@@ -708,7 +731,11 @@ def _run_aio_generation_pipeline(
                         edit_request, generation_state, {},
                     )
             else:
-                hook_run.run_stage(first_pass_stage, generation_request, generation_state, {"sampler_backend": sampler_backend})
+                first_request = generation_request
+                if prompt_data.get("regional") and cached is None:
+                    first_request = _regional_first_request(generation_request, settings, execution_prompts[2])
+                hook_run.run_stage(first_pass_stage, first_request, generation_state, {"sampler_backend": sampler_backend})
+                del first_request
                 if edit is not None and edit.stage == "first_pass":
                     return edit.finish_capture(generation_state, sampler["seed"], _save_aio_temp_preview_image)
             # Let later stages replace the checked-out tensors without retaining extra references.

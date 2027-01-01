@@ -429,16 +429,19 @@ const settingsDependenciesUrl = "data:text/javascript;base64," + Buffer.from(`
     return () => "";
   }
 `).toString("base64");
-const studioSettings = await import(dataModule("../web/js/prompt_studio/settings.js", {
+const studioSettingsUrl = dataModule("../web/js/prompt_studio/settings.js", {
   "../easyuse_anima_api.js": settingsDependenciesUrl,
   "./constants.js": constantsUrl,
   "./utils.js": utilsUrl,
-}));
+});
+const studioSettings = await import(studioSettingsUrl);
 const { SECTION_STYLES, DEFAULT_SECTION_COLORS } = await import(constantsUrl);
 const regionalAdapter = await import(dataModule("../web/js/prompt_studio/regional/editor_adapter.js", {
   "../../easyuse_anima_api.js": settingsDependenciesUrl,
   "../../easyuse_anima_i18n.js": settingsDependenciesUrl,
   "../../autocomplete/entry_lifecycle.js": settingsDependenciesUrl,
+  "../constants.js": constantsUrl,
+  "../settings.js": studioSettingsUrl,
   "../highlight_core.js": settingsDependenciesUrl,
   "../highlight_overlay_core.js": dataModule("../web/js/prompt_studio/highlight_overlay_core.js"),
   "../highlight_revision.js": dataModule("../web/js/prompt_studio/highlight_revision.js"),
@@ -489,6 +492,14 @@ try {
     assert.deepEqual(DEFAULT_SECTION_COLORS, originalDefaults, "User colors must never mutate defaults");
   }
 
+  applySnapshot({ "prompt_studio.typo_indicator": "false", "prompt_studio.comment_italic": "false",
+    "prompt_studio.weight_syntax_underline": "true" });
+  assert.doesNotMatch(regionalTokenStyle({ section: "unknown" }), /wavy/);
+  assert.doesNotMatch(regionalTokenStyle({ section: "comment" }), /background/);
+  assert.equal(renderers[0].weightSyntaxUnderlineEnabled(), true);
+  applySnapshot({});
+  assert.match(regionalTokenStyle({ section: "unknown" }), /wavy/);
+  assert.match(regionalTokenStyle({ section: "comment" }), /background/);
   const customizedSnapshot = {
     "prompt_studio.colors": JSON.stringify(Object.fromEntries(
       Object.keys(SECTION_STYLES).map((key) => [key, "#123456"]),

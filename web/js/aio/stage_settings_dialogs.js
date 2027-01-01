@@ -128,6 +128,10 @@ export function aioCreateStageSettingsDialogs(dependencies) {
     load: loadGeneratorOptionalDependencies,
   } = dependencyAdapter;
 
+  function lockFields(controls, locked, key) {
+    for (const control of controls) aioMarkMissingDependencyControl(control, locked, aioText(key));
+  }
+
   function createStageOptimizationEditor(title, values, defaults, family = "anima", stage = "highres") {
     let profile = modelProfile(family);
     let spectrumCapability = profile.feature("spectrum", stage);
@@ -209,11 +213,11 @@ export function aioCreateStageSettingsDialogs(dependencies) {
       aioMarkMissingDependencyControl(spectrumEnabled, (spectrumMissing || locked) && !canDisable, spectrumWarning);
       aioMarkMissingDependencyControl(correctionsEnabled, correctionMissing || correctionsLocked, correctionMessage);
       for (const control of spectrumControls) {
-        control.disabled = locked && !(control === spectrumEnabled && canDisable);
+        control.disabled = (locked || spectrumMissing) && !(control === spectrumEnabled && canDisable);
         control.title = locked || spectrumMissing ? spectrumWarning : "";
       }
       for (const control of correctionControls) {
-        control.disabled = correctionsLocked;
+        control.disabled = correctionsLocked || correctionMissing;
         control.title = correctionsLocked || correctionMissing ? correctionMessage : "";
       }
       // Retain Anima's existing missing-dependency behavior.
@@ -352,15 +356,6 @@ export function aioCreateStageSettingsDialogs(dependencies) {
     );
     const denoise = field(sampler, "Denoise", numberInput(highres.denoise, "0.01"));
     const optimization = createStageOptimizationEditor("Highres Optimization", highres, DEFAULT_GENERATION_SETTINGS.highres, settings.model_family, "highres");
-    const updateInheritedRows = () => {
-      const usesMain = inheritSampler.checked;
-      const display = usesMain ? "none" : "";
-      for (const control of [cfg, samplerName, scheduler]) {
-        if (control?.parentElement) {
-          control.parentElement.style.display = display;
-        }
-      }
-    };
     const refreshDependencyLocks = () => {
       const messages = [];
       if (mainBackendIsSpd && inheritSampler.checked) {
@@ -370,7 +365,7 @@ export function aioCreateStageSettingsDialogs(dependencies) {
         && settings.sampler?.backend === "spectrum_mod_guidance_advanced");
       dependencyWarning.hidden = messages.length === 0;
       dependencyWarning.textContent = messages.join(" ");
-      updateInheritedRows();
+      lockFields([cfg, samplerName, scheduler], inheritSampler.checked, "lock.inherit");
     };
     inheritSampler.addEventListener("change", refreshDependencyLocks);
     enabled.addEventListener("change", refreshDependencyLocks);
@@ -572,31 +567,16 @@ export function aioCreateStageSettingsDialogs(dependencies) {
       optimization.section.classList.toggle("hidden", !isUsdu);
       resshiftSection.classList.toggle("hidden", backend.value !== "resshift");
       vsrSection.classList.toggle("hidden", backend.value !== "rtx_vsr");
-      const autoTileDisplay = autoTile.checked ? "" : "none";
-      for (const control of [autoTileTarget, autoTileMin, autoTileMax]) {
-        if (control?.parentElement) {
-          control.parentElement.style.display = autoTileDisplay;
-        }
-      }
-      const manualTileDisplay = autoTile.checked ? "none" : "";
-      for (const control of [tileWidth, tileHeight]) {
-        if (control?.parentElement) {
-          control.parentElement.style.display = manualTileDisplay;
-        }
-      }
-      const samplerOverrideDisplay = inheritSampler.checked ? "none" : "";
-      for (const control of [cfg, samplerName, scheduler]) {
-        if (control?.parentElement) {
-          control.parentElement.style.display = samplerOverrideDisplay;
-        }
-      }
+      lockFields([autoTileTarget, autoTileMin, autoTileMax], !autoTile.checked, "lock.autoTile");
+      lockFields([tileWidth, tileHeight], autoTile.checked, "lock.manualTile");
+      lockFields([cfg, samplerName, scheduler], inheritSampler.checked, "lock.inherit");
     };
     const refreshDependencyLocks = () => {
       const messages = [];
       for (const option of Array.from(backend.options)) {
         const missingPacks = upscaleBackendMissingPacks(option.value);
         const label = option.value === "rtx_vsr" ? rtxVsr.label : option.value;
-        option.disabled = false;
+        option.disabled = missingPacks.length > 0;
         option.textContent = missingPacks.length
           ? `${label} (${missingPacks.join(", ")})`
           : label;
@@ -611,6 +591,7 @@ export function aioCreateStageSettingsDialogs(dependencies) {
           enabled.checked = false;
         }
       }
+      aioMarkMissingDependencyControl(enabled, messages.length > 0, messages.join(" "));
       if (backend.value === "rtx_vsr" && dependencyAdapter.status("rtxVsr") === "error") {
         messages.push(aioText("warning.rtxVsrLookup"));
       }

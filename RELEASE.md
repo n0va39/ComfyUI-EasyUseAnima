@@ -1,5 +1,21 @@
 # Release Notes
 
+## 1.12.0
+
+### Added
+
+- Use **Edit regions** in [Anima Regional](docs/nodes/anima-regional.en.md) and [MOSS Prompt Studio](docs/nodes/moss-prompt-studio.en.md). Filter by selection, share prompts across regions in Advanced, preview assignments and edit tags with highlighting and autocomplete.
+- Draw Anima layers with a brush, eraser, rectangle or ellipse. Use **Anima Regional Map** to send a mask or color layout to another node. Anima AiO uses regional conditions on the first pass. MOSS uses rectangular layout guidance and may change the placement.
+- Try the [Anima](docs/example_workflows/EasyUse_Anima_Regional_Studio_release_en.json) and [MOSS](docs/example_workflows/EasyUse_Anima_MOSS_BBox_Studio_release_en.json) two-character workflows.
+
+### Fixed
+
+AiO now releases a disabled setting when you clear the last conflict, even while its dialog is open. Hover over a gray control to see its requirements.
+
+### Update
+
+Restart ComfyUI and hard-refresh the browser. Existing Anima masks keep their original behavior until you choose **Apply** in **Edit regions**. Save a copy before converting a workflow you want to keep in its original mode.
+
 ## 1.11.1
 
 ### Fixed

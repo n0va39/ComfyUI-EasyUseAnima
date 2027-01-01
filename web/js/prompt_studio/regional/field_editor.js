@@ -33,6 +33,7 @@ import {
   wildcardModeWidgetValue,
 } from "../wildcard_seed_history.js";
 import { disposeExternalAutocompleteInputs } from "../../autocomplete/entry_lifecycle.js";
+import { canvasLauncher, openRegionalCanvas, regionalTargets } from "./canvas_editor.js";
 
 /**
  * Move a field within its current pane without changing its id or crossing the
@@ -540,7 +541,7 @@ function createRegionalFieldEditor(runtime, layout, maskEditor, hooks) {
     hooks.registerPromptStudioTextarea(node, field, textarea, {
       namespace: "regional",
       onInput: () => {
-        if (linked) {
+        if (linked && config.version !== 2) {
           node.__easyuseAnimaRegionalFieldInputValues ||= {};
           node.__easyuseAnimaRegionalFieldInputValues[inputName] = textarea.value;
         }
@@ -564,7 +565,14 @@ function createRegionalFieldEditor(runtime, layout, maskEditor, hooks) {
     const socket = document.createElement("div");
     socket.textContent = `socket: ${runtime.fieldSocketName(field)}`;
     assignment.appendChild(socket);
-    if (field.pane === "positive") {
+    if (config.version === 2 && !config.invalidSource) {
+      assignment.classList.add("has-targets");
+      assignment.append(regionalTargets(field, config, () => {
+        runtime.writeRegionalFields(node, collectRegionalEditorFields(node));
+        layout.scheduleRegionalLayout(node);
+        node.setDirtyCanvas?.(true, true);
+      }));
+    } else if (field.pane === "positive") {
       assignment.appendChild(
         maskEditor.createMaskSelectorButton(
           node,
@@ -695,13 +703,29 @@ function createRegionalFieldEditor(runtime, layout, maskEditor, hooks) {
 
     const toolbar = document.createElement("div");
     toolbar.className = "easyuse-anima-advanced-controlbar";
-    toolbar.append(
-      createToolbarButton(
+    canvasLauncher(toolbar, config, () => {
+      maskEditor.closeMaskPopover(node);
+      openRegionalCanvas(node, runtime, hooks, collectRegionalEditorFields(node), renderRegionalEditor);
+    }, raw => {
+      const next = raw === null ? runtime.defaultConfig(node) : runtime.normalizeConfigValue(node, raw);
+      if (next.invalidSource || (raw !== null && !Array.isArray(JSON.parse(raw)?.masks))) return false;
+      node.graph?.beforeChange?.();
+      try {
+        runtime.writeRegionalConfig(node, next);
+        renderRegionalEditor(node);
+        node.setDirtyCanvas?.(true, true);
+        return true;
+      } finally {
+        node.graph?.afterChange?.();
+      }
+    });
+    if (!config.invalidSource && config.version !== 2) {
+      toolbar.append(createToolbarButton(
         "Edit Masks",
         "Open numbered mask editor",
         () => maskEditor.openMaskEditor(node),
-      ),
-    );
+      ));
+    }
     const summary = document.createElement("div");
     summary.className = "easyuse-anima-regional-summary";
     summary.textContent = `${config.masks?.length || 0} masks`;

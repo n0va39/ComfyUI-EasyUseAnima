@@ -233,7 +233,7 @@ function createRegionalRuntime(app, hooks = {}) {
   /** @param {any} node @param {any} config */
   function writeRegionalConfig(node, config) {
     const normalized = normalizeConfigValue(node, config);
-    const value = JSON.stringify(normalized);
+    const value = ("invalidSource" in normalized && normalized.invalidSource) || JSON.stringify(normalized);
     const widget = regionalConfigWidget(node);
     if (widget) {
       widget.value = value;
@@ -416,6 +416,8 @@ function createRegionalRuntime(app, hooks = {}) {
 
   /** @param {any} node @param {any} field */
   function regionalFieldDisplayText(node, field) {
+    // Canvas shows the last evaluated value separately from the editable source.
+    if (node.__easyuseAnimaRegionalConfig?.version === 2) return String(field?.text || "");
     const name = fieldSocketName(field);
     const values = node.__easyuseAnimaRegionalFieldInputValues || {};
     if (
@@ -515,6 +517,7 @@ function createRegionalRuntime(app, hooks = {}) {
     if (!payload || typeof payload !== "object") {
       return false;
     }
+    node.__easyuseAnimaRegionalLastTexts = payload.executed_texts || {};
     node.__easyuseAnimaRegionalFieldInputValues =
       payload.field_inputs && typeof payload.field_inputs === "object"
         ? payload.field_inputs
@@ -546,7 +549,8 @@ function createRegionalRuntime(app, hooks = {}) {
     }
     ensureRegionalWidgetValues(node);
     const fields = node.__easyuseAnimaRegionalFields || createDefaultRegionalFields();
-    if (mergeRegionalFieldInputValues(fields, node.__easyuseAnimaRegionalFieldInputValues)) {
+    if (node.__easyuseAnimaRegionalConfig?.version !== 2
+        && mergeRegionalFieldInputValues(fields, node.__easyuseAnimaRegionalFieldInputValues)) {
       writeRegionalFields(node, fields, { syncInputs: false });
     } else {
       syncRegionalFieldInputs(node, fields);
