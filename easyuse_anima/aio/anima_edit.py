@@ -4,9 +4,10 @@ from __future__ import annotations
 import json
 import secrets
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass
 from threading import RLock
-from typing import Any, TypeVar, cast
+from typing import Any, ClassVar, TypeVar, cast
 
 from ..common.serialization import _stable_change_key
 from .first_pass_cache import _aio_cache_pair_size_bytes, _clone_aio_cache_value
@@ -178,9 +179,8 @@ class AnimaEdit:
         return {"ui": {"images": previews, "easyuse_anima_edit": [payload], "status": ["captured"]},
                 "result": (state.image, state.latent, json.dumps(metadata))}
 
-    def resume(self, state, request, model, encode_image, encode_text):
-        from .anima_inpaint import inpaint_anima
-
+    def restore(self, state):
+        """Expose the actual edit source and size before any inpaint hook runs."""
         plan = self.plan
         if self.source:
             image = _copy_source(self.source.image)
@@ -189,28 +189,44 @@ class AnimaEdit:
             image = plan.image
             state.metadata["first_pass"] = {"skipped": True}
         state.height, state.width = map(int, image.shape[1:3])
+        state.image = image
         meta: dict[str, Any] = {"mode": plan.mode, "source": self.stage if self.source else "external"}
         if plan.mode == "continue":
             if self.source is None:
                 raise ValueError("Capture a preview before continuing.")
             state.latent = _copy_source(self.source.latent)
-            state.image = image
-        else:
-            mask = plan.mask
-            if mask is None:
-                mask = _strokes_mask(self.data.get("strokes"), state.width, state.height)
-            prompt = plan.edit_prompt.strip()
-            positive = encode_text(request.resources.clip, prompt) if prompt else request.conditioning.positive
-            state.image, _ = inpaint_anima(
-                model, request.resources.vae, positive, request.conditioning.negative,
-                image, mask, **plan.options,
-            )
-            state.latent = encode_image(request.resources.vae, state.image)
-            meta.update({
-                "positive": prompt or request.prompts.positive_prompt,
-                "negative": request.prompts.negative_prompt,
-                "lllite": plan.options.get("model_patch") is not None,
-                "settings": {k: v for k, v in plan.options.items() if k != "model_patch"},
-                "mask_source": "input" if plan.mask is not None else "brush",
-            })
         state.metadata["inpaint"] = meta
+
+
+@dataclass(frozen=True, slots=True)
+class AnimaInpaintStage:
+    name: ClassVar[str] = "inpaint"
+    edit: AnimaEdit
+    encode_image: Callable
+    encode_text: Callable
+
+    def validate(self, request, capabilities):
+        if self.edit.plan.mode not in ("external", "inpaint") or request.resources.model is None:
+            raise ValueError("Inpaint requires a masked edit and an Anima MODEL.")
+
+    def run(self, request, state):
+        from .anima_inpaint import inpaint_anima
+
+        plan = self.edit.plan
+        mask = plan.mask
+        if mask is None:
+            mask = _strokes_mask(self.edit.data.get("strokes"), state.width, state.height)
+        prompt = plan.edit_prompt.strip()
+        positive = self.encode_text(request.resources.clip, prompt) if prompt else request.conditioning.positive
+        state.image, _ = inpaint_anima(
+            request.resources.model, request.resources.vae, positive, request.conditioning.negative,
+            state.image, mask, **plan.options,
+        )
+        state.latent = self.encode_image(request.resources.vae, state.image)
+        state.metadata["inpaint"].update({
+            "positive": prompt or request.prompts.positive_prompt,
+            "negative": request.prompts.negative_prompt,
+            "lllite": plan.options.get("model_patch") is not None,
+            "settings": {k: v for k, v in plan.options.items() if k != "model_patch"},
+            "mask_source": "input" if plan.mask is not None else "brush",
+        })

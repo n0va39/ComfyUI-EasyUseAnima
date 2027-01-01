@@ -16,7 +16,7 @@ A runnable minimal node pack is available under
 | --- | --- |
 | Socket type | `EASYUSE_ANIMA_AIO_HOOK` |
 | Public import | `easyuse_anima.extensions.aio` |
-| Sampling points | `first_pass/before`, `highres/before`, `detailer/before`, `upscale/before` |
+| Sampling points | `first_pass/before`, `inpaint/before`, `highres/before`, `detailer/before`, `upscale/before` |
 | Image points | `postprocess/before`, `postprocess/after` |
 | Patch fields | Stage-specific `MODEL`, first-pass sampler settings, same-shape `IMAGE`, JSON-safe metadata |
 | Composition | before: A → B, core, after: B → A |
@@ -28,6 +28,11 @@ dispatches `BEFORE` for `FIRST_PASS`, enabled `HIGHRES`, `DETAILER` with active
 targets, and `UPSCALE` using USDU. A Detailer or USDU hook runs once for the
 stage, regardless of the number of detections or tiles. RTX VSR and ResShift
 skip the model hook. Only `POSTPROCESS` supports both `BEFORE` and `AFTER`.
+
+`INPAINT/BEFORE` runs once for an external Anima edit or a masked redraw
+from a capture. The event exposes the source image and its dimensions. The
+editor applies its LLLite patch to the resulting MODEL. Capturing a preview
+and resuming with `continue` do not dispatch this point.
 
 ## Minimal implementation
 

@@ -3,6 +3,13 @@
 from ..aio import generation_normalization
 
 
+def model_patch_input():
+    return ("MODEL_PATCH", {"tooltip": (
+        "For character edits, connect ModelPatchLoader with kohya Inpainting v2 or Kawai Inpaint "
+        "(4-channel Anima LLLite)."
+    )})
+
+
 def edit_area_input():
     return (["full", "crop", "crop_detail"], {
         "default": "full",
@@ -58,7 +65,7 @@ class EasyUseAnimaInpaint:
                 "mask": ("MASK",),
                 **inpaint_inputs(),
             },
-            "optional": {"model_patch": ("MODEL_PATCH",), "edit_area": edit_area_input()},
+            "optional": {"model_patch": model_patch_input(), "edit_area": edit_area_input()},
         }
 
     def inpaint(self, model, vae, positive, negative, image, mask, **settings):

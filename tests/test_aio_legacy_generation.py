@@ -2575,7 +2575,7 @@ class AIOGeneratorLegacyMoveTests(unittest.TestCase):
                 _load_vae_with_comfy=phase("load_vae", vae),
                 _apply_aio_lora_stack=apply_lora,
                 apply_aio_negpip=apply_negpip,
-                _stage_model_planner=lambda _hooks: build_stage_plan,
+                _stage_model_planner=lambda _hooks, *, inpaint_source=None: build_stage_plan,
                 _apply_aio_stage_model_patch_plan=apply_model_patches,
                 _normalize_prompt_data=phase(
                     "normalize_prompt",

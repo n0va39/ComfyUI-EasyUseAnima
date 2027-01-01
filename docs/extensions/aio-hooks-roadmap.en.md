@@ -3,7 +3,7 @@
 > Baseline: 2026-08-12
 > Tracking issue: [#622](https://github.com/n0va39/ComfyUI-EasyUseAnima/issues/622)
 > The original postprocess prototype came from [PR #623](https://github.com/n0va39/ComfyUI-EasyUseAnima/pull/623).
-> The [current stages](../../easyuse_anima/aio/hooks/contracts.py) are `first_pass`, `highres`, `detailer`, `upscale` and `postprocess`.
+> The [current stages](../../easyuse_anima/aio/hooks/contracts.py) are `first_pass`, `inpaint`, `highres`, `detailer`, `upscale` and `postprocess`.
 
 This roadmap separates what the current `dev` prototype can do, the evidence
 that promoted it, and later extension candidates.

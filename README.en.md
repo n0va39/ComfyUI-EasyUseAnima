@@ -4,7 +4,7 @@
 
 Hatsune Miku sits by a train window, a bouquet in her lap. Pick the example for your model and try one change.
 
-**[Download the illustrated guides and workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.11.0/EasyUse-Anima-1.11.0-Guides.zip)** · Extract the ZIP and open `EasyUse-Anima.en.html`. For a single workflow, choose a JSON file below.
+**[Download the illustrated guides and workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.11.1/EasyUse-Anima-1.11.1-Guides.zip)** · Extract the ZIP and open `EasyUse-Anima.en.html`. For a single workflow, choose a JSON file below.
 
 | Try this | Guide | Workflow |
 | --- | --- | --- |

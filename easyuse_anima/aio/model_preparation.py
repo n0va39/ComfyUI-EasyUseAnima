@@ -288,13 +288,13 @@ def _apply_aio_kj_model_patches(model, kj_settings: dict[str, Any]):
     return _apply_aio_kj_torch_compile_patch(patched, kj_settings)
 
 
-def _stage_model_planner(prepared_hooks):
+def _stage_model_planner(prepared_hooks, *, inpaint_source=None):
     snapref_stages = frozenset(
         point.stage.value
         for hook in prepared_hooks if hook.hook_id == SNAPREF_HOOK_ID
         for point in hook.points
     )
-    return partial(_aio_stage_model_patch_plan, snapref_stages=snapref_stages)
+    return partial(_aio_stage_model_patch_plan, snapref_stages=snapref_stages, inpaint_source=inpaint_source)
 
 
 def _aio_stage_model_patch_plan(
@@ -302,7 +302,13 @@ def _aio_stage_model_patch_plan(
     stage_id: str,
     *,
     snapref_stages: frozenset[str] = frozenset(),
+    inpaint_source: str | None = None,
 ) -> StageModelPatchPlan:
+    # Inherit the source's DAVE, Detail Daemon and KJ settings. Reference
+    # conflicts depend on the pass actually running, not the captured pass.
+    sampling_stage = stage_id
+    if stage_id == "inpaint" and inpaint_source is not None:
+        stage_id = inpaint_source
     if stage_id not in AIO_GENERATION_STAGE_IDS:
         raise ValueError(f"Unknown AiO sampling stage: {stage_id}")
     model_patches = settings.get("model_patches", {})
@@ -336,10 +342,10 @@ def _aio_stage_model_patch_plan(
     safe_pag_in_stage = _aio_safe_pag_in_stage(safe_pag_settings, stage_id)
     # SnapRef can split out the extra PAG row without its positive reference.
     # Compare like conditions only. Resolve this before sharing stage variants.
-    if safe_pag_in_stage and stage_id in snapref_stages:
+    if safe_pag_in_stage and sampling_stage in snapref_stages:
         safe_pag_in_stage = False
         logger.warning(
-            "Skipping AiO Safe PAG for %s because SnapRef is active in this stage.", stage_id
+            "Skipping AiO Safe PAG for %s because SnapRef is active in this stage.", sampling_stage
         )
     fp16_enabled = _as_bool(kj_settings.get("fp16_accumulation"), False)
     stage_kj_settings = _aio_stage_kj_settings(kj_settings, stage_id)

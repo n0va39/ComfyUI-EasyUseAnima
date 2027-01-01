@@ -26,7 +26,7 @@ from ..prompt.data import (
     _prompt_data_json_safe,
 )
 from . import legacy_upscale as _upscale
-from .anima_edit import AnimaEdit
+from .anima_edit import AnimaEdit, AnimaInpaintStage
 from .conditioning import (
     _aio_usdu_conditioning, encode_generation_pair, validate_visual_connections, validate_visual_input,
 )
@@ -582,7 +582,7 @@ def _run_aio_generation_pipeline(
         model_registry.register_model(model_lineage_base)
     stage_models = StageModelVariantResolver(
         runtime=StageModelVariantRuntime(
-            build_plan=_stage_model_planner(prepared_aio_hook),
+            build_plan=_stage_model_planner(prepared_aio_hook, inpaint_source=edit.stage if edit else None),
             apply_plan=_apply_aio_stage_model_patch_plan,
         ),
         registry=model_registry,
@@ -615,7 +615,8 @@ def _run_aio_generation_pipeline(
         return resolver
 
     if image_only or replacing:
-        stage_models.plan("first_pass")
+        if image_only:
+            stage_models.plan("first_pass")
         first_pass_model = base_sample_model = None
         base_use_mod_guidance = False
     else:
@@ -697,9 +698,15 @@ def _run_aio_generation_pipeline(
     try:
         with AioHookRun(prepared_aio_hook, generation_request, generation_state, preview_run_id, preview_collector.add) as hook_run:
             if edit is not None and replacing:
-                edit_model = None if edit.plan.mode == "continue" else stage_models.resolve(edit.stage)
-                edit.resume(generation_state, generation_request, edit_model, encode_image, _encode_with_comfy_clip)
+                edit.restore(generation_state)
                 model_patches_by_stage = generation_state.metadata["model_patches_by_stage"]
+                if edit.plan.mode != "continue":
+                    edit_request = generation_request.with_model(stage_models.resolve("inpaint"))
+                    model_patches_by_stage["inpaint"] = list(stage_models.patch_ids("inpaint"))
+                    hook_run.run_stage(
+                        AnimaInpaintStage(edit, encode_image, _encode_with_comfy_clip),
+                        edit_request, generation_state, {},
+                    )
             else:
                 hook_run.run_stage(first_pass_stage, generation_request, generation_state, {"sampler_backend": sampler_backend})
                 if edit is not None and edit.stage == "first_pass":
