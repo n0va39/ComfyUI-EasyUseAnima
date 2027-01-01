@@ -232,6 +232,8 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
       frames: new Map(),
       infoTooltipCleanups: new Set(),
       sliderDragCleanups: new Set(),
+      showInactiveStages: false,
+      showInputHelp: false,
     };
   }
 
@@ -1192,6 +1194,20 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
       button.addEventListener("click", callback);
       return button;
     };
+    // Browsing available options must not touch generation_settings or queue a redraw.
+    const makeDisclosure = (key, label, elements) => {
+      const button = makeButton(label, () => {
+        lifecycleState[key] = !lifecycleState[key];
+        sync();
+      }, "easyuse-anima-aio-disclosure");
+      button.setAttribute("data-aio-focus-key", key);
+      const sync = () => {
+        button.setAttribute("aria-expanded", String(lifecycleState[key]));
+        for (const element of elements) element.hidden = !lifecycleState[key];
+      };
+      sync();
+      return button;
+    };
     const makeInfoButton = (textKey, focusKey = "") => {
       const button = document.createElement("button");
       button.className = "easyuse-anima-aio-node-info-button";
@@ -1514,7 +1530,8 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     const samplerHeader = makeCardHeader(aioText("title.sampler"), [
       profileButton,
       makeIconButton("⚙", () => openSamplerSettings(node), "tip.samplerDetails"),
-      makeIconButton("⋯", () => openAdvancedSettings(node), "tip.advancedOptions"),
+      makeButton(aioText("image.advanced"), () => openAdvancedSettings(node),
+        "easyuse-anima-aio-advanced-button", "tip.advancedOptions"),
       saveIcon,
     ]);
     const settingsScroll = document.createElement("div");
@@ -1527,7 +1544,9 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     const modelIdentity = document.createElement("span");
     modelIdentity.setAttribute("data-aio-model-family", modelProfile.family);
     modelIdentity.textContent = modelProfile.label;
-    samplerGrid.append(createNodeField(aioText("label.modelFamily"), modelIdentity, "wide"));
+    const modelField = createNodeField(aioText("label.modelFamily"), modelIdentity, "wide");
+    modelField.classList.add("easyuse-anima-aio-model-row");
+    samplerGrid.append(modelField);
     if (settings.model_family !== modelProfile.family) {
       const mismatch = document.createElement("div");
       mismatch.className = "easyuse-anima-aio-warning wide";
@@ -1539,10 +1558,11 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     }
     if (modelProfile.family !== "anima") {
       const modelInfo = document.createElement("div");
-      modelInfo.className = "easyuse-anima-aio-warning wide";
+      modelInfo.className = "easyuse-anima-aio-input-help";
       modelInfo.setAttribute("data-aio-model-requirements", "");
       modelInfo.textContent = aioText(modelProfile.family === "krea2"
         ? "text.kreaRequirements" : "text.mossRequirements");
+      modelField.append(makeDisclosure("showInputHelp", aioText("label.inputHelp"), [modelInfo]));
       samplerGrid.append(modelInfo);
     }
 
@@ -2177,15 +2197,39 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     }
     postprocessBlock.append(postprocessBody);
 
-    for (const [capability, stage] of [["highres", highresBlock], ["detailer", detailerBlock], ["upscale", upscaleBlock]]) {
-      if (!modelProfile.capabilities[capability]) {
+    const stages = [
+      { key: "highres", stage: highresBlock, toggle: highresEnabled },
+      { key: "detailer", stage: detailerBlock, toggle: detailerEnabled },
+      { key: "upscale", stage: upscaleBlock, toggle: upscaleEnabled },
+      { key: "postprocess", stage: postprocessBlock, toggle: postprocessEnabled },
+    ];
+    for (const { key, stage } of stages) {
+      if (key !== "postprocess" && !modelProfile.capabilities[key]) {
         for (const control of stage.querySelectorAll("input, select, textarea, button")) {
           control.disabled = true;
           control.title = aioFormat("text.modelUnsupported", { model: modelProfile.label });
         }
       }
     }
-    settingsScroll.append(samplerGrid, highresBlock, detailerBlock, upscaleBlock, postprocessBlock);
+    const inactive = stages.filter(({ toggle }) => !toggle.checked);
+    const active = stages.filter(({ toggle }) => toggle.checked);
+    // Keep the just-disabled checkbox accessible for undo and keyboard focus.
+    if (inactive.some(({ key }) => viewState.focus?.key === `${key}.enabled`)) {
+      lifecycleState.showInactiveStages = true;
+    }
+    const stageLabel = active.length
+      ? aioFormat("label.activeStages", { count: active.length })
+      : aioText("label.optionalStages");
+    const summary = inactive.length
+      ? makeDisclosure("showInactiveStages", stageLabel, inactive.map(({ stage }) => stage))
+      : Object.assign(document.createElement("div"), { textContent: stageLabel });
+    summary.classList.add("easyuse-anima-aio-stage-summary");
+    const names = document.createElement("span");
+    // Keep later stages identifiable even below a long Highres or Detailer form.
+    names.textContent = (active.length ? active : stages).map(({ key }) => aioText(`title.${key}`)).join(" · ");
+    summary.append(names);
+    samplerGrid.append(summary);
+    settingsScroll.append(samplerGrid, ...stages.map(({ stage }) => stage));
 
     samplerCard.append(samplerHeader, settingsScroll);
 
@@ -2230,8 +2274,8 @@ export function aioCreateGeneratorPanelRuntime(dependencies) {
     node.serialize_widgets = true;
     suppressGeneratorDefaultPreview(node, { markDirty: false });
     node.minWidth = Math.max(Number(node.minWidth) || 0, GENERATOR_NODE_MIN_WIDTH);
-    if (Array.isArray(node.size)) {
-      node.size[0] = Math.max(Number(node.size[0]) || 0, GENERATOR_NODE_DEFAULT_WIDTH);
+    if (node.size && Number(node.size[0]) < GENERATOR_NODE_MIN_WIDTH) {
+      node.size[0] = GENERATOR_NODE_DEFAULT_WIDTH;
     }
     if (!node.__easyuseAnimaGeneratorPanelEl) {
       const panel = document.createElement("div");

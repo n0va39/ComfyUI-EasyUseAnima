@@ -36,14 +36,16 @@ function controlIn(root, label) {
 function sectionByHeading(root, heading) {
   const title = findByText(root, `static:${heading}`);
   assert.ok(title?.parentElement, `missing section: ${heading}`);
-  assert.equal(title.tagName, "H3", `expected section heading for: ${heading}`);
+  assert.equal(title.tagName, heading === "Artist Mix" ? "SUMMARY" : "H3", `expected section heading for: ${heading}`);
   return title.parentElement;
 }
 
 function subsectionByHeading(root, heading) {
   const title = findByText(root, `static:${heading}`);
   assert.ok(title?.parentElement, `missing subsection: ${heading}`);
-  assert.equal(title.tagName, "H4", `expected subsection heading for: ${heading}`);
+  const collapsible = heading === "Optimization" || heading === "Anima Safe PAG" || heading.startsWith("DAVE (");
+  if (collapsible) assert.equal(title.parentElement.tagName, "DETAILS");
+  assert.equal(title.tagName, collapsible ? "SUMMARY" : "H4", `expected subsection heading for: ${heading}`);
   return title.parentElement;
 }
 
@@ -642,6 +644,16 @@ function createFixture({
 
   controlIn(applyConditioning, "NegPip").value = "on";
   controlIn(applyModelPatches, "AuraFlow shift").value = "99";
+  const daemon = controlIn(applyModelPatches, "Detail Daemon");
+  const detailSection = daemon.parentElement.parentElement;
+  const amount = controlIn(detailSection, "text:field.ddAmount");
+  assert.equal(daemon.checked, false);
+  assert.equal(amount.parentElement.parentElement.hidden, true);
+  daemon.checked = true;
+  daemon.emit("change");
+  assert.equal(amount.parentElement.parentElement.hidden, false);
+  amount.value = "-0.15";
+  controlIn(detailSection, "Highres").checked = true;
   controlIn(applyDave, "Use DAVE").checked = true;
   const applyDaveStagePreset = controlIn(applyDave, "DAVE stages");
   applyDaveStagePreset.value = "all_sampling_stages";
@@ -702,6 +714,11 @@ function createFixture({
   assert.deepEqual(
     fixture.clampCalls,
     [
+      ["-0.15", 0.1, -1, 1],
+      ["0.2", 0.2, 0, 1],
+      ["0.8", 0.8, 0, 1],
+      ["0.5", 0.5, 0, 1],
+      ["0", 0, 0, 30],
       ["99", 3, 0, 100],
       ["101", 4, 0, 100],
       ["-1", 0.75, 0, 1],
@@ -716,6 +733,11 @@ function createFixture({
   assert.equal(written.negpip.mode, "on");
   assert.equal(written.negpip.future_negpip_key, "keep-negpip");
   assert.equal(written.model_patches.aura_flow.shift, 99);
+  assert.deepEqual(written.model_patches.detail_daemon, {
+    enabled: true, detail_amount: -0.15, start_percent: 0.2, end_percent: 0.8,
+    bias: 0.5, cfg_scale_override: 0,
+    stage_scope: { first_pass: true, highres: true, detailer: false, upscale: false },
+  });
   assert.equal(Object.hasOwn(written.model_patches.aura_flow, "enabled"), false);
   assert.deepEqual(
     {
@@ -1768,6 +1790,43 @@ for (const family of ["anima", "krea2"]) {
   assert.deepEqual(fixture.node.settings.model_settings, settings.model_settings, "unknown MOSS modes remain inspectable and unchanged");
 }
 console.log("MOSS model settings dialog smoke passed.");
+
+for (const [family, initial] of [["anima", "0.1"], ["moss_image", "0.1"], ["krea2", "0.25"]]) {
+  const settings = settingsModule.aioGenerationDefaultsForFamily(family);
+  const fixture = createFixture({ settings });
+  fixture.openAdvancedSettings(fixture.node);
+  await flushPromises();
+  const dialog = fixture.dialogs[0];
+  const toggle = controlIn(dialog.body, "Detail Daemon");
+  const section = toggle.parentElement.parentElement;
+  const start = controlIn(section, "text:field.ddStart");
+  const end = controlIn(section, "text:field.ddEnd");
+  const warning = findByText(section, "text:warning.ddRange");
+  warning.scrollIntoView = () => {};
+  assert.equal(controlIn(section, "text:field.ddAmount").value, initial);
+  toggle.checked = true;
+  toggle.emit("change");
+  const firstPass = controlIn(section, "First pass");
+  const submit = action(dialog, "button.apply");
+  const openTrace = [...dialog.trace];
+  const original = fixture.node.widgets[0].value;
+  for (const [from, to, first] of [["0.8", "0.8", true], ["1", "1.2", true], ["", "0.8", true], ["0", "1", false]]) {
+    start.value = from;
+    end.value = to;
+    firstPass.checked = first;
+    submit.emit("click");
+    assert.equal(warning.hidden, false, `${family} must reject ${from}–${to} with first pass ${first}`);
+    assert.deepEqual(dialog.trace, openTrace, "Invalid settings must leave the dialog open");
+    assert.equal(fixture.node.widgets[0].value, original);
+  }
+  controlIn(section, "Highres").checked = true;
+  submit.emit("click");
+  assert.equal(fixture.writes.length, 1);
+  const saved = JSON.parse(fixture.node.widgets[0].value).model_patches.detail_daemon;
+  assert.equal(saved.detail_amount, Number(initial));
+  assert.deepEqual(saved.stage_scope, { first_pass: false, highres: true, detailer: false, upscale: false });
+}
+console.log("Detail Daemon stage and range validation passed.");
 
 for (const family of ["moss_image", "krea2"]) {
   const settings = settingsModule.aioGenerationDefaultsForFamily(family);

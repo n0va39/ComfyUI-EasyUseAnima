@@ -14,6 +14,10 @@ MOSS와 Krea2에서 **PE**를 체크하면 기본 지시문으로 해당 칸을 
 
 [모델 파일](../../README.ko.md#설치) · [샘플러](#샘플러-모드) · [저장](#저장과-재현성) · [추가 노드팩](#필요-노드팩)
 
+첫 그림은 기본 설정으로 실행해 보세요. MOSS와 Krea2에서 어떤 파일을 연결할지 헷갈리면 모델 이름 옆 **입력 파일 안내**를 여세요.
+
+두 번째 샘플링이나 부분 보정이 필요하면 스케줄러 아래 **추가 단계**를 펼쳐 Highres, Detailer, Upscale, 후보정 중 원하는 단계를 켜세요. 켠 단계의 수와 이름이 위에 표시됩니다. 목록을 접거나 워크플로우를 다시 열어도 사용 중인 단계는 계속 보입니다.
+
 ## Anima
 
 Input에서 Anima 모델, Qwen Image VAE, Qwen3 0.6B Base를 선택합니다.
@@ -26,6 +30,8 @@ Input에서 Anima 모델, Qwen Image VAE, Qwen3 0.6B Base를 선택합니다.
 4. 필요하면 `Anima LoRA Preset`의 `LORA_STACK`을 `lora_stack`에 연결합니다.
 5. AiO 확장을 사용하려면 `EASYUSE_ANIMA_AIO_HOOK` 출력을
    `aio_hook`에 연결합니다. 여러 hook은 `Anima AiO Hook Combine`으로 합칩니다.
+   선화·포즈·영역 맵에는 [Anima ControlNet 훅 (LLLite)](easy-use-anima-control.ko.md)을 사용합니다.
+6. 일부만 다시 그리려면 [Anima AiO 인페인트](easy-use-anima-inpaint.ko.md)를 `inpaint`에 연결합니다. 외부 이미지와 마스크를 가져오거나, 1차 생성 또는 Highres에서 한 번 캡처한 뒤 편집해 다시 실행합니다.
 
 ![AiO Generator (Anima)](../images/aio-generator-node.png)
 
@@ -47,7 +53,9 @@ diffusion model, Qwen3.5 9B text encoder, CLIP type `moss_image`, FLUX.2 VAE를
 
 ### MOSS의 L32와 문구 가중치
 
-`AiO Generator (MOSS)`의 **⋯ → 고급 옵션 → Conditioning**에서 켭니다.
+일반 KSampler라면 [독립 노드 연결도](moss-text-encode.ko.md)를 참고하세요.
+
+`AiO Generator (MOSS)`의 **심화 → 컨디셔닝**에서 켭니다.
 두 기능은 기본으로 꺼져 있습니다. 기존 워크플로우와 네거티브 인코딩은 그대로 유지됩니다.
 [MOSS-Image 모델 파일](https://huggingface.co/Comfy-Org/MOSS-Image) 외에
 추가 가중치나 KJNodes, MossYume 설치가 필요 없습니다. 검증한 코어는 ComfyUI v0.50.0입니다.
@@ -94,6 +102,16 @@ MOSS 자연어의 개행·인용문과 JSON은 Anima 태그 정리로 재작성�
 참조 이미지 생성·GIF 등 향후 모델 기능은 현재 지원으로 표시하지 않습니다.
 [MOSS 공식 기능·Layout 가이드](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md)
 
+### MOSS SnapRef
+
+MOSS-Image **Base**의 1차 생성에 참조 한 장을 적용합니다. Input에서 Base를 선택하세요. SFT에서는 사용할 수 없습니다. [선화와 영역 맵](visual-reference.ko.md)은 별도 패스에서 사용하세요.
+
+1. [SnapRef Moss 노드 폴더](https://github.com/ArcAnima/SnapRef/tree/main/comfyui_nodes/snapref_moss)를 `ComfyUI/custom_nodes/snapref_moss`에 설치하세요. [v4 어댑터](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-v4) 두 파일 중 하나를 `models/snapref_moss/`에 넣고 재시작합니다. Anima용 어댑터와는 별도입니다.
+2. **이미지 로드 → MOSS SnapRef 훅 → AiO Generator (MOSS)의 `aio_hook`** 순서로 연결합니다. 추가 훅은 하나입니다. 어댑터에서 설치한 파일을 선택합니다. 마스크를 연결하면 흰 부분은 참조에서 제외됩니다.
+3. 인물만 참조하려면 인물 강도 1, 화풍 강도 0으로 시작하세요. 화풍만 보려면 0과 1로 바꿉니다. 둘 다 쓰려면 두 강도를 올리고, 둘 다 0이면 참조를 건너뜁니다. 배경은 기본적으로 유지합니다. 인물의 배경을 제거할 때는 마스크를 쓰거나 원본 팩의 자동 분리 요건을 확인하세요.
+
+일반 워크플로우에서는 공식 팩의 **SnapRef Moss (Advanced)** 한 개에 MODEL, VAE, `image_1`과 선택한 어댑터를 넣고 출력 MODEL을 KSampler의 `model`에 연결합니다. 여러 장을 섞을 때도 이 노드를 사용합니다.
+
 ## Krea2
 
 Krea2는 Input에서 Krea2 diffusion model, Qwen3-VL 4B encoder, CLIP type `krea2`,
@@ -106,7 +124,7 @@ FLUX mu로 적용됩니다. RAW 모델은 별도의 steps·CFG·shift 설정이 
 
 첫 실행은 기본 KSampler로 충분합니다. Highres, SAM3 Detailer, USDU와 ResShift를 추가할 때는 [필요한 노드팩과 모델](#필요-노드팩)을 먼저 확인하세요.
 
-- **참조 이미지**를 쓰는 SnapRef와 IP-Adapter 훅은 Anima 전용입니다.
+- **참조 이미지**는 MOSS Base에서 [MOSS SnapRef 훅](#moss-snapref)으로 연결하세요.
 - **Spectrum 가속**은 설치한 Spectrum에 해당 모델 패치가 있어야 합니다. Krea2 가속은 실험 기능입니다. 두 모델 모두 Spectrum 없이도 생성할 수 있습니다.
 - **MOSS Studio**에서는 칸별 PE가 우선합니다. [MOSS 전용 설정](#moss-전용-설정)의 전체 문장 확장과 Layout JSON은 건너뜁니다.
 
@@ -116,7 +134,7 @@ FLUX mu로 적용됩니다. RAW 모델은 별도의 steps·CFG·shift 설정이 
 MOSS/Krea2는 txt2img, 코어 LoRA 로딩, Artist Mix, Highres, SAM3 Detailer,
 USDU/ResShift Upscale, KJ SageAttention·FP16 accumulation,
 일반 AiO hook, 미리보기·후처리·저장을 지원합니다. 선택 기능의 외부 노드와
-로컬 모델은 별도로 필요합니다. Anima IP-Adapter와 SnapRef hook은 Anima 전용입니다.
+로컬 모델은 별도로 필요합니다. Anima IP-Adapter와 Easy Anima SnapRef는 Anima 전용입니다.
 Torch Compile은 세 모델에서 KJ 제공자를 선택할 수 있고, Anima에서는
 Anima Block Compile도 선택할 수 있습니다. 컴파일은 기본 off이며 저장된 튜닝은 유지합니다.
 ComfyUI v0.42.1의 MOSS INT8/ConvRot attention·fused-linear 커널은 Spectrum을 꺼도
@@ -228,6 +246,10 @@ SPD를 재사용하지 않고 일반 KSampler 경로로 실행합니다. Highres
 Sampler Details는 `/object_info`에서 발견한 추가 입력을 `Detected inputs`로
 표시하고, 노드팩 tooltip이 있으면 해당 tooltip을 우선 표시합니다.
 
+머리카락이나 옷의 묘사를 더하고 싶다면 **심화 → 모델 패치 / 최적화 → Detail Daemon**을
+켜세요. Anima·MOSS는 0.10, Krea2는 0.25에서 시작합니다. 기본 적용 대상은 1차 생성입니다.
+같은 시드에서 먼저 강도만 바꿔 보세요. [적용 단계와 단독 사용법](easy-use-detail-daemon.ko.md)
+
 `Anima DAVE`, AuraFlow shift, KJNodes FP16 accumulation, SageAttention,
 Torch Compile은 샘플러 Mode가 아니라 Advanced Options의 모델 패치/최적화
 항목입니다. 켜면 선택한 1차 샘플러 실행 전에 모델에 적용됩니다.
@@ -240,6 +262,14 @@ Detailer Settings는 Face/Eye 같은 처리 블럭을 탭으로 보여줍니다.
 이름을 바꿀 수 있고 좌우 이동 버튼으로 실행 순서를 조정할 수 있습니다.
 탭 이름은 UI 정리용 메타데이터이며, 실제 실행은 안정적인 내부 키와
 `detailer.order`를 사용합니다.
+
+### Anima에서 소품이 빠질 때
+
+샘플러 **⚙ → 모드**에서 `spectrum_mod_guidance_advanced`를 고른 뒤 **XAttn Boost**를 펼치세요. 설치된 Spectrum 고급 샘플러가 이 입력을 제공할 때만 나타납니다. 강도 **1**은 꺼짐입니다. 작은 머리 장식이나 손에 든 물건이 빠진다면 같은 시드로 **1.5**를 시도하세요. 초반에 텍스트의 영향을 높여 구도나 색도 바뀔 수 있습니다. 최소 σ와 정규화는 우선 설치된 샘플러의 기본값을 사용하세요.
+
+Mod Guidance의 기본 어댑터를 이미 설치했다면 기본 선택을 유지하세요. Spectrum Advanced에서 파일 이름을 직접 고르면 `loras` 목록에서 찾습니다. DCW의 강도와 대역은 보정을 켜고 `manual`을 선택해야 보입니다.
+
+일반 워크플로우에서는 [Spectrum 팩](https://github.com/sorryhyun/ComfyUI-Spectrum-KSampler)의 **KSampler (Spectrum + Mod Guidance Advanced)** 한 개로 KSampler를 교체합니다. MODEL, CLIP, 긍정·부정 조건, LATENT를 연결하고 `xattn_boost`를 조절합니다. 출력 LATENT를 VAE Decode로 보냅니다. 별도 MODEL 패치는 필요 없습니다.
 
 ### Spectrum 고급 보정과 DCW
 

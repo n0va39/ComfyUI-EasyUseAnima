@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 from ..aio.capabilities import aio_capability_manifest
+from ..aio.conditioning import visual_input, visual_sockets
 from ..aio.generation_defaults import (
     AIO_GENERATION_DEFAULT_SETTINGS,
     AIO_SPECIAL_SEEDS,
@@ -47,6 +48,7 @@ from ..prompt.data import (
 )
 from ..seed.reservation import SEED_CONTROL_FIXED
 from .seed_adapters import aio_seed_execution
+from .anima_edit_nodes import ANIMA_EDIT
 
 EASY_USE_ANIMA_INPUT_TYPE = "EASY_USE_ANIMA_INPUT"
 
@@ -256,6 +258,11 @@ class EasyUseAnimaAIOGenerator:
                         "tooltip": "Optional explicit AiO extension hook. See docs/extensions/aio-hooks.en.md.",
                     },
                 ),
+                **visual_sockets(cls.MODEL_FAMILY),
+                **({"inpaint": (ANIMA_EDIT, {
+                    "forceInput": True,
+                    "tooltip": "Connect Anima AiO Inpaint to edit an image or capture an intermediate pass.",
+                })} if cls.MODEL_FAMILY == "anima" else {}),
             },
         }
 
@@ -272,8 +279,11 @@ class EasyUseAnimaAIOGenerator:
         lora_stack=None,
         generation_settings: str | dict | None = None,
         aio_hook=None,
+        inpaint=None,
         **kwargs,
     ):
+        if inpaint is not None or any(kwargs.get(name) is not None for name in ("reference_image", "line_art", "color_map")):
+            return float("nan")
         settings = _normalize_aio_generation_settings(
             generation_settings, model_family=cls.MODEL_FAMILY,
         )
@@ -305,7 +315,12 @@ class EasyUseAnimaAIOGenerator:
         extra_pnginfo=None,
         unique_id=None,
         aio_hook=None,
+        inpaint=None,
+        reference_image=None,
+        line_art=None,
+        color_map=None,
     ):
+        visual = visual_input(reference_image, line_art, color_map)
         context = _require_easy_use_anima_input(easy_use_anima_input)
         settings = _normalize_aio_generation_settings(
             generation_settings, model_family=self.MODEL_FAMILY,
@@ -333,6 +348,8 @@ class EasyUseAnimaAIOGenerator:
                 extra_pnginfo,
                 unique_id,
                 aio_hook,
+                **({"inpaint": inpaint} if inpaint is not None else {}),
+                **({"visual": visual} if visual is not None else {}),
             )
             payload_factory = getattr(seed_execution, "ui_payload", None)
             seed_payload = (

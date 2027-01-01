@@ -5,6 +5,7 @@ import {
 } from "../easyuse_anima_i18n.js";
 import { mountMossEditor } from "./moss_editor.js";
 import { mountCaptionStudio } from "./moss_advanced.js";
+import { instructionSampleMenu } from "./pe_samples.js";
 import {
   FIELD_NAMES,
   EXTEND_FIELD_NAMES,
@@ -678,6 +679,9 @@ function createPromptStudioExtensionRuntime(app, api) {
 
   return {
     dispose: disposeRuntime,
+    getNodeMenuItems(node) {
+      return instructionSampleMenu(node, app);
+    },
     async setup() {
       installAdvancedWheelForwarder();
       installMiddlePanForwarder();

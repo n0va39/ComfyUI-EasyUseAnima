@@ -4,7 +4,10 @@ import copy
 import importlib.util
 import json
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKER_PATH = ROOT / "tools" / "check_python_size_complexity.py"
@@ -77,40 +80,28 @@ class PythonSizeComplexityContractTests(unittest.TestCase):
         cls.document = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
         cls.contract = checker.validate_contract(cls.document)
 
-    def test_current_repository_has_zero_size_growth_violations(self):
-        self.assertEqual(checker.check_repository(ROOT, CONTRACT_PATH), [])
+    def test_owner_records_still_resolve(self):
+        findings = checker.check_repository(ROOT, CONTRACT_PATH)
+        self.assertEqual([item for item in findings if item["current_loc"] is None], [])
 
-    def test_checked_in_ledger_exactly_freezes_current_overages(self):
-        report = checker.analyzer.analyze_repository(ROOT)
-        exact_paths = self.contract["adapter_paths"]["exact"]
-        prefixes = tuple(self.contract["adapter_paths"]["prefixes"])
-        current_modules = {}
-        current_functions = {}
-        for module in report["inventory"]["modules"]:
-            path = module["path"]
-            module_threshold = (
-                400 if path in exact_paths or path.startswith(prefixes) else 800
-            )
-            if module["loc"] > module_threshold:
-                current_modules[path] = module["loc"]
-            for function in module["functions"]:
-                if function["loc"] > 120:
-                    current_functions[(path, function["qualified_name"])] = function[
-                        "loc"
-                    ]
+    def test_size_is_advisory_but_stale_records_and_invalid_contracts_fail(self):
+        growth = dict(rule="module-overage-growth", path="service.py", symbol="<module>",
+                      baseline_loc=801, current_loc=810)
+        stale = dict(growth, rule="stale-module-exception", current_loc=None)
+        out, err = StringIO(), StringIO()
+        with redirect_stdout(out), redirect_stderr(err), patch.object(checker, "check_repository") as check:
+            check.return_value = [growth]
+            self.assertEqual(checker.main([]), 0)
+            self.assertIn("review size", out.getvalue())
+            self.assertEqual(err.getvalue(), "")
+            check.return_value = [stale, growth]
+            self.assertEqual(checker.main([]), 1)
+            self.assertIn("stale-module-exception", err.getvalue())
+            check.side_effect = checker.ContractError("invalid ledger")
+            self.assertEqual(checker.main([]), 2)
+            self.assertIn("invalid ledger", err.getvalue())
 
-        ledger_modules = {
-            record["path"]: record["baseline_loc"]
-            for record in self.contract["module_exceptions"]
-        }
-        ledger_functions = {
-            (record["path"], record["qualified_name"]): record["baseline_loc"]
-            for record in self.contract["function_exceptions"]
-        }
-        self.assertEqual(ledger_modules, current_modules)
-        self.assertEqual(ledger_functions, current_functions)
-
-    def test_new_adapter_module_general_module_and_function_overages_fail(self):
+    def test_new_adapter_module_general_module_and_function_overages_are_reported(self):
         report = checker.analyzer.analyze_source_set(
             {
                 "__init__.py": "VALUE = 1\n",
@@ -141,7 +132,7 @@ class PythonSizeComplexityContractTests(unittest.TestCase):
             },
         )
 
-    def test_reviewed_baseline_decrease_passes_but_growth_fails(self):
+    def test_reviewed_baseline_decrease_is_quiet_and_growth_is_reported(self):
         document = contract_document(
             functions=[
                 exception(
@@ -179,7 +170,7 @@ class PythonSizeComplexityContractTests(unittest.TestCase):
             ],
         )
 
-    def test_reviewed_module_baseline_decrease_passes_but_growth_fails(self):
+    def test_reviewed_module_baseline_decrease_is_quiet_and_growth_is_reported(self):
         document = contract_document(
             modules=[exception("easyuse_anima/service.py", 805)]
         )

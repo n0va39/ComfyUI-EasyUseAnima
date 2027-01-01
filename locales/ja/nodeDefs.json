@@ -559,6 +559,244 @@
       }
     }
   },
+  "EasyAnimaControlApply": {
+    "display_name": "Anima ControlNet (LLLite)",
+    "description": "ModelPatchLoader で読み込んだ Anima LLLite をモデルの複製に適用します。線画、ポーズ、領域マップは RGB 画像で接続します。",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "ModelPatchLoader で読み込んだ 3 または 4 チャンネルの Anima LLLite パッチです。"
+      },
+      "image": {
+        "name": "image"
+      },
+      "strength": {
+        "name": "制御強度"
+      },
+      "start_percent": {
+        "name": "開始位置",
+        "tooltip": "制御を開始する位置です。終了位置より小さくしてください。"
+      },
+      "end_percent": {
+        "name": "終了位置",
+        "tooltip": "制御を終了する位置です。1 はサンプリングの最後です。"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "4 チャンネルのパッチにはマスクが必要です。3 チャンネルの場合は接続しないでください。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      }
+    }
+  },
+  "EasyAnimaControlHook": {
+    "display_name": "Anima ControlNet フック (LLLite)",
+    "description": "Anima LLLite と RGB 画像 1 枚を Anima AiO の aio_hook に接続します。",
+    "inputs": {
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "ModelPatchLoader で読み込んだ 3 または 4 チャンネルの Anima LLLite パッチです。"
+      },
+      "image": {
+        "name": "image"
+      },
+      "strength": {
+        "name": "制御強度"
+      },
+      "start_percent": {
+        "name": "開始位置",
+        "tooltip": "制御を開始する位置です。終了位置より小さくしてください。"
+      },
+      "end_percent": {
+        "name": "終了位置",
+        "tooltip": "制御を終了する位置です。1 はサンプリングの最後です。"
+      },
+      "stage": {
+        "name": "適用段階",
+        "tooltip": "初回生成、Highres、またはその両方に適用します。"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "4 チャンネルのパッチにはマスクが必要です。3 チャンネルの場合は接続しないでください。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook",
+        "tooltip": "Anima LLLite と RGB 画像 1 枚を Anima AiO の aio_hook に接続します。"
+      }
+    }
+  },
+  "EasyUseAnimaAIOInpaint": {
+    "display_name": "Anima AiO インペイント",
+    "description": "Anima AiO の inpaint に接続します。外部画像とマスクを使うか、初回生成または Highres の結果を取得して再実行で編集します。",
+    "inputs": {
+      "edit_area": {
+        "name": "編集範囲",
+        "tooltip": "full は全体、crop はマスク周辺、crop_detail は小さい範囲を最大2倍に拡大して編集します。出力は元のサイズです。"
+      },
+      "mode": {
+        "name": "編集モード",
+        "tooltip": "external は外部画像とマスクを使います。取得すると実行が終了します。プレビューが失効する前に inpaint で編集するか、continue で編集せずに続けます。"
+      },
+      "edit_prompt": {
+        "name": "編集プロンプト",
+        "tooltip": "編集時だけポジティブプロンプトを置き換えます。空欄なら Studio のプロンプトを使います。"
+      },
+      "denoise": {
+        "name": "ノイズ除去強度"
+      },
+      "grow": {
+        "name": "マスクの拡張",
+        "tooltip": "元画像のピクセル単位で編集領域を広げます。"
+      },
+      "feather": {
+        "name": "境界のぼかし",
+        "tooltip": "拡張した領域の内側で境界をぼかします。幅は元画像のピクセル単位です。"
+      },
+      "invert_mask": {
+        "name": "マスクを反転"
+      },
+      "seed": {
+        "name": "シード"
+      },
+      "steps": {
+        "name": "ステップ数"
+      },
+      "cfg": {
+        "name": "CFG"
+      },
+      "sampler_name": {
+        "name": "サンプラー"
+      },
+      "scheduler": {
+        "name": "スケジューラー"
+      },
+      "strength": {
+        "name": "制御強度",
+        "tooltip": "4 チャンネルの Anima LLLite パッチを接続した場合の強度です。"
+      },
+      "start_percent": {
+        "name": "開始位置",
+        "tooltip": "制御を開始する位置です。終了位置より小さくしてください。"
+      },
+      "end_percent": {
+        "name": "終了位置",
+        "tooltip": "制御を終了する位置です。1 はサンプリングの最後です。"
+      },
+      "snapshot": {
+        "name": "編集スナップショット"
+      },
+      "image": {
+        "name": "image",
+        "tooltip": "external モードで編集する元画像です。"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "白い部分を描き直し、黒い部分を残します。"
+      },
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "必要に応じて 4 チャンネルの Anima LLLite インペイントパッチを接続します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "inpaint",
+        "tooltip": "Anima AiO Inpaint を接続して外部画像を編集したり、途中の結果を取得したりします。"
+      }
+    }
+  },
+  "EasyUseAnimaInpaint": {
+    "display_name": "Anima インペイント",
+    "description": "元画像 1 枚のマスク領域を Anima で描き直します。4 チャンネルの LLLite パッチは任意です。",
+    "inputs": {
+      "edit_area": {
+        "name": "編集範囲",
+        "tooltip": "full は全体、crop はマスク周辺、crop_detail は小さい範囲を最大2倍に拡大して編集します。出力は元のサイズです。"
+      },
+      "model": {
+        "name": "model"
+      },
+      "vae": {
+        "name": "vae"
+      },
+      "positive": {
+        "name": "positive"
+      },
+      "negative": {
+        "name": "negative"
+      },
+      "image": {
+        "name": "image"
+      },
+      "mask": {
+        "name": "mask",
+        "tooltip": "白い部分を描き直し、黒い部分を残します。"
+      },
+      "seed": {
+        "name": "シード"
+      },
+      "steps": {
+        "name": "ステップ数"
+      },
+      "cfg": {
+        "name": "CFG"
+      },
+      "sampler_name": {
+        "name": "サンプラー"
+      },
+      "scheduler": {
+        "name": "スケジューラー"
+      },
+      "denoise": {
+        "name": "ノイズ除去強度"
+      },
+      "grow": {
+        "name": "マスクの拡張",
+        "tooltip": "元画像のピクセル単位で編集領域を広げます。"
+      },
+      "feather": {
+        "name": "境界のぼかし",
+        "tooltip": "拡張した領域の内側で境界をぼかします。幅は元画像のピクセル単位です。"
+      },
+      "invert_mask": {
+        "name": "マスクを反転"
+      },
+      "strength": {
+        "name": "制御強度",
+        "tooltip": "4 チャンネルの Anima LLLite パッチを接続した場合の強度です。"
+      },
+      "start_percent": {
+        "name": "開始位置",
+        "tooltip": "制御を開始する位置です。終了位置より小さくしてください。"
+      },
+      "end_percent": {
+        "name": "終了位置",
+        "tooltip": "制御を終了する位置です。1 はサンプリングの最後です。"
+      },
+      "model_patch": {
+        "name": "model_patch",
+        "tooltip": "必要に応じて 4 チャンネルの Anima LLLite インペイントパッチを接続します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "image",
+        "tooltip": "元のサイズで出力し、最終マスクの外側は変更しません。"
+      },
+      "1": {
+        "name": "applied_mask",
+        "tooltip": "反転、拡張、境界のぼかしを適用した最終合成マスクです。"
+      }
+    }
+  },
   "EasyUseAnimaAIOGenerator": {
     "display_name": "AiO Generator (Anima)",
     "description": "Consumes the easy use anima input context and runs txt2img. Explicit AiO hooks currently run at the postprocess before/after boundary.",
@@ -574,6 +812,10 @@
       "aio_hook": {
         "name": "aio_hook",
         "tooltip": "Optional explicit EASYUSE_ANIMA_AIO_HOOK input. See the public extension guide."
+      },
+      "inpaint": {
+        "name": "inpaint",
+        "tooltip": "Anima AiO Inpaint を接続して外部画像を編集したり、途中の結果を取得したりします。"
       }
     },
     "outputs": {
@@ -1253,6 +1495,38 @@
       }
     }
   },
+  "EasyMossSnapRefHook": {
+    "display_name": "MOSS SnapRef フック",
+    "description": "MOSS-Image Base の初回生成で画像を1枚参照します。専用の SnapRef Moss v4 が必要です。強度が両方とも0ならスキップします。",
+    "inputs": {
+      "image": {
+        "name": "参照画像"
+      },
+      "adapter": {
+        "name": "アダプター",
+        "tooltip": "models/snapref_moss/"
+      },
+      "character_strength": {
+        "name": "人物の強さ"
+      },
+      "style_strength": {
+        "name": "画風の強さ"
+      },
+      "background": {
+        "name": "背景",
+        "tooltip": "人物の背景を維持 (keep)、自動除去 (auto)、除去必須 (remove) から選択します。"
+      },
+      "mask": {
+        "name": "除外マスク",
+        "tooltip": "白い部分を参照から除外します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook"
+      }
+    }
+  },
   "EasyAnimaSnapRefHook": {
     "display_name": "Anima SnapRef 参照",
     "description": "選択した Anima のサンプリング段階に参照画像の人物や画風を適用します。AiO の aio_hook に接続してください。参照には Anima 用 SnapRef ノードパックとアダプターが必要です。",
@@ -1282,6 +1556,70 @@
       "0": {
         "name": "aio_hook",
         "tooltip": "Anima AiO の aio_hook に接続します。"
+      }
+    }
+  },
+  "EasyUseCfgCutoff": {
+    "display_name": "Easy Use CFG Cutoff",
+    "description": "AnimaとMOSSでサンプリング後半のCFGを1にします。CFGが1つのガイダーを使用してください。細部が変化し、ネガティブプロンプトの影響が弱まる場合があります。",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "cutoff": {
+        "name": "切り替え位置",
+        "tooltip": "モデルのシグマスケジュールで、この位置からCFGを1にします。0は全区間、1は変更なしです。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      }
+    }
+  },
+  "EasyUseCfgCutoffHook": {
+    "display_name": "Easy Use CFG Cutoff Hook",
+    "description": "AnimaまたはMOSSのaio_hookに接続すると、初回生成だけCFGを1に切り替えます。後続のステージでは元のCFGを使用します。",
+    "inputs": {
+      "cutoff": {
+        "name": "切り替え位置",
+        "tooltip": "モデルのシグマスケジュールで、この位置からCFGを1にします。0は全区間、1は変更なしです。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "aio_hook"
+      }
+    }
+  },
+  "EasyUseDetailDaemon": {
+    "display_name": "Easy Use Detail Daemon",
+    "description": "正の値で質感や装飾が増え、負の値で形が単純になることがあります。Anima・MOSS は 0.10、Krea2 Turbo は 0.25 が目安です。",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "detail_amount": {
+        "name": "描き込みの強さ",
+        "tooltip": "正の値で質感や装飾が増え、負の値で形が単純になることがあります。Anima・MOSS は 0.10、Krea2 Turbo は 0.25 が目安です。"
+      },
+      "start_percent": {
+        "name": "開始比率 (0～1)"
+      },
+      "end_percent": {
+        "name": "終了比率 (0～1)"
+      },
+      "bias": {
+        "name": "区間内のピーク位置"
+      },
+      "cfg_scale_override": {
+        "name": "描き込み用 CFG",
+        "tooltip": "0 でサンプラーの CFG を使用します。指定した値は描き込みだけに影響します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
       }
     }
   },
@@ -1330,6 +1668,63 @@
       "0": {
         "name": "model",
         "tooltip": "Anima 系 MODEL に Safe PAG を適用します。追加モデルや外部ノードパックは不要で、実行後に attention を復元します。"
+      }
+    }
+  },
+  "EasyUseMossL32TextEncode": {
+    "display_name": "MOSS L32 テキストエンコード",
+    "description": "MOSS のポジティブ側の CLIP テキストエンコードを置き換えます。MODEL はサンプラーに直接接続します。重みを指定する場合は MOSS フレーズの重み + L32 を使います。",
+    "inputs": {
+      "clip": {
+        "name": "clip",
+        "tooltip": "moss_image として読み込んだ Qwen3.5 9B。"
+      },
+      "text": {
+        "name": "ポジティブプロンプト",
+        "tooltip": "文章を入力するか MOSS Prompt Studio の positive_prompt を接続します。"
+      },
+      "layer": {
+        "name": "レイヤー",
+        "tooltip": "Off は標準、L32 は最終ブロックを正規化します。α は最終ブロックの変化量だけを調整します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "ポジティブ条件"
+      }
+    }
+  },
+  "EasyUseMossPromptWeight": {
+    "display_name": "MOSS フレーズの重み + L32",
+    "description": "(pink bouquet:1.3) のように重みを指定します。両方の出力をサンプラーに接続し、ネガティブは別にエンコードします。",
+    "inputs": {
+      "model": {
+        "name": "model",
+        "tooltip": "LoRA 適用後の MOSS-Image MODEL を接続します。"
+      },
+      "clip": {
+        "name": "clip",
+        "tooltip": "moss_image として読み込んだ Qwen3.5 9B。"
+      },
+      "text": {
+        "name": "ポジティブプロンプト",
+        "tooltip": "文章を入力するか MOSS Prompt Studio の positive_prompt を接続します。"
+      },
+      "layer": {
+        "name": "レイヤー",
+        "tooltip": "Off は標準、L32 は最終ブロックを正規化します。α は最終ブロックの変化量だけを調整します。"
+      },
+      "strength": {
+        "name": "重みの強さ",
+        "tooltip": "0 でも重みの記号を除去し、[a|b] の混合を行います。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model"
+      },
+      "1": {
+        "name": "ポジティブ条件"
       }
     }
   },
@@ -1437,6 +1832,55 @@
       }
     }
   },
+  "EasyUseKrea2ReferenceEncode": {
+    "display_name": "Krea2 参照テキストエンコード (実験)",
+    "description": "画像を1枚参照した後、説明文の条件だけを渡します。",
+    "inputs": {
+      "clip": {
+        "name": "CLIP"
+      },
+      "image": {
+        "name": "参照画像"
+      },
+      "text": {
+        "name": "プロンプト"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "ポジティブ"
+      }
+    }
+  },
+  "EasyUseMossLineartEncode": {
+    "display_name": "MOSS 線画エンコード (実験)",
+    "description": "黒地に白線の画像を使います。MOSS SFT 線画制御 LoRA をモデルに適用してください。",
+    "inputs": {
+      "clip": {
+        "name": "CLIP"
+      },
+      "vae": {
+        "name": "VAE"
+      },
+      "image": {
+        "name": "線画"
+      },
+      "prompt": {
+        "name": "プロンプト"
+      },
+      "negative_prompt": {
+        "name": "ネガティブ"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "ポジティブ"
+      },
+      "1": {
+        "name": "ネガティブ"
+      }
+    }
+  },
   "EasyUseKrea2PromptStudio": {
     "display_name": "Krea2 プロンプトスタジオ",
     "description": "各欄の文章を順番に結合します。PEを選んだ欄はKrea2 AiOの生成時に強化します。",
@@ -1491,7 +1935,7 @@
       },
       "system_prompt": {
         "name": "システム指示",
-        "tooltip": "各欄の書き換え方を指定します。空欄で既定の指示に戻ります。"
+        "tooltip": "ノードのタイトルを右クリックして「PE 指示の例」を選ぶか、ここに直接入力します。空欄で既定の指示に戻ります。"
       },
       "pe_seed": {
         "name": "PEシード",
@@ -1499,7 +1943,7 @@
       },
       "max_tokens": {
         "name": "最大トークン数",
-        "tooltip": "選択した各欄の出力の上限です。"
+        "tooltip": "シーンやボックスごとにまとめた文章の出力上限です。"
       },
       "temperature": {
         "name": "温度",
@@ -1555,6 +1999,14 @@
     "display_name": "AiO Generator (MOSS)",
     "description": "ComfyUI 標準 KSampler を使う MOSS 専用 AiO 生成ノードです。Input には MOSS-Image、Qwen3.5 9B、CLIP type moss_image、FLUX.2 VAE を使用します。Highres、SAM3 Detailer、USDU/ResShift、AiO hook に対応します。詳細オプション > MOSS 専用設定で SLG・テキストプロンプト拡張・Layout JSON、最適化で attention・コンパイルを設定できます。DAVE は MOSS マスクを持つノード、Spectrum は互換性のある MOSS モデルパッチノードが必要です。コンパイル互換性はチェックポイントと実行環境に依存します。Artist Mix・NegPip の対応はプロンプトモードに依存し、NegPip は native-MOSS 対応 ComfyUI-ppm も必要です。",
     "inputs": {
+      "line_art": {
+        "name": "線画",
+        "tooltip": "黒地に白線の画像を使います。MOSS SFT 線画制御 LoRA をモデルに適用してください。"
+      },
+      "color_map": {
+        "name": "領域マップ",
+        "tooltip": "領域ごとに異なる単色を使います。MOSS 色・深度制御 LoRA が必要です。"
+      },
       "easy_use_anima_input": {
         "name": "easy use anima input",
         "tooltip": "Easy Use Anima Input ノードから受け取る専用コンテキストです。"
@@ -1591,6 +2043,10 @@
     "display_name": "AiO Generator (Krea2)",
     "description": "ComfyUI 標準 KSampler を使う Krea2 専用 AiO 生成ノードです。Input には Krea2、Qwen3-VL 4B、CLIP type krea2、Qwen Image VAE を使用します。初期値は Turbo の開始設定: 8 steps、CFG 1、Euler/simple、shift 1.15。RAW・カスタムチェックポイントには各モデル推奨のサンプリング設定を使用してください。Highres、SAM3 Detailer、USDU/ResShift、Artist Mix、AiO hook に対応します。詳細オプション > 最適化で attention・コンパイルを設定できます。Spectrum は互換性のある Krea2 モデルパッチノードが必要です。Krea2 は DAVE・Safe PAG・Mod Guidance・NegPip に未対応です。",
     "inputs": {
+      "reference_image": {
+        "name": "参照画像",
+        "tooltip": "画像を1枚参照した後、説明文の条件だけを渡します。"
+      },
       "easy_use_anima_input": {
         "name": "easy use anima input",
         "tooltip": "Easy Use Anima Input ノードから受け取る専用コンテキストです。"

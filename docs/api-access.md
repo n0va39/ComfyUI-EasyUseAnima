@@ -25,7 +25,7 @@ including requests from loopback and local proxies. Use standard HTTP Basic:
 - Username: `easyuse`
 - Password: the value of `EASYUSE_ANIMA_API_TOKEN`
 
-For browser use, visit `/easyuse_anima/settings` on the same ComfyUI origin to
+For browser use, visit `/api/easyuse_anima/settings` on the same ComfyUI origin to
 complete the browser's HTTP authentication prompt, then return to ComfyUI.
 The shared realm also covers preview image requests. Credentials stay out of
 EasyUse JavaScript, workflow JSON, settings and URLs. A wrong or missing

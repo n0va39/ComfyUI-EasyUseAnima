@@ -14,6 +14,10 @@ In MOSS and Krea2, checking **PE** applies the default instruction to that field
 
 [Model files](../../README.en.md#installation) · [Sampling](#sampler-modes) · [Saving](#saving-and-reproducibility) · [Optional packs](#required-node-packs)
 
+Try the default settings for your first image. For MOSS and Krea2, open **Input guide** beside the model name to check which files to select.
+
+For a second pass or a local touch-up, open **Optional stages** below the scheduler and enable Highres, Detailer, Upscale or Postprocess. The heading lists the stages you turned on. These stay visible when you collapse the list or reopen the workflow.
+
 ## Anima
 
 Select the Anima model, Qwen Image VAE and Qwen3 0.6B Base in Input.
@@ -26,6 +30,8 @@ Select the Anima model, Qwen Image VAE and Qwen3 0.6B Base in Input.
 4. Optionally connect `LORA_STACK` from `Anima LoRA Preset` to `lora_stack`.
 5. To use an AiO extension, connect its `EASYUSE_ANIMA_AIO_HOOK`
    output to `aio_hook`. Compose multiple hooks with `Anima AiO Hook Combine`.
+   Use the [Anima ControlNet Hook (LLLite)](easy-use-anima-control.en.md) for line art, poses or region maps.
+6. To redraw a region, connect [Anima AiO Inpaint](easy-use-anima-inpaint.en.md) to `inpaint`. Supply an external image and mask or capture the first pass or Highres, paint a mask and queue again.
 
 ![AiO Generator (Anima)](../images/aio-generator-node.png)
 
@@ -48,7 +54,9 @@ replace the selected resource files.
 
 ### MOSS layer selection and phrase weights
 
-Open **⋯ → Advanced Options → Conditioning** in `AiO Generator (MOSS)`.
+For a regular KSampler, see the [standalone wiring diagrams](moss-text-encode.en.md).
+
+Open **Advanced → Conditioning** in `AiO Generator (MOSS)`.
 Both features default to off. Negative encoding stays unchanged. They reuse the
 [standard MOSS files](https://huggingface.co/Comfy-Org/MOSS-Image) without
 additional weights or a KJNodes or MossYume installation. Tested on ComfyUI v0.50.0.
@@ -95,6 +103,16 @@ The model's advertised 4K-token context is separate from the text-generation out
 Future reference-image generation and GIF features are not advertised as currently supported.
 [Official MOSS feature and Layout guide](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md).
 
+### MOSS SnapRef
+
+Use one reference in the first pass of MOSS-Image **Base**. Choose Base in Input. SFT is unsupported. Use [line art and region maps](visual-reference.en.md) in a separate pass.
+
+1. Install the [SnapRef Moss node folder](https://github.com/ArcAnima/SnapRef/tree/main/comfyui_nodes/snapref_moss) in `ComfyUI/custom_nodes/snapref_moss`. Put one [v4 adapter](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-v4) in `models/snapref_moss/` and restart. Anima uses its own adapter.
+2. Connect **Load Image → Easy MOSS SnapRef Hook → AiO Generator (MOSS) `aio_hook`**. This adds one hook. Choose the file you installed. Optional white mask pixels exclude parts of the reference.
+3. Start with character 1 and style 0 for character only. Use 0 and 1 for style only. Raise both for a shared reference or set both to zero to skip it. The default keeps the background. For character cutouts, use a mask or check the provider's automatic removal requirements.
+
+In a regular workflow use one **SnapRef Moss (Advanced)** from the official pack. Connect MODEL, VAE and `image_1`, select the adapter and send the output MODEL to KSampler's `model`. Use this node for mixing several images too.
+
 ## Krea2
 
 Krea2 uses a Krea2 diffusion model, Qwen3-VL 4B encoder, CLIP type `krea2` and
@@ -107,7 +125,7 @@ contract. RAW needs its own steps, CFG and shift settings.
 
 Start with the built-in KSampler. Check [optional packs and model files](#required-node-packs) before adding Highres, SAM3 Detailer, USDU or ResShift.
 
-- **Reference images** through the SnapRef and IP-Adapter hooks are specific to Anima.
+- **Reference images** on MOSS Base use the [MOSS SnapRef hook](#moss-snapref).
 - **Spectrum acceleration** requires a matching model patch in your Spectrum installation. Krea2 acceleration is experimental. Both models can run without it.
 - **MOSS Studio** uses per-field PE and skips full-prompt expansion and Layout JSON in [MOSS model features](#moss-model-features).
 
@@ -117,7 +135,7 @@ Start with the built-in KSampler. Check [optional packs and model files](#requir
 MOSS/Krea2 support txt2img, core LoRA loading, Artist Mix, Highres, SAM3 Detailer,
 USDU/ResShift Upscale, KJ SageAttention/FP16 accumulation, generic
 AiO hooks, preview, postprocessing and saving. Optional features require their
-external nodes and local weights. The IP-Adapter and SnapRef hooks are specific to Anima.
+external nodes and local weights. Easy Anima SnapRef and the Anima IP-Adapter hook are specific to Anima.
 KJ Torch Compile can be selected for all three models; Anima also offers
 Anima Block Compile. Compilation defaults to off and explicit saved tuning is preserved.
 MOSS INT8/ConvRot attention and fused-linear kernels on ComfyUI v0.42.1 have
@@ -234,6 +252,10 @@ unsupported parameters are not passed. Sampler Details also reads `/object_info`
 to show discovered extra inputs under `Detected inputs` and uses node-pack
 tooltips when they are available.
 
+For more detail in hair or clothing, open **Advanced → Model Patch / Optimization → Detail Daemon**.
+Start at 0.10 for Anima and MOSS or 0.25 for Krea2. By default it affects only the first pass.
+Keep the seed fixed while adjusting the amount. [Stages and standalone use](easy-use-detail-daemon.en.md)
+
 `Anima DAVE`, AuraFlow shift, KJNodes FP16 accumulation, SageAttention, and
 Torch Compile are not sampler modes. They are model patch/optimization controls
 in Advanced Options and are applied before the selected first-pass sampler when
@@ -245,6 +267,14 @@ single-column scroll layout so long option sets remain readable.
 Detailer Settings show Face/Eye processing blocks as tabs. Each tab can be
 renamed and moved left or right to change execution order. Tab names are UI
 metadata; runtime dispatch uses stable internal keys plus `detailer.order`.
+
+### When Anima misses a detail
+
+In **Sampler ⚙ → Mode**, choose `spectrum_mod_guidance_advanced`. Open **XAttn Boost** if your installed Spectrum Advanced sampler provides it. Strength **1** switches it off. For a missing hair clip or handheld prop, try **1.5** with the same seed. This increases the influence of the prompt early in sampling and can change framing and color. Start with the sampler's defaults for minimum σ and normalization.
+
+If you already have the default Mod Guidance adapter, keep the default selection. Spectrum Advanced looks up manually selected names under `loras`. For DCW strength and band controls, enable corrections and select `manual`.
+
+In a regular workflow, replace KSampler with one **KSampler (Spectrum + Mod Guidance Advanced)** from the [Spectrum pack](https://github.com/sorryhyun/ComfyUI-Spectrum-KSampler). Connect MODEL, CLIP, positive and negative conditioning, and LATENT. Set `xattn_boost` there and send the LATENT output to VAE Decode. No extra MODEL patch is needed.
 
 ### Spectrum Advanced and DCW
 

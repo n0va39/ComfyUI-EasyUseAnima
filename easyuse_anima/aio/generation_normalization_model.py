@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -141,6 +142,28 @@ def _normalize_dave_settings(
             stage_scope.get(stage_id),
             default_scope[stage_id],
         )
+
+
+def _normalize_detail_daemon(
+    patches: dict[str, Any], family: str, *, as_bool: ValueHelper, as_float: ValueHelper,
+) -> None:
+    defaults = AIO_GENERATION_DEFAULT_SETTINGS["model_patches"]["detail_daemon"]
+    config = patches.get("detail_daemon")
+    if not isinstance(config, dict):
+        config = patches["detail_daemon"] = {}
+    config["enabled"] = as_bool(config.get("enabled"), False)
+    for key, low, high in (
+        ("detail_amount", -1.0, 1.0), ("start_percent", 0.0, 1.0),
+        ("end_percent", 0.0, 1.0), ("bias", 0.0, 1.0), ("cfg_scale_override", 0.0, 30.0),
+    ):
+        fallback = 0.25 if key == "detail_amount" and family == "krea2" else defaults[key]
+        value = as_float(config.get(key), fallback)
+        config[key] = max(low, min(high, value)) if math.isfinite(value) else fallback
+    scope = config.get("stage_scope")
+    if not isinstance(scope, dict):
+        scope = config["stage_scope"] = {}
+    for stage in AIO_GENERATION_STAGE_IDS:
+        scope[stage] = as_bool(scope.get(stage), defaults["stage_scope"][stage])
 
 
 def _normalize_safe_pag_settings(
@@ -285,6 +308,7 @@ def normalize_model_settings(
         model_patches = {}
         settings["model_patches"] = model_patches
     _normalize_dave_settings(model_patches, as_bool=as_bool, as_float=as_float)
+    _normalize_detail_daemon(model_patches, settings.get("model_family", "anima"), as_bool=as_bool, as_float=as_float)
     _normalize_safe_pag_settings(
         model_patches,
         as_bool=as_bool,

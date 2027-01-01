@@ -16,8 +16,120 @@ from easyuse_anima.aio.generation_defaults import (
     AIO_USDU_PROMPT_NO_GENERAL,
 )
 from easyuse_anima.aio.generation_settings import AIOGenerationConfig, MossEncodingConfig
+from easyuse_anima.nodes.moss_encoding_nodes import EasyUseMossL32TextEncode, EasyUseMossPromptWeight
 from easyuse_anima.prompt.contracts import AdvancedField
 from tests.comfy_host_fakes import patch_comfy_helper
+
+
+class ReferenceConditioningTests(unittest.TestCase):
+    def test_visual_inputs_are_optional_and_specific_to_each_generator(self):
+        from easyuse_anima.nodes.aio_nodes import (
+            EasyUseAnimaAIOGenerator, EasyUseKrea2AIOGenerator, EasyUseMossAIOGenerator,
+        )
+        sockets = {"reference_image", "line_art", "color_map"}
+        for generator, expected in (
+            (EasyUseAnimaAIOGenerator, set()), (EasyUseKrea2AIOGenerator, {"reference_image"}),
+            (EasyUseMossAIOGenerator, {"line_art", "color_map"}),
+        ):
+            self.assertEqual(sockets.intersection(generator.INPUT_TYPES()["optional"]), expected)
+        with self.assertRaisesRegex(ValueError, "either"):
+            EasyUseMossAIOGenerator().generate(None, "{}", line_art=object(), color_map=object())
+
+    def test_moss_requires_single_matching_image_and_model_strength(self):
+        validate = conditioning.validate_visual_input
+        settings = generation_normalization._normalize_aio_generation_settings("{}", model_family="moss_image")
+        image = torch.zeros(1, 32, 64, 3)
+        visual = ("moss_lineart", image)
+        stack = [("control.safetensors", 1.0, 0.0)]
+        validate(visual, settings, None, 64, 32, stack)
+        for picture, width, encoding, loras in (
+            (image.repeat(2, 1, 1, 1), 64, None, stack), (image, 48, None, stack),
+            (image, 64, object(), stack), (image, 64, None, [("control.safetensors", 0.0, 1.0)]),
+        ):
+            with self.assertRaises(ValueError):
+                validate(("moss_lineart", picture), settings, encoding, width, 32, loras)
+
+    def test_switching_between_moss_base_sft_and_reference_inputs(self):
+        settings = generation_normalization._normalize_aio_generation_settings("{}", model_family="moss_image")
+        base = {"resource_info": {"unet_name": "moss/moss_image_base_int8_convrot.safetensors"}}
+        sft = {"resource_info": {"unet_name": "moss/moss_image_sft_int8_convrot.safetensors"}}
+        snap = SimpleNamespace(hook_id="easyuse_anima.moss_snapref")
+        check = conditioning.validate_visual_connections
+        check(settings, base, [snap], None, None)
+        check(settings, sft, [], ("moss_lineart", object()), None)
+        with self.assertRaisesRegex(ValueError, "MOSS-Image Base"):
+            check(settings, sft, [snap], None, None)
+        with self.assertRaisesRegex(ValueError, "SFT"):
+            check(settings, base, [], ("moss_lineart", object()), None)
+        with self.assertRaisesRegex(ValueError, "separate"):
+            check(settings, base, [snap], ("moss_regions", object()), None)
+        image = torch.zeros(1, 64, 64, 3)
+        with self.assertRaisesRegex(ValueError, "other MOSS control"):
+            conditioning.validate_visual_input(("moss_lineart", image), settings, None, 64, 64, [
+                ("moss/moss_image_color_depth_control.safetensors", 1.0, 0.0),
+            ])
+
+    def test_region_map_adds_to_the_encoded_pair_and_keeps_the_l32_adapter(self):
+        settings = generation_normalization._normalize_aio_generation_settings("{}", model_family="moss_image")
+        image = torch.zeros(1, 64, 64, 3)
+        stack = [("moss_image_color_depth_control.safetensors", 1.0, 0)]
+        options = object()
+        visual = ("moss_regions", image)
+        conditioning.validate_visual_input(visual, settings, options, 64, 64, stack)
+        host = Mock(return_value=("with regions", "negative with regions"))
+        module = SimpleNamespace(MOSSImageControl=SimpleNamespace(execute=host))
+        text = Mock(side_effect=["L32 positive", "plain negative"])
+        with patch.dict(sys.modules, {"comfy_extras.nodes_moss_image": module}):
+            pair = conditioning.encode_generation_pair(
+                "clip", "vae", {}, "train", ("train", "blur", ""), settings, options, visual, text, None,
+            )
+        self.assertIsInstance(text.call_args_list[0].args[0], moss.MossPositiveCLIP)
+        self.assertEqual(text.call_args_list[1].args, ("clip", "blur"))
+        self.assertEqual(host.call_args.kwargs["positive"], "L32 positive")
+        self.assertEqual(host.call_args.kwargs["negative"], "plain negative")
+        self.assertEqual(pair, ("with regions", "negative with regions"))
+
+    def test_external_image_edit_skips_first_pass_but_capture_still_accepts_control(self):
+        check = conditioning.validate_visual_connections
+        control = SimpleNamespace(
+            hook_id="easyuse_anima.control", points=[SimpleNamespace(stage=SimpleNamespace(value="first_pass"))],
+        )
+        edit = SimpleNamespace(plan=SimpleNamespace(mode="external"))
+        with self.assertRaisesRegex(ValueError, "model_patch"):
+            check({"model_family": "anima"}, {}, [control], None, edit)
+        edit.plan.mode = "capture_first_pass"
+        check({"model_family": "anima"}, {}, [control], None, edit)
+
+    def test_lineart_uses_both_prompts_and_same_rgb(self):
+        host = Mock(side_effect=[("positive",), ("negative",)])
+        module = SimpleNamespace(TextEncodeMOSSImageEdit=SimpleNamespace(execute=host))
+        with patch.dict(sys.modules, {"comfy_extras.nodes_moss_image": module}):
+            result = conditioning.moss_lineart_pair("clip", "vae", "blue", "blur", torch.zeros(1, 32, 64, 4))
+        self.assertEqual(result, ("positive", "negative"))
+        self.assertEqual([call.kwargs["prompt"] for call in host.call_args_list], ["blue", "blur"])
+        first, second = [call.kwargs["images"]["image_1"] for call in host.call_args_list]
+        self.assertIs(first, second)
+        self.assertEqual(first.shape[-1], 3)
+        self.assertEqual(host.call_args.kwargs["edit_format"], "ai-toolkit")
+
+    def test_krea_removes_reference_tokens_and_slices_attention_mask(self):
+        ids = [151644, 872, 198, 151652, {"type": "image"}, 151653, 11, 12]
+        clip = Mock()
+        clip.tokenize.return_value = {"qwen3vl_4b": [[(token, 1) for token in ids]]}
+        mask = torch.arange(8).view(1, 8)
+        clip.encode_from_tokens_scheduled.return_value = [[torch.ones(1, 8, 30720), {"attention_mask": mask}]]
+        modules = {
+            "comfy.text_encoders.krea2": SimpleNamespace(KREA2_TEMPLATE="{}"),
+            "comfy.text_encoders.qwen_vl": SimpleNamespace(smart_resize=lambda *args: (64, 64)),
+        }
+        with patch.dict(sys.modules, modules):
+            image = torch.ones(1, 64, 64, 3)
+            (value, info), = conditioning.krea_reference_context(clip, "train", image)
+            self.assertEqual(value.shape, (1, 2, 30720))
+            self.assertEqual(info["attention_mask"].tolist(), [[6, 7]])
+            self.assertEqual(mask.size(1), 8)
+            with self.assertRaisesRegex(ValueError, "chat control"):
+                conditioning.krea_reference_context(clip, "<|image_pad|>", image)
 
 
 class AIOConditioningMoveTests(unittest.TestCase):
@@ -257,6 +369,65 @@ class FakeQwen:
 def _encode_moss(clip, config, text):
     adapter = moss.MossPositiveCLIP(clip, config)
     return adapter.encode_from_tokens_scheduled(adapter.tokenize(text))
+
+
+class MossStandaloneTests(unittest.TestCase):
+    def test_layers_match_aio_and_leave_negative_encoder_alone(self):
+        node = EasyUseMossL32TextEncode()
+        args = node.INPUT_TYPES()["required"]
+        self.assertEqual(args["layer"][1]["default"], "L32 + α = 1.23")
+        self.assertFalse(args["text"][1]["dynamicPrompts"])
+        clip = FakeQwen()
+        for display, mode in (("L32", "l32"), ("L32 + α = 1.23", "l32_1_23"), ("Off", "off")):
+            text = '{"scene":"a (red:1.2) kite"}'
+            frames, = node.encode(clip, text, display)
+            expected = _encode_moss(FakeQwen(), _moss_options(mode), text)
+            torch.testing.assert_close(frames, expected)
+            self.assertIsNone(clip.layers)
+        node.encode(clip, "")
+        self.assertEqual(clip.calls, [[32], [31, 32], None, None])
+
+    def test_weighted_model_and_positive_match_aio(self):
+        node = EasyUseMossPromptWeight()
+        self.assertEqual(node.INPUT_TYPES()["required"]["layer"][1]["default"], "Off")
+        model = Mock()
+        model.model.model_config.unet_config = {"image_model": "moss_image"}
+        model.get_wrappers.return_value = []
+        wrapped = model.clone.return_value
+        wrapped.model.model_config.unet_config = model.model.model_config.unet_config
+        wrapped.get_wrappers.return_value = [moss._scale_moss_values]
+        modules = {
+            "comfy.conds": SimpleNamespace(CONDRegular=lambda tensor: tensor),
+            "comfy.patcher_extension": SimpleNamespace(WrappersMP=SimpleNamespace(DIFFUSION_MODEL="diffusion")),
+        }
+        with patch.dict(sys.modules, modules):
+            text = "비 (비:1.3) (fog:0.5) (hat:-1) [red|blue:-1]"
+            patched, frames = node.encode(model, FakeQwen(), text, "L32 + α = 1.23", 1.5)
+            self.assertIs(patched, wrapped)
+            model.add_wrapper_with_key.assert_not_called()
+            wrapped.add_wrapper_with_key.assert_called_once_with(
+                "diffusion", moss._VALUE_SCALE, moss._scale_moss_values,
+            )
+            torch.testing.assert_close(frames, _encode_moss(FakeQwen(), _moss_options("l32_1_23", True, 1.5), text))
+            again, neutral = node.encode(patched, FakeQwen(), text, strength=0)
+            self.assertIs(again, patched)
+            wrapped.clone.assert_not_called()
+            torch.testing.assert_close(neutral, _encode_moss(FakeQwen(), _moss_options("off", True, 0), text))
+
+    def test_bad_inputs_fail_before_encoding(self):
+        clip = FakeQwen()
+        node = EasyUseMossPromptWeight()
+        with self.assertRaisesRegex(ValueError, "MOSS-Image MODEL"):
+            node.encode(object(), clip, "rain")
+        with self.assertRaisesRegex(ValueError, "mode"):
+            EasyUseMossL32TextEncode().encode(clip, "rain", "bad")
+        model = Mock()
+        model.model.model_config.unet_config = {"image_model": "moss_image"}
+        for value in (-1, 4.1, float("nan"), True):
+            with self.assertRaisesRegex(ValueError, "strength"):
+                node.encode(model, clip, "rain", strength=value)
+        self.assertEqual(clip.calls, [])
+        model.clone.assert_not_called()
 
 
 class MossEncodingTests(unittest.TestCase):

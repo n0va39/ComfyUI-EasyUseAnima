@@ -11,6 +11,7 @@ from ..common.serialization import _stable_change_key
 from ..infrastructure.comfy.resources import _comfy_resource_file_revision
 from ..lora.prompt_syntax import _lora_stack_signature
 from ..prompt.data import _prompt_data_json_safe
+from .detail_daemon import stage_detail_daemon
 from .generation_migrations import (
     AIO_MODEL_PATCH_ORDER_REVISION,
     AIO_MODEL_PATCH_PRECEDENCE,
@@ -479,6 +480,10 @@ def _aio_first_pass_model_patch_plan(model_patches) -> dict[str, Any]:
                 "tau": dave.get("tau"),
                 "stage_scope": {"first_pass": True},
             }
+
+    detail = stage_detail_daemon(source, "first_pass")
+    if detail is not None:
+        patches["detail_daemon"] = detail
 
     safe_pag = source.get("safe_pag")
     if isinstance(safe_pag, dict) and _aio_safe_pag_in_stage(

@@ -23,6 +23,7 @@
     "web/js/easyuse_anima_snapref.js",
     "web/js/easyuse_anima_api.js",
     "web/js/easyuse_anima_aio.js",
+    "web/js/easyuse_anima_inpaint.js",
     "web/js/easyuse_anima_autocomplete.js",
     "web/js/easyuse_anima_i18n.js",
     "web/js/easyuse_anima_image_output.js",
