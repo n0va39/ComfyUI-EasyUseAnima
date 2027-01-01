@@ -18,6 +18,7 @@ class AioStage(str, Enum):
     """Stage identifiers dispatched by AiO Hook API v1."""
 
     FIRST_PASS = "first_pass"
+    INPAINT = "inpaint"
     HIGHRES = "highres"
     DETAILER = "detailer"
     UPSCALE = "upscale"

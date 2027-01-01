@@ -1,5 +1,21 @@
 # Release Notes
 
+## 1.11.1
+
+### Fixed
+
+Connect [Easy Anima SnapRef](docs/nodes/easy-anima-snapref.en.md) to `aio_hook`
+and [Anima AiO Inpaint](docs/nodes/easy-use-anima-inpaint.en.md) to `inpaint`
+on AiO Generator (Anima). The reference now reaches the masked redraw of an
+external image or a capture from the first pass or Highres. Use ModelPatchLoader
+to connect kohya Inpainting v2 or Kawai Inpaint to the editor's `model_patch`.
+
+### Update
+
+New SnapRef nodes select all sampling stages. Only stages enabled in AiO run.
+Previously saved stage selections stay intact. Select **Inpaint** on those nodes
+to use the reference for masked edits. Restart ComfyUI and hard-refresh the browser.
+
 ## 1.11.0
 
 ### Edit a region or use a reference

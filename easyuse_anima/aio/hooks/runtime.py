@@ -41,7 +41,7 @@ logger = logging.getLogger("ComfyUI-EasyUseAnima")
 
 _SAMPLING_POINTS = frozenset(
     AioHookPoint(stage, AioStagePhase.BEFORE)
-    for stage in (AioStage.FIRST_PASS, AioStage.HIGHRES, AioStage.DETAILER, AioStage.UPSCALE)
+    for stage in (AioStage.FIRST_PASS, AioStage.INPAINT, AioStage.HIGHRES, AioStage.DETAILER, AioStage.UPSCALE)
 )
 _SUPPORTED_POINTS = _SAMPLING_POINTS | frozenset({
     AioHookPoint(AioStage.POSTPROCESS, AioStagePhase.BEFORE),

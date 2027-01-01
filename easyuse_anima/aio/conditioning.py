@@ -148,6 +148,8 @@ def validate_visual_connections(settings, context, hooks, visual, edit):
     if edit is not None and edit.plan.mode == "external":
         for hook in hooks:
             if hook.hook_id in anima_hooks and all(p.stage.value == "first_pass" for p in hook.points):
+                if hook.hook_id == "easyuse_anima.snapref":
+                    raise ValueError("External edits skip the first pass. Select Inpaint on Easy Anima SnapRef.")
                 raise ValueError("External inpaint skips first-pass hooks. Disconnect the hook or use the editor's model_patch.")
     if not snap and visual is None:
         return

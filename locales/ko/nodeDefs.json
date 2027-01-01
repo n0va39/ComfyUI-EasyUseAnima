@@ -703,7 +703,7 @@
       },
       "model_patch": {
         "name": "model_patch",
-        "tooltip": "선택 사항인 4채널 Anima LLLite 인페인트 패치입니다."
+        "tooltip": "인물을 바꿀 때는 ModelPatchLoader에서 kohya Inpainting v2 또는 Kawai Inpaint를 선택해 연결하세요. 두 모델 모두 4채널 Anima LLLite입니다."
       }
     },
     "outputs": {
@@ -783,7 +783,7 @@
       },
       "model_patch": {
         "name": "model_patch",
-        "tooltip": "선택 사항인 4채널 Anima LLLite 인페인트 패치입니다."
+        "tooltip": "인물을 바꿀 때는 ModelPatchLoader에서 kohya Inpainting v2 또는 Kawai Inpaint를 선택해 연결하세요. 두 모델 모두 4채널 Anima LLLite입니다."
       }
     },
     "outputs": {

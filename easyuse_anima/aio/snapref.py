@@ -93,9 +93,11 @@ def _selection(settings_json):
     scope = settings.get("stage_scope", {})
     if not isinstance(scope, dict):
         raise ValueError("SnapRef stage_scope must be an object.")
+    # New nodes follow the character through every sampling pass. A stored
+    # four-stage scope predates manual edits and must not enable them on load.
     stages = tuple(
-        stage for stage in AIO_GENERATION_STAGE_IDS
-        if scope.get(stage, stage in ("first_pass", "highres"))
+        stage for stage in (*AIO_GENERATION_STAGE_IDS, "inpaint")
+        if scope.get(stage, "stage_scope" not in settings or stage in ("first_pass", "highres"))
     )
     if not stages:
         return None
