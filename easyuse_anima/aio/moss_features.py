@@ -10,6 +10,7 @@ from copy import deepcopy
 
 from ..infrastructure.comfy.invocation import _node_output_tuple
 from ..infrastructure.comfy.wiring import resolve_comfy_host_helper
+from ..prompt.artist_mix_config import _inline_artist_prompt, effective_artist_mode
 from ..prompt.data import (
     _advanced_outputs_from_prompt_data,
     _apply_prompt_data_overrides,
@@ -172,7 +173,7 @@ def _layout_object(text, *, required=False):
     return value
 
 
-def validate_moss_prompt(positive_prompt, settings):
+def validate_moss_prompt(positive_prompt, settings, prompt_data=None):
     """Validate incompatible text transformations before loading model resources."""
     if settings.get("model_family", "anima") != "moss_image":
         return "original", positive_prompt
@@ -184,11 +185,18 @@ def validate_moss_prompt(positive_prompt, settings):
         if mode == "enhance":
             raise ValueError("[EasyUseAnima] MOSS Layout JSON must use Original or Layout mode; caption enhancement would rewrite the layout.")
         mode = "layout"
-        if settings.get("negpip", {}).get("mode", "off") != "off":
-            raise ValueError("[EasyUseAnima] MOSS Layout JSON requires NegPip off to preserve its structured text.")
-    if mode != "original" and settings.get("artist_mix", {}).get("mode", "off") != "off":
-        raise ValueError("[EasyUseAnima] MOSS caption enhancement and Layout use the complete prompt; Artist Mix must be off.")
+    artist = effective_artist_mode(settings.get("artist_mix", {}).get("mode", "off"), prompt_data or {})
+    if mode != "original" and artist not in ("off", "prompt"):
+        raise ValueError("[EasyUseAnima] MOSS caption enhancement and Layout use a complete prompt. "
+                         "Choose Off or Prompt for Artist Mix.")
     return mode, source
+
+
+def validate_moss_turbo(data, positive, negative, suffix):
+    """Studio can supply a literal layout even without drawing boxes."""
+    if suffix and (data.get("moss_layout") or _layout_object(positive) or _layout_object(negative)):
+        raise ValueError("[EasyUseAnima] NegPip Turbo would append text to MOSS layout JSON. "
+                         "Select NegPip On or Off, or clear the negative prompt.")
 
 
 def prepare_moss_input(data, settings):
@@ -198,9 +206,11 @@ def prepare_moss_input(data, settings):
     if data.get("source") in ("EasyUseMossPromptStudio", "EasyUseMossPromptStudioAdvanced") or data.get("pe_request"):
         return data, None
     original = _advanced_outputs_from_prompt_data(data)[0]
-    mode, source = validate_moss_prompt(original, settings)
+    mode, source = validate_moss_prompt(original, settings, data)
     if mode == "original":
         return data, None
+    if mode == "enhance":
+        source = _inline_artist_prompt(data, source, "", literal=True)
     result = _apply_prompt_data_overrides(data, {"positive_prompt": source, "metadata_prompt": source})
     if mode == "layout":
         result["moss_layout"] = True

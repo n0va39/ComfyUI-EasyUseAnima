@@ -53,16 +53,16 @@ export function installAvailabilityHints(doc = document) {
     const row = el.closest(rowSelector);
     const input = el.closest("input, select, button, textarea");
     const locked = input || row?.querySelector(":disabled:not(option)");
-    const owner = locked || row?.querySelector("[data-eua-reason]");
+    const owner = locked || row?.querySelector("[data-eua-reason],[data-eua-advice]");
     if (owner?.disabled) return owner.dataset.euaReason || owner.title || row?.title || "";
     if (owner?.dataset?.euaReason) return owner.dataset.euaReason;
     // Native option popups do not dispatch pointer events to the document.
     // List excluded choices on the select while keeping valid ones usable.
     const select = input || row?.querySelector("select");
-    if (select?.tagName === "SELECT") {
-      return [...new Set(Array.from(select.options).filter(o => o.disabled && o.title).map(o => o.title))].join(" ");
-    }
-    return "";
+    const hints = select?.tagName === "SELECT"
+      ? Array.from(select.options).filter(o => o.disabled && o.title).map(o => o.title) : [];
+    if (owner?.dataset?.euaAdvice) hints.push(owner.dataset.euaAdvice);
+    return [...new Set(hints)].join(" ");
   }
   function show(event) {
     const target = event.target;

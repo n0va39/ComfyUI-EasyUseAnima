@@ -141,7 +141,6 @@ class MOSSFeatureTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "finite"):
             moss_features.validate_moss_prompt(json.dumps(malformed), settings(prompt={"mode": "layout"}))
         for payload, message in (
-            ({**settings(), "negpip": {"mode": "turbo"}}, "NegPip"),
             ({**settings(), "artist_mix": {"mode": "sequential"}}, "Artist Mix"),
             (settings(prompt={"mode": "enhance"}), "rewrite the layout"),
         ):
@@ -173,11 +172,50 @@ class MOSSFeatureTests(unittest.TestCase):
         self.assertEqual(captured["request"].prompts.positive_prompt, caption)
         self.assertNotIn("moss_prompt", captured["state"].metadata)
 
-    def _prompt_to_sampling_boundary(self, source):
-        payload = generation_normalization._normalize_aio_generation_settings(settings())
-        context = {"resource_info": {"clip_type": "moss_image"}, "prompt_data": {
-            "outputs": {"positive_prompt": source, "negative_prompt": "bad", "width": 512, "height": 512},
+    def test_layout_preserves_json_with_negpip_and_inline_or_inherited_prompts(self):
+        for artist in ("off", "prompt", "prompt_data"):
+            _, encode, _, clip = self._prompt_to_sampling_boundary(LAYOUT, negpip="on", artist=artist)
+            self.assertEqual(encode.call_args_list[0].args, (clip, LAYOUT))
+        for studio in (True, False):
+            with self.assertRaisesRegex(ValueError, "NegPip Turbo"):
+                self._prompt_to_sampling_boundary(LAYOUT, negpip="turbo", studio=studio)
+            _, encode, _, clip = self._prompt_to_sampling_boundary(LAYOUT, negpip="turbo", negative="", studio=studio)
+            self.assertEqual(encode.call_args_list[0].args, (clip, LAYOUT))
+
+    def test_turbo_detects_pasted_layout_even_without_studio_boxes(self):
+        with self.assertRaisesRegex(ValueError, "NegPip Turbo"):
+            self._prompt_to_sampling_boundary(LAYOUT, negpip="turbo", studio=True, boxes=False)
+
+    def test_only_moss_negpip_attention_mask_collision_points_to_ppm(self):
+        error = TypeError("attention_comfy_kitchen_int8() got multiple values for keyword argument 'mask'")
+        with self.assertRaisesRegex(RuntimeError, "ComfyUI-ppm") as caught:
+            self._prompt_to_sampling_boundary("snow", negpip="on", sampling_error=error)
+        self.assertIs(caught.exception.__cause__, error)
+        with self.assertRaises(TypeError):
+            self._prompt_to_sampling_boundary("snow", sampling_error=error)
+        with self.assertRaisesRegex(TypeError, "unrelated"):
+            self._prompt_to_sampling_boundary("snow", negpip="on", sampling_error=TypeError("unrelated"))
+
+    def test_enhancement_includes_separated_artist_without_rewriting_layout(self):
+        data = {"positive_prompt": "blue scarf", "artist": {
+            "handling": "separate", "positive_prompt_without_artist": "blue scarf", "positive_prompt": "cel shading",
         }}
+        payload = {**settings(prompt={"mode": "enhance"}), "artist_mix": {"mode": "prompt"}}
+        prepared, _ = moss_features.prepare_moss_input(data, payload)
+        self.assertIn("cel shading", prepared["positive_prompt"])
+        self.assertIn("cel shading", str(prepared["pe_request"]["jobs"]))
+        self.assertEqual(data["positive_prompt"], "blue scarf")
+
+    def _prompt_to_sampling_boundary(self, source, negpip="off", artist="off", negative="bad", studio=False,
+                                     boxes=True, sampling_error=None):
+        payload = generation_normalization._normalize_aio_generation_settings({
+            **settings(), "negpip": {"mode": negpip}, "artist_mix": {"mode": artist},
+        })
+        context = {"resource_info": {"clip_type": "moss_image"}, "prompt_data": {
+            "outputs": {"positive_prompt": source, "negative_prompt": negative, "width": 512, "height": 512},
+        }}
+        if studio:
+            context["prompt_data"].update(source="EasyUseMossPromptStudioAdvanced", moss_layout=boxes)
         original = copy.deepcopy(context)
         model, clip, vae = object(), object(), object()
         captured = {}
@@ -190,6 +228,8 @@ class MOSSFeatureTests(unittest.TestCase):
                 captured.update(request=request, state=state)
 
             def __enter__(self):
+                if sampling_error:
+                    raise sampling_error
                 raise Boundary()
 
             def __exit__(self, *_args):
@@ -199,6 +239,7 @@ class MOSSFeatureTests(unittest.TestCase):
             patch.object(legacy_generation, "validate_aio_model_resources"),
             patch.object(legacy_generation, "_load_aio_resources_from_input_context", return_value=(model, clip, vae)),
             patch.object(legacy_generation, "_apply_aio_lora_stack", return_value=(model, clip, [])),
+            patch.object(legacy_generation, "apply_aio_negpip", return_value=(model, clip)),
             patch.object(legacy_generation, "_apply_aio_stage_model_patch_plan", return_value=model),
             patch.object(legacy_generation, "_apply_aio_spectrum_model_patches_for_comfy_sampler", return_value=model),
             patch.object(legacy_generation, "_encode_with_comfy_clip", side_effect=lambda _clip, text: [text]) as encode,
