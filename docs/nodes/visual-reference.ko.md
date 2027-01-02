@@ -33,8 +33,8 @@ Qwen3-VL 4B가 그림을 먼저 읽고, 그 뒤 문장에 해당하는 정보만
 
 | 작업 | 함께 쓸 수 있는 기능 | 먼저 확인할 점 |
 | --- | --- | --- |
-| Krea2 참조 | Studio의 칸별 PE | 새 장면의 문장을 한 번 인코딩하므로 Artist Mix는 끄세요. |
-| MOSS SFT 선화 | 선화 제어 LoRA와 긍정·부정 프롬프트 | 이미지 토큰을 함께 사용합니다. **심화**에서 L32, 문구 가중치, NegPip, Artist Mix를 끄세요. |
+| Krea2 참조 | Studio의 칸별 PE | 한 문장을 인코딩합니다. Artist Mix는 `off` 또는 `prompt`를 선택하세요. |
+| MOSS SFT 선화 | 선화 제어 LoRA와 긍정·부정 프롬프트 | 이미지 토큰을 함께 사용합니다. **심화**에서 L32, 문구 가중치, NegPip을 끄고 Artist Mix는 `off` 또는 `prompt`로 설정하세요. |
 | MOSS 영역 맵 | L32와 문구 가중치 | 텍스트를 먼저 인코딩한 뒤 영역을 적용합니다. 선화와 동시에 연결하지 마세요. |
 | [MOSS SnapRef](anima-aio-generator.ko.md#moss-snapref) | Base의 첫 생성과 L32 | 선화·영역 맵과는 따로 실행합니다. 두 강도가 모두 0이면 참조를 건너뜁니다. |
 

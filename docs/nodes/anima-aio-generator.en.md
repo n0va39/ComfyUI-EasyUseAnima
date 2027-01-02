@@ -4,7 +4,7 @@
 
 Connect **Studio → Easy Use Anima Input → AiO Generator**. Use Studio's first output, `EASYUSE_ANIMA_PROMPT_DATA`. All three models use the same Input node. Match the generator to your model.
 
-Hover over a gray control to see the model restriction or the setting that unlocks it. Conflicting options update in both directions in the open dialog. For example, switch off both L32 and Prompt Weight to use NegPip in MOSS. Switching off NegPip releases each option that has no other restriction. With MOSS Studio connected, set PE and boxes in Studio.
+Hover over a gray control to see what unlocks it. Conflicting options update in both directions in the open dialog. Performance and stage hints on enabled controls leave the choice available. With MOSS Studio connected, set PE and boxes in Studio.
 
 | Studio | Input `clip_type` | Generator | Example |
 | --- | --- | --- | --- |
@@ -75,8 +75,10 @@ a numeric weight stay literal. `a [cat|fox:-1] in snow` encodes two sentences an
 them with a −1 attention bias on the second sentence. Multiple groups advance
 together, cycling shorter lists. More alternatives use more tokens and memory.
 
-Turn off NegPip when using L32 or weights. For weights, set Artist Mix to
-`off` or `prompt` to preserve token alignment. Highres, Detailer and USDU reuse
+L32 works with NegPip On and Turbo. Choose either Prompt Weight or NegPip because both parse the same weight syntax.
+Prompt Weight works with Artist Mix `off`, `prompt`, `exact`, `composite_exact` and `late_exact`.
+Blending token embeddings can misalign phrase weights. With `prompt_data`, the incoming mix mode determines compatibility.
+Highres, Detailer and USDU reuse
 the conditioning. When USDU excludes general text, the new positive prompt
 is encoded with the same settings.
 
@@ -97,8 +99,9 @@ to off and prompt mode to Original, so opening existing workflows does not enhan
   empty to use the input prompt's JSON. The core `MOSSImageLayoutPrompt` string output
   can feed the existing prompt path. Coordinates are pixels relative to the canvas centre;
   match the layout's dimensions to the first-pass resolution. Original mode also preserves
-  directly supplied layouts. Layout requires NegPip off; Layout and enhancement require
-  Artist Mix off. Conflicts produce an explanation without changing saved settings.
+  directly supplied layouts. NegPip On works with Layout. Turbo appends negative text to the
+  JSON, so leave the negative prompt empty when combining Turbo and Layout.
+  Layout and enhancement use a complete caption. Set Artist Mix to `off` or `prompt`.
 
 MOSS captions retain their newlines and quoted text, and layouts are not rewritten as tag lists.
 The model's advertised 4K-token context is separate from the text-generation output limit.
@@ -147,6 +150,11 @@ Recent ComfyUI-Anima-DAVE versions with the MOSS mask also support MOSS DAVE.
 New DAVE settings use the auto mask, strength 0.3 and tau 0.06; saved values survive.
 MOSS NegPip requires native-MOSS-capable ComfyUI-ppm; both MODEL and CLIP must
 report successful patching. Krea2 NegPip remains unsupported.
+On ComfyUI 0.50.0, ComfyUI-ppm 1.1.15 raised
+`multiple values for keyword argument 'mask'` with negative MOSS weights.
+If this happens, update ComfyUI-ppm and restart ComfyUI. We verified NegPip Turbo
+on 1.1.27 with L32 both on and off.
+
 MOSS and Krea2 Spectrum forecasting supports first pass, Highres, Detailer and
 USDU sampling through the reviewed public Spectrum model patches.
 AiO calls the public `SpectrumMossModelPatch` / `SpectrumKrea2ModelPatch` nodes

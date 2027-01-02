@@ -132,32 +132,32 @@ export function aioModelProfile(family = "anima") {
 
 // Resolve the whole draft on each change. Reasons describe what prevents
 // enabling an option, not whether a previously saved value may be disabled.
-export function aioConditioningLocks({ family, layer, weight, negpip, artist, line, reference, promptMode }) {
+export function aioConditioningLocks({ family, layer, weight, negpip, artist, line, reference, promptMode,
+  studioLayout = false, hasNegative = false }) {
   const moss = family === "moss_image";
-  const encoded = moss && (layer !== "off" || weight);
   const neg = negpip !== "off";
-  const mix = artist !== "off";
-  const fixedMix = !["off", "prompt"].includes(artist);
-  const layout = moss && promptMode === "layout";
-  const routed = layout || (moss && promptMode === "enhance");
+  // Inherited mixes and dynamic inputs are checked against the resolved prompt in Python.
+  const separate = value => !["off", "prompt", "prompt_data"].includes(value);
+  const blendsTokens = value => separate(value) && !["exact", "composite_exact", "late_exact"].includes(value);
+  const layout = moss && (promptMode === "layout" || studioLayout);
+  const routed = moss && ["layout", "enhance"].includes(promptMode);
   const condition = line ? "image.lineConflict" : "";
-  const blockEncoding = condition || (neg ? "lock.negpip" : "");
   const blockArtist = condition || (reference ? "image.kreaConflict" : routed ? "lock.mossRouting" : "");
-  let issue = "";
-  if (moss && ((encoded && neg) || (weight && fixedMix))) issue = "info.mossConflict";
-  if ((routed && mix) || (layout && neg)) issue = "lock.mossRouting";
-  if (line && (neg || mix || encoded)) issue = "image.lineConflict";
-  if (reference && mix) issue = "image.kreaConflict";
+  const artistReason = value => (separate(value) && blockArtist)
+    || (moss && weight && blendsTokens(value) ? "lock.weight" : "");
+  const turbo = layout && hasNegative ? "lock.studioTurbo" : "";
+  const issue = (line && (neg || layer !== "off" || weight) && condition)
+    || (moss && weight && neg && "info.mossConflict")
+    || (negpip === "turbo" && turbo) || artistReason(artist);
   return {
     issue,
-    layer: blockEncoding,
-    weight: blockEncoding || (fixedMix ? "lock.artist" : ""),
+    layer: condition,
+    weight: condition || (neg ? "lock.negpip" : blendsTokens(artist) ? "lock.artist" : ""),
     strength: weight ? "" : "lock.strength",
-    negpip: condition || (layout ? "lock.mossRouting" : encoded ? "lock.encoding" : ""),
-    artist: blockArtist,
-    artistRestricted: moss && weight ? "lock.weight" : "",
-    prompt: mix ? "lock.mossRouting" : "",
-    layout: neg ? "lock.mossRouting" : "",
+    negpip: condition || (moss && weight ? "lock.encoding" : ""),
+    artistReason, turbo,
+    prompt: separate(artist) ? "lock.mossRouting" : "",
+    layout: negpip === "turbo" && hasNegative ? "lock.studioTurbo" : "",
   };
 }
 
@@ -193,7 +193,7 @@ export function aioImageInputIssue(output) {
       family, layer: enc.layer || "off", weight: !!enc.prompt_weight,
       negpip: s.negpip?.mode ?? "off", artist: s.artist_mix?.mode ?? "off",
       line: drawing, reference: inputs.reference_image != null,
-      // The runtime owns prompt routing for Studio inputs.
+      // Dynamic prompt data, including a Turbo suffix, is checked at execution.
       promptMode: "original",
     });
     if (issue) return issue;

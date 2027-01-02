@@ -4,7 +4,7 @@
 
 꽃이 핀 전동차에 앉아 있는 미쿠를 그려 볼게요. 모델에 맞는 예제 하나만 열면 됩니다.
 
-**[그림 가이드와 예제 한 번에 받기](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.12.0/EasyUse-Anima-1.12.0-Guides.zip)** · ZIP을 풀고 `EasyUse-Anima.ko.html`을 여세요. 예제만 필요하면 아래에서 JSON 하나를 받으세요.
+**[그림 가이드와 예제 한 번에 받기](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.12.1/EasyUse-Anima-1.12.1-Guides.zip)** · ZIP을 풀고 `EasyUse-Anima.ko.html`을 여세요. 예제만 필요하면 아래에서 JSON 하나를 받으세요.
 
 | 해 볼 일 | 사용법 | 워크플로우 |
 | --- | --- | --- |

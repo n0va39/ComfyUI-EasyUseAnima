@@ -33,8 +33,8 @@ Choose **one** input. Match the Studio resolution, with both dimensions divisibl
 
 | Task | Works with | What to check |
 | --- | --- | --- |
-| Krea2 reference | Per-field PE in Studio | Turn Artist Mix off. The reference path encodes a single scene caption. |
-| MOSS SFT line art | Line art control LoRA and both prompts | This path uses image tokens. In **Advanced**, turn off L32, phrase weighting, NegPip and Artist Mix. |
+| Krea2 reference | Per-field PE in Studio | The reference path encodes a single caption. Choose Artist Mix `off` or `prompt`. |
+| MOSS SFT line art | Line art control LoRA and both prompts | This path uses image tokens. In **Advanced**, turn off L32, phrase weighting and NegPip. Choose Artist Mix `off` or `prompt`. |
 | MOSS region map | L32 and phrase weighting | Regions are added after text encoding. Disconnect line art. |
 | [MOSS SnapRef](anima-aio-generator.en.md#moss-snapref) | Base first pass and L32 | Use drawing controls in a separate pass. Set both strengths to zero to skip the reference. |
 

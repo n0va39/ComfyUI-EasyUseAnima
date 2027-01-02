@@ -1,6 +1,6 @@
 # Example workflows / 예제 워크플로우
 
-**[예제 10개와 오프라인 가이드 / Download all ten workflows and offline guides](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.12.0/EasyUse-Anima-1.12.0-Guides.zip)**
+**[예제 10개와 오프라인 가이드 / Download all ten workflows and offline guides](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.12.1/EasyUse-Anima-1.12.1-Guides.zip)**
 
 **[한국어 사용법](../../README.ko.md) · [English guide](../../README.en.md)**
 

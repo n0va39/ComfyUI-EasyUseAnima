@@ -595,13 +595,6 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     compileProviderStatus.className = "easyuse-anima-aio-warning";
     compileProviderStatus.setAttribute("aria-live", "polite");
     torch.append(compileProviderStatus);
-    if (settings.model_family === "moss_image") {
-      const compileRuntimeNote = document.createElement("div");
-      compileRuntimeNote.className = "easyuse-anima-aio-warning";
-      compileRuntimeNote.setAttribute("data-compile-runtime-note", "true");
-      compileRuntimeNote.textContent = aioText("info.mossCompileRuntime");
-      torch.append(compileRuntimeNote);
-    }
     const torchCompileEnabled = field(
       torch,
       "Use Torch compile",
@@ -738,6 +731,7 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
       torchCompileDebug.checked = values.debug_compile_keys;
       torchCompileDisableVram.checked = values.disable_dynamic_vram;
       refreshTorchDetails();
+      refreshConflicts();
     };
     const displayRecommendationValue = (value) => (
       value === undefined || value === null || value === "" ? "—" : String(value)
@@ -1163,20 +1157,53 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
     // Turbo appends negative text to the positive prompt. That would leave
     // trailing text after the native MOSS layout JSON. Empty advanced boxes
     // without captions or lettering do not create layout items.
-    function usesStudioLayout(studio, type) {
-      const value = key => studio.widgets?.find(w => w.name === key)?.value;
+    const widgetValue = (owner, key) => owner?.widgets?.find(w => w.name === key)?.value;
+    const isLayout = text => {
+      if (typeof text !== "string" || !text.trimStart().startsWith("{")) return false;
       try {
+        const layout = JSON.parse(text);
+        return typeof layout?.summary?.caption === "string" && Array.isArray(layout.items);
+      } catch { return false; }
+    };
+    function promptLinks(studio, type) {
+      const value = key => widgetValue(studio, key);
+      const hasTerms = text => typeof text === "string" && !!text.replace(/^[ \t]*#.*$/gm, "").replaceAll(",", "").trim();
+      try {
+        if (type !== "EasyUseMossPromptStudioAdvanced") {
+          const wired = name => studio?.inputs?.some(i => i.name === name && i.link != null);
+          const negative = !wired("negative_prompt") && value("negative_prompt");
+          return {
+            studioLayout: type === "EasyUseMossPromptStudio" && (!!JSON.parse(value("regions") || "[]").length
+              || (!wired("prompt") && isLayout(value("prompt"))) || isLayout(negative)),
+            hasNegative: hasTerms(negative),
+          };
+        }
         const boxes = JSON.parse(value("regions") || "[]");
-        if (!boxes.length || !Array.isArray(boxes)) return false;
-        if (type === "EasyUseMossPromptStudio") return true;
-        if (boxes.some(b => b.type === "text" && b.text)) return true;
         const ids = new Set(boxes.map(b => b.id));
-        return JSON.parse(value("advanced_fields") || "[]").some(f =>
-          f.enabled !== false && f.text?.trim() && f.targets?.some(id => ids.has(id)));
+        const fields = JSON.parse(value("advanced_fields") || "[]").filter(f =>
+          f.enabled !== false && f.text?.trim() && f.targets?.some(id => id === "scene" || ids.has(id)));
+        const literalLayout = ["positive", "negative"].some(pane => {
+          const scene = fields.filter(f => (f.pane || "positive") === pane && f.targets.includes("scene"));
+          return scene.length === 1 && isLayout(scene[0].text);
+        });
+        return {
+          studioLayout: literalLayout || boxes.some(b => b.type === "text" && b.text)
+            || fields.some(f => f.targets.some(id => ids.has(id))),
+          hasNegative: fields.some(f => f.pane === "negative"
+            && (hasTerms(f.text) || f.targets.some(id => ids.has(id)))),
+        };
       } catch {
-        // Leave malformed upstream data to Studio's own validation.
-        return false;
+        return {}; // Runtime validates dynamic inputs and malformed data.
       }
+    }
+    function snapStages(hook) {
+      if ((hook?.comfyClass || hook?.type) !== "EasyAnimaSnapRefHook") return [];
+      try {
+        const snap = JSON.parse(widgetValue(hook, "settings_json") || "{}");
+        if (snap.enabled === false) return [];
+        return ["first_pass", "highres", "detailer", "upscale"].filter(stage =>
+          snap.stage_scope?.[stage] ?? (!snap.stage_scope || ["first_pass", "highres"].includes(stage)));
+      } catch { return []; }
     }
     function readLinks() {
       const input = source(node, "easy_use_anima_input");
@@ -1187,9 +1214,18 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
         line: !!linked("line_art"),
         reference: !!linked("reference_image"),
         studio: routed,
-        studioLayout: routed && usesStudioLayout(studio, type),
+        ...(moss ? promptLinks(studio, type) : {}),
+        int8: !!moss && /int8.*convrot/i.test(widgetValue(input, "unet_name") || ""),
+        snap: snapStages(source(node, "aio_hook")),
       };
     }
+    const samplingStages = [
+      ["first_pass", settings.sampler],
+      ...(settings.highres.enabled ? [["highres", settings.highres]] : []),
+      ...(settings.upscale.enabled && settings.upscale.backend === "usdu" ? [["upscale", settings.upscale]] : []),
+      ...(settings.detailer.enabled ? settings.detailer.order.filter(id => settings.detailer[id]?.enabled)
+        .map(id => ["detailer", settings.detailer[id]]) : []),
+    ];
     let lastLinks = "";
     function refreshConflicts() {
       const links = readLinks();
@@ -1213,7 +1249,7 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
       // A conflicting saved value must still offer a path to Off. Rebuild
       // from current values, never from the previous disabled state.
       setLock(negpipMode, negReason, capabilities.negpip && neg);
-      const turboReason = links.studioLayout ? aioText("lock.studioTurbo") : "";
+      const turboReason = reason(rules.turbo);
       restrictOptions(negpipMode, value => value !== "off" && (negReason || (value === "turbo" && turboReason)));
       if (moss) {
         setLock(moss.layer, reason(rules.layer), layer !== "off");
@@ -1221,11 +1257,10 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
         setLock(moss.weight, reason(rules.weight), weight);
         setLock(moss.strength, reason(rules.strength || rules.weight));
       }
-      const artistReason = capabilities.artistMix ? reason(rules.artist) : unsupported;
-      setLock(artistMode, artistReason, capabilities.artistMix && mix);
-      restrictOptions(artistMode, value => value !== "off" &&
-        (artistReason || (value !== "prompt" && reason(rules.artistRestricted))));
-      for (const control of [artistStart, artistStrength]) setLock(control, artistReason);
+      const artistReason = capabilities.artistMix ? "" : unsupported;
+      setLock(artistMode, artistReason);
+      restrictOptions(artistMode, value => artistReason || reason(rules.artistReason(value)));
+      for (const control of [artistStart, artistStrength]) setLock(control, artistReason || reason(rules.artistReason(artistMode.value)));
       if (mode) {
         const promptReason = reason(links.studio ? "lock.studio" : rules.prompt);
         setLock(mode, promptReason, !links.studio && mode.value !== "original");
@@ -1235,13 +1270,38 @@ export function aioCreateAdvancedSettingsDialog(dependencies) {
           for (const c of group.querySelectorAll("input,select,textarea")) setLock(c, promptReason);
         }
       }
-      const issue = reason(rules.issue) || (negpipMode.value === "turbo" ? turboReason : "");
+      const issue = reason(rules.issue);
       setLock(apply, issue);
       imageWarning.hidden = !issue;
       imageWarning.textContent = issue;
       if (issue && mix) artistMix.open = true;
+      // Advisory text never changes a control's disabled state or the saved draft.
+      const advise = (control, key) => {
+        if (key && !control.disabled) control.setAttribute("data-eua-advice", aioText(key));
+        else control.removeAttribute?.("data-eua-advice");
+      };
+      const pagStages = { first_pass: safePagFirstPass, highres: safePagHighres, detailer: safePagDetailer, upscale: safePagUpscale };
+      const overlap = samplingStages.some(([stage]) => pagStages[stage].checked && links.snap.includes(stage));
+      advise(safePagEnabled, overlap && "tip.snapPagOverlap");
+      const staticHighres = settings.highres.enabled && settings.highres.scale_by > 1
+        && torchCompileDynamic.value === "false" && torchCompileProvider.value === "kj";
+      const compileHint = links.int8 && torchCompileBackend.value === "inductor"
+        ? "info.mossCompileRuntime" : staticHighres && "tip.staticHighres";
+      advise(torchCompileEnabled, compileHint);
+      advise(torchCompileDynamic, torchCompileEnabled.checked && staticHighres && "tip.staticHighres");
+      if (modelSettings) {
+        const slg = modelSettings.slgMode;
+        const selected = samplingStages.filter(([stage]) => modelSettings.slgStages[stage].checked);
+        const noUncond = selected.some(([, stage]) => negpipMode.value === "turbo"
+          || Number(stage.inherit_sampler_settings ? settings.sampler.cfg : stage.cfg) === 1);
+        advise(slg, slg.value === "standard" && selected.length ? "moss.slg.hint"
+          : slg.value === "uncond" && noUncond && "tip.slgCfgOne");
+        advise(mode, !links.studio && mode.value === "enhance" && "moss.prompt.cost");
+      }
     }
-    for (const control of [moss?.layer, moss?.weight, negpipMode, artistMode, modelSettings?.promptMode]) {
+    for (const control of [moss?.layer, moss?.weight, negpipMode, artistMode, modelSettings?.promptMode,
+      modelSettings?.slgMode, ...Object.values(modelSettings?.slgStages || {}), safePagStagePreset, safePagFirstPass, safePagHighres,
+      safePagDetailer, safePagUpscale, torchCompileDynamic, torchCompileBackend]) {
       control?.addEventListener("change", refreshConflicts);
     }
     refreshAdvancedDependencyLocks();

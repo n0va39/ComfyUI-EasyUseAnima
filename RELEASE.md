@@ -1,5 +1,20 @@
 # Release Notes
 
+## 1.12.1
+
+### Fixed
+
+- [MOSS AiO](docs/nodes/anima-aio-generator.en.md) now accepts L32 with NegPip. Phrase weights work with Exact, Composite Exact and Late Exact. NegPip and phrase weights still require separate runs because both interpret the same syntax.
+- [MOSS layouts](docs/nodes/moss-prompt-studio.en.md) accept regular NegPip. Turbo works when the negative prompt is empty. AiO protects both drawn boxes and pasted layout JSON from trailing text.
+- [Krea2 reference images and MOSS line art](docs/nodes/visual-reference.en.md) accept inline Artist Mix. Separated style text is included in the caption and in MOSS prompt enhancement.
+- AiO updates available choices as you change settings or connections. Hover over a control to see why it is unavailable or when a combination can cost extra time or have little effect.
+
+### Update
+
+Restart ComfyUI and hard-refresh the browser. Existing workflows keep their settings.
+If MOSS NegPip reports duplicate attention masks, update ComfyUI-ppm and restart ComfyUI.
+ComfyUI-ppm 1.1.27 supports this combination with ComfyUI 0.50.0.
+
 ## 1.12.0
 
 ### Added

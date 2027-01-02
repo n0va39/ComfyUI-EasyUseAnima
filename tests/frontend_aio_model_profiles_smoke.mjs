@@ -30,6 +30,35 @@ const { aioImageInputIssue, AIO_GENERATOR_MODEL_PROFILES, aioGeneratorModelProfi
   assert.equal(aioImageInputIssue(output), "image.lineConflict");
   generator.generation_settings = "{}";
   assert.equal(aioImageInputIssue(output), "");
+  const issue = (layer, prompt_weight, mode, artist = "off") => {
+    generator.generation_settings = JSON.stringify({
+      moss_encoding: { layer, prompt_weight }, negpip: { mode }, artist_mix: { mode: artist },
+    });
+    return aioImageInputIssue(output);
+  };
+  assert.equal(issue("off", false, "off", "prompt"), "");
+  assert.equal(issue("off", false, "off", "exact"), "image.lineConflict");
+  delete generator.line_art;
+  for (const layer of ["off", "l32", "l32_1_23"]) {
+    for (const mode of ["on", "turbo"]) {
+      assert.equal(issue(layer, false, mode), "");
+      assert.equal(issue(layer, true, mode), "info.mossConflict");
+    }
+    for (const artist of ["prompt_data", "prompt", "exact", "late_exact", "composite_exact"]) {
+      assert.equal(issue(layer, true, "off", artist), "");
+    }
+    for (const artist of ["average", "delta_rms", "clustered", "hybrid", "average_late_exact", "scheduled_average"]) {
+      assert.equal(issue(layer, true, "off", artist), "lock.weight");
+    }
+  }
+  output[3].class_type = "EasyUseKrea2AIOGenerator";
+  generator.reference_image = ["4", 0];
+  assert.equal(issue("off", false, "off", "prompt"), "");
+  assert.equal(issue("off", false, "off", "exact"), "image.kreaConflict");
+  delete generator.reference_image;
+  assert.equal(issue("off", false, "off", "exact"), "");
+  output[3].class_type = "EasyUseAnimaAIOGenerator";
+  assert.equal(issue("off", false, "on", "exact"), "");
 }
 
 const {

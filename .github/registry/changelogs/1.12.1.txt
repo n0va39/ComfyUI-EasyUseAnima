@@ -1,0 +1,9 @@
+EasyUse Anima 1.12.1 fixes unnecessary AiO restrictions and missing style text in reference captions.
+
+Changes:
+1. Use MOSS L32 with NegPip and phrase weights with Exact, Composite Exact or Late Exact. NegPip Turbo can use a layout when the negative prompt is empty.
+2. Keep inline artist text with Krea2 references, MOSS line art and MOSS caption enhancement. AiO checks inherited Artist Mix settings when the prompt arrives.
+3. Hover over an AiO control for conflicts or likely extra processing. Changing a connection or setting updates the available choices.
+
+Action required:
+Restart ComfyUI and hard-refresh your browser. If MOSS NegPip reports duplicate attention masks, update ComfyUI-ppm and restart ComfyUI. Version 1.1.27 supports this combination.

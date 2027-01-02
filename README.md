@@ -8,7 +8,7 @@ Edit prompts and generate images in ComfyUI with EasyUse Anima. Choose a model b
 
 ![From left to right, Hatsune Miku on a flower-filled train, generated with Anima, MOSS and Krea2](docs/assets/images/guide/cover.jpg)
 
-**[한영 가이드와 예제 10개 받기 / Download the illustrated guides and ten workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.12.0/EasyUse-Anima-1.12.0-Guides.zip)** · ZIP
+**[한영 가이드와 예제 10개 받기 / Download the illustrated guides and ten workflows](https://github.com/n0va39/ComfyUI-EasyUseAnima/releases/download/v1.12.1/EasyUse-Anima-1.12.1-Guides.zip)** · ZIP
 
 | Model | 한국어 | English |
 | --- | --- | --- |
