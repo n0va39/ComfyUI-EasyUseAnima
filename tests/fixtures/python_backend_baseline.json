@@ -1554,6 +1554,42 @@
       },
       {
         "alias": null,
+        "bound_name": "_inline_artist_prompt",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.artist_mix_config:_inline_artist_prompt",
+        "kind": "static_from",
+        "line": 15,
+        "name": "_inline_artist_prompt",
+        "optional": false,
+        "requested": "..prompt.artist_mix_config",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/conditioning.py",
+        "target": "easyuse_anima/prompt/artist_mix_config.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "effective_artist_mode",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.artist_mix_config:effective_artist_mode",
+        "kind": "static_from",
+        "line": 15,
+        "name": "effective_artist_mode",
+        "optional": false,
+        "requested": "..prompt.artist_mix_config",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/conditioning.py",
+        "target": "easyuse_anima/prompt/artist_mix_config.py"
+      },
+      {
+        "alias": null,
         "bound_name": "AdvancedField",
         "branch_context": [],
         "classification": "internal",
@@ -1561,7 +1597,7 @@
         "conditional": false,
         "imported": "..prompt.contracts:AdvancedField",
         "kind": "static_from",
-        "line": 15,
+        "line": 16,
         "name": "AdvancedField",
         "optional": false,
         "requested": "..prompt.contracts",
@@ -1579,7 +1615,7 @@
         "conditional": false,
         "imported": "..prompt.data:_normalize_prompt_data",
         "kind": "static_from",
-        "line": 16,
+        "line": 17,
         "name": "_normalize_prompt_data",
         "optional": false,
         "requested": "..prompt.data",
@@ -1597,7 +1633,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_USDU_PROMPT_FULL",
         "kind": "static_from",
-        "line": 17,
+        "line": 18,
         "name": "AIO_USDU_PROMPT_FULL",
         "optional": false,
         "requested": ".generation_defaults",
@@ -1615,7 +1651,7 @@
         "conditional": false,
         "imported": ".generation_defaults:AIO_USDU_PROMPT_NO_GENERAL",
         "kind": "static_from",
-        "line": 17,
+        "line": 18,
         "name": "AIO_USDU_PROMPT_NO_GENERAL",
         "optional": false,
         "requested": ".generation_defaults",
@@ -1633,7 +1669,7 @@
         "conditional": false,
         "imported": ".moss_encoding:MossPositiveCLIP",
         "kind": "static_from",
-        "line": 18,
+        "line": 19,
         "name": "MossPositiveCLIP",
         "optional": false,
         "requested": ".moss_encoding",
@@ -1651,7 +1687,7 @@
         "conditional": false,
         "imported": ".negpip:_aio_negpip_execution_prompts",
         "kind": "static_from",
-        "line": 19,
+        "line": 20,
         "name": "_aio_negpip_execution_prompts",
         "optional": false,
         "requested": ".negpip",
@@ -1669,7 +1705,7 @@
         "conditional": false,
         "imported": "torch.nn.functional",
         "kind": "static_import",
-        "line": 75,
+        "line": 76,
         "name": null,
         "optional": false,
         "requested": "torch.nn.functional",
@@ -1686,7 +1722,7 @@
         "conditional": false,
         "imported": "comfy.text_encoders.krea2:KREA2_TEMPLATE",
         "kind": "static_from",
-        "line": 76,
+        "line": 77,
         "name": "KREA2_TEMPLATE",
         "optional": false,
         "requested": "comfy.text_encoders.krea2",
@@ -1703,7 +1739,7 @@
         "conditional": false,
         "imported": "comfy.text_encoders.qwen_vl:smart_resize",
         "kind": "static_from",
-        "line": 77,
+        "line": 78,
         "name": "smart_resize",
         "optional": false,
         "requested": "comfy.text_encoders.qwen_vl",
@@ -1720,7 +1756,7 @@
         "conditional": false,
         "imported": "comfy_extras.nodes_moss_image:TextEncodeMOSSImageEdit",
         "kind": "static_from",
-        "line": 122,
+        "line": 123,
         "name": "TextEncodeMOSSImageEdit",
         "optional": false,
         "requested": "comfy_extras.nodes_moss_image",
@@ -1737,7 +1773,7 @@
         "conditional": false,
         "imported": "..lora.prompt_syntax:_lora_stack_signature",
         "kind": "static_from",
-        "line": 173,
+        "line": 174,
         "name": "_lora_stack_signature",
         "optional": false,
         "requested": "..lora.prompt_syntax",
@@ -1753,7 +1789,7 @@
           {
             "branch": "body",
             "kind": "if",
-            "line": 222,
+            "line": 232,
             "type_checking": false
           }
         ],
@@ -1762,7 +1798,7 @@
         "conditional": true,
         "imported": "comfy_extras.nodes_moss_image:MOSSImageControl",
         "kind": "static_from",
-        "line": 224,
+        "line": 234,
         "name": "MOSSImageControl",
         "optional": false,
         "requested": "comfy_extras.nodes_moss_image",
@@ -10575,6 +10611,24 @@
       },
       {
         "alias": null,
+        "bound_name": "validate_moss_turbo",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": ".moss_features:validate_moss_turbo",
+        "kind": "static_from",
+        "line": 102,
+        "name": "validate_moss_turbo",
+        "optional": false,
+        "requested": ".moss_features",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/legacy_generation.py",
+        "target": "easyuse_anima/aio/moss_features.py"
+      },
+      {
+        "alias": null,
         "bound_name": "_aio_negpip_execution_prompts",
         "branch_context": [],
         "classification": "internal",
@@ -11949,6 +12003,24 @@
       },
       {
         "alias": null,
+        "bound_name": "effective_artist_mode",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.artist_mix_config:effective_artist_mode",
+        "kind": "static_from",
+        "line": 16,
+        "name": "effective_artist_mode",
+        "optional": false,
+        "requested": "..prompt.artist_mix_config",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/moss_encoding.py",
+        "target": "easyuse_anima/prompt/artist_mix_config.py"
+      },
+      {
+        "alias": null,
         "bound_name": "AIOGenerationConfig",
         "branch_context": [],
         "classification": "internal",
@@ -11956,7 +12028,7 @@
         "conditional": false,
         "imported": ".generation_settings:AIOGenerationConfig",
         "kind": "static_from",
-        "line": 16,
+        "line": 17,
         "name": "AIOGenerationConfig",
         "optional": false,
         "requested": ".generation_settings",
@@ -11974,7 +12046,7 @@
         "conditional": false,
         "imported": ".generation_settings:MossEncodingConfig",
         "kind": "static_from",
-        "line": 16,
+        "line": 17,
         "name": "MossEncodingConfig",
         "optional": false,
         "requested": ".generation_settings",
@@ -11992,7 +12064,7 @@
         "conditional": false,
         "imported": "torch",
         "kind": "static_import",
-        "line": 133,
+        "line": 139,
         "name": null,
         "optional": false,
         "requested": "torch",
@@ -12007,7 +12079,7 @@
           {
             "branch": "body",
             "kind": "if",
-            "line": 140,
+            "line": 146,
             "type_checking": false
           }
         ],
@@ -12016,7 +12088,7 @@
         "conditional": true,
         "imported": "comfy.conds:CONDRegular",
         "kind": "static_from",
-        "line": 141,
+        "line": 147,
         "name": "CONDRegular",
         "optional": false,
         "requested": "comfy.conds",
@@ -12033,7 +12105,7 @@
         "conditional": false,
         "imported": "comfy.patcher_extension:WrappersMP",
         "kind": "static_from",
-        "line": 245,
+        "line": 258,
         "name": "WrappersMP",
         "optional": false,
         "requested": "comfy.patcher_extension",
@@ -12181,6 +12253,42 @@
       },
       {
         "alias": null,
+        "bound_name": "_inline_artist_prompt",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.artist_mix_config:_inline_artist_prompt",
+        "kind": "static_from",
+        "line": 13,
+        "name": "_inline_artist_prompt",
+        "optional": false,
+        "requested": "..prompt.artist_mix_config",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/moss_features.py",
+        "target": "easyuse_anima/prompt/artist_mix_config.py"
+      },
+      {
+        "alias": null,
+        "bound_name": "effective_artist_mode",
+        "branch_context": [],
+        "classification": "internal",
+        "column": 0,
+        "conditional": false,
+        "imported": "..prompt.artist_mix_config:effective_artist_mode",
+        "kind": "static_from",
+        "line": 13,
+        "name": "effective_artist_mode",
+        "optional": false,
+        "requested": "..prompt.artist_mix_config",
+        "role": "ordinary",
+        "scope": "<module>",
+        "source": "easyuse_anima/aio/moss_features.py",
+        "target": "easyuse_anima/prompt/artist_mix_config.py"
+      },
+      {
+        "alias": null,
         "bound_name": "_advanced_outputs_from_prompt_data",
         "branch_context": [],
         "classification": "internal",
@@ -12188,7 +12296,7 @@
         "conditional": false,
         "imported": "..prompt.data:_advanced_outputs_from_prompt_data",
         "kind": "static_from",
-        "line": 13,
+        "line": 14,
         "name": "_advanced_outputs_from_prompt_data",
         "optional": false,
         "requested": "..prompt.data",
@@ -12206,7 +12314,7 @@
         "conditional": false,
         "imported": "..prompt.data:_apply_prompt_data_overrides",
         "kind": "static_from",
-        "line": 13,
+        "line": 14,
         "name": "_apply_prompt_data_overrides",
         "optional": false,
         "requested": "..prompt.data",
@@ -12224,7 +12332,7 @@
         "conditional": false,
         "imported": ".prompt_enhancement:FieldPlan",
         "kind": "static_from",
-        "line": 17,
+        "line": 18,
         "name": "FieldPlan",
         "optional": false,
         "requested": ".prompt_enhancement",
@@ -51945,6 +52053,10 @@
       },
       {
         "from": "easyuse_anima/aio/conditioning.py",
+        "to": "easyuse_anima/prompt/artist_mix_config.py"
+      },
+      {
+        "from": "easyuse_anima/aio/conditioning.py",
         "to": "easyuse_anima/prompt/contracts.py"
       },
       {
@@ -52496,6 +52608,10 @@
         "to": "easyuse_anima/aio/generation_settings.py"
       },
       {
+        "from": "easyuse_anima/aio/moss_encoding.py",
+        "to": "easyuse_anima/prompt/artist_mix_config.py"
+      },
+      {
         "from": "easyuse_anima/aio/moss_features.py",
         "to": "easyuse_anima/aio/prompt_enhancement.py"
       },
@@ -52506,6 +52622,10 @@
       {
         "from": "easyuse_anima/aio/moss_features.py",
         "to": "easyuse_anima/infrastructure/comfy/wiring.py"
+      },
+      {
+        "from": "easyuse_anima/aio/moss_features.py",
+        "to": "easyuse_anima/prompt/artist_mix_config.py"
       },
       {
         "from": "easyuse_anima/aio/moss_features.py",
@@ -56544,121 +56664,121 @@
         "functions": [
           {
             "async": false,
-            "end_line": 25,
+            "end_line": 26,
             "kind": "function",
-            "line": 22,
+            "line": 23,
             "loc": 4,
             "qualified_name": "_missing_host_helper"
           },
           {
             "async": false,
-            "end_line": 33,
+            "end_line": 34,
             "kind": "function",
-            "line": 28,
+            "line": 29,
             "loc": 6,
             "qualified_name": "_encode_with_comfy_clip"
           },
           {
             "async": false,
-            "end_line": 50,
+            "end_line": 51,
             "kind": "function",
-            "line": 36,
+            "line": 37,
             "loc": 15,
             "qualified_name": "visual_sockets"
           },
           {
             "async": false,
-            "end_line": 62,
+            "end_line": 63,
             "kind": "function",
-            "line": 53,
+            "line": 54,
             "loc": 10,
             "qualified_name": "visual_input"
           },
           {
             "async": false,
-            "end_line": 70,
+            "end_line": 71,
             "kind": "function",
-            "line": 65,
+            "line": 66,
             "loc": 6,
             "qualified_name": "_reference_rgb"
           },
           {
             "async": false,
-            "end_line": 117,
+            "end_line": 118,
             "kind": "function",
-            "line": 73,
+            "line": 74,
             "loc": 45,
             "qualified_name": "krea_reference_context"
           },
           {
             "async": false,
-            "end_line": 133,
+            "end_line": 134,
             "kind": "function",
-            "line": 120,
+            "line": 121,
             "loc": 14,
             "qualified_name": "moss_lineart_pair"
           },
           {
             "async": false,
-            "end_line": 169,
+            "end_line": 170,
             "kind": "function",
-            "line": 136,
+            "line": 137,
             "loc": 34,
             "qualified_name": "validate_visual_connections"
           },
           {
             "async": false,
-            "end_line": 192,
+            "end_line": 193,
             "kind": "function",
-            "line": 172,
+            "line": 173,
             "loc": 21,
             "qualified_name": "validate_visual_input"
           },
           {
             "async": false,
-            "end_line": 199,
+            "end_line": 200,
             "kind": "function",
-            "line": 195,
+            "line": 196,
             "loc": 5,
             "qualified_name": "artist_encoding_options"
           },
           {
             "async": false,
-            "end_line": 230,
+            "end_line": 240,
             "kind": "function",
-            "line": 202,
-            "loc": 29,
+            "line": 203,
+            "loc": 38,
             "qualified_name": "encode_generation_pair"
           },
           {
             "async": false,
-            "end_line": 240,
+            "end_line": 250,
             "kind": "function",
-            "line": 233,
+            "line": 243,
             "loc": 8,
             "qualified_name": "_aio_prompt_data_fields_for_usdu"
           },
           {
             "async": false,
-            "end_line": 274,
+            "end_line": 284,
             "kind": "function",
-            "line": 243,
+            "line": 253,
             "loc": 32,
             "qualified_name": "_aio_usdu_prompt_without_general"
           },
           {
             "async": false,
-            "end_line": 328,
+            "end_line": 338,
             "kind": "function",
-            "line": 277,
+            "line": 287,
             "loc": 52,
             "qualified_name": "_aio_usdu_conditioning"
           }
         ],
         "is_package": false,
-        "loc": 331,
+        "loc": 341,
         "module": "easyuse_anima.aio.conditioning",
-        "normalized_git_blob_sha1": "6006fd571dbc23638f283faed4c0742c0b6cccc4",
+        "normalized_git_blob_sha1": "4ae9272c7bd9d3debe06c51c1f3cfc0731215ede",
         "path": "easyuse_anima/aio/conditioning.py",
         "top_level": {
           "class_count": 0,
@@ -59381,33 +59501,33 @@
           },
           {
             "async": false,
-            "end_line": 840,
+            "end_line": 850,
             "kind": "function",
             "line": 493,
-            "loc": 348,
+            "loc": 358,
             "qualified_name": "_run_aio_generation_pipeline"
           },
           {
             "async": false,
-            "end_line": 589,
+            "end_line": 591,
             "kind": "function",
-            "line": 586,
+            "line": 588,
             "loc": 4,
             "qualified_name": "_run_aio_generation_pipeline.encode_image"
           },
           {
             "async": false,
-            "end_line": 638,
+            "end_line": 640,
             "kind": "function",
-            "line": 620,
+            "line": 622,
             "loc": 19,
             "qualified_name": "_run_aio_generation_pipeline.variants_for"
           }
         ],
         "is_package": false,
-        "loc": 843,
+        "loc": 853,
         "module": "easyuse_anima.aio.legacy_generation",
-        "normalized_git_blob_sha1": "b1610bfe36a5d40f63febf402f3b0a945c9ca29d",
+        "normalized_git_blob_sha1": "d4c9450b0c00fdf634d4e5c99a3c3efb556f2f77",
         "path": "easyuse_anima/aio/legacy_generation.py",
         "top_level": {
           "class_count": 0,
@@ -59765,97 +59885,97 @@
         "functions": [
           {
             "async": false,
-            "end_line": 32,
+            "end_line": 38,
             "kind": "function",
-            "line": 24,
-            "loc": 9,
+            "line": 25,
+            "loc": 14,
             "qualified_name": "active_moss_encoding"
           },
           {
             "async": false,
-            "end_line": 54,
+            "end_line": 60,
             "kind": "function",
-            "line": 35,
+            "line": 41,
             "loc": 20,
             "qualified_name": "_alternatives"
           },
           {
             "async": false,
-            "end_line": 71,
+            "end_line": 77,
             "kind": "function",
-            "line": 57,
+            "line": 63,
             "loc": 15,
             "qualified_name": "_strip_weights"
           },
           {
             "async": false,
-            "end_line": 97,
+            "end_line": 103,
             "kind": "function",
-            "line": 74,
+            "line": 80,
             "loc": 24,
             "qualified_name": "_token_effects"
           },
           {
             "async": false,
-            "end_line": 121,
+            "end_line": 127,
             "kind": "function",
-            "line": 100,
+            "line": 106,
             "loc": 22,
             "qualified_name": "_encode_layers"
           },
           {
             "async": false,
-            "end_line": 176,
+            "end_line": 182,
             "kind": "function",
-            "line": 132,
+            "line": 138,
             "loc": 45,
             "qualified_name": "_combine"
           },
           {
             "async": false,
-            "end_line": 204,
+            "end_line": 217,
             "kind": "method",
-            "line": 185,
-            "loc": 20,
+            "line": 191,
+            "loc": 27,
             "qualified_name": "MossPositiveCLIP.tokenize"
           },
           {
             "async": false,
-            "end_line": 211,
+            "end_line": 224,
             "kind": "method",
-            "line": 206,
+            "line": 219,
             "loc": 6,
             "qualified_name": "MossPositiveCLIP.encode_from_tokens_scheduled"
           },
           {
             "async": false,
-            "end_line": 238,
+            "end_line": 251,
             "kind": "function",
-            "line": 214,
+            "line": 227,
             "loc": 25,
             "qualified_name": "_scale_moss_values"
           },
           {
             "async": false,
-            "end_line": 235,
+            "end_line": 248,
             "kind": "function",
-            "line": 226,
+            "line": 239,
             "loc": 10,
             "qualified_name": "_scale_moss_values.attention"
           },
           {
             "async": false,
-            "end_line": 252,
+            "end_line": 265,
             "kind": "function",
-            "line": 241,
+            "line": 254,
             "loc": 12,
             "qualified_name": "moss_weight_model"
           }
         ],
         "is_package": false,
-        "loc": 252,
+        "loc": 265,
         "module": "easyuse_anima.aio.moss_encoding",
-        "normalized_git_blob_sha1": "ffdbc761c70ad86394f1200c3fbc13037ec37aae",
+        "normalized_git_blob_sha1": "3aabbd1acf9f37a9e7311b188aa54e7e576b4173",
         "path": "easyuse_anima/aio/moss_encoding.py",
         "top_level": {
           "class_count": 2,
@@ -59867,93 +59987,101 @@
         "functions": [
           {
             "async": false,
-            "end_line": 47,
+            "end_line": 48,
             "kind": "function",
-            "line": 39,
+            "line": 40,
             "loc": 9,
             "qualified_name": "_merge"
           },
           {
             "async": false,
-            "end_line": 60,
+            "end_line": 61,
             "kind": "function",
-            "line": 50,
+            "line": 51,
             "loc": 11,
             "qualified_name": "_number"
           },
           {
             "async": false,
-            "end_line": 89,
+            "end_line": 90,
             "kind": "function",
-            "line": 63,
+            "line": 64,
             "loc": 27,
             "qualified_name": "normalize_moss_settings"
           },
           {
             "async": false,
-            "end_line": 94,
+            "end_line": 95,
             "kind": "function",
-            "line": 92,
+            "line": 93,
             "loc": 3,
             "qualified_name": "moss_settings"
           },
           {
             "async": false,
-            "end_line": 103,
+            "end_line": 104,
             "kind": "function",
-            "line": 97,
+            "line": 98,
             "loc": 7,
             "qualified_name": "moss_slg_settings"
           },
           {
             "async": false,
-            "end_line": 125,
+            "end_line": 126,
             "kind": "function",
-            "line": 106,
+            "line": 107,
             "loc": 20,
             "qualified_name": "moss_feature_provider"
           },
           {
             "async": false,
-            "end_line": 148,
+            "end_line": 149,
             "kind": "function",
-            "line": 128,
+            "line": 129,
             "loc": 21,
             "qualified_name": "apply_moss_slg"
           },
           {
             "async": false,
-            "end_line": 172,
+            "end_line": 173,
             "kind": "function",
-            "line": 151,
+            "line": 152,
             "loc": 22,
             "qualified_name": "_layout_object"
           },
           {
             "async": false,
-            "end_line": 191,
+            "end_line": 192,
             "kind": "function",
-            "line": 175,
+            "line": 176,
             "loc": 17,
             "qualified_name": "validate_moss_prompt"
           },
           {
             "async": false,
-            "end_line": 217,
+            "end_line": 199,
             "kind": "function",
-            "line": 194,
-            "loc": 24,
+            "line": 195,
+            "loc": 5,
+            "qualified_name": "validate_moss_turbo"
+          },
+          {
+            "async": false,
+            "end_line": 227,
+            "kind": "function",
+            "line": 202,
+            "loc": 26,
             "qualified_name": "prepare_moss_input"
           }
         ],
         "is_package": false,
-        "loc": 220,
+        "loc": 230,
         "module": "easyuse_anima.aio.moss_features",
-        "normalized_git_blob_sha1": "2aaf5470290e5952fdcf8ceb487e5cdb3f1ee5d8",
+        "normalized_git_blob_sha1": "2ef8fe5fd89160bd654b34b98d16435be9c6de39",
         "path": "easyuse_anima/aio/moss_features.py",
         "top_level": {
           "class_count": 0,
-          "function_count": 10,
+          "function_count": 11,
           "global_count": 3
         }
       },
@@ -70785,37 +70913,45 @@
           },
           {
             "async": false,
-            "end_line": 294,
+            "end_line": 290,
             "kind": "function",
             "line": 283,
-            "loc": 12,
+            "loc": 8,
+            "qualified_name": "effective_artist_mode"
+          },
+          {
+            "async": false,
+            "end_line": 308,
+            "kind": "function",
+            "line": 293,
+            "loc": 16,
             "qualified_name": "_inline_artist_prompt"
           },
           {
             "async": false,
-            "end_line": 338,
+            "end_line": 352,
             "kind": "function",
-            "line": 297,
+            "line": 311,
             "loc": 42,
             "qualified_name": "_artist_variant_prompt_from_prompt_data"
           },
           {
             "async": false,
-            "end_line": 480,
+            "end_line": 494,
             "kind": "function",
-            "line": 341,
+            "line": 355,
             "loc": 140,
             "qualified_name": "_prompt_data_artist_mix_config"
           }
         ],
         "is_package": false,
-        "loc": 483,
+        "loc": 497,
         "module": "easyuse_anima.prompt.artist_mix_config",
-        "normalized_git_blob_sha1": "6308f9675531eef3ae5aececf5829320617b7e19",
+        "normalized_git_blob_sha1": "144834786bc3814563d45e98f4c1aa6c26d49f9b",
         "path": "easyuse_anima/prompt/artist_mix_config.py",
         "top_level": {
           "class_count": 0,
-          "function_count": 17,
+          "function_count": 18,
           "global_count": 47
         }
       },
@@ -74579,7 +74715,7 @@
         "conditional": false,
         "imported": "torch.nn.functional",
         "kind": "static_import",
-        "line": 75,
+        "line": 76,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/conditioning.py"
@@ -74590,7 +74726,7 @@
         "conditional": false,
         "imported": "comfy.text_encoders.krea2:KREA2_TEMPLATE",
         "kind": "static_from",
-        "line": 76,
+        "line": 77,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/conditioning.py"
@@ -74601,7 +74737,7 @@
         "conditional": false,
         "imported": "comfy.text_encoders.qwen_vl:smart_resize",
         "kind": "static_from",
-        "line": 77,
+        "line": 78,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/conditioning.py"
@@ -74612,7 +74748,7 @@
         "conditional": false,
         "imported": "comfy_extras.nodes_moss_image:TextEncodeMOSSImageEdit",
         "kind": "static_from",
-        "line": 122,
+        "line": 123,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/conditioning.py"
@@ -74622,7 +74758,7 @@
           {
             "branch": "body",
             "kind": "if",
-            "line": 222,
+            "line": 232,
             "type_checking": false
           }
         ],
@@ -74630,7 +74766,7 @@
         "conditional": true,
         "imported": "comfy_extras.nodes_moss_image:MOSSImageControl",
         "kind": "static_from",
-        "line": 224,
+        "line": 234,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/conditioning.py"
@@ -76640,7 +76776,7 @@
         "conditional": false,
         "imported": "torch",
         "kind": "static_import",
-        "line": 133,
+        "line": 139,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/moss_encoding.py"
@@ -76650,7 +76786,7 @@
           {
             "branch": "body",
             "kind": "if",
-            "line": 140,
+            "line": 146,
             "type_checking": false
           }
         ],
@@ -76658,7 +76794,7 @@
         "conditional": true,
         "imported": "comfy.conds:CONDRegular",
         "kind": "static_from",
-        "line": 141,
+        "line": 147,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/moss_encoding.py"
@@ -76669,7 +76805,7 @@
         "conditional": false,
         "imported": "comfy.patcher_extension:WrappersMP",
         "kind": "static_from",
-        "line": 245,
+        "line": 258,
         "optional": false,
         "role": "ordinary",
         "source": "easyuse_anima/aio/moss_encoding.py"
@@ -89061,7 +89197,7 @@
         "column": 10,
         "context": "assign:_PHRASE",
         "kind": "import_time_call",
-        "line": 20,
+        "line": 21,
         "module": "easyuse_anima/aio/moss_encoding.py",
         "scope": "<module>"
       },
@@ -89070,7 +89206,7 @@
         "column": 16,
         "context": "assign:_ALTERNATIVES",
         "kind": "import_time_call",
-        "line": 21,
+        "line": 22,
         "module": "easyuse_anima/aio/moss_encoding.py",
         "scope": "<module>"
       },
@@ -91216,7 +91352,7 @@
       },
       {
         "kind": "dict",
-        "line": 19,
+        "line": 20,
         "module": "easyuse_anima/aio/moss_features.py",
         "name": "MOSS_FEATURE_DEFAULTS"
       },

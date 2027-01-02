@@ -40,8 +40,7 @@ export function aioCreateMossSettingsSection(dependencies, settings) {
     return selectInput(options, current);
   };
   const slgMode = control(section, "slg.mode", "moss.slg.mode",
-    modeSelect(bank.slg.mode, "moss.slg", ["off", "uncond", "standard"]), "moss.slg.hint");
-  const slgHint = note(section, "moss.slg.hint");
+    modeSelect(bank.slg.mode, "moss.slg", ["off", "uncond", "standard"]));
   const slgDetails = details(section, "moss.slg.advanced");
   const layers = control(slgDetails, "slg.layers", "moss.slg.layers", textInput(bank.slg.layers));
   const scale = control(slgDetails, "slg.scale", "moss.slg.scale", numberInput(bank.slg.scale, "0.1"));
@@ -61,7 +60,6 @@ export function aioCreateMossSettingsSection(dependencies, settings) {
   const promptMode = control(section, "prompt.mode", "moss.prompt.mode",
     modeSelect(bank.prompt.mode, "moss.prompt", ["original", "enhance", "layout"]));
   const enhance = document.createElement("div");
-  note(enhance, "moss.prompt.cost");
   const promptDetails = details(enhance, "moss.prompt.advanced");
   const promptInputs = {};
   for (const [name, step] of [
@@ -91,7 +89,6 @@ export function aioCreateMossSettingsSection(dependencies, settings) {
   section.append(enhance, layout);
 
   const refresh = () => {
-    slgHint.hidden = slgMode.value === "off";
     slgDetails.hidden = slgMode.value === "off";
     enhance.hidden = promptMode.value !== "enhance";
     layout.hidden = promptMode.value !== "layout";
@@ -104,7 +101,7 @@ export function aioCreateMossSettingsSection(dependencies, settings) {
 
   return {
     element: section,
-    promptMode, enhance, layout,
+    promptMode, enhance, layout, slgMode, slgStages: stages,
     apply(next) {
       const selected = mergeDefaults(bank, next.model_settings?.moss_image || {});
       Object.assign(selected.slg, {

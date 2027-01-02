@@ -22,6 +22,44 @@ from tests.comfy_host_fakes import patch_comfy_helper
 
 
 class ReferenceConditioningTests(unittest.TestCase):
+    def test_moss_inline_caption_preserves_style_and_turbo_suffix(self):
+        data = {"artist": {"handling": "separate", "positive_prompt_without_artist": "blue scarf",
+                           "positive_prompt": "cel shading"}}
+        encode = Mock()
+        conditioning.encode_generation_pair(
+            "clip", "vae", data, "blue scarf", ("blue scarf, (fog:-1)", "", "(fog:-1)"),
+            {"model_family": "moss_image", "artist_mix": {"mode": "off"}}, None, None, encode, Mock(),
+        )
+        text = encode.call_args_list[0].args[1]
+        for part in ("blue scarf", "cel shading", "(fog:-1)"):
+            self.assertEqual(text.count(part), 1)
+        literal = 'A sign reads "red,  blue"\n#2'
+        conditioning.encode_generation_pair(
+            "clip", "vae", {}, literal, (literal + ", (fog:-1)", "", "(fog:-1)"),
+            {"model_family": "moss_image", "artist_mix": {"mode": "off"}}, None, None, encode, Mock(),
+        )
+        self.assertEqual(encode.call_args_list[2].args[1], literal + ", (fog:-1)")
+
+    def test_caption_references_restore_separated_styles_once_and_keep_literal_text(self):
+        data = {"artist": {"handling": "separate", "positive_prompt_without_artist": "blue scarf",
+                           "positive_prompt": "cel shading"}}
+        for family, kind, fn in (("krea2", "krea2_context", "krea_reference_context"),
+                                 ("moss_image", "moss_lineart", "moss_lineart_pair")):
+            for mode in ("off", "prompt", "prompt_data"):
+                settings = {"model_family": family, "artist_mix": {"mode": mode}}
+                for caption in ("blue scarf", 'A sign reads "red,  blue"\n#2'):
+                    with self.subTest(kind=kind, mode=mode, caption=caption), patch.object(conditioning, fn) as enc:
+                        conditioning.encode_generation_pair(
+                            "clip", "vae", data, caption, (caption, "", ""), settings,
+                            None, (kind, object()), Mock(), Mock(),
+                        )
+                        text = enc.call_args.args[1 if family == "krea2" else 2]
+                        if caption == "blue scarf":
+                            self.assertEqual(text.count("cel shading"), 1)
+                            self.assertIn(caption, text)
+                        else:
+                            self.assertEqual(text, caption)
+
     def test_visual_inputs_are_optional_and_specific_to_each_generator(self):
         from easyuse_anima.nodes.aio_nodes import (
             EasyUseAnimaAIOGenerator, EasyUseKrea2AIOGenerator, EasyUseMossAIOGenerator,
@@ -431,6 +469,24 @@ class MossStandaloneTests(unittest.TestCase):
 
 
 class MossEncodingTests(unittest.TestCase):
+    def test_native_negpip_keeps_token_weights_for_both_layer_modes(self):
+        class NativeQwen(FakeQwen):
+            def encode_from_tokens_scheduled(self, tokens):
+                frames = super().encode_from_tokens_scheduled(tokens)
+                for _, meta in frames:
+                    meta["ppm_weights"] = [w for _, w in tokens["qwen35_9b"][0]]
+                return frames
+
+        clip = NativeQwen()
+        clip.patcher.model_options = {"ppm_negpip": True}
+        clip.tokenize = lambda _: {"qwen35_9b": [[(1, 1.), (2, -1.2)]]}
+        for layer in ("l32", "l32_1_23"):
+            frames = _encode_moss(clip, _moss_options(layer), "test")
+            self.assertEqual(frames[0][1]["ppm_weights"], [1., -1.2])
+        self.assertEqual(clip.calls, [[32], [31, 32]])
+        with self.assertRaisesRegex(ValueError, "plain"):
+            _encode_moss(clip, _moss_options(weight=True), "test")
+
     def test_l32_reads_once_normalizes_last_delta_and_restores_shared_encoder(self):
         clip = FakeQwen()
         for i, (mode, value) in enumerate([("l32", 64.), ("l32_1_23", 64.46)]):
@@ -561,16 +617,24 @@ class MossEncodingTests(unittest.TestCase):
         self.assertNotEqual(cache_key(), base)
         self.assertEqual(active().layer, "l32")
         settings["negpip"]["mode"] = "turbo"
+        self.assertEqual(active().layer, "l32")
+        encoding["prompt_weight"] = True
         with self.assertRaisesRegex(ValueError, "NegPip"):
             active()
         settings["negpip"]["mode"] = "off"
-        encoding["prompt_weight"] = True
         weighted = cache_key()
         encoding["strength"] = 1.0
         self.assertNotEqual(cache_key(), weighted)
-        settings["artist_mix"]["mode"] = "average"
+        for mode in ("prompt", "exact", "composite_exact", "late_exact", "prompt_data"):
+            settings["artist_mix"]["mode"] = mode
+            self.assertTrue(active().prompt_weight)
+        inherited = {"artist_mix": {"mode": "average", "enabled": True}}
         with self.assertRaisesRegex(ValueError, "Artist Mix"):
-            active()
+            moss.active_moss_encoding(AIOGenerationConfig.from_dict(settings), inherited)
+        for mode in ("average", "delta_rms", "clustered", "hybrid", "scheduled_average", "average_late_exact"):
+            settings["artist_mix"]["mode"] = mode
+            with self.assertRaisesRegex(ValueError, "Artist Mix"):
+                active()
         for name in ("anima", "krea2"):
             settings["model_family"] = name
             self.assertIsNone(active())
