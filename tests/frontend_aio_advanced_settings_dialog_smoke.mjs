@@ -1577,32 +1577,43 @@ for (const ppmNegPip of [true, false]) {
     c.emit("change");
   };
   change(layer, "l32");
-  assert.equal(neg.disabled, true);
+  assert.equal(neg.disabled, !ppmNegPip);
   fixture.resolveLoads();
   await flushPromises();
-  assert.equal(neg.disabled, true, "Late capability discovery must not override L32");
+  assert.equal(neg.disabled, !ppmNegPip, "L32 preserves the native provider's token weights");
   change(weight, true);
   change(layer, "off");
   assert.equal(neg.disabled, true, "Weight still blocks NegPip");
   assert.equal(option(artist, "average").disabled, true);
   assert.equal(option(artist, "prompt").disabled, false);
+  for (const value of ["exact", "composite_exact", "late_exact", "prompt_data"]) {
+    assert.equal(option(artist, value).disabled, false);
+    change(artist, value);
+    assert.ok(!weight.disabled && !action(dialog, "button.apply").disabled);
+  }
+  change(artist, "off");
   change(weight, false);
   assert.equal(option(artist, "average").disabled, false);
   assert.equal(strength.disabled, true);
   assert.equal(neg.disabled, !ppmNegPip, "Release the last blocker while respecting dependencies");
   if (ppmNegPip) {
     change(neg, "on");
-    assert.ok(layer.disabled && weight.disabled && option(mode, "layout").disabled);
+    assert.ok(!layer.disabled && weight.disabled && !option(mode, "layout").disabled);
+    change(layer, "l32_1_23");
+    change(mode, "layout");
+    assert.ok(!neg.disabled && !action(dialog, "button.apply").disabled);
+    change(mode, "original");
     change(neg, "off");
     assert.ok(!layer.disabled && !weight.disabled && !option(mode, "layout").disabled);
   }
   change(artist, "average");
   assert.ok(weight.disabled && mode.disabled);
   change(artist, "prompt");
-  assert.ok(!weight.disabled && mode.disabled);
+  assert.ok(!weight.disabled && !mode.disabled);
   change(artist, "off");
   change(mode, "layout");
-  assert.ok(artist.disabled && neg.disabled);
+  assert.ok(!artist.disabled && option(artist, "average").disabled && !option(artist, "prompt").disabled);
+  assert.equal(neg.disabled, !ppmNegPip);
   change(mode, "original");
   assert.equal(artist.disabled, false);
   assert.equal(neg.disabled, !ppmNegPip);
@@ -1612,7 +1623,7 @@ for (const ppmNegPip of [true, false]) {
   settings.negpip.mode = "turbo";
   const fixture = createFixture({ settings });
   const boxes = { name: "regions", value: '[{"id":"m1","type":"character"}]' };
-  const fields = { name: "advanced_fields", value: '[{"targets":["m1"],"text":"Blue"}]' };
+  const fields = { name: "advanced_fields", value: '[{"targets":["m1"],"text":"Blue"},{"pane":"negative","targets":["scene"],"text":"fog"}]' };
   const studio = { type: "EasyUseMossPromptStudioAdvanced", widgets: [boxes, fields] };
   const input = { inputs: [{ name: "EASYUSE_ANIMA_PROMPT_DATA" }], getInputNode: () => studio };
   fixture.node.inputs = [{ name: "easy_use_anima_input" }];
@@ -1624,12 +1635,33 @@ for (const ppmNegPip of [true, false]) {
   const turbo = neg.options.find(o => o.value === "turbo");
   const apply = action(dialog, "button.apply");
   assert.ok(turbo.disabled && !neg.disabled && apply.disabled);
+  fields.value = '[{"targets":["m1"],"text":"Blue"},{"pane":"negative","targets":["scene"],"text":"fog","enabled":false}]';
+  neg.emit("change");
+  assert.ok(!turbo.disabled && !apply.disabled, "No negative suffix to append");
+  fields.value = '[{"targets":["m1"],"text":"Blue"},{"pane":"negative","targets":["scene"],"text":"fog"}]';
   neg.value = "on";
   neg.emit("change");
   assert.equal(apply.disabled, false);
   fields.value = '[{"targets":["scene"],"text":"Blue"}]';
   neg.emit("change");
   assert.equal(turbo.disabled, false, "An empty box does not produce a layout");
+  const layout = JSON.stringify({ summary: { caption: "snow" }, items: [] });
+  boxes.value = "[]";
+  fields.value = JSON.stringify([{ pane: "positive", targets: ["scene"], text: layout },
+    { pane: "negative", targets: ["scene"], text: "fog" }]);
+  neg.emit("change");
+  assert.equal(turbo.disabled, true, "A pasted layout also needs to stay valid JSON");
+  studio.type = "EasyUseMossPromptStudio";
+  studio.widgets = [boxes, { name: "prompt", value: layout }, { name: "negative_prompt", value: "fog" }];
+  neg.emit("change");
+  assert.equal(turbo.disabled, true);
+  studio.widgets[2].value = "# note only";
+  neg.emit("change");
+  assert.equal(turbo.disabled, false);
+  studio.widgets[2].value = "fog";
+  studio.inputs = [{ name: "negative_prompt", link: 3 }];
+  neg.emit("change");
+  assert.equal(turbo.disabled, false, "A linked negative overrides stale widget text");
 }
 console.log("AiO Advanced settings dialog smoke passed.");
 
@@ -1737,8 +1769,7 @@ const compileProviders = [
   const dialog = fixture.dialogs[0];
   const dave = subsectionByHeading(dialog.body, "DAVE (MOSS)");
   const torch = subsectionByHeading(dialog.body, "Block Compile");
-  const runtimeNote = find(torch, (element) => element.getAttribute?.("data-compile-runtime-note") === "true");
-  assert.equal(runtimeNote?.textContent, "text:info.mossCompileRuntime");
+  assert.equal(controlIn(torch, "Use Torch compile").getAttribute("data-eua-advice"), null);
   assert.equal(controlIn(dave, "Use DAVE").disabled, false);
   assert.equal(controlIn(dave, "Mask").value, "auto");
   assert.equal(controlIn(dave, "DAVE tau").value, "0.06");
@@ -1845,7 +1876,22 @@ for (const family of ["anima", "krea2"]) {
   input("prompt.mode").value = "enhance";
   input("prompt.mode").emit("change");
   assert.equal(input("prompt.max_length").parentElement.parentElement.parentElement.hidden, false);
-  assert.ok(findByText(dialog.body, "text:moss.prompt.cost"));
+  assert.equal(findByText(dialog.body, "text:moss.prompt.cost"), null);
+  assert.equal(input("prompt.mode").getAttribute("data-eua-advice"), "text:moss.prompt.cost");
+  assert.ok(!input("prompt.mode").disabled && !action(dialog, "button.apply").disabled);
+  input("slg.mode").value = "standard";
+  input("slg.mode").emit("change");
+  assert.equal(input("slg.mode").getAttribute("data-eua-advice"), "text:moss.slg.hint");
+  const firstPass = input("slg.stage_scope.first_pass");
+  firstPass.checked = false;
+  firstPass.emit("change");
+  assert.equal(input("slg.mode").getAttribute("data-eua-advice"), null);
+  firstPass.checked = true;
+  firstPass.emit("change");
+  assert.equal(input("slg.mode").getAttribute("data-eua-advice"), "text:moss.slg.hint");
+  input("slg.mode").value = "off";
+  input("slg.mode").emit("change");
+  assert.equal(input("slg.mode").getAttribute("data-eua-advice"), null);
   input("prompt.max_length").value = "768";
   input("prompt.temperature").value = "0.8";
   input("prompt.top_k").value = "0";

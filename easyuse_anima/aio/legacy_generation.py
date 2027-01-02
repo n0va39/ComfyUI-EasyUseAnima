@@ -99,7 +99,7 @@ from .model_profiles import (
     validate_aio_model_settings,
 )
 from .moss_encoding import active_moss_encoding, moss_weight_model
-from .moss_features import prepare_moss_input
+from .moss_features import prepare_moss_input, validate_moss_turbo
 from .negpip import (
     _aio_negpip_execution_prompts,
     _aio_negpip_metadata,
@@ -509,8 +509,8 @@ def _run_aio_generation_pipeline(
     validate_aio_model_resources(family, context)
     generation_config, prepared_aio_hook = _aio_generation_config_from_dict(settings), prepare_aio_hook(aio_hook)
     validate_visual_connections(settings, context, prepared_aio_hook, visual, edit)
-    moss = active_moss_encoding(generation_config) if family == "moss_image" else None
     prompt_data, effective_lora_stack = _prepare_aio_prompt_loras(context["prompt_data"], lora_stack, normalize_prompt_data=_normalize_prompt_data)
+    moss = active_moss_encoding(generation_config, prompt_data) if family == "moss_image" else None
     if prompt_data.get("regional") and family != "anima":
         raise ValueError("Regional Studio requires AiO Generator (Anima).")
     prompt_data, moss_prompt_metadata = prepare_moss_input(prompt_data, settings)
@@ -559,6 +559,9 @@ def _run_aio_generation_pipeline(
         prepared_aio_hook or will_run_highres or will_run_detailer or will_run_usdu
     )
     negpip_mode = _aio_negpip_mode(settings.get("negpip"))
+    execution_prompts = _aio_negpip_execution_prompts(positive_prompt, negative_prompt, negpip_mode)
+    if family == "moss_image":
+        validate_moss_turbo(prompt_data, positive_prompt, negative_prompt, execution_prompts[2])
     if image_only:
         # Saving and image-only stages need no diffusion or text models.
         base_model = model_with_lora = model_lineage_base = None
@@ -571,7 +574,6 @@ def _run_aio_generation_pipeline(
         model_lineage_base = model_with_lora
         try:
             model_lineage_base, clip = apply_aio_negpip(model_with_lora, clip, negpip_mode)
-            execution_prompts = _aio_negpip_execution_prompts(positive_prompt, negative_prompt, negpip_mode)
             model_lineage_base = moss_weight_model(model_lineage_base, moss)
             positive, negative = encode_generation_pair(
                 clip, vae, prompt_data, positive_prompt, execution_prompts, settings, moss, visual,
@@ -821,6 +823,14 @@ def _run_aio_generation_pipeline(
                 add_preview=preview_collector.add,
             )
             generation_request = hook_run.run_stage(postprocess_stage, generation_request, generation_state, {})
+    except TypeError as exc:
+        if (family == "moss_image" and negpip_mode != "off" and "attention" in str(exc)
+                and str(exc).endswith("got multiple values for keyword argument 'mask'")):
+            raise RuntimeError(
+                "[EasyUseAnima] MOSS NegPip received two attention masks. Update ComfyUI-ppm "
+                "(1.1.27 tested) and restart ComfyUI, or disable NegPip. L32 can stay enabled."
+            ) from exc
+        raise
     finally:
         model_registry.close()
     save_output_stage = AIOSaveOutputStage(

@@ -280,18 +280,32 @@ def _prompt_data_artist_base_prompt(data: PromptDataRead, positive_prompt: str) 
     return str(positive_prompt or "")
 
 
-def _inline_artist_prompt(data: PromptDataRead, positive_prompt: str, suffix: str) -> str:
+def effective_artist_mode(mode: str, data: PromptDataRead) -> str:
+    """Resolve an inherited mode from the enabled upstream settings."""
+    if mode != ARTIST_MIX_MODE_FROM_PROMPT_DATA:
+        return mode
+    source = _prompt_data_nested(data, "artist_mix")
+    if not _as_bool(source.get("enabled"), False):
+        return ARTIST_MIX_MODE_OFF
+    return _normalize_artist_mix_mode(source.get("mode", ARTIST_MIX_MODE_PROMPT))
+
+
+def _inline_artist_prompt(data: PromptDataRead, positive_prompt: str, suffix: str, *, literal: bool = False) -> str:
     """Restore a separated V2 artist when a downstream node requests inline text."""
-    prompt = _join_prompt_tokens(positive_prompt, suffix)
     artist = _prompt_data_nested(data, "artist")
     if (
         artist.get("handling") == "separate"
         and positive_prompt == artist.get("positive_prompt_without_artist")
     ):
-        return _artist_variant_prompt_from_prompt_data(
-            data, prompt, str(artist.get("positive_prompt") or ""),
+        positive_prompt = _artist_variant_prompt_from_prompt_data(
+            data, positive_prompt if literal else _join_prompt_tokens(positive_prompt, suffix),
+            str(artist.get("positive_prompt") or ""),
         )
-    return prompt
+        if not literal:
+            return positive_prompt
+    if literal:
+        return ", ".join(filter(None, (positive_prompt, suffix)))
+    return _join_prompt_tokens(positive_prompt, suffix)
 
 
 def _artist_variant_prompt_from_prompt_data(

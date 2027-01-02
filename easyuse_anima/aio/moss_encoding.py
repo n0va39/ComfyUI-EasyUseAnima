@@ -13,6 +13,7 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
+from ..prompt.artist_mix_config import effective_artist_mode
 from .generation_settings import AIOGenerationConfig, MossEncodingConfig
 
 _VALUE_SCALE = "easyuse_moss_value_scale"
@@ -21,14 +22,19 @@ _PHRASE = re.compile(rf"(?<!\\)\(([^()]+?):({_NUMBER})\)")
 _ALTERNATIVES = re.compile(r'(?<!\\)\[([^\[\]{}"]*\|[^\[\]{}"]*)\]')
 
 
-def active_moss_encoding(config: AIOGenerationConfig) -> MossEncodingConfig | None:
+def active_moss_encoding(config: AIOGenerationConfig, prompt_data=None) -> MossEncodingConfig | None:
     options = config.moss_encoding
     if config.model_family != "moss_image" or (options.layer == "off" and not options.prompt_weight):
         return None
-    if config.negpip.mode != "off":
-        raise ValueError("[EasyUseAnima] Disable NegPip before enabling MOSS L32 or Prompt Weight.")
-    if options.prompt_weight and config.artist_mix.mode not in ("off", "prompt"):
-        raise ValueError("[EasyUseAnima] MOSS Prompt Weight requires Artist Mix Off or Prompt.")
+    if options.prompt_weight and config.negpip.mode != "off":
+        raise ValueError("[EasyUseAnima] NegPip and MOSS Prompt Weight both parse phrase weights. Choose one.")
+    # Exact branches retain their own token metadata. A tensor blend can pad or
+    # reorder tokens while copying just one branch's attention bias / value scales.
+    if options.prompt_weight and effective_artist_mode(config.artist_mix.mode, prompt_data or {}) not in (
+        "off", "prompt", "exact", "composite_exact", "late_exact",
+    ):
+        raise ValueError("[EasyUseAnima] MOSS Prompt Weight needs separate token weights per Artist Mix branch. "
+                         "Use Off, Prompt, Exact, Composite Exact or Late Exact.")
     return options
 
 
@@ -193,7 +199,14 @@ class MossPositiveCLIP:
             plain, spans = _strip_weights(variant, self.options.strength) if self.options.prompt_weight else (variant, [])
             tokens = self.clip.tokenize(plain)
             rows = tokens.get("qwen35_9b", ())
-            if len(rows) != 1 or not rows[0] or any(type(t[0]) is not int or t[1] != 1 for t in rows[0]):
+            # Native MOSS NegPip extracts weights into per-token metadata before
+            # Qwen runs. L32 changes only the layer axis, preserving that metadata.
+            native_weights = not self.options.prompt_weight and getattr(
+                getattr(self.clip, "patcher", None), "model_options", {},
+            ).get("ppm_negpip") is True
+            if len(rows) != 1 or not rows[0] or any(
+                type(t[0]) is not int or (not native_weights and t[1] != 1) for t in rows[0]
+            ):
                 raise ValueError("[EasyUseAnima] MOSS encoding requires one plain Qwen3.5 9B text sequence.")
             ids = [t[0] for t in rows[0]]
             if spans:

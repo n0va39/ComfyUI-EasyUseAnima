@@ -4,7 +4,7 @@
 
 **Studio → Easy Use Anima Input → AiO Generator** 순서로 연결하세요. Studio의 첫 출력 `EASYUSE_ANIMA_PROMPT_DATA`를 사용합니다. 세 모델 모두 Input을 함께 쓰고 생성 노드는 모델에 맞춰 고릅니다.
 
-회색 설정 위에 마우스를 올리면 현재 모델의 제한과 해제 조건이 표시됩니다. 충돌하는 설정을 바꾸면 같은 창에서 반대쪽도 갱신됩니다. 예를 들어 MOSS에서 NegPip을 쓰려면 L32와 문구 가중치를 모두 끄세요. 반대로 NegPip을 끄면 다른 제한이 없는 항목은 즉시 풀립니다. MOSS Studio를 연결한 경우 PE와 박스는 Studio에서 설정합니다.
+회색 설정에 마우스를 올리면 제한과 해제 조건이 표시됩니다. 충돌하는 설정을 바꾸면 같은 창에서 반대쪽도 갱신됩니다. 선택 가능한 항목에 표시되는 성능·적용 범위 안내는 실행을 막지 않습니다. MOSS Studio를 연결한 경우 PE와 박스는 Studio에서 설정합니다.
 
 | Studio | Input의 `clip_type` | 생성 노드 | 예제 |
 | --- | --- | --- | --- |
@@ -74,8 +74,9 @@ diffusion model, Qwen3.5 9B text encoder, CLIP type `moss_image`, FLUX.2 VAE를
 두 번째 문장에는 −1의 어텐션 편향을 더합니다. 여러 묶음은 같은 순번끼리 조합하며
 짧은 묶음은 반복합니다. 선택지가 많을수록 토큰 수와 메모리 사용량이 늘어납니다.
 
-L32 또는 문구 가중치를 쓸 때는 NegPip을 끄세요. 문구 가중치를 쓸 때는
-Artist Mix를 `off` 또는 `prompt`로 설정하세요. 혼합 뒤에는 토큰 위치가 달라질 수 있습니다.
+L32는 일반 NegPip이나 Turbo와 함께 쓸 수 있습니다. 문구 가중치와 NegPip은 같은 가중치 문법을 처리하므로 하나만 켜세요.
+문구 가중치는 Artist Mix의 `off`, `prompt`, `exact`, `composite_exact`, `late_exact`와 함께 쓸 수 있습니다.
+여러 문장의 토큰을 합치는 모드는 가중치 위치가 달라질 수 있어 제한합니다. `prompt_data`는 실제 입력에서 물려받은 모드로 판정합니다.
 Highres·Detailer·USDU는 전달된 컨디셔닝을 사용합니다. USDU의 일반 프롬프트 제외
 모드에서 다시 인코딩할 때도 긍정 문장에만 설정을 적용합니다.
 
@@ -96,8 +97,9 @@ SLG off와 원문 사용이므로 기존 워크플로우의 입력을 자동으�
 - **Layout JSON**: 공식 `summary`/`items` 구조를 붙여 넣습니다. 빈칸이면 입력 prompt의
   JSON을 사용합니다. 기존 `MOSSImageLayoutPrompt` 노드의 문자열 출력도 이용할 수 있습니다.
   박스 좌표는 생성 캔버스 중심 기준 픽셀이므로 작성한 레이아웃과 최초 생성 해상도를 맞추세요.
-  원문 모드에 직접 입력한 Layout JSON도 보존합니다. Layout은 NegPip off,
-  Layout·확장 모드는 Artist Mix off가 필요하며 충돌 시 값 변경 없이 안내합니다.
+  원문 모드에 직접 입력한 Layout JSON도 보존합니다. 일반 NegPip은 사용할 수 있습니다.
+  Turbo는 네거티브 문장을 JSON 뒤에 붙이므로 레이아웃을 사용할 때는 네거티브를 비워야 합니다.
+  Layout과 확장은 한 문장을 사용하므로 Artist Mix를 `off` 또는 `prompt`로 설정하세요.
 
 MOSS 자연어의 개행·인용문과 JSON은 Anima 태그 정리로 재작성하지 않습니다.
 모델의 공식 긴 프롬프트 지원은 최대 4K 토큰이며, 확장 노드의 출력 길이 상한과는 다릅니다.
@@ -146,6 +148,11 @@ Inductor 컴파일에 실패한 사례가 있습니다. 설치 가능 여부와 
 새 DAVE 기본값은 auto 마스크·strength 0.3·tau 0.06이며 기존 명시값은 보존합니다.
 MOSS NegPip은 네이티브 MOSS를 지원하는 ComfyUI-ppm이 필요하며, 실제 MODEL·CLIP
 패치가 적용됐는지 확인합니다. Krea2 NegPip은 아직 지원하지 않습니다.
+ComfyUI 0.50.0과 ComfyUI-ppm 1.1.15에서 MOSS 음수 가중치를 사용하면
+`multiple values for keyword argument 'mask'` 오류가 재현됐습니다.
+이 경우 ComfyUI-ppm을 업데이트하고 ComfyUI를 다시 시작하세요. 1.1.27에서
+NegPip Turbo를 L32 켬·끔으로 각각 실행해 확인했습니다.
+
 MOSS와 Krea2의 Spectrum 예측 가속은 검토된 공개 모델 패치를 통해
 최초 생성·Highres·Detailer·USDU 샘플링에서 사용할 수 있습니다. AiO는 공개
 입력, MODEL 출력과 명시적인 `patch` 인자를 확인한 뒤 `SpectrumMossModelPatch` /

@@ -12,6 +12,7 @@ from ..prompt.advanced import (
     _correct_advanced_field_sequence,
     _normalize_advanced_fields,
 )
+from ..prompt.artist_mix_config import _inline_artist_prompt, effective_artist_mode
 from ..prompt.contracts import AdvancedField
 from ..prompt.data import _normalize_prompt_data
 from .generation_defaults import AIO_USDU_PROMPT_FULL, AIO_USDU_PROMPT_NO_GENERAL
@@ -163,10 +164,10 @@ def validate_visual_connections(settings, context, hooks, visual, edit):
         raise ValueError("Use MOSS SnapRef and drawing controls in separate passes. Disconnect one image source.")
     if kind == "moss_lineart" and name.startswith("moss_image_base_"):
         raise ValueError("Choose MOSS-Image SFT for the line art control LoRA.")
-    if kind != "moss_regions" and (
-        settings["artist_mix"]["mode"] != "off" or settings["negpip"]["mode"] != "off"
-    ):
-        raise ValueError("Turn off Artist Mix and NegPip for caption references or line art.")
+    if kind != "moss_regions":
+        artist = effective_artist_mode(settings["artist_mix"]["mode"], _normalize_prompt_data(context.get("prompt_data")))
+        if artist not in ("off", "prompt") or settings["negpip"]["mode"] != "off":
+            raise ValueError("Use Artist Mix Off or Prompt and disable NegPip for caption references or line art.")
 
 
 def validate_visual_input(visual, settings, moss, width, height, loras):
@@ -206,12 +207,21 @@ def encode_generation_pair(
     positive_text, negative_text, suffix = execution_prompts
     if visual is not None and visual[0] != "moss_regions":
         kind, image = visual
+        if not prompt_data.get("moss_layout"):
+            positive_text = _inline_artist_prompt(prompt_data, positive_text, "", literal=True)
         if kind == "moss_lineart":
             return moss_lineart_pair(clip, vae, positive_text, negative_text, image)
         return krea_reference_context(clip, positive_text, image), encode_text(clip, negative_text)
 
     positive_clip = MossPositiveCLIP(clip, moss) if moss else clip
-    if settings.get("model_family") == "moss_image" and settings["artist_mix"]["mode"] == "off":
+    # A layout or enhanced caption is already complete. Keep whitespace,
+    # commas and quotes intact even when the inherited mix resolves to inline.
+    if settings.get("model_family") == "moss_image" and (
+        settings["artist_mix"]["mode"] == "off" or prompt_data.get("moss_layout")
+        or settings.get("model_settings", {}).get("moss_image", {}).get("prompt", {}).get("mode") == "enhance"
+    ):
+        if not prompt_data.get("moss_layout") and not prompt_data.get("prompt_enhancement"):
+            positive_text = _inline_artist_prompt(prompt_data, positive_prompt, suffix, literal=True)
         positive = encode_text(positive_clip, positive_text)
     else:
         positive = encode_positive(

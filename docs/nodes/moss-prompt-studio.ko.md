@@ -10,7 +10,7 @@
 
 기본은 박스마다 설명 한 개를 사용합니다. 고급은 색상 버튼을 여러 개 체크해 한 문장을 공유할 수 있고, 대상이 없는 칸은 실행에서 빠집니다. 긍정 칸을 **태그**로 설정하면 색상 강조와 자동완성을 사용합니다. MOSS는 사각형 박스를 사용합니다. 회색 도구 위에 마우스를 올리면 제한 이유가 표시됩니다.
 
-[두 인물 예제](../example_workflows/EasyUse_Anima_MOSS_BBox_Studio_release_ko.json)에서 파란 머리와 빨간 머리의 대상을 서로 바꿔 보세요. MOSS는 박스를 구도 지시로 해석하므로 인물 위치가 뒤바뀔 수 있습니다. 전체 장면에 첫 번째 인물은 왼쪽, 두 번째 인물은 오른쪽이라고 적고 각 박스에 짧게 외형을 설명하면 도움이 됩니다. 박스를 사용할 때는 NegPip Turbo를 꺼 주세요.
+[두 인물 예제](../example_workflows/EasyUse_Anima_MOSS_BBox_Studio_release_ko.json)에서 파란 머리와 빨간 머리의 대상을 서로 바꿔 보세요. MOSS는 박스를 구도 지시로 해석하므로 인물 위치가 뒤바뀔 수 있습니다. 전체 장면에 첫 번째 인물은 왼쪽, 두 번째 인물은 오른쪽이라고 적고 각 박스에 짧게 외형을 설명하면 도움이 됩니다. 박스에 네거티브 문장까지 쓰면 NegPip은 켜기 또는 끄기를 선택하세요.
 
 ![왼쪽 1번에 미쿠, 오른쪽 2번에 HANA 표지판을 배치한 예제](../assets/images/guide/moss-ko.jpg)
 
@@ -52,6 +52,6 @@
 - `caption`은 장면 설명을 그대로 사용합니다. [OpenMOSS 가이드](https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md)는 영어를 권장하며 다른 언어도 지원합니다. 네거티브는 비워 두거나 별도로 입력하세요.
 - `tags`는 장면에만 [MOSS 태그 교정](anima-prompt-corrector.ko.md)을 적용합니다. 영역 설명, 글자와 네거티브는 교정하지 않습니다.
 - 박스가 없으면 일반 프롬프트를 보냅니다. 박스가 있으면 현재 해상도에 맞춰 [ComfyUI 기본 변환](https://github.com/Comfy-Org/ComfyUI/blob/v0.50.0/comfy_extras/nodes_moss_image.py)을 거친 레이아웃 JSON을 보냅니다. 박스는 상대 위치로 저장되므로 해상도를 바꿔도 구도가 유지됩니다. 레이아웃은 모델이 따르는 생성 지시이며 최종 윤곽이 박스와 정확히 일치한다고 보장하지 않습니다.
-- 별도 샘플러를 쓸 때는 `positive_prompt`와 `negative_prompt`를 각각 CLIP Text Encode에 연결하고 `width`, `height`를 잠재 이미지 크기로 사용하세요. 레이아웃 JSON에 다른 태그를 덧붙이거나 다시 교정하면 구조가 깨집니다. 박스를 사용할 때는 네거티브를 긍정 프롬프트에 덧붙이는 NegPip Turbo를 끄세요.
+- 별도 샘플러를 쓸 때는 `positive_prompt`와 `negative_prompt`를 각각 CLIP Text Encode에 연결하고 `width`, `height`를 잠재 이미지 크기로 사용하세요. 레이아웃 JSON에 다른 태그를 덧붙이거나 다시 교정하면 구조가 깨집니다. 박스와 NegPip Turbo를 함께 쓸 때는 네거티브를 비워야 합니다. 일반 NegPip은 네거티브를 별도로 처리합니다.
 
 영역 기능에는 ComfyUI의 Create Bounding Boxes와 MOSS-Image Layout Prompt가 필요합니다. ComfyUI 0.50.0에서 확인했습니다. 기존 Anima 스튜디오나 마스크 기반 Regional 노드의 저장 형식은 바뀌지 않습니다.
